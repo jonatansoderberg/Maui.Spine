@@ -306,7 +306,9 @@ public class SpineRow : ContentView
 
     public SpineRow()
     {
-        _title = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1 };
+        // LineHeight set here and not left to the app: an app's implicit Label style with a taller line
+        // height (1.35 in Orientera) opened a gap between the title and the detail the platform's rows do not have.
+        _title = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
         _text = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Spacing = 1, Children = { _title } };
 
         _grid = new Grid
@@ -401,7 +403,7 @@ public class SpineRow : ContentView
     {
         if (_valueBelow is not null)
             return _valueBelow;
-        _valueBelow = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1 };
+        _valueBelow = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
         _text.Add(_valueBelow);
         PaintValue(RowStyle);
         return _valueBelow;
@@ -535,7 +537,7 @@ public class SpineRow : ContentView
         // A marquee is a Skia canvas of its own, costly on Windows: the detail is a label until its text does not fit.
         _detail = DetailMarquee && _detailOverflows
             ? new AnimatedLabel()
-            : new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1 };
+            : new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
         if (_detail is Label)
             _detail.SizeChanged += OnDetailSizeChanged;
         Grid.SetColumn(_detail, 1);
