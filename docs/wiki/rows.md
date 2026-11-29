@@ -49,6 +49,7 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
 | Property | |
 |---|---|
 | `Icon` | Short name of an embedded SVG, tinted with the accent (`SpineTheme.GetAccent`) |
+| `IconSource` | A picture in the icon's place, drawn as it is: no tint and no badge, at the icon's size (`IconSize`). For a club's crest, a person's photo or a service's logo. Wins over `Icon` while set; the row keeps its icon column, so its text and the separator above it line up with the rows around it |
 | `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS and the Mac, a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. A settings page's recommended style turns the badges off everywhere and draws grey icons ([Settings pages](settings-pages.md#icons-and-their-colours)) |
 | `Title`, `Detail` | Two lines; the detail is smaller and secondary |
 | `DetailMarquee` | Draws the detail with `AnimatedLabel`: text that does not fit scrolls instead of truncating |

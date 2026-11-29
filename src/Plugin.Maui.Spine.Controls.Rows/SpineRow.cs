@@ -41,6 +41,10 @@ public class SpineRow : ContentView
         nameof(Icon), typeof(string), typeof(SpineRow), null,
         propertyChanged: static (b, _, _) => ((SpineRow)b).ApplyContent());
 
+    public static readonly BindableProperty IconSourceProperty = BindableProperty.Create(
+        nameof(IconSource), typeof(ImageSource), typeof(SpineRow), null,
+        propertyChanged: static (b, _, _) => ((SpineRow)b).ApplyContent());
+
     public static readonly BindableProperty IconBackgroundProperty = BindableProperty.Create(
         nameof(IconBackground), typeof(Color), typeof(SpineRow), null,
         propertyChanged: static (b, _, _) => ((SpineRow)b).Repaint());
@@ -110,6 +114,17 @@ public class SpineRow : ContentView
     {
         get => (string?)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>
+    /// A picture drawn in the icon's place as it is, untinted and without a badge: a club's crest, a
+    /// person's photo, a service's logo. Wins over <see cref="Icon"/> while set; the row keeps its
+    /// icon column, so its text and its separator line up with the rows around it.
+    /// </summary>
+    public ImageSource? IconSource
+    {
+        get => (ImageSource?)GetValue(IconSourceProperty);
+        set => SetValue(IconSourceProperty, value);
     }
 
     /// <summary>
@@ -258,6 +273,7 @@ public class SpineRow : ContentView
     readonly Label _title;
     Border? _iconBadge;
     Image? _icon;
+    Image? _sourceIcon;
     Label? _value;
     // "On" or "Off" before a switch accessory, as Windows Settings (SpineRowStyleOptions.ShowSwitchState).
     Label? _switchState;
@@ -553,9 +569,25 @@ public class SpineRow : ContentView
     {
         var style = RowStyle;
 
-        Show(ref _iconBadge, !string.IsNullOrEmpty(Icon), MakeIconBadge);
+        Show(ref _iconBadge, !string.IsNullOrEmpty(Icon) || IconSource is not null, MakeIconBadge);
         if (_iconBadge is { IsVisible: true })
-            SvgImageSource.SetSvg(_icon!, Icon!);
+        {
+            // A picture in a plain Image of its own: the SVG image's behaviour re-renders its source on
+            // every tint and size change, and would put the glyph back over the picture.
+            if (IconSource is { } picture)
+            {
+                _sourceIcon ??= new Image { Aspect = Aspect.AspectFit, HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+                _sourceIcon.Source = picture;
+                _iconBadge.Content = _sourceIcon;
+            }
+            else
+            {
+                _iconBadge.Content = _icon;
+                SvgImageSource.SetSvg(_icon!, Icon!);
+            }
+
+            PaintIcon(style);
+        }
 
         _title.Text = Title;
 
@@ -871,7 +903,14 @@ public class SpineRow : ContentView
             return;
 
         _iconBadge.Margin = new Thickness(0, 0, style.IconSpacing, 0);
-        if (IconBackground is { } badge && style.ShowIconBadges)
+        if (IconSource is not null && _sourceIcon is not null)
+        {
+            // As it is: no badge behind a picture that has its own colours, the icon's size and place.
+            _iconBadge.BackgroundColor = Colors.Transparent;
+            _iconBadge.WidthRequest = _iconBadge.HeightRequest = style.IconSize;
+            _sourceIcon.WidthRequest = _sourceIcon.HeightRequest = style.IconSize - 2 * (style.IconPadding ?? 0);
+        }
+        else if (IconBackground is { } badge && style.ShowIconBadges)
         {
             _iconBadge.BackgroundColor = badge;
             _iconBadge.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = style.IconBadgeCornerRadius };
