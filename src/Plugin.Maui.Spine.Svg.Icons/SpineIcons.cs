@@ -108,6 +108,8 @@ public static class SpineIcons
     public const string DeskDisplayOffline = "DeskDisplayOffline.svg";
     /// <summary>The <c>DeskDisplayOnline.svg</c> icon.</summary>
     public const string DeskDisplayOnline = "DeskDisplayOnline.svg";
+    /// <summary>The <c>Directions.svg</c> icon.</summary>
+    public const string Directions = "Directions.svg";
     /// <summary>The <c>Dishwasher.svg</c> icon.</summary>
     public const string Dishwasher = "Dishwasher.svg";
     /// <summary>The <c>Door.svg</c> icon.</summary>
@@ -575,6 +577,7 @@ public static class SpineIcons
         DeskDisplay,
         DeskDisplayOffline,
         DeskDisplayOnline,
+        Directions,
         Dishwasher,
         Door,
         Down,

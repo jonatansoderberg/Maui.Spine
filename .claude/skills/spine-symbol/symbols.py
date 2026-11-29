@@ -446,7 +446,9 @@ def regenerate_constants():
     names = sorted(f[:-4] for f in os.listdir(IMAGES) if f.endswith(".svg"))
     s = open(CONSTANTS).read()
     start, end = s.index("{\n", s.index("class SpineIcons")) + 2, s.rindex("}")
-    consts = "".join(f'    /// <summary>The <c>{x}.svg</c> icon.</summary>\n    public const string {x} = "{x}.svg";\n' for x in names)
+    kept = {x: doc for doc, x in re.findall(r'(    /// <summary>.*</summary>)\n    public const string (\w+) = ', s)}
+    consts = "".join(f'{kept.get(x, f"    /// <summary>The <c>{x}.svg</c> icon.</summary>")}\n    public const string {x} = "{x}.svg";\n'
+                     for x in names)
     every = "".join(f"        {x},\n" for x in names)
     s = s[:start] + consts + "\n    /// <summary>Every icon in the package, in ordinal order.</summary>\n    public static IReadOnlyList<string> All { get; } =\n    [\n" + every + "    ];\n" + s[end:]
     open(CONSTANTS, "w").write(s)
