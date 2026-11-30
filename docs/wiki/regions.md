@@ -261,6 +261,22 @@ A page that opens on a photo, a map or a hero wants the content to start at the 
 - `HeaderBar = Overlay`: the content host is not padded at the top; the title row and the actions sit over the content, pushed down by the status bar. Page actions keep their glass on iOS 26, which is what makes them readable over imagery. Where there is no glass, each icon action sits on a circle instead. With `HeaderBarGlass.Regular` that is a tonal circle in the surface container's tone, slightly translucent, with the icon in the foreground colour; with `Clear` it is a dark translucent circle. The tonal circle is dark under a light icon (dark mode, or `HeaderBarForeground = "#FFFFFF"`) and light under a dark one. The circle fades out as the bar's background fades in on scroll, so a scrolled page shows the plain Material icon button, and it comes back at rest. A `Transparent` background never fades in, so its buttons keep their circles.
 - The page keeps clear what it wants to. `ViewModelBase.SafeAreaInsets.Top` reports status bar plus header height (`HeaderBarConstants.BarHeight`); a list takes it with `SafeArea.ScrollInset="Top"` to start below the bar, or leaves it off to start its first item (a photo) under the bar. Spine does not add a top inset under `Overlay`.
 - `HeaderBarForeground`: the title and the action icons take this colour instead of the theme's. It stays fixed on a `Solid` or scroll edge bar too, where white disappears in light mode; `Transparent` is the background that goes with it.
+
+- `HeaderBar.Backdrop`: the image that lies behind the bar, for a page that opens on a photo. Each of the bar's buttons is tinted for the part of the image behind it, white over a dark part and black over a light one, and the tint follows the image as the page scrolls. A button the image has left follows the theme again (or `HeaderBarForeground`, when the page fixes one). Use it instead of a fixed `HeaderBarForeground` when the photo is not the same tone everywhere, or changes:
+
+  ```csharp
+  public HomePage()
+  {
+      InitializeComponent();
+      HeaderBar.SetBackdrop(this, Hero.Photo);   // an Image somewhere in the page's scroll content
+  }
+  ```
+
+  ```xml
+  <ContentView ... HeaderBar.Backdrop="{x:Reference Photo}">
+  ```
+
+  The image's source has to be one Spine can read the pixels of: a file in the app package, a stream or a URI. The sampling is `ImageBackdrop` in `Plugin.Maui.Spine.Svg`, the same that `HeroCollectionView`'s adaptive overlay uses for the views in its own header; it reads the image itself, so a scrim or a gradient drawn over the photo is not counted. A button with a `Tint` of its own keeps it. The page's header has to follow its scroll (an `Overlay` bar, a large title or a scroll edge background), which is what a page that opens on a photo has.
 - `StatusBarStyle`: applied when the page appears, when the page changes it, and on a theme change. On Android it sets the window's light/dark status bar appearance. On iOS it needs `<key>UIViewControllerBasedStatusBarAppearance</key><false/>` in `Info.plist`; without it Spine logs a hint and leaves the bar alone.
 - The background stays out of the way at rest, whichever it is: a photo under the bar is untouched until the page scrolls. `Auto` gives the platform's bar once it does; `Transparent` keeps the photo showing through at every offset.
 

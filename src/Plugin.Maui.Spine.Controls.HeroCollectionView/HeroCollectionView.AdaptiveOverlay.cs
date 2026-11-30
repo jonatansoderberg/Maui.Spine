@@ -1,9 +1,6 @@
 using Plugin.Maui.Spine.Svg;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,7 +12,7 @@ public partial class HeroCollectionView
     // Adaptive overlay — colour-sampling state
     // ────────────────────────────────────────────────────────────────────────
 
-    private SKBitmap? _adaptiveBitmap;
+    private ImageBackdrop? _adaptiveBitmap;
     private ImageSource? _adaptiveLastImageSource;
     private bool _adaptivePending;
     private bool _adaptiveHooked;
@@ -104,12 +101,11 @@ public partial class HeroCollectionView
 
         if (_adaptiveBitmap == null)
         {
-            _adaptiveBitmap = await LoadBitmapAsync(image.Source);
+            _adaptiveBitmap = await ImageBackdrop.LoadAsync(image.Source);
             if (_adaptiveBitmap == null)
                 return;
         }
 
-        var imageRect = GetImageDrawRect(image, _adaptiveBitmap);
         var imageOrigin = GetBoundsRelativeTo(image, Parent as VisualElement);
 
         foreach (var target in AdaptiveTargets)
@@ -124,9 +120,8 @@ public partial class HeroCollectionView
                 targetBounds.Width,
                 targetBounds.Height);
 
-            var pixelRect = MapToBitmap(relative, imageRect, _adaptiveBitmap);
             _adaptiveLastColors.TryGetValue(target, out var lastColor);
-            var color = SampleColor(_adaptiveBitmap, pixelRect, lastColor);
+            var color = SampleColor(_adaptiveBitmap, image, relative, lastColor);
 
             if (lastColor != color)
             {
@@ -149,8 +144,7 @@ public partial class HeroCollectionView
                 captionButtonsWidth,
                 captionButtonsHeight);
 
-            var captionPixelRect = MapToBitmap(captionRelative, imageRect, _adaptiveBitmap);
-            var captionColor = SampleColor(_adaptiveBitmap, captionPixelRect, _lastCaptionColor);
+            var captionColor = SampleColor(_adaptiveBitmap, image, captionRelative, _lastCaptionColor);
 
             if (captionColor != _lastCaptionColor)
             {
@@ -158,81 +152,6 @@ public partial class HeroCollectionView
                 callback(captionColor);
             }
         }
-    }
-
-    // ────────────────────────────────────────────────────────────────────────
-    // Bitmap loading
-    // ────────────────────────────────────────────────────────────────────────
-
-    // On Windows, MauiImage resources are deployed with a DPI qualifier inserted before
-    // the extension (e.g. "spine_hero.png" -> "spine_hero.scale-100.png").
-    // Try the bare name first (all other platforms), then the scale-100 variant.
-    private static IEnumerable<string> FileImageCandidates(string filename)
-    {
-        yield return filename;
-        var dot = filename.LastIndexOf('.');
-        if (dot > 0)
-            yield return string.Concat(filename.AsSpan(0, dot), ".scale-100", filename.AsSpan(dot));
-    }
-
-    private static async Task<SKBitmap?> LoadBitmapAsync(ImageSource source)
-    {
-        if (source is FileImageSource file)
-        {
-#if ANDROID
-            // MauiImage items on Android are deployed to res/drawable, not app assets.
-            // FileSystem.OpenAppPackageFileAsync only reads the assets folder, so we must
-            // load via the Android resource system instead.
-            var context = Android.App.Application.Context;
-            var resourceName = System.IO.Path.GetFileNameWithoutExtension(file.File).ToLowerInvariant();
-            var resourceId = context.Resources!.GetIdentifier(resourceName, "drawable", context.PackageName);
-            if (resourceId != 0)
-            {
-                var androidBitmap = Android.Graphics.BitmapFactory.DecodeResource(context.Resources, resourceId);
-                if (androidBitmap != null)
-                {
-                    try
-                    {
-                        using var ms = new MemoryStream();
-                        androidBitmap.Compress(Android.Graphics.Bitmap.CompressFormat.Png!, 100, ms);
-                        ms.Seek(0, SeekOrigin.Begin);
-                        return SKBitmap.Decode(ms);
-                    }
-                    finally
-                    {
-                        androidBitmap.Recycle();
-                    }
-                }
-            }
-            return null;
-#else
-            foreach (var candidate in FileImageCandidates(file.File))
-            {
-                try
-                {
-                    using var stream = await FileSystem.OpenAppPackageFileAsync(candidate);
-                    return SKBitmap.Decode(stream);
-                }
-                catch (IOException) { }
-            }
-            return null;
-#endif
-        }
-
-        if (source is UriImageSource uri)
-        {
-            using var http = new HttpClient();
-            var stream = await http.GetStreamAsync(uri.Uri);
-            return SKBitmap.Decode(stream);
-        }
-
-        if (source is StreamImageSource streamSource)
-        {
-            var stream = await streamSource.Stream(CancellationToken.None);
-            return SKBitmap.Decode(stream);
-        }
-
-        return null;
     }
 
     // ────────────────────────────────────────────────────────────────────────
@@ -255,102 +174,19 @@ public partial class HeroCollectionView
         return new Rect(x, y, element.Width, element.Height);
     }
 
-    private static Rect GetImageDrawRect(Image image, SKBitmap bitmap)
-    {
-        double viewW = image.Width;
-        double viewH = image.Height;
-        double imgW = bitmap.Width;
-        double imgH = bitmap.Height;
-        double viewAspect = viewW / viewH;
-        double imgAspect = imgW / imgH;
-
-        switch (image.Aspect)
-        {
-            case Aspect.AspectFit:
-                if (imgAspect > viewAspect)
-                {
-                    double height = viewW / imgAspect;
-                    double y = (viewH - height) / 2;
-                    return new Rect(0, y, viewW, height);
-                }
-                else
-                {
-                    double width = viewH * imgAspect;
-                    double x = (viewW - width) / 2;
-                    return new Rect(x, 0, width, viewH);
-                }
-
-            case Aspect.AspectFill:
-                if (imgAspect > viewAspect)
-                {
-                    double width = viewH * imgAspect;
-                    double x = (viewW - width) / 2;
-                    return new Rect(x, 0, width, viewH);
-                }
-                else
-                {
-                    double height = viewW / imgAspect;
-                    double y = (viewH - height) / 2;
-                    return new Rect(0, y, viewW, height);
-                }
-
-            default:
-                return new Rect(0, 0, viewW, viewH);
-        }
-    }
-
-    private static SKRectI MapToBitmap(Rect element, Rect imageRect, SKBitmap bitmap)
-    {
-        double scaleX = bitmap.Width / imageRect.Width;
-        double scaleY = bitmap.Height / imageRect.Height;
-
-        double x = (element.X - imageRect.X) * scaleX;
-        double y = (element.Y - imageRect.Y) * scaleY;
-
-        double w = element.Width * scaleX;
-        double h = element.Height * scaleY;
-
-        return new SKRectI(
-            (int)Math.Clamp(x, 0, bitmap.Width - 1),
-            (int)Math.Clamp(y, 0, bitmap.Height - 1),
-            (int)Math.Clamp(x + w, 0, bitmap.Width),
-            (int)Math.Clamp(y + h, 0, bitmap.Height)
-        );
-    }
-
     // ────────────────────────────────────────────────────────────────────────
     // Sampling / colour application
     // ────────────────────────────────────────────────────────────────────────
 
-    // A background has to get this bright before its element turns dark, and this dim again before
-    // it turns back. Between the two the element keeps its colour, so one that sits near the
-    // boundary does not flicker while the header moves.
-    private const double DarkAboveLuminance  = 185;
-    private const double LightBelowLuminance = 165;
-    private const int    SampleGrid          = 6;
-
-    private Color SampleColor(SKBitmap bitmap, SKRectI rect, Color? current)
+    // The image decides light or dark (ImageBackdrop, which keeps a tone near the boundary); the two
+    // colours are the control's own.
+    private Color SampleColor(ImageBackdrop backdrop, Image image, Rect area, Color? current)
     {
-        double total = 0;
+        BackdropTone? tone = current is null ? null
+            : current == AdaptiveDarkColor ? BackdropTone.Light
+            : BackdropTone.Dark;
 
-        for (int row = 0; row < SampleGrid; row++)
-        {
-            int y = rect.Top + (row * (rect.Height - 1) / (SampleGrid - 1));
-
-            for (int col = 0; col < SampleGrid; col++)
-            {
-                int x = rect.Left + (col * (rect.Width - 1) / (SampleGrid - 1));
-                var p = bitmap.GetPixel(x, y);
-
-                total += 0.299 * p.Red + 0.587 * p.Green + 0.114 * p.Blue;
-            }
-        }
-
-        double avg = total / (SampleGrid * SampleGrid);
-
-        if (avg > DarkAboveLuminance) return AdaptiveDarkColor;
-        if (avg < LightBelowLuminance) return AdaptiveLightColor;
-        return current ?? AdaptiveLightColor;
+        return backdrop.ToneBehind(image, area, tone) == BackdropTone.Light ? AdaptiveDarkColor : AdaptiveLightColor;
     }
 
     private static void ApplyColor(VisualElement target, Color color)

@@ -615,6 +615,7 @@ public sealed partial class NavigationRegion : ContentView
     }
 
     private ViewModelBase? _watchedHeaderPage;
+    private HeaderBackdropTint? _backdropTint;
 
     // What the bar lies over decides whether its buttons need a container of their own: the page's
     // content under an Overlay header, until the bar's own background fades in over it. The progress is
@@ -632,6 +633,7 @@ public sealed partial class NavigationRegion : ContentView
                 page.PropertyChanged += OnHeaderPagePropertyChanged;
         }
 
+        (_backdropTint ??= new HeaderBackdropTint(_frameActionView)).Watch(page);
         ApplyHeaderPage();
     }
 

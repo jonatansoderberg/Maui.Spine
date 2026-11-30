@@ -116,7 +116,7 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
     // Holds _trailing; with GroupHeaderActions it is the glass capsule the grouped actions share.
     readonly Border _trailingGroup;
 
-    IEnumerable<PageActionView> ActionViews => [_primaryPageActionView, _secondaryPageActionView, .. _moreTrailing];
+    internal IEnumerable<PageActionView> ActionViews => [_primaryPageActionView, _secondaryPageActionView, .. _moreTrailing];
 
     /// <summary>The page's further trailing actions, from the edge inward (see NavigationRegionViewModel.MoreSecondaryPageActions).</summary>
     public static readonly BindableProperty MoreTrailingActionsProperty = BindableProperty.Create(
