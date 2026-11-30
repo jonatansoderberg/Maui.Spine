@@ -87,6 +87,26 @@ public static class HeaderBar
         return HeaderBarConstants.LargeTitleCollapseDistance;
     }
 
+    /// <summary>
+    /// The image that lies behind the page's header bar: a photo or a hero at the top of an
+    /// <see cref="HeaderBarMode.Overlay"/> page. Spine tints each of the bar's buttons for the part of
+    /// the image behind it, white over a dark part and black over a light one, and follows the image
+    /// as the page scrolls. A button that is no longer over the image follows the theme again.
+    /// </summary>
+    public static readonly BindableProperty BackdropProperty = BindableProperty.CreateAttached(
+        "Backdrop", typeof(Image), typeof(HeaderBar), null,
+        propertyChanged: static (page, _, image) =>
+        {
+            if (page is View { BindingContext: ViewModelBase viewModel } && GetTracker(page) is not null)
+                viewModel.HeaderBarBackdrop = (Image?)image;
+        });
+
+    /// <summary>Gets the image behind the page's header bar.</summary>
+    public static Image? GetBackdrop(BindableObject page) => (Image?)page.GetValue(BackdropProperty);
+
+    /// <summary>Sets the image behind the page's header bar.</summary>
+    public static void SetBackdrop(BindableObject page, Image? value) => page.SetValue(BackdropProperty, value);
+
     static readonly BindableProperty TrackerProperty = BindableProperty.CreateAttached(
         "Tracker", typeof(CollapseTracker), typeof(HeaderBar), null);
 
@@ -100,6 +120,7 @@ public static class HeaderBar
 
         var tracker = new CollapseTracker(page, viewModel);
         page.SetValue(TrackerProperty, tracker);
+        viewModel.HeaderBarBackdrop = GetBackdrop(page);
         tracker.FindSource();
     }
 
@@ -266,6 +287,7 @@ public static class HeaderBar
             var reduced = ReducedMotion.IsOn;
             viewModel.HeaderBarCollapseProgress = TitleProgress(_offset, EffectiveCollapseDistance(page, _source), reduced);
             viewModel.ScrollEdgeProgress = ScrollEdgeProgress(_offset, reduced);
+            viewModel.RaiseHeaderBarBackdropMoved();
         }
 
 #if IOS || MACCATALYST

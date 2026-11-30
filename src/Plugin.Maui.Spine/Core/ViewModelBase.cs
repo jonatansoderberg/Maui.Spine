@@ -212,6 +212,15 @@ public abstract partial class ViewModelBase : ObservableObject
     [ObservableProperty]
     public partial Color? HeaderBarForeground { get; set; }
 
+    /// <summary>The image the page named as lying behind its header bar (HeaderBar.Backdrop), once Spine follows the page.</summary>
+    [ObservableProperty]
+    internal partial Image? HeaderBarBackdrop { get; set; }
+
+    /// <summary>Raised when the page's scroll source moved, and with it what lies behind the header bar.</summary>
+    internal event Action? HeaderBarBackdropMoved;
+
+    internal void RaiseHeaderBarBackdropMoved() => HeaderBarBackdropMoved?.Invoke();
+
     /// <summary>The glass of the header bar's buttons on iOS 26: frosted, or clear over a photo.</summary>
     [ObservableProperty]
     public partial HeaderBarGlass HeaderBarGlass { get; set; }

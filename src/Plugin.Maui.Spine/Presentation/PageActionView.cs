@@ -92,6 +92,25 @@ internal sealed class PageActionView : ContentView
         set => SetValue(ForegroundProperty, value);
     }
 
+    /// <summary>
+    /// The colour the image behind this button asks for (HeaderBar.Backdrop), or <see langword="null"/>
+    /// when it is not over one. Set per button, where <see cref="Foreground"/> is the whole bar's.
+    /// </summary>
+    internal Color? BackdropForeground
+    {
+        get;
+        set
+        {
+            if (Equals(field, value))
+                return;
+
+            field = value;
+            ForEachFace(f => f.ApplyForeground());
+        }
+    }
+
+    Color? EffectiveForeground => BackdropForeground ?? Foreground;
+
     public static readonly BindableProperty HideDisabledProperty = BindableProperty.Create(
         nameof(HideDisabled),
         typeof(bool),
@@ -546,7 +565,7 @@ internal sealed class PageActionView : ContentView
             if (_action is not { IsStatus: true } action)
                 return;
 
-            var secondary = _owner.Foreground?.WithAlpha(0.6f) ?? (IsDark ? Color.FromArgb("#AEAEB2") : Color.FromArgb("#6C6C70"));
+            var secondary = _owner.EffectiveForeground?.WithAlpha(0.6f) ?? (IsDark ? Color.FromArgb("#AEAEB2") : Color.FromArgb("#6C6C70"));
             _statusText.TextColor = secondary;
             var names = IPlatformApplication.Current?.Services.GetService<ResourceNameCache>();
             _statusIcon.IsVisible = !string.IsNullOrWhiteSpace(action.Svg) && names?.Resolve(action.Svg!) is not null;
@@ -706,7 +725,7 @@ internal sealed class PageActionView : ContentView
         // white foreground chosen for a dark photo does not land on a light circle.
         Color TonalFill()
         {
-            var icon = _owner.Foreground ?? (IsDark ? Colors.White : Colors.Black);
+            var icon = _owner.EffectiveForeground ?? (IsDark ? Colors.White : Colors.Black);
             return icon.GetLuminosity() > 0.5f ? TonalDark : TonalLight;
         }
 
@@ -844,7 +863,7 @@ internal sealed class PageActionView : ContentView
         Color? Tint() => _action is null ? null : IsDark ? _action.DarkTint ?? _action.Tint : _action.Tint;
 
         Color Fill() => Tint() ?? (_selected
-            ? _owner.Foreground ?? (IsDark ? Colors.White : Colors.Black)
+            ? _owner.EffectiveForeground ?? (IsDark ? Colors.White : Colors.Black)
             : Accent());
 
         Color OnFill() => SpineAccent.TextOn(Fill());
@@ -855,7 +874,7 @@ internal sealed class PageActionView : ContentView
         Color Wash() => (Tint() ?? Accent()).WithAlpha(WashAlpha);
 
         // Null leaves an icon to the bar's own light or dark glyph.
-        Color? GlyphTint() => _prominent ? OnFill() : _washed ? Tint() ?? Accent() : Tint() ?? _owner.Foreground;
+        Color? GlyphTint() => _prominent ? OnFill() : _washed ? Tint() ?? Accent() : Tint() ?? _owner.EffectiveForeground;
 
         /// <summary>Holds the face at its current size while it fades out.</summary>
         public void Freeze()

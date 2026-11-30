@@ -116,6 +116,8 @@ When `EnableAdaptiveOverlay` is `true`, the control samples colours from the hea
 
 Register additional targets via `AdaptiveTargets` or let the control auto-register the `ImageButton`s and `Label`s in `HeaderTopContent` and `HeaderBottomContent`, also those inside a stack. Each one is tinted for the part of the image behind it; the buttons in a `Border` (glass buttons on one capsule) share one colour, sampled behind the whole border.
 
+The sampling itself is `ImageBackdrop` in `Plugin.Maui.Spine.Svg` (`LoadAsync`, `ToneBehind`), which Spine's header bar uses too for a page that names the image behind its bar with `HeaderBar.Backdrop` ([Regions](regions.md)); use it directly for something of your own drawn over an image.
+
 The `AdaptiveCaptionButtons` and `CaptionButtonColorRequested` properties integrate with the Windows caption (close/minimise/maximise) buttons so they match the header image as it scrolls.
 
 ---
