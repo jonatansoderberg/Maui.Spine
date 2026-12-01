@@ -248,6 +248,8 @@ public static class SpineIcons
     public const string OfflineBadge = "OfflineBadge.svg";
     /// <summary>The <c>OnlineBadge.svg</c> icon.</summary>
     public const string OnlineBadge = "OnlineBadge.svg";
+    /// <summary>The <c>Options.svg</c> icon.</summary>
+    public const string Options = "Options.svg";
     /// <summary>The <c>Owen.svg</c> icon.</summary>
     public const string Owen = "Owen.svg";
     /// <summary>The <c>Palette.svg</c> icon.</summary>
@@ -647,6 +649,7 @@ public static class SpineIcons
         Office,
         OfflineBadge,
         OnlineBadge,
+        Options,
         Owen,
         Palette,
         Passkey,
