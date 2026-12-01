@@ -84,6 +84,9 @@ void OnEditingChanged(bool editing) => FilterAction.IsVisible = !editing;
 | `Text` | `string?` | — | Label shown on the button. `null` for icon-only buttons |
 | `Svg` | `string?` | `null` | SVG resource name from `Resources/Images`; changing it cross-fades |
 | `Badge` | `string?` | `null` | Short text in a small pill over the button, e.g. `"3"`; `null` hides it |
+| `ShowsDot` | `bool` | `false` | A small dot over the button with no text, for a state rather than a count ("the filter is changed"); ignored while `Badge` has text |
+| `BadgeColor` | `Color?` | `null` | The pill's or the dot's colour; `null` is the red of the native tab badges |
+| `DarkBadgeColor` | `Color?` | `null` | The `BadgeColor` in dark mode; `null` uses `BadgeColor` in both |
 | `IsEnabled` | `bool` | `true` | Whether the button responds to taps |
 | `IsBusy` | `bool` | `false` | Work the button started is under way: dimmed, no taps; see [A busy action](#a-busy-action) |
 | `SpinsWhenBusy` | `bool` | `false` | The icon turns while `IsBusy`, such as a refresh |
