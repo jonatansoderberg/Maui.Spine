@@ -280,6 +280,30 @@ public sealed partial class PageAction : ObservableObject
     public partial string? Badge { get; set; }
 
     /// <summary>
+    /// A small dot over the button with no text, for a state rather than a count: "the filter is
+    /// changed". Ignored while <see cref="Badge"/> has text.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// _filter.ShowsDot = isChanged;
+    /// _filter.BadgeColor = accent;
+    /// </code>
+    /// </example>
+    [ObservableProperty]
+    public partial bool ShowsDot { get; set; }
+
+    /// <summary>
+    /// The colour of the badge, its pill or its dot. <see langword="null"/> is the red of the native
+    /// tab badges.
+    /// </summary>
+    [ObservableProperty]
+    public partial Color? BadgeColor { get; set; }
+
+    /// <summary>The <see cref="BadgeColor"/> in dark mode; <see langword="null"/> uses <see cref="BadgeColor"/> in both.</summary>
+    [ObservableProperty]
+    public partial Color? DarkBadgeColor { get; set; }
+
+    /// <summary>
     /// What a screen reader says for the button, for an action that shows only an icon. Spine's
     /// back and close buttons take theirs from <c>Spine.Header.Back</c> and <c>Spine.Header.Close</c> in the
     /// string store.

@@ -588,8 +588,7 @@ internal sealed class PageActionView : ContentView
             // The glyph is not part of the glass button, so it dims on its own.
             _morphIcon.Opacity = enabled ? 1 : 0.4;
 
-            _badgeLabel.Text = action.Badge ?? string.Empty;
-            _badge.IsVisible = !string.IsNullOrEmpty(action.Badge);
+            ApplyBadge(action);
             SemanticProperties.SetDescription(_textButton, action.Description ?? (hasSvg ? null : action.Text));
             MenuButton.SetItems(_textButton, action.Menu);
             MenuButton.SetShowsSelection(_textButton, action.MenuShowsSelection);
@@ -919,8 +918,43 @@ internal sealed class PageActionView : ContentView
             Extensions.Glass.SetStyle(_textButton, style);
         }
 
+        /// <summary>
+        /// The pill with the badge's text, or a dot when the action asks for one and has no text.
+        /// </summary>
+        void ApplyBadge(PageAction action)
+        {
+            bool text = !string.IsNullOrEmpty(action.Badge);
+            bool dot = !text && action.ShowsDot;
+
+            _badgeLabel.Text = text ? action.Badge : string.Empty;
+            _badgeLabel.IsVisible = text;
+            _badge.BackgroundColor = BadgeFill();
+            _badge.Padding = dot ? Thickness.Zero : new Thickness(4, 0);
+            _badge.MinimumWidthRequest = dot ? DotSize : 16;
+            _badge.WidthRequest = dot ? DotSize : -1;
+            _badge.HeightRequest = dot ? DotSize : 16;
+            _badge.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = dot ? DotSize / 2 : 8 };
+            // The dot's centre where the pill's would be, so it sits in the same corner.
+            _badge.Margin = (_owner._glass, dot) switch
+            {
+                (true, true) => new Thickness(0, 5, 9, 0),
+                (true, false) => new Thickness(0, 2, 6, 0),
+                (false, true) => new Thickness(0, 3, 3, 0),
+                _ => Thickness.Zero,
+            };
+            _badge.IsVisible = text || dot;
+        }
+
+        const double DotSize = 10;
+
+        Color BadgeFill() =>
+            (_action is null ? null : IsDark ? _action.DarkBadgeColor ?? _action.BadgeColor : _action.BadgeColor)
+            ?? Color.FromArgb("#FF3B30");
+
         public void ApplyForeground()
         {
+            _badge.BackgroundColor = BadgeFill();
+
             // Read again on every theme or accent change, so the prominent fill follows the accent
             var fill = _prominent ? Fill()
                 : Scrim ? ContainerFill(ScrimFill)
@@ -1009,7 +1043,6 @@ internal sealed class PageActionView : ContentView
             _textButton.Opacity = enabled ? 1 : 0.4;
             Spin(action.IsBusy && action.SpinsWhenBusy && hasSvg ? _imageButton : null, action);
 
-            _badgeLabel.Text = action.Badge ?? string.Empty;
             SemanticProperties.SetDescription(_imageButton, action.Description);
             SemanticProperties.SetDescription(_textButton, action.Description);
             ApplyProminence(action);
@@ -1019,7 +1052,7 @@ internal sealed class PageActionView : ContentView
             MenuButton.SetShowsSelection(_textButton, action.MenuShowsSelection);
             Haptics.SetOnTap(_imageButton, action.Haptic);
             Haptics.SetOnTap(_textButton, action.Haptic);
-            _badge.IsVisible = !string.IsNullOrEmpty(action.Badge);
+            ApplyBadge(action);
 
             if (hasSvg)
             {
