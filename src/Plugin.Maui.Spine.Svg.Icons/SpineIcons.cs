@@ -396,6 +396,8 @@ public static class SpineIcons
     public const string Upload = "Upload.svg";
     /// <summary>The <c>User.svg</c> icon.</summary>
     public const string User = "User.svg";
+    /// <summary>The <c>UserCheck.svg</c> icon.</summary>
+    public const string UserCheck = "UserCheck.svg";
     /// <summary>The <c>UserPlus.svg</c> icon.</summary>
     public const string UserPlus = "UserPlus.svg";
     /// <summary>The <c>Vertical.svg</c> icon.</summary>
@@ -725,6 +727,7 @@ public static class SpineIcons
         Up,
         Upload,
         User,
+        UserCheck,
         UserPlus,
         Vertical,
         Volume0,
