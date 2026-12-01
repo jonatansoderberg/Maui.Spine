@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50" version="1.1">
+<g>
+<path d="M32.4 14.48C32.4 18.56 29.08 21.88 25 21.88C20.92 21.88 17.6 18.56 17.6 14.48C17.6 10.39 20.92 7.08 25 7.08C29.08 7.08 32.4 10.39 32.4 14.48Z"  stroke="currentColor" stroke-width="2" stroke-opacity="1" fill-opacity="0"></path>
+<path d="M31.24 27.33C31.18 27.31 31.13 27.29 31.07 27.27C30.3 26.99 30.97 27.24 31.23 27.34M31.23 27.34C31.17 27.31 31.07 27.27 30.92 27.22C27.1 25.79 22.9 25.79 19.08 27.22C17.76 27.71 20.2 26.8 19 27.25C15 28.75 12.16 32.34 11.63 36.58C11.51 37.51 11.47 37.8 11.22 39.83C11.12 40.61 11.68 41.32 12.45 41.4C14.98 41.68 13.39 41.51 13.98 41.57C18.14 42.03 22.33 42.23 26.51 42.18"  stroke="currentColor" stroke-width="2" stroke-opacity="1" fill-opacity="0"></path>
+<path d="M31.25 37.5L43.75 37.5"  stroke="currentColor" stroke-width="2" stroke-opacity="1" fill-opacity="0"></path>
+<path d="M37.5 31.25L37.5 43.75"  stroke="currentColor" stroke-width="2" stroke-opacity="1" fill-opacity="0"></path>
+</g>
+</svg>
