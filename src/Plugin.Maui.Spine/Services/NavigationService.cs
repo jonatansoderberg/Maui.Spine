@@ -81,15 +81,22 @@ internal sealed class NavigationService : INavigationService
     }
 
     /// <inheritdoc/>
-    public async Task SwitchToTabAsync<TPage>() where TPage : INavigable
-    {
-        if (!_registry.IsTab(typeof(TPage)))
-            throw new InvalidOperationException(
-                $"'{typeof(TPage).Name}' is not a [NavigableTab] page — SwitchToTabAsync only targets tab roots.");
+    public Task SwitchToTabAsync<TPage>() where TPage : INavigable => SwitchToTabAsync(typeof(TPage));
 
-        if (await PassGuardsAsync(typeof(TPage), GuardTrigger.Tab))
-            await SwitchToTabCoreAsync(typeof(TPage));
+    /// <inheritdoc/>
+    public async Task SwitchToTabAsync(Type pageType)
+    {
+        ArgumentNullException.ThrowIfNull(pageType);
+        if (!_registry.IsTab(pageType))
+            throw new InvalidOperationException(
+                $"'{pageType.Name}' is not a [NavigableTab] page — SwitchToTabAsync only targets tab roots.");
+
+        if (await PassGuardsAsync(pageType, GuardTrigger.Tab))
+            await SwitchToTabCoreAsync(pageType);
     }
+
+    /// <inheritdoc/>
+    public Type? ActiveTab => _host is SpineTabbedHostPage tabbedHost ? tabbedHost.ActiveTab : null;
 
     private Task SwitchToTabCoreAsync(Type pageType)
     {

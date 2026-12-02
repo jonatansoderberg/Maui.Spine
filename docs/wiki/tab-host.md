@@ -81,6 +81,8 @@ The attribute kind decides the verb: region pages **push**, sheet pages **presen
 | `NavigateToAsync<TPage>()`, `TPage` is `[NavigableRegion]` | Pushes onto the **active tab's** stack. |
 | `NavigateToAsync<TPage>()`, `TPage` is `[NavigableTab]` | Switches to that tab. Stack state of every tab is preserved. A tab page can never be pushed. |
 | `SwitchToTabAsync<TPage>()` | Explicit, intention-revealing tab switch. Runtime-validated to target a `[NavigableTab]` page. |
+| `SwitchToTabAsync(Type)` | The same for a tab known only at run time, such as one read from `ActiveTab`. Guards run as for any tab switch. |
+| `ActiveTab` | The root page type of the tab shown now, or `null` without a tab host. Read it before leaving for another tab to come back to the same one later. |
 | Re-selecting the active tab in the bar | Pops that tab's stack to root (iOS convention). Already at root → `OnTabReselectedAsync()` is raised on the root's ViewModel for scroll-to-top handling. |
 | `BackAsync()` / header back / back-swipe | Pops the active tab's stack only. |
 | Android system back at a tab root | `TabRootBackBehavior.SwitchToFirstTab` (default) or `LeaveApp`. |
