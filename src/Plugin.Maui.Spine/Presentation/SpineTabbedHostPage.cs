@@ -76,6 +76,9 @@ public partial class SpineTabbedHostPage : TabbedPage, ISpineHost, IDisposable
     /// <summary>The active tab's insets provider (bottom includes the native tab bar).</summary>
     internal ISystemInsetsProvider ActiveTabInsets => _activeSlot.Insets;
 
+    /// <summary>The root page type of the tab shown now (<see cref="INavigationService.ActiveTab"/>).</summary>
+    internal Type ActiveTab => _activeSlot.Definition.PageType;
+
     /// <summary>The realized root view's BindingContext for the given tab, or <see langword="null"/> when unrealized.</summary>
     internal object? GetTabRootBindingContext(Type pageType)
         => _slots.FirstOrDefault(s => s.Definition.PageType == pageType)?.RootView?.BindingContext;

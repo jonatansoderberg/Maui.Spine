@@ -122,4 +122,27 @@ public interface INavigationService
     /// </summary>
     /// <typeparam name="TPage">A page decorated with <see cref="NavigableTabAttribute"/> (validated at runtime).</typeparam>
     Task SwitchToTabAsync<TPage>() where TPage : INavigable;
+
+    /// <summary>
+    /// Switches to the tab rooted by <paramref name="pageType"/>: the same as <see cref="SwitchToTabAsync{TPage}"/>
+    /// for a tab known only at run time, such as one read from <see cref="ActiveTab"/> to return to later.
+    /// Guards run as for any tab switch.
+    /// </summary>
+    /// <param name="pageType">A page decorated with <see cref="NavigableTabAttribute"/> (validated at runtime).</param>
+    Task SwitchToTabAsync(Type pageType);
+
+    /// <summary>
+    /// The root page type of the tab shown now, or <see langword="null"/> when the app has no tab host (a plain root,
+    /// such as a login page). Changes with every tab switch, by the user or in code.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // Leave for the map tab and come back to the tab the user was in, whichever it was.
+    /// var from = _navigation.ActiveTab;
+    /// await _navigation.SwitchToTabAsync&lt;MapsPage&gt;();
+    /// // … later, from the map tab:
+    /// if (from is not null) await _navigation.SwitchToTabAsync(from);
+    /// </code>
+    /// </example>
+    Type? ActiveTab { get; }
 }
