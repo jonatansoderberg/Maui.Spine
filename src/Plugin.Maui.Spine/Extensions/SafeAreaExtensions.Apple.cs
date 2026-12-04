@@ -2,6 +2,7 @@
 
 using Microsoft.Maui.Controls.Handlers.Items;
 using Microsoft.Maui.Controls.Handlers.Items2;
+using System.Runtime.CompilerServices;
 using Microsoft.Maui.Handlers;
 using UIKit;
 
@@ -14,6 +15,7 @@ public static partial class SpineExtensions
         ScrollViewHandler.Mapper.AppendToMapping(SafeArea.MapperKey, ApplyScrollInset);
         // How far a page shorter than the screen scrolls depends on how tall its content is.
         ScrollViewHandler.Mapper.AppendToMapping(nameof(IScrollView.ContentSize), ApplyScrollInset);
+        ScrollViewHandler.Mapper.AppendToMapping(nameof(IScrollView.Content), WatchContent);
         CollectionViewHandler.Mapper.AppendToMapping(SafeArea.MapperKey, ApplyScrollInset);
         CollectionViewHandler2.Mapper.AppendToMapping(SafeArea.MapperKey, ApplyScrollInset);
 
@@ -24,6 +26,51 @@ public static partial class SpineExtensions
         CollectionViewHandler.Mapper.AppendToMapping(nameof(ItemsView.ItemsSource), ScrollToTopInsideInset);
         CollectionViewHandler2.Mapper.PrependToMapping(nameof(ItemsView.ItemsSource), NoteOffsetBeforeItemsSource);
         CollectionViewHandler2.Mapper.AppendToMapping(nameof(ItemsView.ItemsSource), ScrollToTopInsideInset);
+    }
+
+    static readonly ConditionalWeakTable<ScrollView, ContentWatch> ContentWatches = new();
+
+    /// <summary>
+    /// MAUI keeps a ScrollView's ContentSize at least the ScrollView's own height, so content that grows but still
+    /// fits the screen leaves ContentSize, and with it the inset, alone: sections that appeared after a load made a
+    /// page taller than the room under the header bar while the short page's inset (minus the bar) stayed, and the
+    /// page could not be scrolled to its end (#911). The inset is worked out again whenever the content is measured.
+    /// </summary>
+    static void WatchContent(IElementHandler handler, IElement element)
+    {
+        if (element is ScrollView scroll)
+            ContentWatches.GetValue(scroll, s => new ContentWatch(s)).Watch(scroll.Content);
+    }
+
+    sealed class ContentWatch(ScrollView scroll)
+    {
+        View? _content;
+        bool _queued;
+
+        public void Watch(View? content)
+        {
+            if (ReferenceEquals(content, _content))
+                return;
+            if (_content is not null)
+                _content.MeasureInvalidated -= OnMeasureInvalidated;
+            _content = content;
+            if (content is not null)
+                content.MeasureInvalidated += OnMeasureInvalidated;
+        }
+
+        // After the layout pass the invalidation starts, so the content's DesiredSize is the new one
+        void OnMeasureInvalidated(object? sender, EventArgs e)
+        {
+            if (_queued)
+                return;
+            _queued = true;
+            scroll.Dispatcher.Dispatch(() =>
+            {
+                _queued = false;
+                if (scroll.Handler is { } handler)
+                    ApplyScrollInset(handler, scroll);
+            });
+        }
     }
 
     static CoreGraphics.CGPoint? _offsetBeforeItemsSource;
