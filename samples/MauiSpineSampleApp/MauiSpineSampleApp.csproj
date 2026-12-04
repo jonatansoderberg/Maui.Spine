@@ -583,6 +583,15 @@
       <DependentUpon>ScrollInsetPage.cs</DependentUpon>
     </Compile>
 
+    <MauiXaml Update="Pages\ScrollInset\GrowingContentPage.View.xaml">
+      <DependentUpon>GrowingContentPage.cs</DependentUpon>
+      <Generator>MSBuild:Compile</Generator>
+    </MauiXaml>
+
+    <Compile Include="Pages\ScrollInset\GrowingContentPage.ViewModel.cs">
+      <DependentUpon>GrowingContentPage.cs</DependentUpon>
+    </Compile>
+
     <MauiXaml Update="Pages\PageActions\PageActionsPage.View.xaml">
       <DependentUpon>PageActionsPage.cs</DependentUpon>
       <Generator>MSBuild:Compile</Generator>
