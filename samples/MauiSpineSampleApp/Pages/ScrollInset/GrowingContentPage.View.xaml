@@ -1,0 +1,28 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.ScrollInset.GrowingContentPage"
+    x:TypeArguments="GrowingContentPageViewModel"
+    x:DataType="GrowingContentPageViewModel"
+    BackgroundColor="{AppThemeBinding Light={x:Static SpineSection.PageBackgroundLight}, Dark={x:Static SpineSection.PageBackgroundDark}}">
+
+    <!-- Sections added under a page that first fits the screen: at every count the page scrolls far enough for the
+         last section to come clear of the header bar, and not at all while everything fits (#911). -->
+    <ScrollView>
+        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,12,0,24" Spacing="28">
+            <Label Text="{Binding Count}" FontSize="15" Margin="16,0" />
+            <Label FontSize="15" Margin="16,0" TextColor="Gray"
+                   Text="Add sections with the plus. Once the page is taller than the room under the header bar, scroll to the end: the last section shows in full." />
+            <VerticalStackLayout Spacing="28" BindableLayout.ItemsSource="{Binding Sections}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <SpineSection Header="{Binding .}" Footer="The last section should always scroll into view.">
+                            <SpineRow Icon="settings.svg" Title="First row" />
+                            <SpineRow Icon="settings.svg" Title="Second row" />
+                        </SpineSection>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</SpinePage>
