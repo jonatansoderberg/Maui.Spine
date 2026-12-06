@@ -1,8 +1,11 @@
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
+using System.Windows.Input;
 using Plugin.Maui.Spine.Core;
+using Plugin.Maui.Spine.Extensions;
 
 namespace Plugin.Maui.Spine.Controls;
 
@@ -16,6 +19,11 @@ namespace Plugin.Maui.Spine.Controls;
 /// The section puts a separator between visible rows, never after the last, starting where the
 /// row's text starts (after its icon) and ending 16 points before the edge. Rows can be any view;
 /// a separator before a view that is not a <see cref="SpineRow"/> starts at the row padding.
+/// </para>
+/// <para>
+/// A section can also make its rows from a list: <see cref="ItemsSource"/> with an <see cref="ItemTemplate"/>, kept in
+/// step with an <see cref="INotifyCollectionChanged"/> list, and <see cref="ItemCommand"/> run with the item a row was
+/// made for. <c>BindableLayout</c> does not work on a section, which is not a layout.
 /// </para>
 /// <para>
 /// On iOS the groups belong on the grouped background: give the page
@@ -57,6 +65,18 @@ public class SpineSection : ContentView
         nameof(StyleOptions), typeof(SpineSectionStyleOptions), typeof(SpineSection), null,
         propertyChanged: static (b, _, _) => ((SpineSection)b).Repaint());
 
+    public static readonly BindableProperty ItemsSourceProperty = BindableProperty.Create(
+        nameof(ItemsSource), typeof(IEnumerable), typeof(SpineSection), null,
+        propertyChanged: static (b, o, n) => ((SpineSection)b).OnItemsSourceChanged(o as IEnumerable, n as IEnumerable));
+
+    public static readonly BindableProperty ItemTemplateProperty = BindableProperty.Create(
+        nameof(ItemTemplate), typeof(DataTemplate), typeof(SpineSection), null,
+        propertyChanged: static (b, _, _) => ((SpineSection)b).FillFromItems());
+
+    public static readonly BindableProperty ItemCommandProperty = BindableProperty.Create(
+        nameof(ItemCommand), typeof(ICommand), typeof(SpineSection), null,
+        propertyChanged: static (b, _, _) => ((SpineSection)b).FillFromItems());
+
     /// <summary>Text above the group.</summary>
     public string? Header
     {
@@ -77,6 +97,35 @@ public class SpineSection : ContentView
         set => SetValue(StyleOptionsProperty, value);
     }
 
+    /// <summary>
+    /// A list to make the rows from, one row per item with <see cref="ItemTemplate"/> (a <see cref="DataTemplateSelector"/>
+    /// picks per item). While it is set the rows are the items': rows placed in <see cref="Rows"/> are replaced. A list
+    /// that raises <see cref="INotifyCollectionChanged.CollectionChanged"/> adds, removes and moves rows as it changes;
+    /// the section listens weakly, so a list that lives longer than the page does not keep the page.
+    /// </summary>
+    public IEnumerable? ItemsSource
+    {
+        get => (IEnumerable?)GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
+
+    /// <summary>The row made for each item of <see cref="ItemsSource"/>, with the item as its binding context.</summary>
+    public DataTemplate? ItemTemplate
+    {
+        get => (DataTemplate?)GetValue(ItemTemplateProperty);
+        set => SetValue(ItemTemplateProperty, value);
+    }
+
+    /// <summary>
+    /// Run with the item when its row is tapped: the <see cref="SpineRow.Command"/> of a <see cref="SpineRow"/> whose
+    /// template gives it none, <see cref="Tap"/>'s command on any other view. Saves the template a binding to the page.
+    /// </summary>
+    public ICommand? ItemCommand
+    {
+        get => (ICommand?)GetValue(ItemCommandProperty);
+        set => SetValue(ItemCommandProperty, value);
+    }
+
     /// <summary>The rows, in order. Separators are added between them.</summary>
     public IList<View> Rows => _rows;
 
@@ -89,6 +138,7 @@ public class SpineSection : ContentView
     readonly List<Border> _cards = [];
     bool _separated;
     readonly Border _group;
+    CollectionListener? _listener;
 
     public SpineSection()
     {
@@ -101,6 +151,110 @@ public class SpineSection : ContentView
         ApplyText();
         Repaint();
         SpineTheme.Track(this, Repaint);
+    }
+
+    void OnItemsSourceChanged(IEnumerable? oldItems, IEnumerable? newItems)
+    {
+        if (oldItems is INotifyCollectionChanged oldObservable && _listener is not null)
+            oldObservable.CollectionChanged -= _listener.OnChanged;
+        _listener = null;
+
+        if (newItems is INotifyCollectionChanged observable)
+        {
+            _listener = new CollectionListener(this);
+            observable.CollectionChanged += _listener.OnChanged;
+        }
+
+        FillFromItems();
+    }
+
+    void FillFromItems()
+    {
+        if (ItemsSource is not { } items)
+            return;
+
+        _rows.Clear();
+        foreach (var item in items)
+            _rows.Add(RowFor(item));
+    }
+
+    void OnItemsChanged(NotifyCollectionChangedEventArgs e)
+    {
+        // A change from another thread, or one whose indices do not match the rows, is shown by making them again.
+        if (Dispatcher.IsDispatchRequired)
+        {
+            Dispatcher.Dispatch(FillFromItems);
+            return;
+        }
+
+        var oldCount = e.OldItems?.Count ?? 0;
+        var inRange = e.OldStartingIndex >= 0 && e.OldStartingIndex + oldCount <= _rows.Count;
+        switch (e.Action)
+        {
+            case NotifyCollectionChangedAction.Add when e.NewStartingIndex >= 0 && e.NewStartingIndex <= _rows.Count:
+                for (var i = 0; i < e.NewItems!.Count; i++)
+                    _rows.Insert(e.NewStartingIndex + i, RowFor(e.NewItems[i]));
+                break;
+            case NotifyCollectionChangedAction.Remove when inRange:
+                for (var i = 0; i < oldCount; i++)
+                    _rows.RemoveAt(e.OldStartingIndex);
+                break;
+            case NotifyCollectionChangedAction.Replace when inRange && e.NewItems?.Count == oldCount:
+                for (var i = 0; i < oldCount; i++)
+                    _rows[e.OldStartingIndex + i] = RowFor(e.NewItems[i]);
+                break;
+            case NotifyCollectionChangedAction.Move when inRange && oldCount == 1 && e.NewStartingIndex >= 0 && e.NewStartingIndex < _rows.Count:
+                _rows.Move(e.OldStartingIndex, e.NewStartingIndex);
+                break;
+            default:
+                FillFromItems();
+                break;
+        }
+    }
+
+    View RowFor(object? item)
+    {
+        var template = ItemTemplate is DataTemplateSelector selector ? selector.SelectTemplate(item, this) : ItemTemplate;
+        var row = template?.CreateContent() switch
+        {
+            View view => view,
+            ViewCell cell => cell.View,
+            _ => new Label { Text = item?.ToString() },
+        };
+        row.BindingContext = item;
+
+        if (ItemCommand is { } command)
+        {
+            if (row is SpineRow spineRow)
+            {
+                if (!spineRow.IsSet(SpineRow.CommandProperty))
+                {
+                    spineRow.Command = command;
+                    spineRow.CommandParameter = item;
+                }
+            }
+            else if (!row.IsSet(Tap.CommandProperty))
+            {
+                Tap.SetCommand(row, command);
+                Tap.SetCommandParameter(row, item);
+            }
+        }
+
+        return row;
+    }
+
+    // Holds the section weakly: the list may live longer than the page.
+    sealed class CollectionListener(SpineSection section)
+    {
+        readonly WeakReference<SpineSection> _section = new(section);
+
+        public void OnChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_section.TryGetTarget(out var section))
+                section.OnItemsChanged(e);
+            else if (sender is INotifyCollectionChanged observable)
+                observable.CollectionChanged -= OnChanged;
+        }
     }
 
     void OnRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
