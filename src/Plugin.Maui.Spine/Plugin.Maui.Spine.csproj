@@ -47,6 +47,12 @@
     <InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.Avatar" />
   </ItemGroup>
 
+  <!-- NativeViews, for the views that walk up the native view tree. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.Charts" />
+    <InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.DataGrid" />
+  </ItemGroup>
+
   <ItemGroup>
     <Folder Include="Platforms\iOS\" />
     <Folder Include="Platforms\MacCatalyst\" />

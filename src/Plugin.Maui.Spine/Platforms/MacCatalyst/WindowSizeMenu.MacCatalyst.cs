@@ -74,9 +74,11 @@ internal sealed class WindowSizeMenu(Func<ViewModelBase?> page, SystemInsetsProv
     {
         if (interaction.View is not { Window: { } window } view || mac.MacWindow == IntPtr.Zero || page() is not { } vm)
             return null;
-        for (var hit = view.HitTest(location, null); hit is not null && hit != view; hit = hit.Superview)
-            if (hit is UIControl)
-                return null;
+
+        if (view.HitTest(location, null) is { } hit)
+            foreach (var level in hit.Ancestors().Prepend(hit).TakeWhile(level => level != view))
+                if (level is UIControl)
+                    return null;
 
         var (frame, visible, scale) = Geometry(window);
         if (scale <= 0) return null;

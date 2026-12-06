@@ -1,6 +1,7 @@
 #if IOS || MACCATALYST
 
 using System.Runtime.CompilerServices;
+using Plugin.Maui.Spine.Core;
 using UIKit;
 
 namespace Plugin.Maui.Spine.Presentation;
@@ -107,13 +108,7 @@ internal static class GlassAppearance
 
     static bool IsInsideGlass(UIView view)
     {
-        for (var parent = view.Superview; parent is not null; parent = parent.Superview)
-        {
-            if (parent is UIVisualEffectView)
-                return true;
-        }
-
-        return false;
+        return view.Ancestors().Any(static parent => parent is UIVisualEffectView);
     }
 
     static IEnumerable<UIView> Descendants(UIView root)
