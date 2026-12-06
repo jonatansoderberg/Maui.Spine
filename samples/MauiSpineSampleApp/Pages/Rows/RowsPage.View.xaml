@@ -118,6 +118,116 @@
             </Example.Code>
         </Example>
 
+        <Example Title="Rows from a list"
+                 Summary="ItemsSource and ItemTemplate make a section's rows from a list, and keep them in step as it changes. ItemCommand runs with the item a row was made for."
+                 OptionsCommand="{Binding ShowPlaceOptionsCommand}">
+            <VerticalStackLayout Spacing="10">
+                <SpineSection Header="Places" Footer="Add and remove places with the options button."
+                              ItemsSource="{Binding Places}" ItemCommand="{Binding OpenPlaceCommand}">
+                    <SpineSection.ItemTemplate>
+                        <DataTemplate x:DataType="RowsPlace">
+                            <SpineRow Icon="location.svg" IconBackground="#34C759" Title="{Binding Name}" Value="{Binding Country}" />
+                        </DataTemplate>
+                    </SpineSection.ItemTemplate>
+                </SpineSection>
+                <Label Text="{Binding LastPlace}" FontSize="15" Margin="16,0" />
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;SpineSection Header="Places" ItemsSource="{Binding Places}"
+                              ItemCommand="{Binding OpenPlaceCommand}"&gt;
+                    &lt;SpineSection.ItemTemplate&gt;
+                        &lt;DataTemplate x:DataType="Place"&gt;
+                            &lt;SpineRow Icon="location.svg" Title="{Binding Name}"
+                                      Value="{Binding Country}" /&gt;
+                        &lt;/DataTemplate&gt;
+                    &lt;/SpineSection.ItemTemplate&gt;
+                &lt;/SpineSection&gt;
+
+                // An ObservableCollection adds and removes rows as it changes
+                public ObservableCollection&lt;Place&gt; Places { get; } = [...];
+
+                [RelayCommand]
+                void OpenPlace(Place place) =&gt; ...
+            </Example.Code>
+        </Example>
+
+        <Example Title="Slider rows"
+                 Summary="SpineSliderRow lays a slider out as each platform's settings do: an icon or a word at each end on iOS and the Mac, the title and the value over the slider on Android, one row with the value at its end on Windows. Its command runs when the slider is let go.">
+            <VerticalStackLayout Spacing="10">
+                <SpineSection Header="Volume">
+                    <SpineSliderRow Title="Volume" ValueText="{Binding VolumeText}" Value="{Binding Volume}"
+                                    MinimumIcon="volume0.svg" MaximumIcon="volume3.svg" Command="{Binding SendVolumeCommand}" />
+                </SpineSection>
+                <SpineSection Header="Wake word" Footer="Words at the ends, for a scale an icon cannot say.">
+                    <SpineSliderRow Title="Sensitivity" ValueText="{Binding SensitivityText}" Value="{Binding Sensitivity}"
+                                    MinimumText="Harder" MaximumText="Easier" MaximumIcon="microphone.svg"
+                                    Command="{Binding SendSensitivityCommand}" />
+                </SpineSection>
+                <Label Text="{Binding SliderSent}" FontSize="15" Margin="16,0" />
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;SpineSection Header="Volume"&gt;
+                    &lt;SpineSliderRow Title="Volume" Value="{Binding Volume}"
+                                    ValueText="{Binding VolumeText}"
+                                    MinimumIcon="volume0.svg" MaximumIcon="volume3.svg"
+                                    Command="{Binding SendVolumeCommand}" /&gt;
+                &lt;/SpineSection&gt;
+
+                &lt;SpineSliderRow Title="Sensitivity" Value="{Binding Sensitivity}"
+                                MinimumText="Harder" MaximumText="Easier" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Colours"
+                 Summary="ColorWell is iOS's colour well: a ring of hues round the colour in use, at the end of a row whose tap opens the system's colour picker (ColorPicker, iOS and the Mac). Ready-made colours wrap onto lines in a WrapLayout, which is as tall as its lines inside a section.">
+            <SpineSection Header="Accent" Footer="{Binding ColorFooter}">
+                <WrapLayout BindableLayout.ItemsSource="{Binding Swatches}" Padding="{Binding SwatchPadding}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="RowsSwatch">
+                            <Grid WidthRequest="44" HeightRequest="44" Tap.Command="{Binding PickCommand}"
+                                  SemanticProperties.Description="{Binding Name}">
+                                <Ellipse WidthRequest="40" HeightRequest="40" StrokeThickness="2" IsVisible="{Binding IsSelected}"
+                                         Stroke="{AppThemeBinding Light=#1C1C1E, Dark=White}" />
+                                <Ellipse WidthRequest="30" HeightRequest="30" Fill="{Binding Color}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </WrapLayout>
+                <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="Any colour" IsVisible="{Binding CanPickAnyColor}"
+                          Command="{Binding PickAnyColorCommand}">
+                    <SpineRow.Accessory>
+                        <ColorWell SelectedColor="{Binding Accent}" />
+                    </SpineRow.Accessory>
+                </SpineRow>
+            </SpineSection>
+            <Example.Code>
+                &lt;WrapLayout BindableLayout.ItemsSource="{Binding Swatches}"&gt; … &lt;/WrapLayout&gt;
+
+                &lt;SpineRow Icon="palette.svg" Title="Any colour"
+                          Command="{Binding PickAnyColorCommand}"&gt;
+                    &lt;SpineRow.Accessory&gt;
+                        &lt;ColorWell SelectedColor="{Binding Accent}" /&gt;
+                    &lt;/SpineRow.Accessory&gt;
+                &lt;/SpineRow&gt;
+
+                // iOS and the Mac; ColorPicker.IsSupported is false elsewhere
+                var before = Accent;
+                Accent = await ColorPicker.PickAsync(before, "Accent",
+                    changing: c =&gt; Accent = c) ?? before;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Time on wheels"
+                 Summary="WheelTimePicker shows its wheels in the page, as the Clock app does for a new alarm, instead of a field that opens them. UIDatePicker on iOS and the Mac, MAUI's TimePicker elsewhere.">
+            <SpineSection Footer="{Binding AlarmText}">
+                <WheelTimePicker Time="{Binding AlarmTime}" Format="HH:mm" HorizontalOptions="Center" FontSize="34" />
+            </SpineSection>
+            <Example.Code>
+                &lt;WheelTimePicker Time="{Binding Time}" Format="HH:mm"
+                                 HorizontalOptions="Center" /&gt;
+            </Example.Code>
+        </Example>
+
         <Example Title="Key and value"
                  Summary="A title and a value with nothing to tap: an About screen, order details, a device's status.">
             <SpineSection>

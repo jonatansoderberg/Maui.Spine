@@ -4,7 +4,9 @@ Three pieces for list rows and tappable cards:
 
 - **`Tap.Command`** (core, `Plugin.Maui.Spine`): an attached command on any view, with the platform's own press feedback.
 - **`Semantic.Merge`** (core): a layout that reads as one element to VoiceOver, TalkBack and Narrator.
-- **`SpineRow`**, **`SpineEntryRow`** and **`SpineSection`** (package `Plugin.Maui.Spine.Controls.Rows`): a settings or key/value row built on both, a text field as a row, and the group that makes rows look like the platform's own Settings.
+- **`SpineRow`**, **`SpineEntryRow`**, **`SpineSliderRow`** and **`SpineSection`** (package `Plugin.Maui.Spine.Controls.Rows`): a settings or key/value row built on both, a text field as a row, a slider as a row, and the group that makes rows look like the platform's own Settings, from rows in markup or from a list.
+
+A colour well, the system's colour picker and a time picker with its wheels in the page are in [Colour and time pickers](pickers.md).
 
 ## Setup
 
@@ -147,6 +149,39 @@ void OnEmailCompleted(object? sender, EventArgs e) => PasswordRow.FocusField();
 
 The field fills the row from its leading inset to the eye button, so a tap anywhere on the row lands in it. The row has no title of its own: the placeholder names the field, as in iOS's own sign-in forms.
 
+## SpineSliderRow
+
+A slider as a row, laid out the way each platform's own settings show brightness and volume:
+
+- **iOS and the Mac** (Display, Sound): an icon or a word at each end and the slider between. No title or value: the section's header names it, and `Title` is what VoiceOver says for the slider.
+- **Android**: the title and the value on a line, then the icon and the slider, as Material's settings slider.
+- **Windows**: one card row with the icon and the title, then a 200-point slider with the value at its end.
+
+```xml
+<SpineSection Header="Volume">
+    <SpineSliderRow Title="Volume" ValueText="{Binding VolumeText}" Value="{Binding Volume}"
+                    MinimumIcon="volume0.svg" MaximumIcon="volume3.svg"
+                    Command="{Binding SendVolumeCommand}" />
+</SpineSection>
+
+<!-- Words at the ends, for a scale an icon cannot say -->
+<SpineSliderRow Title="Sensitivity" ValueText="{Binding SensitivityText}" Value="{Binding Sensitivity}"
+                MinimumText="Harder" MaximumText="Easier" MaximumIcon="microphone.svg" />
+```
+
+| Property | |
+|---|---|
+| `Value` | Where the thumb is; binds two-way and follows the thumb while it moves |
+| `Minimum`, `Maximum` | The ends, 0 and 1 by default |
+| `Command`, `CommandParameter` | Run once when the slider is let go: for a value sent to a device or a server, not on every step |
+| `Title` | Shown on Android and Windows; on iOS and the Mac only the slider's screen-reader name |
+| `ValueText` | The value as text ("40 %"), shown on Android and Windows |
+| `MinimumIcon`, `MaximumIcon` | SVGs at the ends on iOS and the Mac, in the detail colour; on Android and Windows the row's one icon is `MaximumIcon` (or `MinimumIcon`) |
+| `MinimumText`, `MaximumText` | A word at an end instead of its icon (iOS, Mac) |
+| `StyleOptions` | The same `SpineRowStyleOptions` as `SpineRow`: insets, height, fonts, colours, icon size |
+
+`IsEnabled="False"` dims the row like a `SpineRow`. The slider is MAUI's own, so its colours follow the platform; set `MinimumTrackColor` in a `Slider` style to change them.
+
 ## SpineSection
 
 A group of rows with an optional header and footer, drawn the way the platform's Settings are:
@@ -177,6 +212,60 @@ A group of rows with an optional header and footer, drawn the way the platform's
 The section puts a separator between visible rows, never after the last; a row that hides takes its separator with it. Rows can be any view: a separator before a view that is not a `SpineRow` starts at the row padding.
 
 On iOS the groups belong on `systemGroupedBackground`, which the section cannot paint: `SpineSection.PageBackgroundLight` and `PageBackgroundDark` are that colour on Apple and transparent elsewhere, so the binding above is safe on every platform.
+
+### Rows from a list
+
+A section is not a layout, so `BindableLayout` does not work on it. `ItemsSource` and `ItemTemplate` make its rows from a list instead:
+
+```xml
+<SpineSection Header="Networks" ItemsSource="{Binding Networks}" ItemCommand="{Binding JoinCommand}">
+    <SpineSection.ItemTemplate>
+        <DataTemplate x:DataType="Network">
+            <SpineRow Icon="wireless.svg" Title="{Binding Name}" Value="{Binding Signal}" />
+        </DataTemplate>
+    </SpineSection.ItemTemplate>
+</SpineSection>
+```
+
+```csharp
+public ObservableCollection<Network> Networks { get; } = [];
+
+[RelayCommand]
+private Task Join(Network network) => ...;
+```
+
+- **One row per item**, with the item as its binding context. A `DataTemplateSelector` picks a template per item; a template may give any view, not only a `SpineRow`.
+- **The list's changes** move the rows: an `ObservableCollection` (any `INotifyCollectionChanged`) adds, removes, replaces and moves rows one by one, and a reset makes them again. A change raised off the main thread is shown on it. The section listens weakly, so a list that lives longer than the page (in a service) does not keep the page alive.
+- **`ItemCommand`** runs with the item when its row is tapped: it becomes the `Command` and `CommandParameter` of a `SpineRow` whose template gives it no command of its own, and `Tap.Command` on any other view. The template then needs no binding back to the page.
+- While `ItemsSource` is set the rows are the items': rows written inside the section are replaced. Keep fixed rows in a section of their own.
+
+### Swatches and chips in a section
+
+Content that wraps onto lines (colour swatches, tags) goes in a `WrapLayout` (core, `Plugin.Maui.Spine.Layouts`), which can be one of a section's rows. Its children keep their own size, side by side, onto a new line when the next one does not fit, and the layout is as tall as its lines. A wrapping `FlexLayout` measures taller than its lines in a section (or any `VerticalStackLayout`) and leaves an empty band under them: 102 points for two lines of 48-point swatches on an iPhone, where `WrapLayout` is 96.
+
+```xml
+<SpineSection Header="Accent">
+    <!-- Lined up with the rows' titles: the row's inset, its icon and the space after it -->
+    <WrapLayout BindableLayout.ItemsSource="{Binding Swatches}" Padding="58,10,12,10" HorizontalSpacing="4" VerticalSpacing="4">
+        <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="Swatch">
+                <Grid WidthRequest="44" HeightRequest="44" Tap.Command="{Binding PickCommand}"
+                      SemanticProperties.Description="{Binding Name}">
+                    <Ellipse WidthRequest="40" HeightRequest="40" Stroke="Gray" StrokeThickness="2" IsVisible="{Binding IsSelected}" />
+                    <Ellipse WidthRequest="30" HeightRequest="30" Fill="{Binding Color}" />
+                </Grid>
+            </DataTemplate>
+        </BindableLayout.ItemTemplate>
+    </WrapLayout>
+    <SpineRow Icon="palette.svg" Title="Any colour" Command="{Binding PickAnyColorCommand}">
+        <SpineRow.Accessory>
+            <ColorWell SelectedColor="{Binding Accent}" />
+        </SpineRow.Accessory>
+    </SpineRow>
+</SpineSection>
+```
+
+`HorizontalSpacing` and `VerticalSpacing` (0 by default) set the gaps; a child's own `Margin` counts as part of its size.
 
 `SpineSectionStyleOptions` (app-wide key `DefaultSpineSectionStyleOptions`) sets the corner radius, `ShowSeparators`, `SeparatorTrailingInset`, the group, separator, header and footer colours and fonts.
 
@@ -252,4 +341,4 @@ A merged layout is one element: its children leave the accessibility tree and th
 
 ## Sample
 
-`samples/MauiSpineSampleApp/Pages/Rows` shows two `SpineSection`s of settings rows (badge icons, detail, value, switches, chevrons, a disabled row, a marquee detail) on the grouped background, menu rows, status marks and a destructive row, a pick-one list, key/value rows, an email and a password `SpineEntryRow`, a card with `Tap.Command` and a merged custom row. Its options switch the badges off, move the value, and turn the rows' `CanExecute` off. The sample's main list (`ContextItem`) is built on `Tap.Command` and `Semantic.Merge`.
+`samples/MauiSpineSampleApp/Pages/Rows` shows two `SpineSection`s of settings rows (badge icons, detail, value, switches, chevrons, a disabled row, a marquee detail) on the grouped background, menu rows, status marks and a destructive row, a pick-one list, a section made from a list (its options add, remove and move places), slider rows with icons and with words at the ends, colour swatches in a `WrapLayout` with a `ColorWell` row that opens the system's picker, a `WheelTimePicker`, key/value rows, an email and a password `SpineEntryRow`, a card with `Tap.Command` and a merged custom row. Its options switch the badges off, move the value, and turn the rows' `CanExecute` off. The sample's main list (`ContextItem`) is built on `Tap.Command` and `Semantic.Merge`.
