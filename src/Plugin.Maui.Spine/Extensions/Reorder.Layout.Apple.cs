@@ -4,6 +4,7 @@ using CoreAnimation;
 using Foundation;
 using CoreGraphics;
 using Microsoft.Maui.Platform;
+using Plugin.Maui.Spine.Core;
 using UIKit;
 
 namespace Plugin.Maui.Spine.Extensions;
@@ -359,7 +360,7 @@ internal sealed partial class LayoutReorderState
     // reordered, and a z-position keeps it on top between those changes and while it settles.
     partial void RaisePlatform(View view)
     {
-        if (Outermost(view) is not { Superview: { } superview } platformView)
+        if (Outermost(view) is not { } platformView || platformView.SuperviewOrNull() is not { } superview)
             return;
         superview.BringSubviewToFront(platformView);
         platformView.Layer.ZPosition = 1000;

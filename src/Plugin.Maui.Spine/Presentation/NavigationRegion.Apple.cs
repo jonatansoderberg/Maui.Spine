@@ -23,7 +23,7 @@ public sealed partial class NavigationRegion
 
         foreach (var layer in layers)
         {
-            if (layer.Handler is IPlatformViewHandler { ContainerView: var outer, PlatformView: var inner } && (outer ?? inner) is UIView view && view.Superview == container)
+            if (layer.Handler is IPlatformViewHandler { ContainerView: var outer, PlatformView: var inner } && (outer ?? inner) is UIView view && view.SuperviewOrNull() == container)
                 container.BringSubviewToFront(view);
         }
     }
@@ -155,7 +155,7 @@ public sealed partial class NavigationRegion
     [System.Runtime.Versioning.SupportedOSPlatform("ios26.0")]
     private static (CoreGraphics.CGRect Visible, nfloat Radius)? SheetShape(UIView view)
     {
-        for (var ancestor = view.Superview; ancestor is not null; ancestor = ancestor.Superview)
+        foreach (var ancestor in view.Ancestors().OfType<UIView>())
         {
             // effectiveRadiusForCorner:, a getter despite the binding's name.
             var radius = ancestor.SetEffectiveRadius(UIRectCorner.TopLeft);

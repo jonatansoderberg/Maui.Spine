@@ -5,6 +5,7 @@ using CoreFoundation;
 using CoreGraphics;
 using Foundation;
 using Microsoft.Maui.Platform;
+using Plugin.Maui.Spine.Core;
 using UIKit;
 
 namespace Plugin.Maui.Spine.Extensions;
@@ -194,12 +195,18 @@ internal sealed partial class TapState
         // A control in the view (a switch in a row) and a nested tap target own their touches.
         static bool ReceivesTouch(UIGestureRecognizer recognizer, UITouch touch)
         {
-            for (var view = touch.View; view is not null && view != recognizer.View; view = view.Superview)
+            if (touch.ViewOrNull() is not { } touched)
+                return true;
+
+            foreach (var view in touched.Ancestors().Prepend(touched))
             {
+                if (view is not null && view == recognizer.View)
+                    break;
+
                 if (view is UIControl)
                     return false;
 
-                if (view.GestureRecognizers?.Any(static r => r is PressRecognizer) == true)
+                if (view?.GestureRecognizers?.Any(static r => r is PressRecognizer) == true)
                     return false;
             }
 
@@ -300,7 +307,7 @@ public static partial class Semantic
 
         // A CollectionView without selection clears the button trait of its cells' content when
         // it binds them, after the content's handlers ran; put it back once the bind is done.
-        if (host.Superview?.Superview is UICollectionViewCell)
+        if (host.Ancestors().ElementAtOrDefault(1) is UICollectionViewCell)
             DispatchQueue.MainQueue.DispatchAsync(() => host.AccessibilityTraits = (host.AccessibilityTraits & ~ours) | wanted);
     }
 }

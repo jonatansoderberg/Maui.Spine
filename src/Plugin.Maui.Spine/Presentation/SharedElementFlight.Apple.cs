@@ -1,6 +1,7 @@
 #if IOS || MACCATALYST
 using CoreGraphics;
 using Microsoft.Maui.Platform;
+using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
 using UIKit;
 
@@ -46,10 +47,10 @@ internal sealed partial class SharedElementFlight
             return null;
 
         // The pictures fly right above the front layer, under the header bar.
-        while (frontView.Superview is { } parent && parent != containerView)
+        while (frontView.SuperviewOrNull() is { } parent && parent != containerView)
             frontView = parent;
 
-        if (frontView.Superview != containerView)
+        if (frontView.SuperviewOrNull() != containerView)
             return null;
 
         // The page arriving was only just put in its layer.

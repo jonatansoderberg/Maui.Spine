@@ -4,6 +4,7 @@ using CoreAnimation;
 using CoreGraphics;
 using Foundation;
 using Microsoft.Maui.Controls.Handlers.Items2;
+using Plugin.Maui.Spine.Core;
 using UIKit;
 
 namespace Plugin.Maui.Spine.Extensions;
@@ -265,7 +266,7 @@ internal sealed partial class ReorderState
 
     static UICollectionViewCell? FindCell(UIView view)
     {
-        for (var current = view; current is not null; current = current.Superview)
+        foreach (var current in view.Ancestors().Prepend(view))
         {
             if (current is UICollectionViewCell cell)
                 return cell;

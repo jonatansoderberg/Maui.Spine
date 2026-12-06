@@ -145,7 +145,7 @@ internal sealed class MaterialContainerPlatformView : Microsoft.Maui.Platform.Co
     public override UIView? HitTest(CGPoint point, UIEvent? uievent)
     {
         var hit = base.HitTest(point, uievent);
-        return !_interactive && (hit == this || hit is MaterialContainerView || hit?.Superview is MaterialContainerView) ? null : hit;
+        return !_interactive && (hit == this || hit is MaterialContainerView || hit?.SuperviewOrNull() is MaterialContainerView) ? null : hit;
     }
 }
 

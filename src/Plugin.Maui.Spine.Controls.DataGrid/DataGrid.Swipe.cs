@@ -1,3 +1,5 @@
+using Plugin.Maui.Spine.Core;
+
 namespace Plugin.Maui.Spine.Controls;
 
 /// <summary>
@@ -87,13 +89,7 @@ public partial class DataGrid
 
         private static UIKit.UIScrollView? FindList(UIKit.UIView view)
         {
-            for (var parent = view.Superview; parent is not null; parent = parent.Superview)
-            {
-                if (parent is UIKit.UIScrollView list)
-                    return list;
-            }
-
-            return null;
+            return view.Ancestors().OfType<UIKit.UIScrollView>().FirstOrDefault();
         }
     }
 #endif

@@ -460,7 +460,7 @@ public sealed class ChartScroller : ContentView
                     // Everything around the chart that pans waits for it to say whether a drag is its own: the
                     // page's scrolling, and the back swipe iOS 26 takes from anywhere on a page, which a sideways
                     // drag on the chart would otherwise start.
-                    for (var parent = view?.Superview; parent is not null; parent = parent.Superview)
+                    foreach (var parent in view?.Ancestors().OfType<UIKit.UIView>() ?? [])
                         foreach (var other in parent.GestureRecognizers ?? [])
                             if (other is UIKit.UIPanGestureRecognizer outer && !ReferenceEquals(outer, pan))
                                 outer.RequireGestureRecognizerToFail(pan);
