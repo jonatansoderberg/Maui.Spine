@@ -46,9 +46,9 @@ public partial class SpineTabbedHostPage
 #if IOS
             if (_options.Tabs.MinimizeOnScroll && OperatingSystem.IsIOSVersionAtLeast(26))
                 controller.TabBarMinimizeBehavior = UITabBarMinimizeBehavior.OnScrollDown;
+#endif
 
             HookTabPageInsets();
-#endif
 
             ApplyTabBarItemImages(controller);
             ApplyStyle(controller);
@@ -212,7 +212,6 @@ public partial class SpineTabbedHostPage
         }
     }
 
-#if IOS
     /// <summary>
     /// Feeds each tab page's measured bottom safe area (which includes the tab bar the content
     /// scrolls under) into that tab's <see cref="TabInsetsProvider"/>, so NavigationRegion's
@@ -236,7 +235,6 @@ public partial class SpineTabbedHostPage
         if (bottom > 0)
             slot.Insets.SetBottomOverride(bottom);
     }
-#endif
 
 
     /// <remarks>
