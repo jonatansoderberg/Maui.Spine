@@ -278,9 +278,9 @@ public sealed partial class NavigationRegion : ContentView
                 && !vm.IsHeaderBarVisible
                 && !vm.SafeAreaEdges.HasFlag(SpineSafeArea.Top);
             bool overlay = titleBarH > 0 && vm is not null && ViewModel.Presentation is NavigationPresentation.Region && OverlaysTitleBar(vm);
-            _container.Margin = fullBleed || overlay || unified
-                ? new Thickness(0, -titleBarH, 0, 0)
-                : Thickness.Zero;
+            // The bottom as on iOS: MAUI offsets the page by the tab bar, and ApplySafeAreaPadding gives it back to a
+            // page that keeps clear of it, so that a page that excludes Bottom scrolls on behind the bar.
+            _container.Margin = new Thickness(0, fullBleed || overlay || unified ? -titleBarH : 0, 0, -insets.Bottom);
 
             // The page starts under the title bar; its header bar stays below it, or with a unified title bar
             // sits in it, after the window buttons, its items centred on them.

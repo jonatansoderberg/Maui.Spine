@@ -162,6 +162,14 @@ EntryHandler.Mapper.AppendToMapping("GroupedRowField", (handler, _) =>
 
 **Fix:** none needed for a `ScrollView` under Spine's header bar: on the Mac it scrolls only when its content is taller than the room under the bar, and shows its scroll bar only then. A `CollectionView` scrolls as UIKit does.
 
+### Pages stop at the tab bar's top edge
+
+**Symptom:** in a tabbed app the pages end in a straight line where the floating tab bar starts, with the window's background under it, also on a page that excludes `SafeAreaEdges.Bottom` to scroll on behind the bar.
+
+**Cause:** MAUI offsets the page by the tab page's safe area, which on Mac Catalyst includes the tab bar, and Spine counteracted that offset only on iOS.
+
+**Fix:** none needed from 2026-12-07: the tab page's bottom safe area is measured on the Mac too, the region counteracts it as on iOS, and a page gets it back as padding only when it keeps clear of the bottom.
+
 ### The page title from `[NavigableRegion(Title = …)]` overwrites a localized one
 
 **Symptom:** a page sets `Title` from the string store, but the header shows the attribute's text after navigation.
