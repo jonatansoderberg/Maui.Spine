@@ -125,35 +125,24 @@ Both resolve through the owning `SpinePage`, at any nesting depth, and work in s
 
 ## Project file entries
 
-`*.ViewModel.cs` files are excluded by a wildcard `<Compile Remove>` rule by default. You must explicitly include the ViewModel and XAML files with `<DependentUpon>` so they are grouped under the code-behind node in Solution Explorer and compiled correctly.
+None. The three files of a page need no entry in the project file: MAUI compiles every `.xaml` and `.cs` file in the
+project, and Spine's package nests `MyPage.View.xaml` and `MyPage.ViewModel.cs` under `MyPage.cs` in the IDE, in any
+folder.
+
+A file with a `DependentUpon` of its own keeps it, so a project that still lists its pages builds as before; the
+entries can be deleted, together with the `<Compile Remove="**\*.ViewModel.cs" />` that was only there for them.
+`<SpinePageNesting>false</SpinePageNesting>` turns the nesting off.
+
+A view is nested only when the code-behind of its name is beside it. A second page declared in another page's file
+(`KeyboardSheetPage` in `KeyboardPage.cs`) is left alone, since MAUI names a XAML file after the class in the file it
+depends on and stops the build when that file is missing; give it its own file, or say where it belongs:
 
 ```xml
-<!-- In MyApp.csproj -->
-
-<MauiXaml Update="Pages\MyPage.View.xaml">
-  <Generator>MSBuild:Compile</Generator>
-  <DependentUpon>MyPage.cs</DependentUpon>
-</MauiXaml>
-
-<Compile Include="Pages\MyPage.ViewModel.cs">
-  <DependentUpon>MyPage.cs</DependentUpon>
-</Compile>
+<MauiXaml Update="Pages\Keyboard\KeyboardSheetPage.View.xaml" DependentUpon="KeyboardPage.cs" />
 ```
 
-For a page in a subdirectory:
-
-```xml
-<MauiXaml Update="Pages\Settings\SettingsPage.View.xaml">
-  <Generator>MSBuild:Compile</Generator>
-  <DependentUpon>SettingsPage.cs</DependentUpon>
-</MauiXaml>
-
-<Compile Include="Pages\Settings\SettingsPage.ViewModel.cs">
-  <DependentUpon>SettingsPage.cs</DependentUpon>
-</Compile>
-```
-
-> **Duplicate-entry warning:** Visual Studio automatically inserts a bare `<Compile Include="...">` entry when a new `.cs` file is added, and a bare `<MauiXaml Update="...">` when a new `.xaml` file is added. Before adding the `<DependentUpon>` version, remove the bare entry. Having both causes duplicate-compilation errors.
+> A project that references Spine's projects instead of its packages imports
+> `src/Plugin.Maui.Spine/build/Plugin.Maui.Spine.targets` itself, as `samples/Directory.Build.targets` does.
 
 ---
 

@@ -148,23 +148,7 @@ Add one line per page namespace (`MyApp.Pages.Settings`, …) and, when used, `"
 
 ## 5. Project-file entries for pages
 
-Every page is three files (`MyPage.cs`, `MyPage.View.xaml`, `MyPage.ViewModel.cs`; see `/spine-page`). `*.ViewModel.cs` files are excluded by default, so each page needs two csproj entries — and no bare `<Compile Include>` duplicate, which Visual Studio likes to add:
-
-```xml
-<ItemGroup>
-  <Compile Remove="**\*.ViewModel.cs" />
-</ItemGroup>
-
-<ItemGroup>
-  <MauiXaml Update="Pages\MainPage.View.xaml">
-    <Generator>MSBuild:Compile</Generator>
-    <DependentUpon>MainPage.cs</DependentUpon>
-  </MauiXaml>
-  <Compile Include="Pages\MainPage.ViewModel.cs">
-    <DependentUpon>MainPage.cs</DependentUpon>
-  </Compile>
-</ItemGroup>
-```
+None. Every page is three files (`MyPage.cs`, `MyPage.View.xaml`, `MyPage.ViewModel.cs`; see `/spine-page`), compiled as they are; Spine's package nests the view and the view model under the code-behind in the IDE (`SpinePageNesting=false` turns that off). A project from before 2026-12-09 may still list its pages with `<DependentUpon>` and a `<Compile Remove="**\*.ViewModel.cs" />`: both can be deleted.
 
 ## 6. Embedded SVGs
 
@@ -273,10 +257,9 @@ Ask before showing UI for a feature the device may lack. One rule across Spine: 
 
 - `Assembly.GetEntryAssembly()` is `null` on Android — always `typeof(MauiProgram).Assembly`.
 - Do not mix Spine versions; every `Plugin.Maui.Spine*` reference at the same version.
-- A bare `<Compile Include="…ViewModel.cs">` next to the `<DependentUpon>` one gives duplicate-compilation errors.
 - Two `[NavigableTab]` pages with the same `Order` fail startup validation; set `Order` on every tab.
 - `NU1608` warnings about AndroidX `LiveData.Core` / `Fragment` are the normal state of a MAUI app with Firebase in it.
-- Strings: embed `Resources/Strings/strings.xml` and `strings.<culture>.xml` (`<EmbeddedResource Include="Resources\Strings\*.xml" WithCulture="false" />`; without `WithCulture="false"` MSBuild moves `strings.sv.xml` into a satellite assembly), read them with `{String Key}` in XAML or `ISpineStrings` in C#, switch with `ISpineStrings.Culture` (stored). Override a Spine key such as `Spine.Header.Back` by defining it in the app's document. See docs/wiki/strings.md.
+- Strings: put `strings.xml` and `strings.<culture>.xml` in `Resources/Strings/` (Spine's package embeds them; documents in another folder need `<EmbeddedResource Include="…" WithCulture="false" />`, or MSBuild moves `strings.sv.xml` into a satellite assembly), read them with `{String Key}` in XAML or `ISpineStrings` in C#, switch with `ISpineStrings.Culture` (stored). Override a Spine key such as `Spine.Header.Back` by defining it in the app's document. See docs/wiki/strings.md.
 - Theme: set `IThemeService.Current` (stored, applied at the next launch), never `Application.UserAppTheme`; no `RequestedThemeChanged` handler for the Android page background, Spine paints the window. Views that colour themselves in code call `SpineTheme.Track(this, Repaint)`. Accent: `IThemeService.Accent = new SpineAccent(light, dark)` (stored; null = the app's `Primary`/`PrimaryDark`) writes `Primary`, `PrimaryDark`, `Accent` and `OnAccent` and repaints like a theme switch; style with `{DynamicResource Accent}` / `{DynamicResource OnAccent}`, not `AppThemeBinding` over `StaticResource Primary`; code reads `SpineTheme.GetAccent(theme)`. See docs/wiki/theming.md.
 - Spine.Voice: `UseSpineVoice(o => o.SessionEndpoint = …)` points at the server's `MapSpineRealtimeSessions` prefix (a realtime feature answers signed-in callers unless it sets `Callers`); `IVoiceSession` is transient, one per page; `Transcript` binds to `ChatView.Messages`; the app's functions are `o.Functions` (shared with `UseSpineAI`), and the server's are forwarded to `MapSpineAI`'s prefix, so both need the same prefix. A phone reaching a Mac's server needs the Mac's LAN address, the server on `0.0.0.0`, and `NSLocalNetworkUsageDescription`. The app writes `NSMicrophoneUsageDescription` (the engine fails at start naming the key, rather than ending the app); a Mac Catalyst app with its own Entitlements.plist adds `com.apple.security.device.audio-input`. One `IVoiceAudio` per conversation (transient). `SpineVoiceBackground=true` adds the iOS `audio` background mode; it is off by default. Android and Windows answer `VoiceAudioProblem.Unavailable` until #562 and #563. Any chat model (Claude) as a voice: `o.Pipeline("Claude", p => p.AddLocalSpeechToText().AddServerSpeechToText("Transcribe").AddChat("Claude").AddLocalTextToSpeech().AddServerTextToSpeech("ReadOpenAI"))`, then `voice.ConnectAsync("Claude", messages)`; the chat is a keyed `IChatClient` (`o.Feature("Claude", f => f.Server("Claude"))` in `UseSpineAI`), the server needs `Kind: Transcription` and `Kind: Speech` features for its parts, the local recognizer needs `NSSpeechRecognitionUsageDescription`; no `EndsOnGoodbye` in pipelines yet. See docs/wiki/voice.md.
 - Spine.AI: set `Backend` to the prefix given to `MapSpineAI` (a wrong one is an `HttpRequestException` naming the URL, not "off"); the server feature needs `"Expose": true`. A feature that is off throws `AIFeatureOffException` (in `Plugin.Maui.Spine.Common`, namespace `Plugin.Maui.Spine.AI`), which `TaskState` shows as empty. `AppleIntelligenceChatClient` needs `<NoWarn>$(NoWarn);MAUIAI0001</NoWarn>` and iOS/macOS 26; it throws at once where the model is unavailable (the simulator), and the chain falls back. `GeneratedImage` shows other views through `PendingView`/`FailedView` (`{x:Reference}`), because MAUI bindings cannot follow an attached property; `AssetsBackend` points at `MapSpineAIAssets` when images come from another service. Android talks to a server on the Mac through `adb reverse tcp:5100 tcp:5100` and `localhost`. See docs/wiki/ai-client.md.

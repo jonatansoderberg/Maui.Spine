@@ -24,6 +24,35 @@
 		<SpineGenerateModuleRegistrations Condition="'$(SpineGenerateModuleRegistrations)' == ''">true</SpineGenerateModuleRegistrations>
 	</PropertyGroup>
 
+	<!--
+		A page is three files: MyPage.cs, MyPage.View.xaml and MyPage.ViewModel.cs. The view and the view model are
+		shown under the code-behind in the IDE without an entry per page in the project file. A file the project has
+		given a DependentUpon of its own keeps it, and one with no MyPage.cs beside it is left alone: MAUI names a
+		XAML file's resource after the class in the file it depends on, and stops the build when that file is missing.
+		SpinePageNesting=false turns this off.
+	-->
+	<ItemGroup Condition="'$(SpinePageNesting)' != 'false'">
+		<MauiXaml Update="**\*.View.xaml">
+			<SpineCodeBehind>$([System.String]::Copy('%(Filename)').Replace('.View', '')).cs</SpineCodeBehind>
+			<DependentUpon Condition="'%(DependentUpon)' == '' And Exists('%(RootDir)%(Directory)%(SpineCodeBehind)')">%(SpineCodeBehind)</DependentUpon>
+			<Generator Condition="'%(Generator)' == ''">MSBuild:Compile</Generator>
+		</MauiXaml>
+		<Compile Update="**\*.ViewModel.cs">
+			<SpineCodeBehind>$([System.String]::Copy('%(Filename)').Replace('.ViewModel', '')).cs</SpineCodeBehind>
+			<DependentUpon Condition="'%(DependentUpon)' == '' And Exists('%(RootDir)%(Directory)%(SpineCodeBehind)')">%(SpineCodeBehind)</DependentUpon>
+		</Compile>
+	</ItemGroup>
+
+	<!--
+		The string documents (Resources\Strings\strings.xml, strings.sv.xml) are embedded in the app, where the string
+		store reads them. WithCulture=false keeps MSBuild from reading the .sv. in the name as a culture and moving
+		the file into a satellite assembly. Documents the project embeds itself are left as they are;
+		SpineEmbedStrings=false turns this off.
+	-->
+	<ItemGroup Condition="'$(SpineEmbedStrings)' != 'false'">
+		<EmbeddedResource Include="Resources\Strings\*.xml" Exclude="@(EmbeddedResource)" WithCulture="false" />
+	</ItemGroup>
+
 	<Target Name="_SpineGenerateModuleRegistrations"
 			BeforeTargets="CoreCompile"
 			Condition="'$(SpineGenerateModuleRegistrations)' == 'true' And '$(Language)' == 'C#' And ('$(OutputType)' == 'Exe' Or '$(OutputType)' == 'WinExe' Or '$(AndroidApplication)' == 'true')">

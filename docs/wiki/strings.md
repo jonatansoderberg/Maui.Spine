@@ -18,14 +18,18 @@ The default source is XML, one document per culture, embedded in the app:
 </strings>
 ```
 
+The documents in `Resources/Strings/` are embedded by Spine's package; the project file needs no entry for them.
+Documents in another folder, or in a class library, are embedded by the project itself:
+
 ```xml
 <ItemGroup>
-  <EmbeddedResource Include="Resources\Strings\*.xml" WithCulture="false" />
+  <EmbeddedResource Include="Texts\*.xml" WithCulture="false" />
 </ItemGroup>
 ```
 
-`WithCulture="false"` matters: without it MSBuild reads the `.sv.` in `strings.sv.xml` as a culture
-and moves the file into a satellite assembly, where Spine does not look.
+`WithCulture="false"` matters there: without it MSBuild reads the `.sv.` in `strings.sv.xml` as a culture
+and moves the file into a satellite assembly, where Spine does not look. `<SpineEmbedStrings>false</SpineEmbedStrings>`
+turns the automatic embedding off.
 
 `strings.xml` is the neutral document, `strings.<culture>.xml` a culture's, anywhere in the
 assembly's folders. Spine finds them in every assembly given to `options.AddAssembly`. Keys are

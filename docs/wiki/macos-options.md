@@ -201,7 +201,7 @@ PropertyChanged += (_, e) =>
 
 ### Strings: one document per culture, and "same as the system"
 
-- `strings.xml` (neutral) and `strings.<culture>.xml` are one document per culture for the whole assembly. Use `WithCulture="false"` on the `EmbeddedResource`, or `strings.sv.xml` ends up in a satellite assembly. See [Strings](strings.md).
+- `strings.xml` (neutral) and `strings.<culture>.xml` are one document per culture for the whole assembly. Spine embeds the ones in `Resources/Strings/`; a document embedded by hand needs `WithCulture="false"`, or `strings.sv.xml` ends up in a satellite assembly. See [Strings](strings.md).
 - A chosen culture is stored as `Spine.Culture` and applied at the next launch. For a "same as the system" choice, set the culture from the system's first language and remove that preference.
 - Text that providers or services build at runtime, such as quota names or "N requests this month", does not re-resolve. Rebuild it when `ISpineStrings.Changed` fires.
 
