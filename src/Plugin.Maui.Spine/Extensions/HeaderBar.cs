@@ -54,6 +54,24 @@ public static class HeaderBar
     /// <summary>Sets the scroll offset at which the header of <paramref name="page"/> has collapsed.</summary>
     public static void SetCollapseDistance(BindableObject page, double value) => page.SetValue(CollapseDistanceProperty, value);
 
+    /// <summary>
+    /// The scroll offset at which the bar's background starts to fade in, over
+    /// <see cref="HeaderBarConstants.ScrollEdgeFadeLength"/> points. Unset it is 0: the background
+    /// comes in as soon as content passes under the bar. An <see cref="HeaderBarMode.Overlay"/> page
+    /// whose top is a photo has nothing under the bar to hide until the photo has mostly gone, and
+    /// sets where that is: usually just before its <see cref="CollapseDistanceProperty"/>, so the
+    /// background and the bar's title come in together.
+    /// </summary>
+    public static readonly BindableProperty ScrollEdgeStartProperty = BindableProperty.CreateAttached(
+        "ScrollEdgeStart", typeof(double), typeof(HeaderBar), 0.0,
+        propertyChanged: static (bindable, _, _) => GetTracker(bindable)?.Update());
+
+    /// <summary>Gets the scroll offset at which the background of the header bar of <paramref name="page"/> starts to fade in.</summary>
+    public static double GetScrollEdgeStart(BindableObject page) => (double)page.GetValue(ScrollEdgeStartProperty);
+
+    /// <summary>Sets the scroll offset at which the background of the header bar of <paramref name="page"/> starts to fade in.</summary>
+    public static void SetScrollEdgeStart(BindableObject page, double value) => page.SetValue(ScrollEdgeStartProperty, value);
+
     /// <summary>The page's <see cref="HeaderBarLargeTitle"/>, registered by the title itself.</summary>
     internal static readonly BindableProperty LargeTitleViewProperty = BindableProperty.CreateAttached(
         "LargeTitleView", typeof(HeaderBarLargeTitle), typeof(HeaderBar), null,
@@ -138,9 +156,9 @@ public static class HeaderBar
         return Progress(offset - (distance - fade), fade, reduced);
     }
 
-    /// <summary>The bar background's progress: in over the first <see cref="HeaderBarConstants.ScrollEdgeFadeLength"/> points of scroll.</summary>
-    internal static double ScrollEdgeProgress(double offset, bool reduced) =>
-        Progress(offset, HeaderBarConstants.ScrollEdgeFadeLength, reduced);
+    /// <summary>The bar background's progress: in over <see cref="HeaderBarConstants.ScrollEdgeFadeLength"/> points of scroll from <paramref name="start"/>.</summary>
+    internal static double ScrollEdgeProgress(double offset, double start, bool reduced) =>
+        Progress(offset - Math.Max(start, 0), HeaderBarConstants.ScrollEdgeFadeLength, reduced);
 
     static double Progress(double travelled, double length, bool reduced)
     {
@@ -286,7 +304,7 @@ public static class HeaderBar
 
             var reduced = ReducedMotion.IsOn;
             viewModel.HeaderBarCollapseProgress = TitleProgress(_offset, EffectiveCollapseDistance(page, _source), reduced);
-            viewModel.ScrollEdgeProgress = ScrollEdgeProgress(_offset, reduced);
+            viewModel.ScrollEdgeProgress = ScrollEdgeProgress(_offset, GetScrollEdgeStart(page), reduced);
             viewModel.RaiseHeaderBarBackdropMoved();
         }
 
