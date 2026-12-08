@@ -211,7 +211,7 @@ A group of rows with an optional header and footer, drawn the way the platform's
 
 The section puts a separator between visible rows, never after the last; a row that hides takes its separator with it. Rows can be any view: a separator before a view that is not a `SpineRow` starts at the row padding.
 
-Rows and separators are laid out on whole physical pixels from the top of the group, so every separator covers the same pixel rows whatever the heights of the rows between them (a 52.4-point row would otherwise put the next separator part of a pixel down, where it can be drawn lighter over two pixel rows than the others). The 16-point trailing inset is iOS's own: iOS 26's Settings and an inset grouped `UITableView` both end their separators 16 points before the group's edge.
+Rows and separators are laid out on whole physical pixels from the top of the group, so every separator covers the same pixel rows whatever the heights of the rows between them (a 52.4-point row would otherwise put the next separator part of a pixel down, where it can be drawn lighter over two pixel rows than the others). A separator carries its colour as its `BackgroundColor` too, so an app's implicit `BoxView` style (the MAUI template's paints every `BoxView` near-black) does not show through. The 16-point trailing inset is iOS's own: iOS 26's Settings and an inset grouped `UITableView` both end their separators 16 points before the group's edge.
 
 On iOS the groups belong on `systemGroupedBackground`, which the section cannot paint: `SpineSection.PageBackgroundLight` and `PageBackgroundDark` are that colour on Apple and transparent elsewhere, so the binding above is safe on every platform.
 
