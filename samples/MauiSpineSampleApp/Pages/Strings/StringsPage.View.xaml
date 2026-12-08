@@ -60,6 +60,21 @@
             </Example.Code>
         </Example>
 
+        <Example Title="Titles in attributes"
+                 Summary="An attribute cannot read the store, so give it the key: the page's title, a tab's title and a header button's text are looked up when they are shown and again when the language changes. This page's title is one; switch the language above and watch the header.">
+            <Label Text="{String Strings.Title}" FontSize="17" />
+            <Example.Code>
+                &lt;s key="Strings.Title"&gt;Texter&lt;/s&gt;
+
+                [NavigableRegion(Title = "Strings.Title")]
+                public partial class StringsPage { ... }
+
+                [PageAction("Common.Save", Role = PageActionRole.Confirm)]
+                [RelayCommand]
+                private Task SaveAsync() { ... }
+            </Example.Code>
+        </Example>
+
         <Example Title="Reword Spine's own text"
                  Summary="Spine's controls read their text from the same store, under keys that start with Spine. Define one of those keys in your file to reword or translate it: here the back button's screen-reader label says Home.">
             <Label Text="{String Spine.Header.Back}" FontSize="17" />

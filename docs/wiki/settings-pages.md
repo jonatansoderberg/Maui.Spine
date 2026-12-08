@@ -25,7 +25,7 @@ How a Spine app's settings page is laid out, so the settings of every app built 
 - **The page margin** from `HeaderBarConstants.PagePadding` on the stack inside the `ScrollView`, never a number of your own and never on the `ScrollView` (see the page guidelines in the repository's `CLAUDE.md`). `Margin="0,12,0,24"` on the stack leaves air above the first section and below the last; the page still scrolls under the bottom bar.
 - **28 points between sections**, as `Spacing` on the stack, not a `Margin` on each section.
 - **At most 640 points wide**, centred, so the rows don't stretch across a Mac window or an iPad in landscape.
-- **The title "Settings"** from the app's strings (`Settings.Title`). An app with more than one language sets it again after the attribute's title has been applied (see [macOS options](macos-options.md#the-page-title-from-navigableregiontitle--overwrites-a-localized-one)).
+- **The title "Settings"** from the app's strings: `[NavigableRegion(Title = "Settings.Title")]`, the key in the attribute (see [Strings](strings.md#titles-in-attributes)).
 
 ## Open at once, load after
 

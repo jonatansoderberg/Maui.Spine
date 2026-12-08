@@ -56,6 +56,45 @@ var count = _strings.Get("Events.Count", events.Count);   // Events.Count.one / 
 The plural forms are `key.one` for one, `key.zero` for none when that key exists, otherwise
 `key.other`.
 
+## Titles in attributes
+
+An attribute's text is fixed when the app is compiled, so it cannot read the store. Give it the key instead: a text
+that is a key in the store is looked up when it is shown, and again when the culture changes. A text that is not a
+key is shown as written, so an app in one language writes its titles in the attributes as before.
+
+```csharp
+[NavigableRegion(Title = "Settings.Title")]
+public partial class SettingsPage { … }
+
+[NavigableTab(Title = "Home.Title", TabTitle = "Tabs.Home", Icon = "house.svg")]
+public partial class HomePage { … }
+
+[PageAction("Common.Save", Role = PageActionRole.Confirm)]
+[RelayCommand]
+private Task SaveAsync() { … }
+```
+
+| Attribute text | Looked up |
+|---|---|
+| `Title` of `[NavigableRegion]`, `[NavigableSheet]`, `[NavigableTab]`, `[NavigableLightbox]` | When Spine prepares the page, and on a culture change while the title is still the one the key gave |
+| `TabTitle` of `[NavigableTab]` | When the tab bar is built, and on a culture change |
+| The text of `[PageAction]` (and so its screen-reader description) | When the page's actions are created, and on a culture change |
+| `Title` and `Description` of `[Searchable]` | When the search index is synchronised |
+| `SpineShortcut.Title` | When the menu is built, and on a culture change |
+
+A page whose title is not fixed (a person's name, a document) leaves `Title` out of the attribute and sets it in the
+view model: Spine applies an attribute's title only when it has one, so the view model's own title stays.
+
+```csharp
+[NavigableSheet]
+public partial class PersonPage { … }
+
+public partial class PersonPageViewModel : ViewModelBase
+{
+    public PersonPageViewModel(Person person) => Title = person.Name;
+}
+```
+
 ## Culture
 
 The store starts in `CultureInfo.CurrentUICulture`. Setting `Culture` switches at runtime: every

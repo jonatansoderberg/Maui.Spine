@@ -12,6 +12,22 @@ namespace Plugin.Maui.Spine.Services;
 /// </summary>
 internal static class NavigableMeta
 {
+    /// <summary>
+    /// The attribute's title, or the store's text when it is a key there. A page whose attribute has no title keeps
+    /// the one its view model gave itself.
+    /// </summary>
+    static void ApplyTitle(View view, ViewModelBase vm, string title)
+    {
+        if (title.Length > 0)
+            vm.Title = vm.AttributeTitle.Resolve(title)!;
+
+        if (vm.FollowsCulture)
+            return;
+
+        vm.FollowsCulture = true;
+        SpineTheme.Track(view, vm.RefreshKeyedTexts);
+    }
+
     public static void Apply(View view, NavigableAttribute meta, ISystemInsetsProvider insetsProvider)
     {
         if (view.BindingContext is not ViewModelBase vm)
@@ -23,7 +39,7 @@ internal static class NavigableMeta
         // Setting the attribute's values below is not a change made by the page.
         vm.ReapplyHeaderBar = null;
 
-        vm.Title = meta.Title;
+        ApplyTitle(view, vm, meta.Title);
         vm.TitlePlacement = meta.TitlePlacement;
         vm.TitleAlignment = meta.TitleAlignment;
         vm.IsHeaderBarVisible = meta.IsHeaderBarVisible;

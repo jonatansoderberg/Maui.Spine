@@ -176,14 +176,7 @@ EntryHandler.Mapper.AppendToMapping("GroupedRowField", (handler, _) =>
 
 **Cause:** Spine applies the attribute's metadata to the view model when it navigates to the page, after `OnAppearingAsync`.
 
-**Fix:** keep the localized title when it changes:
-
-```csharp
-PropertyChanged += (_, e) =>
-{
-    if (e.PropertyName == nameof(Title) && Title != _strings["Settings.Title"]) Title = _strings["Settings.Title"];
-};
-```
+**Fix:** none needed from 2026-12-09 (#918): write the key in the attribute, `[NavigableRegion(Title = "Settings.Title")]`, and Spine looks it up, also when the language changes; or leave `Title` out of the attribute and the view model's own title stays. See [Strings](strings.md#titles-in-attributes). A handler that sets the title again whenever it changes can go.
 
 ### A sheet page never raises `Loaded`
 

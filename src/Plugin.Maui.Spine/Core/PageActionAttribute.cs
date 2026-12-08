@@ -36,7 +36,10 @@ public sealed class PageActionAttribute : Attribute
         Text = text;
     }
 
-    /// <summary>Label text, or <see langword="null"/> for an icon-only button.</summary>
+    /// <summary>
+    /// Label text, or <see langword="null"/> for an icon-only button. A key in the string store (<c>"Common.Save"</c>)
+    /// is looked up when the action is created and again when the culture changes.
+    /// </summary>
     public string? Text { get; }
 
     /// <summary>SVG resource name rendered instead of the text, e.g. <c>"settings.svg"</c>.</summary>

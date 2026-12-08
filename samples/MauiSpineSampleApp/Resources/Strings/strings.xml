@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strings>
+  <s key="Strings.Title">Strings</s>
   <s key="Strings.Greeting">Hello {0}, it is {1:HH:mm}.</s>
   <s key="Strings.Apples.one">{0} apple in the basket</s>
   <s key="Strings.Apples.zero">The basket is empty</s>

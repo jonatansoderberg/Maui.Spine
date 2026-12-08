@@ -35,6 +35,8 @@ public partial class MainPageViewModel(INavigationService _navigation) : ViewMod
 }
 ```
 
+The text is shown as written, or looked up in the string store when it is a key there (`[PageAction("Common.Save")]`, see [Strings](strings.md#titles-in-attributes)).
+
 The command property is found by the toolkit's naming rule (`SaveAsync` and `Save` both give `SaveCommand`). The attribute also works on a property of type `ICommand`, and `Command = "MyCommand"` names the property explicitly when neither applies.
 
 | Attribute property | Default | Description |

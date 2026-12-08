@@ -846,6 +846,22 @@ public abstract partial class ViewModelBase : ObservableObject
     /// <summary>Whether the actions declared with <see cref="PageActionAttribute"/> have been added.</summary>
     internal bool DeclaredActionsAdded { get; set; }
 
+    /// <summary>The attribute's title when it is a key in the string store, so a culture change gives the new text.</summary>
+    internal Services.KeyedText AttributeTitle;
+
+    /// <summary>Whether the page's view tells this view model about a culture change.</summary>
+    internal bool FollowsCulture { get; set; }
+
+    /// <summary>Gives the attribute's title and the declared actions' texts again after a culture change.</summary>
+    internal void RefreshKeyedTexts()
+    {
+        if (AttributeTitle.TryRefresh(Title, out var title))
+            Title = title;
+
+        foreach (var action in PageActions)
+            action.RefreshKeyedText();
+    }
+
     private readonly HashSet<PageAction> _watchedActions = [];
 
     private void OnPageActionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

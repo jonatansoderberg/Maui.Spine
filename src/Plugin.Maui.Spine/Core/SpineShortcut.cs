@@ -23,5 +23,5 @@ namespace Plugin.Maui.Spine.Core;
 public sealed record SpineShortcut(string Id, string Title, bool ShowInTray = true, string? Icon = null, string? Subtitle = null)
 {
     /// <summary><see cref="Title"/>, or its text when it is a key in the string store.</summary>
-    internal string DisplayTitle => Common.SpineStrings.Current.Has(Title) ? Common.SpineStrings.Current[Title] : Title;
+    internal string DisplayTitle => Services.KeyedText.Lookup(Title);
 }
