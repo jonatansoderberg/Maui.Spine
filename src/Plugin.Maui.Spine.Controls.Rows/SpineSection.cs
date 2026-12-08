@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Layouts;
 using System.Windows.Input;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
@@ -11,14 +12,20 @@ namespace Plugin.Maui.Spine.Controls;
 
 /// <summary>
 /// A group of <see cref="SpineRow"/>s with an optional header and footer, drawn the way the
-/// platform's own settings are: an inset group with hairline separators on iOS, plain rows under
+/// platform's own settings are: an inset group with separators on iOS, plain rows under
 /// an accent-coloured header on Android, a card for each row on Windows.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The section puts a separator between visible rows, never after the last, starting where the
-/// row's text starts (after its icon) and ending 16 points before the edge. Rows can be any view;
-/// a separator before a view that is not a <see cref="SpineRow"/> starts at the row padding.
+/// row's text starts (after its icon) and ending 16 points before the edge, as iOS's Settings and
+/// inset grouped lists do. Rows can be any view; a separator before a view that is not a
+/// <see cref="SpineRow"/> starts at the row padding.
+/// </para>
+/// <para>
+/// Rows and separators are laid out on whole physical pixels from the top of the group, so every
+/// separator covers the same pixel rows (<see cref="SpineSectionStyleOptions.SeparatorThickness"/>)
+/// whatever the heights of the rows between them.
 /// </para>
 /// <para>
 /// A section can also make its rows from a list: <see cref="ItemsSource"/> with an <see cref="ItemTemplate"/>, kept in
@@ -132,7 +139,7 @@ public class SpineSection : ContentView
     readonly ObservableCollection<View> _rows = [];
     readonly Label _header = new() { Margin = new Thickness(0, 0, 0, 6) };
     readonly Label _footer = new() { Margin = new Thickness(0, 6, 0, 0) };
-    readonly VerticalStackLayout _stack = new();
+    readonly PixelStack _stack = new();
     readonly List<BoxView> _separators = [];
     // With SeparateRows (Windows): each row in a card of its own instead of separators.
     readonly List<Border> _cards = [];
@@ -329,7 +336,7 @@ public class SpineSection : ContentView
         }
 
         var style = SpineSectionStyleOptions.Resolve(StyleOptions);
-        var hairline = 1 / Math.Max(1, DeviceDisplay.Current.MainDisplayInfo.Density);
+        var thickness = PixelStack.Snap(style.SeparatorThickness ?? SpineSectionStyleOptions.DefaultSeparatorThickness);
         var anyVisibleAbove = false;
 
         for (var i = 0; i < _separators.Count; i++)
@@ -338,7 +345,7 @@ public class SpineSection : ContentView
             var separator = _separators[i];
 
             separator.IsVisible = style.ShowSeparators && row.IsVisible && anyVisibleAbove;
-            separator.HeightRequest = hairline;
+            separator.HeightRequest = thickness;
             separator.Color = style.SeparatorColor;
 
             var leading = row is SpineRow spineRow ? spineRow.TextInset : SpineRowStyleOptions.Resolve(null).Padding.Left;
@@ -397,5 +404,66 @@ public class SpineSection : ContentView
         _footer.Padding = new Thickness(style.TextInset, 0);
 
         UpdateSeparators();
+    }
+
+    // Pixels per point the views are drawn at. Mac Catalyst with the iPad idiom draws at 2 and then shrinks the whole
+    // window to 77 %, which blurs every line; the Mac idiom draws 1:1 and stays sharp.
+    internal static double PixelScale => Math.Max(1, DeviceDisplay.Current.MainDisplayInfo.Density);
+
+    // A vertical stack that gives each child a whole number of physical pixels. Row heights such as 52.4 points would
+    // otherwise put each separator at a different sub-pixel offset, some drawn on one pixel row and others smeared
+    // over two.
+    sealed class PixelStack : VerticalStackLayout, ILayoutManager
+    {
+        // Up to whole pixels, so a row is never cut; a value a rounding error above a pixel stays on it.
+        public static double Snap(double value) => value <= 0 ? 0 : Math.Max(1, Math.Ceiling(value * PixelScale - 0.01)) / PixelScale;
+
+        protected override ILayoutManager CreateLayoutManager() => this;
+
+        Size ILayoutManager.Measure(double widthConstraint, double heightConstraint)
+        {
+            var width = widthConstraint - Padding.HorizontalThickness;
+            double widest = 0, height = 0;
+            var any = false;
+
+            foreach (var child in this)
+            {
+                if (child.Visibility == Visibility.Collapsed)
+                    continue;
+
+                var size = child.Measure(width, double.PositiveInfinity);
+                widest = Math.Max(widest, size.Width);
+                height += Snap(size.Height) + (any ? Snap(Spacing) : 0);
+                any = true;
+            }
+
+            return new Size(
+                double.IsInfinity(widthConstraint) ? widest + Padding.HorizontalThickness : widthConstraint,
+                height + Padding.VerticalThickness);
+        }
+
+        Size ILayoutManager.ArrangeChildren(Rect bounds)
+        {
+            var left = bounds.Left + Padding.Left;
+            var width = bounds.Width - Padding.HorizontalThickness;
+            var top = bounds.Top + Padding.Top;
+            var any = false;
+
+            foreach (var child in this)
+            {
+                if (child.Visibility == Visibility.Collapsed)
+                    continue;
+
+                if (any)
+                    top += Snap(Spacing);
+
+                var height = Snap(child.DesiredSize.Height);
+                child.Arrange(new Rect(left, top, width, height));
+                top += height;
+                any = true;
+            }
+
+            return bounds.Size;
+        }
     }
 }
