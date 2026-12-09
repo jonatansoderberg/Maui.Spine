@@ -4,7 +4,7 @@ using Plugin.Maui.Spine.Extensions;
 
 namespace MauiSpineSampleApp.Pages;
 
-[NavigableRegion(Title = "Main page", IsHeaderBarVisible = false, SafeAreaEdges = SafeAreaEdges.None, ScrollInset = SafeAreaEdges.Bottom)]
+[NavigableRegion(Title = "Main page", IsHeaderBarVisible = false, SafeAreaEdges = PageEdges.None, ScrollInset = PageEdges.Bottom)]
 public partial class MainPage
 {
     // How open the header still is when the filter button comes close enough to settings for their glass

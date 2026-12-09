@@ -37,30 +37,31 @@ public abstract class SpinePage<TViewModel> : ContentView, INavigable, IPageFoot
     private static IServiceProvider _services => IPlatformApplication.Current?.Services ?? throw new PlatformNotSupportedException();
 
     /// <summary>
-    /// Shadows <c>ContentView.SafeAreaEdges</c> so that pages derived from <see cref="SpinePage{TViewModel}"/>
-    /// can write <c>[NavigableRegion(SafeAreaEdges = SafeAreaEdges.None)]</c> or
-    /// <c>[NavigableSheet(SafeAreaEdges = SafeAreaEdges.None)]</c> in attribute arguments
-    /// without ambiguity. The constants forward directly to <see cref="Plugin.Maui.Spine.Core.SafeAreaEdges"/>.
+    /// The old name of <see cref="PageEdges"/> inside a page, kept for one release. It shadows
+    /// <c>ContentView.SafeAreaEdges</c>, so <c>[NavigableRegion(SafeAreaEdges = SafeAreaEdges.None)]</c> on a page
+    /// still compiles; write <c>PageEdges.None</c>.
     /// </summary>
+    [Obsolete("Renamed PageEdges: write PageEdges.Top where this says SafeAreaEdges.Top. The old name goes in the release after next.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
     public new static class SafeAreaEdges
     {
-        /// <inheritdoc cref="global::Plugin.Maui.Spine.Core.SafeAreaEdges.None"/>
-        public const global::Plugin.Maui.Spine.Core.SafeAreaEdges None = global::Plugin.Maui.Spine.Core.SafeAreaEdges.None;
+        /// <inheritdoc cref="PageEdges.None"/>
+        public const PageEdges None = PageEdges.None;
 
-        /// <inheritdoc cref="global::Plugin.Maui.Spine.Core.SafeAreaEdges.Top"/>
-        public const global::Plugin.Maui.Spine.Core.SafeAreaEdges Top = global::Plugin.Maui.Spine.Core.SafeAreaEdges.Top;
+        /// <inheritdoc cref="PageEdges.Top"/>
+        public const PageEdges Top = PageEdges.Top;
 
-        /// <inheritdoc cref="global::Plugin.Maui.Spine.Core.SafeAreaEdges.Bottom"/>
-        public const global::Plugin.Maui.Spine.Core.SafeAreaEdges Bottom = global::Plugin.Maui.Spine.Core.SafeAreaEdges.Bottom;
+        /// <inheritdoc cref="PageEdges.Bottom"/>
+        public const PageEdges Bottom = PageEdges.Bottom;
 
-        /// <inheritdoc cref="global::Plugin.Maui.Spine.Core.SafeAreaEdges.Left"/>
-        public const global::Plugin.Maui.Spine.Core.SafeAreaEdges Left = global::Plugin.Maui.Spine.Core.SafeAreaEdges.Left;
+        /// <inheritdoc cref="PageEdges.Left"/>
+        public const PageEdges Left = PageEdges.Left;
 
-        /// <inheritdoc cref="global::Plugin.Maui.Spine.Core.SafeAreaEdges.Right"/>
-        public const global::Plugin.Maui.Spine.Core.SafeAreaEdges Right = global::Plugin.Maui.Spine.Core.SafeAreaEdges.Right;
+        /// <inheritdoc cref="PageEdges.Right"/>
+        public const PageEdges Right = PageEdges.Right;
 
-        /// <inheritdoc cref="global::Plugin.Maui.Spine.Core.SafeAreaEdges.All"/>
-        public const global::Plugin.Maui.Spine.Core.SafeAreaEdges All = global::Plugin.Maui.Spine.Core.SafeAreaEdges.All;
+        /// <inheritdoc cref="PageEdges.All"/>
+        public const PageEdges All = PageEdges.All;
     }
 
     /// <summary>

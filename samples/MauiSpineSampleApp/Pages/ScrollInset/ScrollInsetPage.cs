@@ -1,4 +1,4 @@
 namespace MauiSpineSampleApp.Pages.ScrollInset;
 
-[NavigableRegion(Title = "Scroll inset", SafeAreaEdges = SafeAreaEdges.Top | SafeAreaEdges.Left | SafeAreaEdges.Right)]
+[NavigableRegion(Title = "Scroll inset", SafeAreaEdges = PageEdges.Top | PageEdges.Left | PageEdges.Right)]
 public partial class ScrollInsetPage { public ScrollInsetPage() => InitializeComponent(); }

@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
-using SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges;
 
 namespace Plugin.Maui.Spine.Services;
 
@@ -75,8 +74,8 @@ internal static class NavigableMeta
         {
             // The image fills the screen; the header bar and the caption keep clear of the bars.
             vm.IsTitleBarVisible = lightboxMeta.IsTitleBarVisible;
-            vm.SafeAreaEdges = SafeAreaEdges.None;
-            vm.ScrollInset = SafeAreaEdges.None;
+            vm.SafeAreaEdges = PageEdges.None;
+            vm.ScrollInset = PageEdges.None;
             vm.Lightbox = lightboxMeta;
         }
 
@@ -91,7 +90,7 @@ internal static class NavigableMeta
         vm.SafeAreaInsets = Presentation.NavigationRegion.SafeAreaInsetsFor(vm, insets);
 
         // The page's own value on the view wins; the attribute only fills in a view that says nothing.
-        if (vm.ScrollInset != SafeAreaEdges.None
+        if (vm.ScrollInset != PageEdges.None
             && FindFirstScrollable(view) is { } scrollable
             && !scrollable.IsSet(SafeArea.ScrollInsetProperty))
         {
@@ -128,9 +127,9 @@ internal static class NavigableMeta
         if (source.IsSet(SafeArea.ScrollInsetProperty) && !ours)
             return;
 
-        vm.SafeAreaEdges &= ~SafeAreaEdges.Bottom;
-        vm.ScrollInset |= SafeAreaEdges.Bottom;
-        SafeArea.SetScrollInset(source, SafeArea.GetScrollInset(source) | SafeAreaEdges.Bottom);
+        vm.SafeAreaEdges &= ~PageEdges.Bottom;
+        vm.ScrollInset |= PageEdges.Bottom;
+        SafeArea.SetScrollInset(source, SafeArea.GetScrollInset(source) | PageEdges.Bottom);
         BottomInsetBySpine.AddOrUpdate(source, true);
     }
 

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using Plugin.Maui.Spine.Core;
-using SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges;
 
 namespace Plugin.Maui.Spine.Extensions;
 
@@ -10,7 +9,7 @@ namespace Plugin.Maui.Spine.Extensions;
 /// </summary>
 /// <example>
 /// <code>
-/// [NavigableRegion(SafeAreaEdges = SafeAreaEdges.Top | SafeAreaEdges.Left | SafeAreaEdges.Right)]
+/// [NavigableRegion(SafeAreaEdges = PageEdges.Top | PageEdges.Left | PageEdges.Right)]
 /// </code>
 /// <code>
 /// &lt;CollectionView spine:SafeArea.ScrollInset="Bottom" ... /&gt;
@@ -27,13 +26,13 @@ public static class SafeArea
     /// value includes the floating tab bar.
     /// </summary>
     public static readonly BindableProperty ScrollInsetProperty = BindableProperty.CreateAttached(
-        "ScrollInset", typeof(SafeAreaEdges), typeof(SafeArea), SafeAreaEdges.None, propertyChanged: OnScrollInsetChanged);
+        "ScrollInset", typeof(PageEdges), typeof(SafeArea), PageEdges.None, propertyChanged: OnScrollInsetChanged);
 
     /// <summary>Gets the edges on which <paramref name="view"/> adds the page's safe-area inset to its scrollable range.</summary>
-    public static SafeAreaEdges GetScrollInset(BindableObject view) => (SafeAreaEdges)view.GetValue(ScrollInsetProperty);
+    public static PageEdges GetScrollInset(BindableObject view) => (PageEdges)view.GetValue(ScrollInsetProperty);
 
     /// <summary>Sets the edges on which <paramref name="view"/> adds the page's safe-area inset to its scrollable range.</summary>
-    public static void SetScrollInset(BindableObject view, SafeAreaEdges value) => view.SetValue(ScrollInsetProperty, value);
+    public static void SetScrollInset(BindableObject view, PageEdges value) => view.SetValue(ScrollInsetProperty, value);
 
     /// <summary>
     /// Lays a <see cref="CollectionView"/>'s rows out inside <see cref="Presentation.HeaderBarConstants.PageMargin"/>
@@ -84,7 +83,7 @@ public static class SafeArea
 
         var tracker = (Tracker?)view.GetValue(TrackerProperty);
 
-        if ((SafeAreaEdges)newValue == SafeAreaEdges.None)
+        if ((PageEdges)newValue == PageEdges.None)
         {
             tracker?.Dispose();
             view.SetValue(TrackerProperty, null);
@@ -184,10 +183,10 @@ public static class SafeArea
             var insets = _viewModel?.SafeAreaInsets ?? Thickness.Zero;
 
             _view.SetValue(ResolvedInsetProperty, new Thickness(
-                (edges & SafeAreaEdges.Left) != 0 ? insets.Left : 0,
-                (edges & SafeAreaEdges.Top) != 0 ? insets.Top : 0,
-                (edges & SafeAreaEdges.Right) != 0 ? insets.Right : 0,
-                (edges & SafeAreaEdges.Bottom) != 0 ? insets.Bottom : 0));
+                (edges & PageEdges.Left) != 0 ? insets.Left : 0,
+                (edges & PageEdges.Top) != 0 ? insets.Top : 0,
+                (edges & PageEdges.Right) != 0 ? insets.Right : 0,
+                (edges & PageEdges.Bottom) != 0 ? insets.Bottom : 0));
         }
 
         public void Dispose()

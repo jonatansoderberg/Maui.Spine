@@ -2,7 +2,6 @@
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Presentation;
 using Plugin.Maui.Spine.Sheets;
-using SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges;
 
 namespace Plugin.Maui.Spine.Services;
 

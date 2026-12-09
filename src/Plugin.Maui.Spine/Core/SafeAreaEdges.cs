@@ -1,31 +1,35 @@
+using System.ComponentModel;
+
 namespace Plugin.Maui.Spine.Core;
 
 /// <summary>
-/// Identifies which edges of the screen Spine manages system-bar padding for.
-/// Edges included here are padded by the content host so that content stops at the system bar;
-/// excluded edges cause content to render edge-to-edge behind that system bar — use
-/// <see cref="ViewModelBase.SafeAreaInsets"/> to offset your content on those edges manually.
-/// Inset values are provided by <see cref="ISystemInsetsProvider"/> and are non-zero
-/// on platforms that require manual compensation (e.g. Android status bar and navigation bar).
+/// The old name of <see cref="PageEdges"/>, kept for one release so that
+/// <c>SafeAreaEdges = SafeAreaEdges.Top</c> in an attribute still compiles.
 /// </summary>
-[Flags]
-public enum SafeAreaEdges
+/// <remarks>
+/// The name clashed with MAUI's <c>Microsoft.Maui.SafeAreaEdges</c>. The properties that take the value keep
+/// their names; only the type's name changed. A variable, parameter or property declared with the old name
+/// has to say <see cref="PageEdges"/>: a static class cannot be a type of one.
+/// </remarks>
+[Obsolete("Renamed PageEdges: write PageEdges.Top where this says SafeAreaEdges.Top. The old name goes in the release after next.")]
+[EditorBrowsable(EditorBrowsableState.Never)]
+public static class SafeAreaEdges
 {
-    /// <summary>No edges are managed; content renders edge-to-edge on all sides.</summary>
-    None = 0,
+    /// <inheritdoc cref="PageEdges.None"/>
+    public const PageEdges None = PageEdges.None;
 
-    /// <summary>The host pads the top edge (status bar).</summary>
-    Top = 1,
+    /// <inheritdoc cref="PageEdges.Top"/>
+    public const PageEdges Top = PageEdges.Top;
 
-    /// <summary>The host pads the bottom edge (navigation / gesture bar).</summary>
-    Bottom = 2,
+    /// <inheritdoc cref="PageEdges.Bottom"/>
+    public const PageEdges Bottom = PageEdges.Bottom;
 
-    /// <summary>The host pads the left edge.</summary>
-    Left = 4,
+    /// <inheritdoc cref="PageEdges.Left"/>
+    public const PageEdges Left = PageEdges.Left;
 
-    /// <summary>The host pads the right edge.</summary>
-    Right = 8,
+    /// <inheritdoc cref="PageEdges.Right"/>
+    public const PageEdges Right = PageEdges.Right;
 
-    /// <summary>The host pads all edges. This is the default for most pages.</summary>
-    All = Top | Bottom | Left | Right,
+    /// <inheritdoc cref="PageEdges.All"/>
+    public const PageEdges All = PageEdges.All;
 }

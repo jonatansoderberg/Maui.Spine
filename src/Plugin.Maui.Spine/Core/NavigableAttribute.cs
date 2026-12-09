@@ -75,9 +75,9 @@ public abstract class NavigableAttribute : Attribute
     internal bool ScrollsUnderBottomBar { get; private protected set; }
 
     private protected static bool LeavesBottomToSpine(bool edgesSet, bool insetSet, NavigableDefaults defaults,
-        SafeAreaEdges defaultEdges, SafeAreaEdges defaultInset) =>
+        PageEdges defaultEdges, PageEdges defaultInset) =>
         defaults.ScrollUnderBottomBar && !edgesSet && !insetSet
-        && defaultEdges == SafeAreaEdges.All && defaultInset == SafeAreaEdges.None;
+        && defaultEdges == PageEdges.All && defaultInset == PageEdges.None;
 
     /// <summary>
     /// Text displayed as the page title in the header bar or title bar, or its key in the string store
@@ -255,10 +255,10 @@ public sealed class NavigableRegionAttribute : NavigableAttribute
     /// Edges included here are padded by the content host — the page content stops at the system bar.
     /// Edges excluded cause the content to render edge-to-edge behind that bar; use
     /// <see cref="Plugin.Maui.Spine.Core.ViewModelBase.SafeAreaInsets"/> to offset your content manually.
-    /// Defaults to <see cref="SafeAreaEdges.All"/> (all bars padded).
+    /// Defaults to <see cref="PageEdges.All"/> (all bars padded).
     /// When not set the value is inherited from <see cref="SpineOptions.RegionDefaultsConfig.SafeAreaEdges"/>.
     /// </summary>
-    public SafeAreaEdges SafeAreaEdges { get => field; set { field = value; _safeAreaEdgesSet = true; } }
+    public PageEdges SafeAreaEdges { get => field; set { field = value; _safeAreaEdgesSet = true; } }
     internal bool SafeAreaEdgesSet => _safeAreaEdgesSet;
 
     private bool _scrollInsetSet;
@@ -269,7 +269,7 @@ public sealed class NavigableRegionAttribute : NavigableAttribute
     /// <c>SafeArea.ScrollInset</c> on that view; a view that sets its own value keeps it.
     /// When not set the value is inherited from the relevant <c>DefaultsConfig</c>.
     /// </summary>
-    public SafeAreaEdges ScrollInset { get => field; set { field = value; _scrollInsetSet = true; } }
+    public PageEdges ScrollInset { get => field; set { field = value; _scrollInsetSet = true; } }
     internal bool ScrollInsetSet => _scrollInsetSet;
 }
 
@@ -352,12 +352,12 @@ public sealed class NavigableTabAttribute : NavigableAttribute
     /// <summary>
     /// The edges on which Spine applies system-bar padding (safe area) for this page.
     /// Inside a tab host the bottom inset includes the native tab bar, so pages that include
-    /// <see cref="SafeAreaEdges.Bottom"/> are padded above the bar while pages that exclude it
+    /// <see cref="PageEdges.Bottom"/> are padded above the bar while pages that exclude it
     /// render behind the bar (required for the iOS 26 Liquid Glass look) — use
     /// <see cref="Plugin.Maui.Spine.Core.ViewModelBase.SafeAreaInsets"/> to offset your content.
     /// When not set the value is inherited from <see cref="SpineOptions.TabDefaultsConfig.SafeAreaEdges"/>.
     /// </summary>
-    public SafeAreaEdges SafeAreaEdges { get => field; set { field = value; _safeAreaEdgesSet = true; } }
+    public PageEdges SafeAreaEdges { get => field; set { field = value; _safeAreaEdgesSet = true; } }
     internal bool SafeAreaEdgesSet => _safeAreaEdgesSet;
 
     private bool _scrollInsetSet;
@@ -368,7 +368,7 @@ public sealed class NavigableTabAttribute : NavigableAttribute
     /// <c>SafeArea.ScrollInset</c> on that view; a view that sets its own value keeps it.
     /// When not set the value is inherited from the relevant <c>DefaultsConfig</c>.
     /// </summary>
-    public SafeAreaEdges ScrollInset { get => field; set { field = value; _scrollInsetSet = true; } }
+    public PageEdges ScrollInset { get => field; set { field = value; _scrollInsetSet = true; } }
     internal bool ScrollInsetSet => _scrollInsetSet;
 }
 
@@ -438,7 +438,7 @@ public sealed class NavigableSheetAttribute : NavigableAttribute
     /// <see cref="Plugin.Maui.Spine.Core.ViewModelBase.SafeAreaInsets"/> to offset your content manually.
     /// When not set the value is inherited from <see cref="SpineOptions.SheetDefaultsConfig.SafeAreaEdges"/>.
     /// </summary>
-    public SafeAreaEdges SafeAreaEdges { get => field; set { field = value; _safeAreaEdgesSet = true; } }
+    public PageEdges SafeAreaEdges { get => field; set { field = value; _safeAreaEdgesSet = true; } }
     internal bool SafeAreaEdgesSet => _safeAreaEdgesSet;
 
     private bool _scrollInsetSet;
@@ -449,7 +449,7 @@ public sealed class NavigableSheetAttribute : NavigableAttribute
     /// <c>SafeArea.ScrollInset</c> on that view; a view that sets its own value keeps it.
     /// When not set the value is inherited from the relevant <c>DefaultsConfig</c>.
     /// </summary>
-    public SafeAreaEdges ScrollInset { get => field; set { field = value; _scrollInsetSet = true; } }
+    public PageEdges ScrollInset { get => field; set { field = value; _scrollInsetSet = true; } }
     internal bool ScrollInsetSet => _scrollInsetSet;
 }
 

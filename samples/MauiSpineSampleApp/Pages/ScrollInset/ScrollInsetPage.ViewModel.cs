@@ -12,9 +12,9 @@ public partial class ScrollInsetPageViewModel : SampleViewModel
 
     // Top is here because a header bar the rows show through adds Top to the list's inset itself,
     // and setting the value would replace this binding; Top is zero while the bar is solid.
-    public Plugin.Maui.Spine.Core.SafeAreaEdges Edges => IsInsetEnabled
-        ? Plugin.Maui.Spine.Core.SafeAreaEdges.Top | Plugin.Maui.Spine.Core.SafeAreaEdges.Bottom
-        : Plugin.Maui.Spine.Core.SafeAreaEdges.Top;
+    public PageEdges Edges => IsInsetEnabled
+        ? PageEdges.Top | PageEdges.Bottom
+        : PageEdges.Top;
 
     public string Status => IsInsetEnabled
         ? "Inset on: the last row stops above the red band."

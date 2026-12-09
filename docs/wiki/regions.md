@@ -33,14 +33,14 @@ public partial class SettingsPage { public SettingsPage() => InitializeComponent
 | `IsTitleBarVisible` | `bool` | platform default | Show/hide the native window title bar (desktop only) |
 | `TitlePlacement` | `TitlePlacement` | platform default | `HeaderBar`, `TitleBar` or `None` |
 | `TitleAlignment` | `TitleAlignment` | platform default | `Left` or `Center` |
-| `SafeAreaEdges` | `SafeAreaEdges` | `All` | Which edges Spine pads for system bars. Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually. A page that sets neither this nor `ScrollInset` and whose scroll view reaches its bottom edge scrolls under the bottom bar by itself; see [Scrolling under a bar](#scrolling-under-a-bar) |
+| `SafeAreaEdges` | `PageEdges` | `All` | Which edges Spine pads for system bars (`PageEdges.Top`, `Bottom`, `Left`, `Right`, `All`, `None`; the type was called `SafeAreaEdges` like the property, and clashed with MAUI's type of that name). Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually. A page that sets neither this nor `ScrollInset` and whose scroll view reaches its bottom edge scrolls under the bottom bar by itself; see [Scrolling under a bar](#scrolling-under-a-bar) |
 | `HeaderBar` | `HeaderBarMode` | `Normal` | Where the content starts: below the bar (`Normal`) or at the top of the screen behind it (`Overlay`). See [Header bar](#header-bar) |
 | `LargeTitle` | `bool` | `false` | The page opens on its own large title, which collapses into the header bar as it scrolls. See [Large title](#large-title) |
 | `HeaderBarBackground` | `HeaderBarBackground` | `Auto` | What is behind the header bar when content is under it: `Auto`, `Solid`, `Transparent`, `SoftEdge`, `SoftStatusBar` or `HardEdge`. See [Backgrounds](#backgrounds) |
 | `HeaderBarForeground` | `string?` | `null` (Auto) | A fixed colour (hex) for the header bar's title and action icons; `null` follows the theme |
 | `HeaderBarGlass` | `HeaderBarGlass` | `Regular` (the Mac: `Transient`) | The Liquid Glass of the header bar's buttons on iOS 26: `Regular`, `Clear` for a bar that lies over a photo or a map, or `Transient` for plain icons that show glass only while pressed or under a pointer, like a toolbar's (a `Confirm` keeps its tinted glass). `Transient` is the default of region and tab pages on the Mac, where the buttons lie in the title bar row; sheets keep `Regular`. Where the buttons are not glass (Android, Windows, iOS before 26), `Clear` puts each on a dark translucent circle so it reads over the picture, and `Regular` on an `Overlay` page puts each on a tonal circle (Material 3's filled tonal icon button). Either circle fades out as the bar's background fades in |
 | `StatusBarStyle` | `StatusBarStyle` | `Auto` | `Auto` follows the theme; `LightContent` or `DarkContent` fix the status bar's clock and icons while the page is shown |
-| `ScrollInset` | `SafeAreaEdges` | `None` | Edges on which the page's first `ScrollView` / `CollectionView` takes the safe-area inset as a native content inset, so it can scroll under an excluded bar and still reach its last row. See [Scrolling under a bar](#scrolling-under-a-bar) |
+| `ScrollInset` | `PageEdges` | `None` | Edges on which the page's first `ScrollView` / `CollectionView` takes the safe-area inset as a native content inset, so it can scroll under an excluded bar and still reach its last row. See [Scrolling under a bar](#scrolling-under-a-bar) |
 | `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](#the-on-screen-keyboard) |
 | `KeepLoaded` | `bool` | `false` | The page stays in the window, hidden, while the next page is shown over it, so it is drawn at once when that page goes back. For a page with GL views. See [Keeping a page loaded](#keeping-a-page-loaded) |
 | `HidesTabBar` | `bool` | `false` | The tab bar goes away while this page is pushed in a tab's stack. See [Tab host](tab-host.md) |
@@ -253,7 +253,7 @@ A page that opens on a photo, a map or a hero wants the content to start at the 
                  HeaderBar = HeaderBarMode.Overlay,
                  HeaderBarForeground = "#FFFFFF",
                  StatusBarStyle = StatusBarStyle.LightContent,
-                 SafeAreaEdges = SafeAreaEdges.Left | SafeAreaEdges.Right)]
+                 SafeAreaEdges = PageEdges.Left | PageEdges.Right)]
 ```
 
 <p align="center">
@@ -470,8 +470,8 @@ Excluding an edge from `SafeAreaEdges` lets content draw behind that bar — the
 To apply it without touching the list, set it on the attribute — or once for every page through `options.RegionDefaults.ScrollInset` (and `TabDefaults` / `SheetDefaults`):
 
 ```csharp
-[NavigableRegion(SafeAreaEdges = SafeAreaEdges.Top | SafeAreaEdges.Left | SafeAreaEdges.Right,
-                 ScrollInset = SafeAreaEdges.Bottom)]
+[NavigableRegion(SafeAreaEdges = PageEdges.Top | PageEdges.Left | PageEdges.Right,
+                 ScrollInset = PageEdges.Bottom)]
 ```
 
 Spine then sets `SafeArea.ScrollInset` on the page's first `ScrollView` or `CollectionView`. A view that sets its own value keeps it.

@@ -31,8 +31,8 @@
                             // differently; this page does, so that the
                             // options can turn the inset off
                             [NavigableRegion(Title = "Inbox",
-                                SafeAreaEdges = SafeAreaEdges.Top
-                                    | SafeAreaEdges.Left | SafeAreaEdges.Right)]
+                                SafeAreaEdges = PageEdges.Top
+                                    | PageEdges.Left | PageEdges.Right)]
                             &lt;CollectionView SafeArea.ScrollInset="{Binding Edges}" /&gt;
 
                             // Or turn the default off for every page

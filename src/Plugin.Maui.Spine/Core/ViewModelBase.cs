@@ -71,7 +71,7 @@ public abstract partial class ViewModelBase : ObservableObject
     /// use <see cref="SafeAreaInsets"/> to offset your content manually on those edges.
     /// </summary>
     [ObservableProperty]
-    public partial SafeAreaEdges SafeAreaEdges { get; set; }
+    public partial PageEdges SafeAreaEdges { get; set; }
 
     /// <summary>
     /// The recommended <see cref="Thickness"/> a page should apply as <c>Margin</c> or <c>Padding</c>
@@ -89,7 +89,7 @@ public abstract partial class ViewModelBase : ObservableObject
     /// and applied to that view before the page appears.
     /// </summary>
     [ObservableProperty]
-    public partial SafeAreaEdges ScrollInset { get; set; }
+    public partial PageEdges ScrollInset { get; set; }
 
     /// <summary>
     /// The raw system bar dimensions in device-independent pixels (status bar, navigation bar,

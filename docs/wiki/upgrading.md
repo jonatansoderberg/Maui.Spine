@@ -16,6 +16,7 @@ Release notes say what was added. This page says what the addition replaces.
 |---|---|
 | A `Scrolled` handler that scales the photo at the top of a page while `ScrollY` is negative, or a plain colour put behind the list to hide the gap above the photo | `PullStretch.Mode` on the photo ([Regions](regions.md#overlay-header)) |
 | `NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(…)` followed by `if (scan is { IsSuccess: true, Value: { } code })`, at every place the app scans | `IBarcodeScanner.ScanAsync(options)` returns the code, or `null` when the sheet was closed ([Barcodes](barcodes.md#the-scan-sheet)) |
+| `Plugin.Maui.Spine.Core.SafeAreaEdges.Top` written out in full, or a `using SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges;` alias, to tell Spine's type from MAUI's | The type is `PageEdges`: `[NavigableRegion(SafeAreaEdges = PageEdges.Top)]` ([Regions](regions.md)). The properties keep their names. `SafeAreaEdges.Top` still compiles for one release, with a warning; a variable or property declared with the old type has to say `PageEdges` |
 
 Packages that changed shape. An app that references the package it already has needs no change:
 

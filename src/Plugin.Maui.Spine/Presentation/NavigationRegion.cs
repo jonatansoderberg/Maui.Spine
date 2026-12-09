@@ -2,7 +2,6 @@ using AsyncAwaitBestPractices;
 using CommunityToolkit.Mvvm.Input;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
-using SpineSafeArea = Plugin.Maui.Spine.Core.SafeAreaEdges;
 
 namespace Plugin.Maui.Spine.Presentation;
 
@@ -275,7 +274,7 @@ internal sealed partial class NavigationRegion : ContentView
             bool fullBleed = titleBarH > 0
                 && vm is not null
                 && !vm.IsHeaderBarVisible
-                && !vm.SafeAreaEdges.HasFlag(SpineSafeArea.Top);
+                && !vm.SafeAreaEdges.HasFlag(PageEdges.Top);
             bool overlay = titleBarH > 0 && vm is not null && ViewModel.Presentation is NavigationPresentation.Region && OverlaysTitleBar(vm);
             // The bottom as on iOS: MAUI offsets the page by the tab bar, and ApplySafeAreaPadding gives it back to a
             // page that keeps clear of it, so that a page that excludes Bottom scrolls on behind the bar.
@@ -406,7 +405,7 @@ internal sealed partial class NavigationRegion : ContentView
 
         // An overlay or collapsing header floats over content that starts at the top of the screen.
         if (vm.HeaderBarFloats)
-            safeAreaEdges &= ~SpineSafeArea.Top;
+            safeAreaEdges &= ~PageEdges.Top;
 
 #if ANDROID
         // The sheet's wrapper view already pads its bottom for the navigation bar (and drops that
@@ -414,7 +413,7 @@ internal sealed partial class NavigationRegion : ContentView
         // navigation bar's worth of empty sheet under it — under a footer most visibly.
         // Nor is the top padded: the sheet is not under the status bar (see UpdateContainerMargin).
         if (ViewModel.Presentation is NavigationPresentation.Sheet)
-            safeAreaEdges &= ~(SpineSafeArea.Bottom | SpineSafeArea.Top);
+            safeAreaEdges &= ~(PageEdges.Bottom | PageEdges.Top);
 #endif
 
         // A sheet starts below its own drag handle, not at the card's edge: the same offset the
@@ -432,7 +431,7 @@ internal sealed partial class NavigationRegion : ContentView
             sheetTop = 0;
 #endif
 
-        var bottom = (safeAreaEdges & SpineSafeArea.Bottom) != 0 ? insets.Bottom : 0;
+        var bottom = (safeAreaEdges & PageEdges.Bottom) != 0 ? insets.Bottom : 0;
 
         // The keyboard ends the page where it begins, footer included, the way adjustResize and
         // UIKit's keyboard layout guide do.
@@ -440,9 +439,9 @@ internal sealed partial class NavigationRegion : ContentView
             bottom = Math.Max(bottom, _keyboardOverlap);
 
         host.Padding = new Thickness(
-            (safeAreaEdges & SpineSafeArea.Left)   != 0 ? insets.Left   : 0,
-            ((safeAreaEdges & SpineSafeArea.Top)   != 0 ? insets.Top    : 0) + sheetTop,
-            (safeAreaEdges & SpineSafeArea.Right)  != 0 ? insets.Right  : 0,
+            (safeAreaEdges & PageEdges.Left)   != 0 ? insets.Left   : 0,
+            ((safeAreaEdges & PageEdges.Top)   != 0 ? insets.Top    : 0) + sheetTop,
+            (safeAreaEdges & PageEdges.Right)  != 0 ? insets.Right  : 0,
             bottom);
     }
 
@@ -499,14 +498,14 @@ internal sealed partial class NavigationRegion : ContentView
     private bool RunsToSheetEdge(ViewModelBase vm) =>
         ViewModel.Presentation is NavigationPresentation.Sheet
         && vm.HeaderBarFloats
-        && (vm.SafeAreaEdges & SpineSafeArea.Top) == 0;
+        && (vm.SafeAreaEdges & PageEdges.Top) == 0;
 
     /// <summary>
     /// Whether the Android sheet pads its bottom for the navigation bar under the current page:
     /// not for a page that excludes Bottom, which runs to the screen's edge.
     /// </summary>
     internal bool PadsSheetBottom =>
-        ViewModel.CurrentRegionViewModel is not { } vm || (vm.SafeAreaEdges & SpineSafeArea.Bottom) != 0;
+        ViewModel.CurrentRegionViewModel is not { } vm || (vm.SafeAreaEdges & PageEdges.Bottom) != 0;
 
     /// <summary>Raised when the page whose edges the sheet follows changes.</summary>
     internal event Action? CurrentPageChanged;
@@ -528,15 +527,15 @@ internal sealed partial class NavigationRegion : ContentView
         var bar = vm.InTitleBarRow ? HeaderBarConstants.Height + insets.Top : HeaderBarConstants.BarHeight;
         var top = overlay
             ? insets.Top + (vm.IsHeaderBarVisible ? bar + vm.SearchRowHeight + vm.HeaderRowHeight : 0)
-            : (edges & SpineSafeArea.Top) != 0 ? 0 : insets.Top;
+            : (edges & PageEdges.Top) != 0 ? 0 : insets.Top;
 
         // Above the keyboard the page no longer reaches the screen's bottom edge.
-        var bottom = (edges & SpineSafeArea.Bottom) != 0 || (vm.KeyboardAvoidance && vm.KeyboardInset > 0) ? 0 : insets.Bottom;
+        var bottom = (edges & PageEdges.Bottom) != 0 || (vm.KeyboardAvoidance && vm.KeyboardInset > 0) ? 0 : insets.Bottom;
 
         return new Thickness(
-            (edges & SpineSafeArea.Left)   != 0 ? 0 : insets.Left,
+            (edges & PageEdges.Left)   != 0 ? 0 : insets.Left,
             top,
-            (edges & SpineSafeArea.Right)  != 0 ? 0 : insets.Right,
+            (edges & PageEdges.Right)  != 0 ? 0 : insets.Right,
             bottom);
     }
 
