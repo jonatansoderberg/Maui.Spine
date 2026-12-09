@@ -27,9 +27,9 @@ use `SpineTheme.Track` like every other control that paints in code.
 
 ## Decisions
 
-- **`CodeField` still reads its accent from the app's `Accent` resource**, not `SpineTheme.Accent` (which reads
-  `Primary` / `PrimaryDark` or the configured keys). Changing which colour an app's code field gets is a visible
-  change and a question of its own; noted in the plan's open questions.
+- **`CodeField` still reads its accent from the `Accent` resource**, the key Spine keeps at the accent in effect
+  (`SpineThemeOptions.AccentKey`). Reading `SpineTheme.GetAccent` instead, so an app that renamed the key or runs
+  without `UseSpine` gets its accent too, is step C8 of the plan.
 - **`SvgImageSourceBehavior` keeps its own subscription**: the Svg package does not reference the core.
 
 ## Verification
