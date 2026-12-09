@@ -27,7 +27,7 @@ A string property takes the text itself. Localized text comes from the binding o
 
 A control with two icons names them by place: `MinimumIcon`, `MaximumIcon`.
 
-**Today:** `Svg` on `[PageAction]`, `Segment` and `TopTab` is the same thing as `Icon`. `DataGridSwipeAction` has `IconSvg` and `IconGlyph` (a glyph of an icon font).
+**Today:** `Svg` on `[PageAction]`, `PageAction`, `MenuAction`, `SubMenu`, `Segment` and `TopTab` is the same thing as `Icon`. `DataGridSwipeAction` has `IconSvg` and `IconGlyph` (a glyph of an icon font).
 
 ## Colours
 

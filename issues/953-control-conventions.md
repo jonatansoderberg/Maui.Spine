@@ -26,7 +26,7 @@ Steps E2, G5 and G6 of `docs/plans/out-of-the-box.md` (roadmap #924).
 
 - The page describes rules for new API and lists today's exceptions; it renames nothing. Renames are step E3 of the plan and wait for a decision.
 - Where the controls disagree, the rule took the name most controls already have or MAUI's own: `Icon` over `Svg` (five types against three; it names the role, not the format), `Show…` over `Shows…` (twenty against one), `TimeSpan` over `…Ms`, `…Options` over `…Config` (85 against 6).
-- `Icon` against `Svg` is the one rule that goes against the most used API (`[PageAction(Svg = …)]` is in every app), so it is in the plan's open questions.
+- `Icon` against `Svg` is the one rule that goes against the most used API (`[PageAction(Svg = …)]` is in every app). Asked and decided 2026-12-09: `Icon` is the rule. The page lists every `Svg` property as today's exception, the menu types included; their renames are in the plan's step E3.
 - Selection follows #950: the event and the command run for a change by the user or from code.
 - Based on #933 rather than on master: #933 rewrites the README table and the Rows, Reorder and Regions pages, and already added the `HeaderBarTitle` style section and the link to the TV page that step G5 also asked for.
 - The upgrading page lists only what is on master. The lines for the open pull requests of this plan stay in the plan's "What the apps can delete afterwards" table and move to the page as each one merges; a page that promised them now would be wrong if it merged first.
