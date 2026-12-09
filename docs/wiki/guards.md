@@ -56,15 +56,10 @@ public sealed class ConfirmAttribute(string question) : GuardAttribute
     public string Question { get; } = question;
 }
 
-public sealed class ConfirmGuard : IGuard<ConfirmAttribute>
+public sealed class ConfirmGuard(INavigationService navigation) : IGuard<ConfirmAttribute>
 {
-    public async ValueTask<bool> CheckAsync(ConfirmAttribute attribute, GuardContext context, CancellationToken cancellationToken)
-    {
-        if (Application.Current?.Windows.FirstOrDefault()?.Page is not { } page)
-            return false;
-
-        return await page.DisplayAlertAsync("Guard", attribute.Question, "Continue", "Cancel");
-    }
+    public async ValueTask<bool> CheckAsync(ConfirmAttribute attribute, GuardContext context, CancellationToken cancellationToken) =>
+        await navigation.ShowConfirmAsync("Guard", attribute.Question, "Continue");
 }
 
 // MauiProgram

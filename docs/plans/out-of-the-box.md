@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09, after the last decided step (#1002). Every step that was decided is merged; the issue or issues are in each row. **Done (36):** A1 to A7, A9, B1, B2, B5, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1, H3, H4. **Partly done (4):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half), H2 (first part). **Parked (2):** D4, F10. **Proposal (30), each needing a decision on its shape before it can be built:** A8, A11, B3, B4, B6, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. The apps are moved to it next, following [Upgrading](../wiki/upgrading.md).
+**Last updated:** 2026-12-09, after the rest of H2 (#936). Every step that was decided is merged; the issue or issues are in each row. **Done (37):** A1 to A7, A9, B1, B2, B5, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (30), each needing a decision on its shape before it can be built:** A8, A11, B3, B4, B6, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -127,7 +127,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | # | Step | Evidence | Change | Status |
 |---|---|---|---|---|
 | H1 | The default bottom-bar path | `RegionDefaults.SafeAreaEdges` / `ScrollInset` app-wide, from before #657; four pages compensate | Remove the override and the compensations | Done (#936) |
-| H2 | Mechanical fixes | About 45: literal 20s, an undefined `SecondaryText` resource, `UseHighlights()`, two `async void`, loads started in a constructor, `Task.Delay` in a sheet's `OnAppearingAsync` | Fix | In progress (#936: first part done; the rest not started) |
+| H2 | Mechanical fixes | About 45: literal 20s, an undefined `SecondaryText` resource, `UseHighlights()`, two `async void`, loads started in a constructor, `Task.Delay` in a sheet's `OnAppearingAsync` | Fix | Done (#936, in two parts). Left on purpose: the sample scaffold's own tap recognizer and `async void` click handler, the card paddings of 20 that are not page margins, the notes under a section with `Margin="16,0"` (B6), `TextColor="Gray"` on 24 labels (a colour change, C5) |
 | H3 | The Settings page follows the convention | `FlexLayout` swatches, literals, two sections | As `settings-pages.md` | Done (#955) |
 | H4 | Pages an app can copy | 71 of 89 pages sit inside the sample-only `SampleLayout`; no tab host and no custom transition sample | A few reference pages written as an app would (list, form, detail, settings, tabs) | Done (#998): `templates/spine-app` holds a list, a detail page, a form in a sheet and a settings page, compiled into the Showcase under "Reference app"; `FadeTransitions` behind a switch; tabs as a variant of the same files (`#if (Tabs)`), shown in `docs/wiki/reference-app.md` and built by A9's template, since a tab page puts the whole Showcase in the tab host. Mac not looked at |
 | H5 | The start page | Hand-built header buttons | After D5 | Proposal |
@@ -148,8 +148,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
   generated file in the app. The app's own namespaces stay in its `GlobalXmlns.cs`.
 - **Dialogs go through `INavigationService`** (`ShowAlertAsync`, `ShowConfirmAsync`, `ShowPromptAsync`), next to
   `ShowActionSheetAsync`, so the presenter is always the top-most page or sheet.
-- **A page of the Showcase is not converted to a property that does not work yet.** The Icon set page keeps its grid
-  as it was until #937 is fixed.
+- **A page of the Showcase is not converted to a property that does not work yet.** The Icon set page kept its grid
+  as it was until the Showcase had `GridPageMargin` for #937 (B7); it takes the page margin since the rest of H2.
 - **An icon given as an SVG file name is `Icon`** on new API (decided 2026-12-09), as on `SpineRow`, `AnimatedLabel`
   and `[NavigableRegion]`. `Svg` on `[PageAction]`, `Segment` and `TopTab`, and `IconSvg` on `DataGridSwipeAction`,
   are the exceptions; renaming them belongs to E3.

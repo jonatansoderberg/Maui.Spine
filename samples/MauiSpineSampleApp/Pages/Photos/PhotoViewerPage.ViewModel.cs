@@ -1,6 +1,6 @@
 namespace MauiSpineSampleApp.Pages.Photos;
 
-public partial class PhotoViewerPageViewModel : ViewModelBase, IReceivesNavigationParameter<PhotoSet>
+public partial class PhotoViewerPageViewModel(INavigationService _navigation) : ViewModelBase, IReceivesNavigationParameter<PhotoSet>
 {
     [ObservableProperty]
     public partial IReadOnlyList<LightboxImage> Images { get; set; } = [];
@@ -24,8 +24,7 @@ public partial class PhotoViewerPageViewModel : ViewModelBase, IReceivesNavigati
     [PageAction(Icon = "info.svg")]
     [RelayCommand]
     private Task ShowInfo() =>
-        Application.Current?.Windows[0].Page?.DisplayAlertAsync(
+        _navigation.ShowAlertAsync(
             Images[Index].Caption ?? "Photo",
-            $"Photo {Index + 1} of {Images.Count} in the Spine Showcase.",
-            "OK") ?? Task.CompletedTask;
+            $"Photo {Index + 1} of {Images.Count} in the Spine Showcase.");
 }

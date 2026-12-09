@@ -73,8 +73,20 @@ public partial class AvatarsPageViewModel : SampleViewModel
         _navigation = navigation;
         _http = http;
         Items = [.. BundledAvatars.Select(e => new AvatarItem(e)), .. KeptItems()];
-        _ = LoadPostersAsync();
-        _ = ListHostedAsync();
+    }
+
+    private bool _loading;
+
+    // The posters and the server's list are asked for when the page appears, once, not while it is built.
+    public override Task OnAppearingAsync(NavigationDirection navigationDirection)
+    {
+        if (!_loading)
+        {
+            _loading = true;
+            _ = LoadPostersAsync();
+            _ = ListHostedAsync();
+        }
+        return base.OnAppearingAsync(navigationDirection);
     }
 
     // glTF avatars are drawn by SceneKit on iOS and Mac Catalyst and by Skia on the CPU elsewhere (no textures).
