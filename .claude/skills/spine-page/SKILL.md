@@ -54,12 +54,7 @@ public partial class SettingsPageViewModel(INavigationService _navigation) : Vie
 }
 ```
 
-And in the csproj (see `/spine-setup` §5), the two `<DependentUpon>` entries — with no bare `<Compile Include>` duplicate:
-
-```xml
-<MauiXaml Update="Pages\SettingsPage.View.xaml"><Generator>MSBuild:Compile</Generator><DependentUpon>SettingsPage.cs</DependentUpon></MauiXaml>
-<Compile Include="Pages\SettingsPage.ViewModel.cs"><DependentUpon>SettingsPage.cs</DependentUpon></Compile>
-```
+No csproj entries: the three files are compiled as they are, and Spine's package nests the view and the view model under the code-behind in the IDE.
 
 Naming: `XxxPage` / `XxxPageViewModel` / `XxxPage.View.xaml`; a subfolder gets its own namespace (`MyApp.Pages.Settings`) and its own `XmlnsDefinition` line in `GlobalXmlns.cs`.
 

@@ -138,24 +138,10 @@ public partial class MainPageViewModel(INavigationService _navigation) : ViewMod
 
 ---
 
-## 6. Register the page files in the project
+## 6. Nothing to register
 
-Spine auto-discovers pages via assembly scanning — no manual DI registration needed. However, the `.csproj` must explicitly include the XAML and ViewModel files with `<DependentUpon>` grouping (ViewModels are excluded by a wildcard by default):
-
-```xml
-<!-- In MyApp.csproj -->
-
-<MauiXaml Update="Pages\MainPage.View.xaml">
-  <Generator>MSBuild:Compile</Generator>
-  <DependentUpon>MainPage.cs</DependentUpon>
-</MauiXaml>
-
-<Compile Include="Pages\MainPage.ViewModel.cs">
-  <DependentUpon>MainPage.cs</DependentUpon>
-</Compile>
-```
-
-> Visual Studio may auto-add a bare `<Compile Include="...">` entry when you create the file. Remove the bare entry and keep only the `<DependentUpon>` version to avoid duplicate-compilation errors.
+Spine finds the page by its attribute, and the page's three files need no entry in the project file: `MainPage.View.xaml`
+and `MainPage.ViewModel.cs` are compiled as they are and shown under `MainPage.cs` in the IDE. Build and run.
 
 ---
 
