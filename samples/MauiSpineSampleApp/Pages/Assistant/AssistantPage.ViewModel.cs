@@ -90,7 +90,7 @@ public partial class AssistantPageViewModel : SampleViewModel
     }
 
     /// <summary>A piece of the answer arrived, or the answer ended.</summary>
-    internal async void OnStreamed(ChatStreamedEventArgs e)
+    internal async Task OnStreamedAsync(ChatStreamedEventArgs e)
     {
         if (e.Delta.Length > 0)
             _textDriver.Append(e.Delta);

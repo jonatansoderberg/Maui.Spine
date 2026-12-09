@@ -8,7 +8,11 @@ public partial class AssistantPage
         InitializeComponent();
         // The chat's events drive the avatar in text mode.
         TextChat.Sent += (_, _) => (BindingContext as AssistantPageViewModel)?.OnSent();
-        TextChat.Streamed += (_, e) => (BindingContext as AssistantPageViewModel)?.OnStreamed(e);
+        TextChat.Streamed += async (_, e) =>
+        {
+            if (BindingContext is AssistantPageViewModel viewModel)
+                await viewModel.OnStreamedAsync(e);
+        };
     }
 
     // A held button has no command for its release; push-to-talk needs both ends.

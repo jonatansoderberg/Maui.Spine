@@ -5,18 +5,19 @@
     x:TypeArguments="SvgIconSetPageViewModel"
     x:DataType="SvgIconSetPageViewModel">
 
-    <!-- No side margin on the list: the header bar's scroll edge is as wide as the list under it. -->
-    <CollectionView ItemsSource="{Binding Icons}">
+    <!-- No side margin on the list: the header bar's scroll edge is as wide as the list under it. The page margin
+         is laid out inside it; where that has no effect on a grid (iOS 26, #937), GridPageMargin gives it. -->
+    <CollectionView ItemsSource="{Binding Icons}" SafeArea.PageMargin="True">
         <CollectionView.ItemsLayout>
             <GridItemsLayout Orientation="Vertical" Span="4" VerticalItemSpacing="12" />
         </CollectionView.ItemsLayout>
         <CollectionView.Header>
             <Label Text="Every icon in Plugin.Maui.Spine.Svg.Icons, by the name you give SvgImageSource.Svg. Try them in dark mode from the palette button."
-                   FontSize="15" TextColor="Gray" Padding="20,8,20,16" />
+                   FontSize="15" TextColor="Gray" Padding="0,8,0,16" GridPageMargin.Edge="True" />
         </CollectionView.Header>
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="x:String">
-                <VerticalStackLayout Spacing="2">
+                <VerticalStackLayout Spacing="2" GridPageMargin.Cell="True">
                     <Image WidthRequest="40" HeightRequest="40" HorizontalOptions="Center" SvgImageSource.Svg="{Binding .}" SvgImageSource.Padding="2" />
                     <Label Text="{Binding .}" FontSize="10" TextColor="Gray" HorizontalTextAlignment="Center" LineBreakMode="MiddleTruncation" />
                 </VerticalStackLayout>

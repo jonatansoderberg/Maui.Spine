@@ -5,10 +5,24 @@ public partial class LateActionSheetViewModel : ViewModelBase
     [ObservableProperty]
     public partial string Status { get; set; } = "Loading…";
 
-    // Shown only once there is something to share, the way a scanner shows its torch once the camera has started
-    public override async Task OnAppearingAsync(NavigationDirection navigationDirection)
+    // A sheet comes up when OnAppearingAsync has finished, so the loading is started here and not awaited.
+    public override Task OnAppearingAsync(NavigationDirection navigationDirection)
     {
-        await Task.Delay(300);
+        _ = LoadAsync();
+        return base.OnAppearingAsync(navigationDirection);
+    }
+
+    // Shown only once there is something to share, the way a scanner shows its torch once the camera has started
+    private async Task LoadAsync()
+    {
+        try
+        {
+            await Task.Delay(300, PageLifetime);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
         PageActions.First(a => a.Command == ShareCommand).IsVisible = true;
         Status = "Ready to share.";
     }

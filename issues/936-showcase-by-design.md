@@ -2,7 +2,7 @@
 
 **GitHub:** https://github.com/jonatansoderberg/Maui.Spine/issues/936
 **Branch:** issue/936-showcase-by-design
-**Status:** In Progress
+**Status:** Completed
 
 ## Plan
 
@@ -31,6 +31,21 @@ scaffold, a tab host sample, the type scale).
 - The AI client page's prompt is in English; the Strings page greets "Alex"; the Sign in page's request ends with
   the page.
 
+### The rest of H2 (second PR)
+
+- **Icon set page:** the grid takes `SafeArea.PageMargin`, with `GridPageMargin.Cell` on the cells and
+  `GridPageMargin.Edge` on the header for iOS 26 (#937). The header's literal `Padding="20,8,20,16"` is gone; the
+  icons now start at the page margin instead of at the screen's edge.
+- **Late-action sheet:** `OnAppearingAsync` starts the 300 ms "loading" instead of awaiting it. A sheet comes up when
+  `OnAppearingAsync` has finished, so the sheet was held back by the wait and its late action was never late.
+- **Avatars page:** the posters and the server's list are asked for when the page first appears, not in the view
+  model's constructor.
+- **Assistant page:** `OnStreamed` was an `async void` method called from an event handler; it is
+  `OnStreamedAsync`, awaited by the handler.
+- **Dialogs through `INavigationService`:** the photo viewer's info alert (`Windows[0].Page.DisplayAlertAsync`) is
+  `ShowAlertAsync`, and the sample guard asks with `ShowConfirmAsync` (injected) instead of looking up the window's
+  page. `docs/wiki/guards.md` shows the same guard.
+
 ## Decisions
 
 - **The project file's page entries and `GlobalXmlns.cs` are not touched**: #920 and #934 remove them.
@@ -40,3 +55,10 @@ scaffold, a tab host sample, the type scale).
   (Lightbox, Remote images, Reorder, Transitions, the photo sheet), which reach the screen's edges today.
 - **`Margin` + `Padding` on a sheet's scroll content stays** (`EditSheetPage`, `LoginSheetPage`, `OptionsSheet`):
   the side margin and a bottom padding cannot be one `Padding` until `PagePadding` takes a top and a bottom (step B1).
+- **Second part: what stays.** `Example.OnOptionsClicked` is an `async void` event handler by signature. The
+  scaffold's info line keeps its `TapGestureRecognizer` (the sample scaffold is not part of this step). `Padding="20"`
+  inside a card (Mesh, Highlight, Transition detail) and `Margin="20,0"` on the Materials page's glass sample are the
+  sample's own design, not page margins. The notes under a section with `Margin="16,0"` wait for B6, the labels with
+  `TextColor="Gray"` for C5 (the token is a different grey). The start page's `Task.Delay` is the launch hook for
+  `SPINE_SHOWCASE_PAGE`, on a region, and the State page's delay is its pretend network. `MainThread` hops answer
+  events raised off the main thread.
