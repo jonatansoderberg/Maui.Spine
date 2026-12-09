@@ -1,5 +1,14 @@
 <Project>
 	<!--
+		The app's own SVG files (Resources\Svg and its subfolders) are embedded in the app, where SvgImageSource.Svg,
+		W.Icon and AppIcons find them by file name. A file the project already embeds is left as the project has it.
+		SpineEmbedSvg=false turns this off.
+	-->
+	<ItemGroup Condition="'$(SpineEmbedSvg)' != 'false'">
+		<EmbeddedResource Include="Resources\Svg\**\*.svg" Exclude="@(EmbeddedResource)" />
+	</ItemGroup>
+
+	<!--
 		AppIcons: a constant for each SVG the app embeds or ships as a MauiImage, named after its file, so an icon is
 		written as AppIcons.Drop beside SpineIcons.ArrowUpRight and a misspelt or removed one is a build error.
 		The value is the file name without .svg, which is what W.Icon and SvgImageSource look up.
