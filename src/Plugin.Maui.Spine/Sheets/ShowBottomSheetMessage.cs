@@ -19,9 +19,6 @@ internal sealed class ShowBottomSheetMessage
     /// <summary>The set of snap heights the sheet can be dragged to.</summary>
     public IReadOnlyList<SheetDetent> AllowedDetents { get; set; } = [SheetDetent.MediumDetent];
 
-    /// <summary>The colour of the sheet's surface, or <see langword="null"/> for the platform's.</summary>
-    public Color? SurfaceColor { get; set; }
-
     /// <summary>The snap height the sheet opens at.</summary>
     public SheetDetent SelectedDetent { get; set; } = SheetDetent.MediumDetent;
 }

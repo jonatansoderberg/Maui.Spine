@@ -28,7 +28,9 @@ this step.
 - `SheetDefaults.AllowedDetents` and `InitialDetent`: the detents of a sheet that lists none
   (`SheetDetent.WithDefaults`, `SheetDetent.Resolve`). Nothing set: `Medium`, as before.
 - `SheetDefaults.BackgroundColor` and `DarkBackgroundColor`: the sheet's surface (the sheet view on iOS and the
-  Mac, the Material shape's fill on Android, the sheet's brush on Windows).
+  Mac, the Material shape's fill on Android, the sheet's brush on Windows). **Withdrawn before release in #1021**,
+  with the Showcase sample "With its own background": the owner decided that sheets have no background of their
+  own, so a sheet keeps the platform's surface and Spine has no setting that colours it.
 - Showcase: "As tall as its content" (`FitSheetPage`, with buttons that add and remove a line) and "With its own
   background" (`TintedSheetPage`) on the Bottom sheets page. `BackgroundPageOverlay.Dimmed` removed from three
   sheets; top paddings of 24 removed from two; the bottom paddings of two scrolling sheets removed (Spine's 24

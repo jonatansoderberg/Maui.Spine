@@ -337,7 +337,7 @@ internal static class BottomSheetPageExtensions
                     .Build();
 
                 var shapeDrawable = new MaterialShapeDrawable(shape);
-                shapeDrawable.FillColor = ColorStateList.ValueOf(bottomSheetBuilder.SurfaceColor?.ToPlatform() ?? ResolveSurfaceColor(activity));
+                shapeDrawable.FillColor = ColorStateList.ValueOf(ResolveSurfaceColor(activity));
 
                 bottomSheet.SetBackground(shapeDrawable);
 

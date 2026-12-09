@@ -59,7 +59,8 @@ The Showcase builds for iOS, Android and Mac Catalyst with the `DarkColor`. Not 
     splash target, up to date, never writes it again. Three builds in a row from clean output succeed.
   - Android: the package of the first build after adding `DarkColor` has `maui_splash_color` without its night
     value and no `drawable-night` mark, although both are generated; a build from clean output has them.
-  Neither is reported to dotnet/maui. A Spine target could register MAUI's splash folder with the incremental
+  Neither is reported to dotnet/maui; a draft of the two reports is in `issues/1009-maui-splash-report-draft.md`,
+  not posted. A Spine target could register MAUI's splash folder with the incremental
   clean, but it would lean on MAUI's private property names for a fault an app meets once.
 - **.NET 10 apps are left as they are.** All the apps that asked for this are on .NET 11; a fallback for MAUI 10
   would be the removed storyboard target plus a `values-night` file, for no app.

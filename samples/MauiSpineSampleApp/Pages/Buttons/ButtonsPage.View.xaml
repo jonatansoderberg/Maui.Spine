@@ -48,7 +48,7 @@
         </Example>
 
         <Example Title="Icon buttons"
-                 Summary="Three styles for an ImageButton with an SVG glyph, in the header bar's own sizes: IconButton is the bar's button, CompactIconButton its compact one, RowIconButton a smaller one for buttons inside a row. Each turns SVG on, has no background, draws the glyph in the text colour and dims while pressed. The second line shades each button's square, which is its tap target.">
+                 Summary="Three styles for an ImageButton with an SVG glyph, in the header bar's own sizes: IconButton is the bar's button, CompactIconButton its compact one, RowIconButton one with a smaller glyph for buttons inside a row. Each turns SVG on, has no background, draws the glyph in the text colour and dims while pressed. The second line gives each button a fill, which shows its tap target and its shape.">
             <VerticalStackLayout Spacing="12">
                 <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
                     <ImageButton Style="{StaticResource IconButton}" SvgImageSource.Svg="palette.svg" HorizontalOptions="Center" VerticalOptions="Center"

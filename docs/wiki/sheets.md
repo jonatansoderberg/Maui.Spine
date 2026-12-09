@@ -189,15 +189,10 @@ Material surface colour on Android. A sheet page needs no background and no styl
 inside the host page, so a `SheetPage` style with a transparent background, kept to undo such a style, can be
 deleted.
 
-- **One page with its own background:** set `BackgroundColor` on the `SpinePage` (an attribute, a binding or the
-  page's own `Style`). It draws over the surface, under the sheet's rounded corners.
-- **Every sheet:** `options.SheetDefaults.BackgroundColor`, with `DarkBackgroundColor` for the dark theme, colours
-  the surface itself. A page's own `BackgroundColor` still draws over it.
-
-```csharp
-options.SheetDefaults.BackgroundColor = Color.FromArgb("#F2F2F7");
-options.SheetDefaults.DarkBackgroundColor = Color.FromArgb("#1C1C1E");
-```
+**Don't give a sheet page a background.** A sheet keeps the platform's surface, and Spine has no setting that
+colours it. A `BackgroundColor` on the sheet's `SpinePage` fills the page's area only, below the header bar and
+above the home indicator strip, which stay the sheet's surface: two surfaces in one sheet, and on iOS 26 a flat
+panel inside glass. Colour the content instead: a section, a card or a banner inside the page.
 
 ---
 

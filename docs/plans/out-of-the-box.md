@@ -44,7 +44,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | B1 | A page padding that takes top and bottom | `PagePadding` is sides only, so pages fall back to numbers: OR 93 literal 16s against 4 uses of the constant, AL 11 × 20, GL 9 pages, HM 7 stacks, SC 2 pages and 3 doc snippets | `{PagePadding Top=12, Bottom=24}` markup extension (sides from `PageMargin`), constants for the standard top and bottom content inset and the readable width; `SafeArea.PageMargin` documented in the wiki, not only in CLAUDE.md | Done (#939) |
 | B2 | The grouped page as one element | Background binding, `PagePadding`, `Margin="0,12,0,24"`, `Spacing="28"`, `MaximumWidthRequest="640"` pasted from `settings-pages.md`: HD 10 pages, HO 9, GL, OR 4, AD (4 margin variants), AL, HM, SC 13 backgrounds | A `SpineForm` scroll container: grouped background, page padding, section spacing, readable width | Done (#930) |
 | B3 | Bottom clearance without settings | Tabbed apps and apps that set `SafeAreaEdges` lose scroll-under-bottom-bar and add spacers: OR 13 sites and 4 view-model properties, AL, HM bottom paddings 8 to 40; SC itself sets `RegionDefaults.SafeAreaEdges` app-wide | Keep the default on when only the bottom edge is removed; a public bottom-bar inset; a standard space under the last row | Done (#1013): `HeaderBarConstants.PageBottomSpace` (24) after the last row wherever Spine gives the bottom inset, as `SafeArea.BottomSpace` on the scroll view; the default stays on when only the bottom edge is removed; `ViewModelBase.SafeAreaInsets.Bottom` documented as the bar's inset |
-| B4 | Sheet content | 13 different content paddings and the default overlay repeated on 17 of 20 sheets (OR); `"75%"` and `"45%"` literals; `SheetPage` style on 5 to 8 sheets (AD, HD) | `SheetDefaults`: detents, grabber, corner radius; a sheet content padding constant; named detents; transparent sheet pages by default | Done (#1015): `SheetDetent.FitContent`; `SheetDefaults.AllowedDetents`, `InitialDetent`, `BackgroundColor` and `DarkBackgroundColor`; no padding constant (the sides are `PagePadding`, the bottom is B3's). Grabber and corner radius are not part of it |
+| B4 | Sheet content | 13 different content paddings and the default overlay repeated on 17 of 20 sheets (OR); `"75%"` and `"45%"` literals; `SheetPage` style on 5 to 8 sheets (AD, HD) | `SheetDefaults`: detents, grabber, corner radius; a sheet content padding constant; named detents; transparent sheet pages by default | Done (#1015): `SheetDetent.FitContent`; `SheetDefaults.AllowedDetents` and `InitialDetent`; no padding constant (the sides are `PagePadding`, the bottom is B3's). Grabber and corner radius are not part of it. `SheetDefaults.BackgroundColor` / `DarkBackgroundColor` were built and withdrawn before release (#1021): a sheet has no background of its own |
 | B5 | Spine's own controls use the page margin | `TopTabs.BarMargin` and Chat's padding are a literal 16 | Default to `HeaderBarConstants.PageMargin` | Done (#939) |
 | B6 | Text aligned with a section | `Margin="16,0"` for notes under a section: HD 15, SC 6, HO 10 (`4,0`) and 13 warning labels with three negative margins | `SpineSection.TextInset="True"` on the view, and the inset as a public value | Done (#1011): the attached property sets a view's left and right margin to the section's text inset (16, Mac 12, Windows 1, or the app-wide `DefaultSpineSectionStyleOptions`), keeps its top and bottom margin and touches nothing else; `SpineSection.DefaultTextInset` is the number. The Showcase's six notes use it, and a page with two of them is pixel for pixel what it was on the iPhone simulator. No note or error line and no colour: D4 is parked |
 | B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets (known since #842 and noted in `regions.md`). Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Showcase done (#937: `GridPageMargin` gives the four grids without reorder, their headers and a footer the margin on iOS 26 and macOS 26; the Reorder grid is left). The report to MAUI is drafted in `issues/937-maui-report-draft.md` and not posted: the owner reads it first |
@@ -229,6 +229,9 @@ Decided by the owner on 2026-12-09, one question at a time:
   style in the Showcase left its sheets on their own surface, so nothing has to tell a style's background from the
   page's own; a `BackgroundColor` on the sheet page is the page's, whatever set it. Windows opens a `FitContent`
   sheet at `Medium`: the popup's resizing could not be built or run here. Grabber and corner radius were left out.
+  **Corrected the same day (#1021):** sheets have no background of their own. The app-wide surface colour
+  (`SheetDefaults.BackgroundColor` / `DarkBackgroundColor`) was withdrawn before any release and the wiki advises
+  against a `BackgroundColor` on a sheet page; a sheet keeps the platform's surface.
 
 - **C4: a rolling detail is the default** (2026-12-09). The proposal was a style option an app turns on; the owner
   asked whether anything spoke against having it on, and chose on. Built in #1017 with three levels: the row's own
@@ -241,10 +244,10 @@ Decided by the owner on 2026-12-09, one question at a time:
   sets them. Windows, where every rolling detail is a Skia canvas, was not measured.
 - **C9: one ready style in a few standard sizes** (2026-12-09). Built in #1019 as three keyed `ImageButton`
   styles named like the role styles: `IconButton` (the header bar's button), `CompactIconButton` (its compact
-  button) and `RowIconButton` (40 points with a 22-point glyph; 28 and 18 with the Mac idiom, 32 and 20 on
-  Windows). The row size is the one two apps had drawn for themselves; it is under the 44 points and 48 dp the
-  platforms recommend, which the wiki says, and it was kept because three such buttons have to fit beside a row's
-  title. The styles are in the main package, the one place with both the SVG attached properties and the theme
+  button) and `RowIconButton` (the platform's touch target, 44 points on iOS and 48 dp on Android, with a 22-point
+  glyph; 28 and 18 with the Mac idiom, 32 and 20 on Windows). It was first built at 40, the size two apps had
+  drawn for themselves, and corrected in #1021: Spine's default follows the platform, not the apps. A fill on any
+  of the three takes the header bar's shape on every platform (#1021). The styles are in the main package, the one place with both the SVG attached properties and the theme
   service; `Plugin.Maui.Spine.Core` does not reference SVG. The header bar's metrics were public already, so
   nothing was added there and the styles read them. The glyph's colour is the `PrimaryText` resource read
   dynamically; an app's own colour goes on the button, since a style in `App.xaml` cannot be based on these.
@@ -319,7 +322,7 @@ Across the whole plan, as it stood on 2026-12-09 after the last decided step:
   have not switched.
 - **B4** (#1015): seen on the iPhone 17 Pro simulator and the Pixel 10 Pro emulator (what and the numbers are in
   `issues/1015-sheet-content.md`). Owed: the Mac (built, not run: whether the card follows the preferred content
-  size, and the surface colour), Windows (not built; `FitContent` is `Medium` there), iOS 15, a `FitContent` sheet
+  size), Windows (not built; `FitContent` is `Medium` there), iOS 15, a `FitContent` sheet
   with a footer, with the keyboard up and beside a second detent, and the two apps' `SheetPage` style deleted on a Mac.
 - **B3** (#1013): measured on the iPhone 17 Pro simulator and the Pixel 10 Pro emulator on pushed pages (a
   `ScrollView`, a list and a grid; the numbers are in `issues/1013-space-after-last-row.md`). Owed: a tab page (the
