@@ -122,6 +122,8 @@ public sealed class SlowerTransitions : DefaultSpineTransitions
 }
 ```
 
+A subclass with two methods that fades pages in place of the slide, `FadeTransitions`, is in [the reference app](reference-app.md#a-custom-transition) and runs in the Showcase.
+
 The per-page methods on `DefaultSpineTransitions` are marked `[Obsolete]`: Spine no longer calls them there, so overriding one has no effect, and the compiler says so.
 
 ---

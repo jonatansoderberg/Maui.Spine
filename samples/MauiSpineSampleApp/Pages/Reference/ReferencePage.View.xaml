@@ -1,0 +1,30 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Reference.ReferencePage"
+    x:TypeArguments="ReferencePageViewModel"
+    x:DataType="ReferencePageViewModel">
+
+    <SpineForm>
+        <SpineSection Header="The app"
+                      Footer="Four pages written the way an app writes them, with nothing of the Showcase in them: a fetched list, a detail page, a form in a sheet and a settings page. They are the files of the spine-app project template (templates/spine-app), compiled here as they are.">
+            <SpineRow Icon="List.svg" Title="Notes" Detail="List, note, form and settings"
+                      Command="{Binding OpenNotesCommand}" />
+        </SpineSection>
+
+        <SpineSection Header="A custom transition"
+                      Footer="FadeTransitions is a subclass of DefaultSpineTransitions with two methods. An app registers it once; the switch is the Showcase's own, so the catalogue keeps the slide.">
+            <SpineRow Icon="Layers.svg" Title="Fade between pages">
+                <SpineRow.Accessory>
+                    <Switch IsToggled="{Binding UseFade}" />
+                </SpineRow.Accessory>
+            </SpineRow>
+        </SpineSection>
+
+        <SpineSection Header="Tabs"
+                      Footer="An app has tabs or it has none: pages with [NavigableTab] put the whole app in the tab host, so the Showcase cannot show them beside its catalogue. dotnet new spine-app --tabs makes Notes and Settings the roots of two tabs.">
+            <SpineRow Icon="Info.svg" Title="In the template" Value="--tabs" />
+        </SpineSection>
+    </SpineForm>
+
+</SpinePage>

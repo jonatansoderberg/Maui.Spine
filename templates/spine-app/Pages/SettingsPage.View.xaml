@@ -1,0 +1,20 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MyApp.Pages.SettingsPage"
+    x:TypeArguments="SettingsPageViewModel"
+    x:DataType="SettingsPageViewModel">
+
+    <SpineForm>
+        <SpineSection Header="{String Settings.Display}">
+            <SpineRow Icon="Theme.svg" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
+            <SpineRow Icon="Globe.svg" Title="{String Settings.Language}" Menu="{Binding LanguageMenu}" />
+        </SpineSection>
+
+        <SpineSection Header="{String Settings.About}">
+            <SpineRow Icon="Tag.svg" Title="{String Settings.Version}"
+                      Value="{Binding Version}" Detail="{Binding BuildDate}" />
+        </SpineSection>
+    </SpineForm>
+
+</SpinePage>

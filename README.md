@@ -236,6 +236,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 |---|---|
 | [Getting Started](docs/wiki/getting-started.md) | Full setup walkthrough from scratch |
 | [Three-File Page Pattern](docs/wiki/page-pattern.md) | Code-behind, XAML, and ViewModel explained |
+| [The reference app](docs/wiki/reference-app.md) | Pages to copy, each with its three files in full: a fetched list, a detail page, a form in a sheet, a settings page, the tabs variant and a custom transition |
 | [Regions](docs/wiki/regions.md) | Stack navigation, lifecycle hooks, back-swipe gesture |
 | [Sheets](docs/wiki/sheets.md) | Bottom sheets, detents, overlays, dismiss guards |
 | [Tab host](docs/wiki/tab-host.md) | `[NavigableTab]` pages in the native tab bar: badges, reselection, the floating bar on iOS 26 |
@@ -315,6 +316,7 @@ The `samples/MauiSpineSampleApp` project is the Showcase. It shows each feature 
 
 | Demo | Page |
 |---|---|
+| Pages written the way an app writes them, to copy from ([The reference app](docs/wiki/reference-app.md)) | `MainPage` → `ReferencePage` → `NotesPage`, `NotePage`, `EditNoteSheet`, `SettingsPage` (`templates/spine-app`) |
 | Region navigation | `MainPage` → any sample page |
 | Bottom sheet with multiple detents | `MainPage` → `SamplePage` (medium + 75% + fullscreen) |
 | Singleton sheet with blur overlay | `MainPage` → `SimpleBottomSheetPage` |

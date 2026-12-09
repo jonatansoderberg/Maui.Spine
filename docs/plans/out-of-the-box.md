@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985; D8's language memory in #987; A6 the version package in #989; C6 and C7, the tokens, type scale and metrics, in #991; D3, button styles by role, in #993; the rest of G1, `MyApp` in the examples, in #995; B7's Showcase grids and the drafted report in #937)
+**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985; D8's language memory in #987; A6 the version package in #989; C6 and C7, the tokens, type scale and metrics, in #991; D3, button styles by role, in #993; the rest of G1, `MyApp` in the examples, in #995; B7's Showcase grids and the drafted report in #937; H4, the reference app, in #998)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -129,7 +129,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | H1 | The default bottom-bar path | `RegionDefaults.SafeAreaEdges` / `ScrollInset` app-wide, from before #657; four pages compensate | Remove the override and the compensations | In review (#936) |
 | H2 | Mechanical fixes | About 45: literal 20s, an undefined `SecondaryText` resource, `UseHighlights()`, two `async void`, loads started in a constructor, `Task.Delay` in a sheet's `OnAppearingAsync` | Fix | In progress (#936: first part in review) |
 | H3 | The Settings page follows the convention | `FlexLayout` swatches, literals, two sections | As `settings-pages.md` | In review (#955) |
-| H4 | Pages an app can copy | 71 of 89 pages sit inside the sample-only `SampleLayout`; no tab host and no custom transition sample | A few reference pages written as an app would (list, form, detail, settings, tabs) | Ready (decided 2026-12-09: reference pages beside the catalogue) |
+| H4 | Pages an app can copy | 71 of 89 pages sit inside the sample-only `SampleLayout`; no tab host and no custom transition sample | A few reference pages written as an app would (list, form, detail, settings, tabs) | Done (#998): `templates/spine-app` holds a list, a detail page, a form in a sheet and a settings page, compiled into the Showcase under "Reference app"; `FadeTransitions` behind a switch; tabs as a variant of the same files (`#if (Tabs)`), shown in `docs/wiki/reference-app.md` and built by A9's template, since a tab page puts the whole Showcase in the tab host. Mac not looked at |
 | H5 | The start page | Hand-built header buttons | After D5 | Proposal |
 | H6 | Template leftovers | `Styles.xaml` from the MAUI template, unused fonts, root namespace | After C5 and A9 | Proposal |
 

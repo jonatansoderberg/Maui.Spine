@@ -149,6 +149,7 @@ and `MainPage.ViewModel.cs` are compiled as they are and shown under `MainPage.c
 
 | Topic | Guide |
 |---|---|
+| Pages to copy: a fetched list, a detail page, a form in a sheet, a settings page, tabs | [The reference app](reference-app.md) |
 | Region (stack) navigation | [Regions](regions.md) |
 | Bottom-sheet navigation | [Sheets](sheets.md) |
 | Passing parameters between pages | [Navigation Parameters](navigation-parameters.md) |

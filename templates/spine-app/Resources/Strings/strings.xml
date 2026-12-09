@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+  <s key="Common.Save">Save</s>
+  <s key="Common.Cancel">Cancel</s>
+
+  <s key="Notes.Title">Notes</s>
+  <s key="Notes.Add">New note</s>
+  <s key="Notes.Empty">No notes yet</s>
+
+  <s key="Note.Edit">Edit</s>
+  <s key="Note.Delete">Delete</s>
+  <s key="Note.Delete.Title">Delete this note?</s>
+  <s key="Note.Delete.Message">It cannot be brought back.</s>
+
+  <s key="EditNote.New">New note</s>
+  <s key="EditNote.Edit">Edit note</s>
+  <s key="EditNote.TitlePlaceholder">Title</s>
+  <s key="EditNote.TextPlaceholder">Text</s>
+  <s key="EditNote.Pinned">Pinned</s>
+  <s key="EditNote.Pinned.Footer">A pinned note stays at the top of the list.</s>
+  <s key="EditNote.Discard.Title">Discard what you wrote?</s>
+  <s key="EditNote.Discard">Discard</s>
+
+  <s key="Settings.Title">Settings</s>
+  <s key="Settings.Display">Display</s>
+  <s key="Settings.Appearance">Appearance</s>
+  <s key="Settings.Theme.System">System</s>
+  <s key="Settings.Theme.Light">Light</s>
+  <s key="Settings.Theme.Dark">Dark</s>
+  <s key="Settings.Language">Language</s>
+  <s key="Settings.Language.System">Same as the system</s>
+  <s key="Settings.About">About</s>
+  <s key="Settings.Version">Version</s>
+</strings>

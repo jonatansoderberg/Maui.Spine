@@ -238,6 +238,10 @@ public static class MauiProgram
         // The Guards page's own guard: a confirmation before a page opens or a command runs.
         builder.Services.AddSpineGuard<MauiSpineSampleApp.Pages.Guards.ConfirmAttribute, MauiSpineSampleApp.Pages.Guards.ConfirmGuard>();
 
+        // The reference app (Pages/Reference): its data, and the Showcase's switch between the slide and the fade.
+        builder.Services.AddSingleton<MyApp.Services.NoteStore>();
+        builder.Services.AddSingleton<ISpineTransitions, MauiSpineSampleApp.Pages.Reference.SwitchableTransitions>();
+
         builder.Services.AddSingleton<MauiSpineSampleApp.Push.PushLog>();
         builder.Services.AddSingleton<MauiSpineSampleApp.Push.PushServer>();
         builder.Services.AddSingleton<MauiSpineSampleApp.Widgets.PushWidgetContent>();

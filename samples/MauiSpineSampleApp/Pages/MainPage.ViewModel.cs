@@ -185,7 +185,7 @@ public partial class MainPageViewModel : SampleViewModel
         id.StartsWith("Plugin.Maui.Spine", StringComparison.Ordinal) ? "Spine" + id["Plugin.Maui.Spine".Length..] : id;
 
     [RelayCommand]
-    private Task OpenSettings() => _navigation.NavigateToAsync<Settings.SettingsPage>();
+    private Task OpenSettings() => _navigation.NavigateToAsync<Settings.ShowcaseSettingsPage>();
 
     // For checks from a script: SPINE_SHOWCASE_PAGE opens the sample with that title (or "Settings") when the app
     // starts, and SPINE_SHOWCASE_THEME (Light, Dark, System) sets the theme first. On the simulator:
@@ -224,6 +224,7 @@ public partial class MainPageViewModel : SampleViewModel
     // One row per sample page. Add a page here when it gets a page of its own; the list shows them by title.
     private static IEnumerable<Item> SampleIndex =>
     [
+        new("Reference app", "A small app written the way an app writes its pages, to copy from: a fetched list, a detail page, a form in a sheet, a settings page and a custom transition. The spine-app template's own files", "copy.svg", "Plugin.Maui.Spine, Plugin.Maui.Spine.Controls.Rows", SampleCategory.Pages, n => n.NavigateToAsync<Reference.ReferencePage>()),
         new("Bottom sheets", "Native sheets: heights, dim or blur, a guard against closing, a checkmark and an X in the header, a footer action", "sheet.svg", "Plugin.Maui.Spine", SampleCategory.Pages, n => n.NavigateToAsync<Sheets.SheetsPage>()),
         new("Markdown", "Markdown drawn with native views: headings, lists, code with Copy, quotes, tables and images, themed by style options; a streamed answer rebuilds only its last block", "text.svg", "Plugin.Maui.Spine.Controls.Markdown", SampleCategory.Controls, n => n.NavigateToAsync<Markdown.MarkdownPage>()),
         new("Parameters and results", "Hand a page typed data, and await what it returns", "return.svg", "Plugin.Maui.Spine", SampleCategory.Pages, n => n.NavigateToAsync<Results.ResultsPage>()),

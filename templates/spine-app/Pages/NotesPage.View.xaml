@@ -1,0 +1,35 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MyApp.Pages.NotesPage"
+    x:TypeArguments="NotesPageViewModel"
+    x:DataType="NotesPageViewModel"
+    BackgroundColor="{DynamicResource GroupedBackground}">
+
+    <!-- A spinner while the list loads, the error with Try again if it fails, the empty text for no notes. -->
+    <StateView State="{Binding Notes}" EmptyText="{String Notes.Empty}">
+        <!-- The list reaches the page's sides; its rows are laid out inside the page margin. -->
+        <CollectionView ItemsSource="{Binding Notes.Value}" SafeArea.PageMargin="True">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="Note">
+                    <Border Tap.Command="{PageCommand Open}" Tap.CommandParameter="{Binding .}"
+                            Semantic.Merge="True"
+                            BackgroundColor="{DynamicResource RaisedSurface}"
+                            StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="16,12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="{Binding Title}" Style="{StaticResource HeadlineLabel}"
+                                   LineBreakMode="TailTruncation" />
+                            <Label Text="{Binding Text}" Style="{StaticResource FootnoteLabel}"
+                                   TextColor="{DynamicResource SecondaryText}" MaxLines="2"
+                                   LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </StateView>
+
+</SpinePage>
