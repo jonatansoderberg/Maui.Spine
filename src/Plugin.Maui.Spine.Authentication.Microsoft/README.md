@@ -56,4 +56,7 @@ builder.UseSpine(o => o.AddAuthentication(a => a.UseMicrosoft(m =>
 
 **App Store Review Guideline 4.8.** With `AddMicrosoft`, `UseSpine` throws on iOS and Mac Catalyst without `AddApple()` (or `AppleNotRequired`). `UseMicrosoft` is not checked: it suits apps whose users sign in with their organization's account, which 4.8 exempts. An App Store app that offers personal Microsoft accounts (`Tenant = "common"` or `"consumers"`) without a Spine server has to answer 4.8 itself.
 
-Docs: https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md#sign-in-with-microsoft
+## Documentation
+
+- [Authentication: Sign in with Microsoft](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md#sign-in-with-microsoft)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

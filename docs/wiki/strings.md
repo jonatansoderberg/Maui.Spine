@@ -33,8 +33,8 @@ turns the automatic embedding off.
 
 `strings.xml` is the neutral document, `strings.<culture>.xml` a culture's, anywhere in the
 assembly's folders. Spine finds them in every assembly given to `options.AddAssembly`. Keys are
-dotted: a Spine package owns a prefix (`Header.*`, and `Calendar.*`, `DataGrid.*` as the controls
-arrive), the app owns the rest.
+dotted: Spine's own keys start with `Spine.` (`Spine.Header.*`, `Spine.Calendar.*`); the app owns
+the rest.
 
 ## Reading
 
@@ -48,7 +48,7 @@ In XAML, `{String}` resolves a key and re-resolves when the culture changes:
 
 `Args`, `Arg1` and `Arg2` bind `{0}` to `{2}`; `Count` picks the plural form and is `{0}`.
 
-In C#, inject `ISpineStrings`, or read `SpineStrings.Current` in a control that is built before
+In C#, inject `ISpineStrings` (`using Plugin.Maui.Spine.Common;`), or read `SpineStrings.Current` in a control that is built before
 dependency injection is reachable:
 
 ```csharp
@@ -58,7 +58,8 @@ var count = _strings.Get("Events.Count", events.Count);   // Events.Count.one / 
 ```
 
 The plural forms are `key.one` for one, `key.zero` for none when that key exists, otherwise
-`key.other`.
+`key.other`. A single `int` argument always selects the plural form: pass a number that is not a count as
+text (`_strings.Get("Battery.Level", level.ToString())`).
 
 ## Titles in attributes
 
@@ -136,8 +137,27 @@ through `Missing` and the debug output.
 Every key Spine ships starts with `Spine.`, followed by the package's area (`Spine.Header.Back`,
 `Spine.Calendar.Today`, `Spine.DataGrid.Empty`), so an app's own keys never collide with them.
 
-`Plugin.Maui.Spine` ships `Spine.Header.Back`, `Spine.Header.Close`, `Spine.Header.Done`, `Spine.Header.Cancel` and `Spine.Tray.Quit` (the last item of the menu-bar or tray menu)
-(English and Swedish), read for the screen-reader descriptions of the back and close buttons and of a page action
-with a `Confirm` or `Cancel` role and no text of its own. A control package ships its defaults the same
+`Plugin.Maui.Spine` ships the `Spine.Header.*`, `Spine.Tray.*`, `Spine.State.*`, `Spine.Lightbox.*`, `Spine.Reorder.*`,
+`Spine.ContextMenu.*` and `Spine.CodeField.*` keys in English and Swedish
+(`src/Plugin.Maui.Spine/Resources/Strings/strings.xml` is the list to translate). `Spine.Header.Back`, `Close`, `Done` and
+`Cancel` are read for the screen-reader descriptions of the back and close buttons and of a page action
+with a `Confirm` or `Cancel` role and no text of its own; `Spine.Tray.Quit` is the last item of the menu-bar or tray
+menu. A control package ships its defaults the same
 way and registers them with `SpineStrings.Current.AddDefaults(...)` from the control's static constructor, the first time one is created (this does not raise `Changed`); the
 app's own documents always win.
+
+| Package | Keys |
+|---|---|
+| `Plugin.Maui.Spine` | `Spine.Header.*`, `Spine.Tray.*`, `Spine.State.*`, `Spine.Lightbox.*`, `Spine.Reorder.*`, `Spine.ContextMenu.*`, `Spine.CodeField.*` |
+| `.Authentication` | `Spine.Authentication.*` |
+| `.Biometrics`, `.Biometrics.Core` | `Spine.Biometrics.*` |
+| `.Controls.Calendar` | `Spine.Calendar.*` |
+| `.Controls.Charts` | `Spine.Charts.*` |
+| `.Controls.Chat` | `Spine.Chat.*` |
+| `.Controls.DataGrid` | `Spine.DataGrid.*` |
+| `.Controls.Highlight` | `Spine.Highlight.*` |
+| `.Controls.Markdown` | `Spine.Markdown.*` |
+| `.Controls.Rows` | `Spine.Row.*` |
+| `.Controls.Shimmer` | `Spine.Shimmer.*` |
+| `.Purchases` | `Spine.Purchases.*` |
+| `.Scanner` | `Spine.Scanner.*` |

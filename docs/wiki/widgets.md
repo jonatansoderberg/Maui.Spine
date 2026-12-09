@@ -4,7 +4,7 @@
 dotnet add package Plugin.Maui.Spine.Widgets
 ```
 
-Spine widgets let an app build a **home-screen widget**, a **Live Activity** and a **Control Center control or Quick Settings tile** from C#, with no Xcode project, no app-specific Swift and no Android platform code. The app builds a small view tree, Spine serializes it, and a generic native renderer draws it — with SwiftUI in a widget extension on iOS, with `RemoteViews` in the app's own process on Android.
+Spine widgets let an app build a **home-screen widget**, a **Live Activity** and a **Control Center control or Quick Settings tile** from C#, with no Xcode project, no app-specific Swift and no Android platform code. The app builds a small view tree, Spine serializes it, and a generic native renderer draws it — with SwiftUI in a widget extension on iOS and the Mac, with `RemoteViews` in the app's own process on Android, as an Adaptive Card on the Windows widget board.
 
 The reasoning behind the design — why C# cannot run inside a WidgetKit extension, and why a serialized tree is the answer — is in the [Spine.Widgets proposal](../proposals/spine-widgets.md).
 
@@ -21,7 +21,7 @@ The reasoning behind the design — why C# cannot run inside a WidgetKit extensi
 | Platform | Home-screen widget | Live Activity |
 |---|---|---|
 | iOS 17+ | ✅ WidgetKit extension built at compile time | ✅ Lock Screen and Dynamic Island (all regions) |
-| Mac Catalyst 14+ (iOS 17 API) | ✅ The same WidgetKit extension, built for the Mac: widgets on the desktop and in Notification Center. Needs a Team ID App Group and a signed build, see [Mac Catalyst](#mac-catalyst) | ❌ ActivityKit does not exist on the Mac: `AreActivitiesEnabled` is `false`, `StartAsync` returns `null`. macOS 26 mirrors an iPhone activity by itself |
+| Mac Catalyst 17+ (macOS 14) | ✅ The same WidgetKit extension, built for the Mac: widgets on the desktop and in Notification Center. Needs a Team ID App Group and a signed build, see [Mac Catalyst](#mac-catalyst) | ❌ ActivityKit does not exist on the Mac: `AreActivitiesEnabled` is `false`, `StartAsync` returns `null`. macOS 26 mirrors an iPhone activity by itself |
 | Android 5+ | ✅ `AppWidgetProvider` receivers drawn from the tree with `RemoteViews`; size- and theme-adaptive from Android 12 | ✅ Android 16+ as a **Live Update**: the promoted template, or the Lock Screen tree drawn as on iOS (see [Live Updates](#live-updates)); `StartAsync` returns `null` below |
 | Windows 11 | ✅ The widget board (Win+W), for an app packaged as MSIX: Adaptive Cards drawn from the tree by a provider in the app's own process, see [Windows](#windows) | — |
 
@@ -36,7 +36,7 @@ On every platform without an implementation the services are still injectable an
 | **Live Activity** | iOS Lock Screen banner and the Dynamic Island (compact, expanded, minimal); Android 16 status-bar chip and promoted notification | A [`LiveActivityLayout`](#live-activities), updated by the app or by push |
 | **Control** | iOS 18 Control Center, Lock Screen and Action button; Android Quick Settings tile | A [`ControlState`](#controls) — a toggle or a button — from an `IControlProvider` |
 
-What every one of them can show is the [tree vocabulary](#the-tree): stacks, text, system-drawn timers, SVG icons, stored pictures, a progress bar, and buttons that run C# without opening the app. What they cannot show — a chart, a custom font, a rotated or clipped shape — the app can still draw itself, as a picture; see [Pictures drawn by the app](#pictures-drawn-by-the-app).
+What every one of them can show is the [tree vocabulary](#the-tree): stacks, text, system-drawn timers, SVG icons, stored pictures, a progress bar, a ring, a sparkline, and buttons that run C# without opening the app. What they cannot show — a bar chart, a custom font, a rotated or clipped shape — the app can still draw itself, as a picture; see [Pictures drawn by the app](#pictures-drawn-by-the-app).
 
 ### Families
 
@@ -65,7 +65,9 @@ builder
     .UseSpine(options => options.AddAssembly(typeof(MauiProgram).Assembly));
 ```
 
-`UseSpine` registers the package: `IWidgetService` and `ILiveActivityService`, the `[Widget]` providers in the assemblies `UseSpine` was given, and the route from the widget's open URL back into the app. Call `UseSpineWidgets(o => …)` only to change the options (`OpenWith<TPage>()`, `UseBackgroundRefresh<T>()`, …); before or after `UseSpine` both work, and every call configures the same options instance.
+`UseSpine` registers the package: `IWidgetService`, `ILiveActivityService` and `IControlService`, the `[Widget]` and `[Control]` providers in the assemblies `UseSpine` was given, and the route from the widget's open URL back into the app. Call `UseSpineWidgets(o => …)` only to change the options (`OpenWith<TPage>()`, `UseBackgroundRefresh<T>()`, …); before or after `UseSpine` both work, and every call configures the same options instance.
+
+Spine's icons (`W.Icon(SpineIcons.Bell)`) are in `Plugin.Maui.Spine.Svg.Icons`. Neither this package nor the core references it, so an app that uses them adds that package too.
 
 ### 2. Declare each widget to the build
 
@@ -82,7 +84,7 @@ The native side is generated from MSBuild items, not from the attribute — the 
 
 | Metadata | Meaning |
 |---|---|
-| `Include` | The kind. Must match `[Widget("…")]` exactly; Spine logs a warning at startup for a kind with no provider. |
+| `Include` | The kind. Must match `[Widget("…")]` exactly. Nothing checks this at startup: a kind with no provider is never built, and a tap on it logs `Opened from widget "…" but no provider is registered for it.` |
 | `DisplayName` | The name in the widget gallery. Defaults to the kind. |
 | `Description` | The gallery's subtitle. |
 | `Families` | `Small`, `Medium`, `Large`, `ExtraLarge`, `AccessoryCircular`, `AccessoryRectangular`, `AccessoryInline`, separated by commas or semicolons. Defaults to `Small`. See [Families](#families). |
@@ -91,7 +93,7 @@ The native side is generated from MSBuild items, not from the attribute — the 
 
 A WidgetKit bundle holds at most ten widgets and Spine reserves one for Live Activities, so nine `<SpineWidget>` items is the limit. Android has the same cap: the package carries nine fixed receivers and the build wires the items to them in declaration order.
 
-On iOS the items become the widget extension; on Android they become manifest entries and the picker's metadata (see [Android](#android)). The properties below are iOS-only except `SpineWidgetsLiveActivities`, `SpineWidgetsBackgroundRefresh` and `SpineWidgetsEnabled`.
+On iOS the items become the widget extension; on Android they become manifest entries and the picker's metadata (see [Android](#android)). The properties below are iOS-only except `SpineWidgetsLiveActivities`, `SpineWidgetsBackgroundRefresh`, `SpineWidgetsEnabled` and `SpineWidgetsWindowsClassId`.
 
 | Property | Default | Meaning |
 |---|---|---|
@@ -105,6 +107,8 @@ On iOS the items become the widget extension; on Android they become manifest en
 | `SpineWidgetsCodesignProvision` | *(empty)* | Names the extension's own provisioning profile. Empty means the installed profile whose App ID matches is used. |
 | `SpineWidgetsEnabled` | `true` | Set to `false` to build the app without the extension. |
 | `SpineWidgetsPush` | `false` | iOS 26's widget push: a server reloads the widgets through APNs without waking the app. **Builds the extension for iOS 26**, so on older iOS the app has no widgets. See [Reloading by push](#reloading-by-push). |
+| `SpineWidgetsAssetCatalog` | *(empty)* | An `.xcassets` folder compiled into the extension, for the app's own control symbols. See [Write the provider](#write-the-provider). |
+| `SpineWidgetsWindowsClassId` | *(derived from `ApplicationId`)* | Windows: the COM class id of the widget provider. See [Windows](#windows). |
 
 ### 3. Give the app the App Group entitlement
 
@@ -572,7 +576,7 @@ The Showcase has a widget that does exactly this: `remote` fetches from the Show
 
 ### Reloading by push
 
-A server can reload the widgets through Spine.PushNotifications's `RefreshWidgetsAsync`. By default that is a silent push which wakes the app, and the app rebuilds — as long as iOS delivers it, which it throttles and stops doing after a force quit. iOS 26 has a road that skips the app: WidgetKit gives the extension a push token, and a push to it reloads the widgets. Turn it on in the project:
+A server can reload the widgets through `IPushSender.RefreshWidgetsAsync` in `Plugin.Maui.Spine.Server` ([Push (server)](push-notifications-server.md#widgets)). By default that is a silent push which wakes the app, and the app rebuilds — as long as iOS delivers it, which it throttles and stops doing after a force quit. iOS 26 has a road that skips the app: WidgetKit gives the extension a push token, and a push to it reloads the widgets. Turn it on in the project:
 
 ```xml
 <SpineWidgetsPush>true</SpineWidgetsPush>
@@ -633,7 +637,7 @@ public Task OnWidgetOpenedAsync(WidgetLink link) =>
 
 ### Icons
 
-`W.Icon("fish")` is drawn from an **SVG named after the symbol, with dots as underscores** (`fish.svg`, `figure_run.svg` for `figure.run`), on every platform. The app rasterizes it once as a white mask beside the widget's data and the renderer tints it with the node's color, so one SVG serves light and dark. The SVGs are found through the same resource cache as `SvgImageSource`, and the icons that ship with `Plugin.Maui.Spine.Svg` are always in it — `fish`, `bell`, `clock`, `house` and the rest work with nothing to add; the samples use `fish`. For any other name, embed a matching SVG in an assembly `UseSpine` was given:
+`W.Icon("fish")` is drawn from an **SVG named after the symbol, with dots as underscores** (`fish.svg`, `figure_run.svg` for `figure.run`), on every platform. The app rasterizes it once as a white mask beside the widget's data and the renderer tints it with the node's color, so one SVG serves light and dark. The SVGs are found through the same resource cache as `SvgImageSource`, and with `Plugin.Maui.Spine.Svg.Icons` referenced its icons are in it — `fish`, `bell`, `clock`, `house` and the rest need no file of the app's; the samples use `fish`. For any other name, embed a matching SVG in an assembly `UseSpine` was given:
 
 ```xml
 <EmbeddedResource Include="Resources\Svg\*.svg" />
@@ -722,7 +726,7 @@ await _widgets.StoreAssetAsync($"logo-{team.Id}.png", png);
 
 ### Pictures drawn by the app
 
-The tree vocabulary is small on purpose: every node has to mean the same thing to SwiftUI and to `RemoteViews`. A design that needs more — a typeface of its own, text set at an exact size, a shape, a shadow, a chart, a page that looks like paper — is drawn by the app into a PNG, stored, and shown with `W.Image` or as the surface. The app already has SkiaSharp: Spine's SVG pipeline brings it, and the icons of `W.Icon` are rasterized with it.
+The tree vocabulary is small on purpose: every node has to mean the same thing to SwiftUI and to `RemoteViews`. A design that needs more — a typeface of its own, a shape, a shadow, a chart beyond a sparkline, a page that looks like paper — is drawn by the app into a PNG, stored, and shown with `W.Image` or as the surface. The app already has SkiaSharp: Spine's SVG pipeline brings it, and the icons of `W.Icon` are rasterized with it.
 
 ```csharp
 static Stream DrawLeaf(DateOnly day, SKTypeface display)
@@ -933,7 +937,7 @@ On Android the drawn presentation draws the button where the tree has it. The pr
 
 ### Updating by push
 
-An activity can be updated — and, on iOS 17.2+, started — by a server through APNs. Turn tokens on with `UseSpineWidgets(o => o.LiveActivityPushTokens = true)`; it needs the push notification entitlement. Every activity then has a token, and there is a push-to-start token for the app as a whole:
+An activity can be updated — and, on iOS 17.2+, started — by a server through APNs. With `Plugin.Maui.Spine.PushNotifications` in the app the tokens are on. Without it, turn them on with `UseSpineWidgets(o => o.LiveActivityPushTokens = true)`; either way the app needs the push notification entitlement. Every activity then has a token, and there is a push-to-start token for the app as a whole:
 
 ```csharp
 var activity = await _liveActivities.StartAsync($"start:{race.Id}", layout);
@@ -955,7 +959,7 @@ Before 0.1.27 the layout was a string under `json`, every quote escaped. The ext
 
 `event: start` with `attributes-type: SpineActivityAttributes` and `attributes: { "kind": "…" }` starts an activity through the push-to-start token. Set `SpineWidgetsFrequentUpdates=true` in the project to declare `NSSupportsLiveActivitiesFrequentUpdates`, which raises the push budget. Android has no tokens: a server reaches a Live Update through the app's own push handler (FCM), which calls `UpdateAsync` or `RefreshAsync` like any other code.
 
-To reach many activities with one push — everyone following the same competition — start them on a broadcast channel: `StartAsync(kind, layout, channel: id)`. iOS 18 follows the APNs channel and Android the channel's FCM topic; the server sends with `BroadcastLiveActivityAsync`. An activity on a channel has no token of its own. See [Broadcast channels](push-notifications-server.md#broadcast-channels).
+To reach many activities with one push — everyone following the same competition — start them on a broadcast channel: `StartAsync(kind, layout, channel: id)`. iOS 18 follows the APNs channel and Android the channel's FCM topic; the server sends with `IPushSender.BroadcastLiveActivityAsync`. An activity on a channel has no token of its own. See [Broadcast channels](push-notifications-server.md#broadcast-channels).
 
 ### Keeping one on screen around the clock
 
@@ -1021,7 +1025,7 @@ As with widgets, the native side exists before any C# runs, so each control is a
 
 ```csharp
 [Control("goal-alerts")]
-public sealed class GoalAlertsControl(ISettings _settings) : IControlProvider
+public sealed class GoalAlertsControl(ISettings _settings, IPushNotificationService _push) : IControlProvider
 {
     public Task<ControlState> GetStateAsync(ControlContext context, CancellationToken cancellationToken) =>
         Task.FromResult(ControlState.Toggle("Goal alerts", _settings.GoalAlerts, "Bell") with { Tint = WidgetColor.Orange });
@@ -1029,7 +1033,8 @@ public sealed class GoalAlertsControl(ISettings _settings) : IControlProvider
     public async Task OnActionAsync(ControlAction action)   // main thread; action.IsOn, action.At
     {
         _settings.GoalAlerts = action.IsOn == true;
-        await _push.SetTagAsync("goals", action.IsOn == true);
+        if (action.IsOn == true) await _push.AddTagsAsync(["goals"]);
+        else await _push.RemoveTagsAsync(["goals"]);
     }
 }
 
@@ -1161,7 +1166,7 @@ The same C# tree renders on Android without changes; the difference is what the 
 | `<SpineWidget>` item | An `AppWidgetProvider` receiver in the manifest (one of nine the package carries), `appwidget-provider` metadata, the picker's name and description, and `PreviewImage` as `android:previewImage` — all generated into `obj/` by the build |
 | `WidgetFamily` | Launcher cells: `Small` 2×2, `Medium` 4×2, `Large` 4×4, `ExtraLarge` 5×4. The smallest declared is the minimum size; from Android 12 the launcher picks the tree for the size the user resized to. Accessory families have no counterpart and are ignored |
 | Stacks | `LinearLayout` / `FrameLayout`, nested with `RemoteViews.AddView`. The tree's root sits in a frame that centres it on both axes, as SwiftUI does; a stack fills the width, a root text or image narrower than the widget is centred |
-| `W.Text`, `W.Timer`, `W.Relative` | `TextView` and `Chronometer`; `Title` 22 sp, `Headline` 16 sp, `Body` 14 sp, `Caption` 12 sp |
+| `W.Text`, `W.Timer`, `W.Relative` | `TextView` and `Chronometer`; `LargeTitle` 28 sp, `Title` 22 sp, `Headline` 16 sp, `Body` 14 sp, `Caption` 12 sp |
 | `W.Icon` | The rasterized SVG as an `ImageView`, tinted through `setColorFilter` (see [Icons](#icons)) |
 | `WidgetColor` | Semantic colors resolve in the launcher's theme (light and dark) from Android 12; `Green` … `Blue` are the iOS system palette in both variants; hex is hex |
 | `WidgetTimeline.Background` | The root's rounded background drawable tinted through `setBackgroundTintList` from Android 12; `setBackgroundColor` below, which loses the corners |
@@ -1223,9 +1228,8 @@ In `Template` the regions map onto the notification template rather than being d
 | `LockScreen` (and `ExpandedBottom`) | Title from the first headline or title text, content text from the next text; the first `W.Timer` or `W.Relative` becomes the header chronometer — counting down to `Until`, up from `Date` — and the first `W.Progress` the `ProgressStyle` bar in its color |
 | `CompactLeading` / `Minimal` / `ExpandedLeading` | The first `W.Icon` is the notification's small icon (the rasterized SVG), its color the accent — see below for where that ends up |
 | `CompactTrailing` | A `W.Text` there becomes the status-bar chip's text; a `W.Timer` leaves the chip to the system's chronometer |
-| `Link` | The notification's tap, through the same activity as the widget |
-
 | `W.Sparkline` (the first, in `LockScreen` or `ExpandedBottom`) | The large icon, at 16:9 (the widest the template draws it), unless `Android.Icon` names one |
+| `Link` | The notification's tap, through the same activity as the widget |
 
 `staleAt` is not visualised on Android, and neither is a stack's box. In `Template`, `Background` is left out on purpose: Android promotes a notification only when it does not ask to be colorized (`Notification.hasPromotableCharacteristics`), so a colored Live Update would fall back to a plain notification. Below Android 16 `AreActivitiesEnabled` is `false` and `StartAsync` returns `null`; a plain ongoing notification would not be a Live Activity, so Spine does not pretend.
 
@@ -1412,14 +1416,13 @@ What Spine widgets cannot do, and what to do instead.
 | Run C# when an entry turns, or when WidgetKit reloads | There is no .NET in the extension; iOS kills it at ~30 MB | Pre-compute entries; a [remote source](#remote-source) for content that changes while the app sleeps |
 | Update a widget more often than the platform allows | iOS budgets reloads at roughly 40–70 a day; Android's alarms are inexact | `W.Timer` / `W.Relative` for time; entries for known changes; a Live Activity for live values |
 | Delete a stored asset | No API for it | [Rotating slots](#rotating-slots) |
-| Custom fonts, exact text sizes, shapes, shadows, charts | The vocabulary has to mean the same on SwiftUI and `RemoteViews` | [Pictures drawn by the app](#pictures-drawn-by-the-app) |
-| Alignment, fixed widths or heights on stacks | Not in the vocabulary | `W.Spacer()`, nested stacks, a `height` on `W.Image`, a picture |
+| Custom fonts, shapes other than a ring, shadows, charts other than a sparkline | The vocabulary has to mean the same on SwiftUI and `RemoteViews` | [Pictures drawn by the app](#pictures-drawn-by-the-app) |
+| Fixed widths or heights on stacks | Not in the vocabulary | `W.Spacer()`, nested stacks, a `height` on `W.Image`, a picture |
 | More than nine widget kinds | WidgetKit holds ten per bundle and one is the Live Activity; Android carries nine receivers | One kind with several families, or `W.Adaptive` |
 | A configurable widget (the user picks a city, an account) | Spine's widgets are static configurations; there are no App Intent parameters | Separate kinds, or a setting in the app the provider reads |
 | A transparent widget on iOS | iOS draws its own opaque background under a clear one | Only on Android; on iOS the user's Clear appearance |
 | Colors on the Lock Screen | iOS draws accessories in one tint | White and alpha |
 | Lock-screen widgets on Android | Android has none | — |
-| A button in a Live Activity whose kind is not a widget's | Taps are routed by kind to a `[Widget]` provider | Open the app with `Link` |
 | Start a Live Activity from the background on iOS | ActivityKit starts one only in the foreground | Push-to-start from a server |
 | Keep a Live Activity longer than eight hours on iOS | The system ends it | Start a new one; see [Keeping one on screen around the clock](#keeping-one-on-screen-around-the-clock) |
 | Color a Live Update on Android | Android does not promote a colorized notification | `LiveUpdatePresentation.Layout`, which colors the tree's own text and graph (not a background) and gives up the chip |

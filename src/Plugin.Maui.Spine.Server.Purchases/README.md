@@ -26,3 +26,4 @@ app.MapSpinePurchases();   // /purchases/credits, /purchases/credits/spend, /pur
 ## Documentation
 
 - [Purchases: the server](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/purchases.md#the-server)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

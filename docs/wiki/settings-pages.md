@@ -165,7 +165,7 @@ The settings page turns the build id back into the day of the build, so no secon
 ```csharp
 // Abbreviated months end in a dot in some languages (Swedish "okt."), left out.
 public string BuildDate => int.TryParse(AppInfo.Current.BuildString, out var minutes)
-    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", culture).Replace(".", "")
+    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture).Replace(".", "")
     : "";
 ```
 

@@ -2,6 +2,10 @@
 
 `AvatarView` for Spine: animated characters and ambient visuals from `.spineavatar` files, for a voice assistant, text read aloud, a streamed chat answer, a guide or a status indicator.
 
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Avatar
+```
+
 - **Renderers**: Skia for vector scenes and SkSL shaders on every platform (Metal on iOS and Mac Catalyst), SceneKit for glTF characters on iOS and Mac Catalyst, Skia on the CPU for glTF characters on Android and Windows (no textures; alpha-masked models show their poster). Where the platform has no renderer for any of an avatar's representations, the view shows its poster and its state.
 - **Packages**: `.spineavatar` files are checked, packed with rendered posters and stripped of their generator's source by the `spine-avatar` tool (`Plugin.Maui.Spine.Avatar.Tool`).
 - **Driving**: the view's own `State`, `IsMuted` and `Expression`, or a driver: `TextAvatarDriver` mouths text with no audio, `SpeechAvatarDriver` reads text aloud, `VoiceAvatarDriver` follows a realtime voice conversation (Spine.Voice): the state, the sound in and out, the mouth.
@@ -35,4 +39,9 @@ A voice conversation drawn as its sound:
 Driver = new VoiceAvatarDriver(voiceSession);
 ```
 
-Beyond bars and ring Spine ships no avatar; bundle small ones as `MauiAsset` (under about 2 MB) and download larger ones yourself, then use `AvatarSource.FromFile`. The format is in [the authoring profile](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/proposals/spine-avatar.md); the guide is [Avatars](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/avatars.md).
+Beyond bars and ring Spine ships no avatar; bundle small ones as `MauiAsset` (under about 2 MB) and download larger ones yourself, then use `AvatarSource.FromFile`. The format is in [the authoring profile](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/proposals/spine-avatar.md).
+
+## Documentation
+
+- [Avatars](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/avatars.md)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

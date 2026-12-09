@@ -30,7 +30,7 @@ It is a background. Put it behind other content, and above all behind [materials
 
 ## Registration
 
-With `UseSpine()` nothing is needed: it registers the package, including the SkiaSharp renderers the control draws with. An app without Spine calls `UseMeshBackground()`; calling it next to `UseSpine()` is harmless.
+With `UseSpine()` nothing is needed: it registers the package, including the SkiaSharp renderers the control draws with. An app that does not call `UseSpine()` calls `UseMeshBackground()` itself; calling it next to `UseSpine()` is harmless. The package references `Plugin.Maui.Spine` either way.
 
 ```csharp
 using Plugin.Maui.Spine.Controls;
@@ -53,7 +53,7 @@ The mesh fills the space it is given, so it goes first in a `Grid`, with the con
     <MeshBackground Preset="Aurora" Drift="Slow" />
 
     <Border Material.Kind="Glass" StrokeThickness="0" StrokeShape="RoundRectangle 24"
-            Padding="20" Margin="16" VerticalOptions="Center">
+            Padding="20" Margin="{x:Static HeaderBarConstants.PagePadding}" VerticalOptions="Center">
         <Label Text="Good evening" FontSize="22" FontAttributes="Bold" />
     </Border>
 </Grid>

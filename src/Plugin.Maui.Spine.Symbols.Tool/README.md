@@ -14,4 +14,7 @@ spine-symbols Platforms/iOS/AppSymbols.xcassets Resources/Images/puck.svg Resour
 - An SVG that draws nothing is reported and skipped, and the command exits with 1.
 - Point the app at the catalog with `<SpineWidgetsAssetCatalog>Platforms/iOS/AppSymbols.xcassets</SpineWidgetsAssetCatalog>`. Asset names are case-sensitive.
 
-Docs: https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/widgets.md#controls
+## Documentation
+
+- [Widgets: Controls](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/widgets.md#controls)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

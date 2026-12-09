@@ -68,6 +68,8 @@ public static IServiceCollection AddAppMessaging(this IServiceCollection service
 | `MaxPollInterval` | How long an idle pump waits at most between polls. 5 s |
 | `JanitorInterval` | How often the janitor's hosted service runs. One hour |
 | `JsonOptions` | Serialiser options for types without a `JsonTypeInfo`. Web defaults |
+| `UseTransport(…)` | A transport of your own. The transport packages call it from their `Use…` method |
+| `UseStore(…)` | A store of your own for payloads, failed messages and markers. The transport packages call it too; `UseBlobStore(blobs, container, credential)` is the blob store for a transport of your own |
 
 | `SubscriberBuilder` | |
 |---|---|
@@ -76,6 +78,18 @@ public static IServiceCollection AddAppMessaging(this IServiceCollection service
 | `Prioritized()` | A lane per priority |
 | `MaxConcurrency(n)` | Messages one pump handles at a time. 4 |
 | `Retry(attempts, first, max)` | Attempts in all, and the backoff. 5, from 10 s to 10 min |
+
+A transport's own options are set in its `Use…` call: `m.UseAzureStorage(configure: o => …)`, `m.UseServiceBus(configure: o => …)`.
+
+| Transport options | |
+|---|---|
+| `AzureStorageMessagingOptions.SendParallelism` | How many sends a batch runs at once. 16 |
+| `AzureStorageMessagingOptions.Credential` | The identity used with a service URI, such as `DefaultAzureCredential`. Not needed with a connection string |
+| `ServiceBusMessagingOptions.TopicName` | The topic every message is published to. `spine-messages` |
+| `ServiceBusMessagingOptions.Provision` | Whether the host creates the topic, the subscriptions and their rules at startup. `true` |
+| `ServiceBusMessagingOptions.MaxBodyBytes` | The largest payload carried inline. 192 KB |
+| `ServiceBusMessagingOptions.Credential` | The identity used with a namespace name. Not needed with a connection string |
+| `ServiceBusMessagingOptions.EmulatorManagementEndpoint` | Where the emulator takes administration calls, see [Aspire](#aspire) |
 
 A declaration that cannot work is refused when the host starts, with a message that says why. Examples:
 - a subscriber of a type that is not registered
@@ -239,12 +253,16 @@ The framework handles large payloads; the handler always gets the payload, where
 
 **What the platform gave up on** (the poison queue of a Functions queue trigger, Service Bus's dead-letter queue) is moved there by the janitor, so there is one place to look.
 
+`IFailedMessages`, from the service provider, lists them, and replays or deletes one:
+
 ```csharp
-await foreach (var failed in failedMessages.ListAsync("work"))
+await foreach (var failed in failedMessages.ListAsync("work"))   // IFailedMessages failedMessages
+{
     logger.LogWarning("{Id} {Type}: {Error}", failed.MessageId, failed.Type, failed.Error);
 
-await failedMessages.ReplayAsync(failed);   // from attempt 1, to that subscriber alone
-await failedMessages.DeleteAsync(failed);
+    await failedMessages.ReplayAsync(failed);   // from attempt 1, to that subscriber alone
+    // or: await failedMessages.DeleteAsync(failed);
+}
 ```
 
 ## Cleanup

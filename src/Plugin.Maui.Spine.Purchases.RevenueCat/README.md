@@ -27,3 +27,4 @@ The RevenueCat project has one entitlement per member of the app's purchase enum
 ## Documentation
 
 - [Purchases: RevenueCat](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/purchases.md#revenuecat)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

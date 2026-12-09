@@ -125,13 +125,13 @@ A container that spans more than its buttons, such as a header whose buttons mov
   - UIKit has no blur radius or glass thickness, so an `Intensity` below 1 is the animation from no effect to the whole one, paused part of the way (`UIViewPropertyAnimator.FractionComplete`). It is started again when the view comes back on screen and the app to the foreground.
   - Interactive glass reacts only to touches on views inside the effect view, so it holds the view's content while it is interactive.
   - A `MaterialContainer` moves its content into a `UIGlassContainerEffect`.
-- **Android 12 and later.** Android has no way to blur what is behind a view. Before each frame, Spine records what is behind the view into a `RenderNode`: the ancestors' backgrounds and the siblings drawn before it, at every level up to the window. The GPU blurs that node with `RenderEffect.CreateBlurEffect`, and the view's own background draws it, clipped to the shape, with the theme's surface over it. `Intensity` scales the blur radius (up to 24 dp), and the tint is drawn over it. On Windows, acrylic's tint colour and opacity are the tint's, and `Intensity` the brush's opacity.
+- **Android 12 and later.** Android has no way to blur what is behind a view. Before each frame, Spine records what is behind the view into a `RenderNode`: the ancestors' backgrounds and the siblings drawn before it, at every level up to the window. The GPU blurs that node with `RenderEffect.CreateBlurEffect`, and the view's own background draws it, clipped to the shape, with the theme's surface over it. `Intensity` scales the blur radius (up to 24 dp), and the tint is drawn over it.
   - The view itself is never recorded, so the blur cannot feed on its own output.
   - Only the node is recorded again as content moves, not the view.
   - Content inside the view is not part of the blur.
   - Views drawn by the system outside the view tree, such as a `SurfaceView` (video, some maps), do not show in the blur.
 - **Android before 12.** The tinted surface.
-- **Windows.** An `AcrylicBrush` (in-app acrylic) on the Border's shape, or a solid brush. Acrylic's blur is fixed, so `Intensity` is the brush's opacity.
+- **Windows.** An `AcrylicBrush` (in-app acrylic) on the Border's shape, or a solid brush. Its tint colour and opacity are the tint's. Acrylic's blur is fixed, so `Intensity` is the brush's opacity.
 
 ## Registration
 

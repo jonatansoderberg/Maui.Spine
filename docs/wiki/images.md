@@ -51,7 +51,7 @@ A [BlurHash](https://blurha.sh) is a picture's colours in 20–30 characters. Se
 
 ### Computing the hash
 
-The hash is computed once, where the image is uploaded, not in the app. `BlurHash` lives in `Plugin.Maui.Spine.Common` (`net10.0`, no dependencies), so a server needs no image library from Spine: decode the upload with the one it already has and pass the pixels as RGBA.
+The hash is computed once, where the image is uploaded, not in the app. `BlurHash` lives in `Plugin.Maui.Spine.Common` (`net10.0`, no dependencies; namespace `Plugin.Maui.Spine.Images`), so a server needs no image library from Spine: decode the upload with the one it already has and pass the pixels as RGBA.
 
 ```csharp
 using Plugin.Maui.Spine.Images;

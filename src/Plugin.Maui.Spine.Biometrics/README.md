@@ -41,3 +41,4 @@ builder.UseSpineBiometrics(o => o.AppLock(a => a.LockAfter = TimeSpan.FromMinute
 
 - [Biometrics](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/biometrics.md)
 - [Guards](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/guards.md)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

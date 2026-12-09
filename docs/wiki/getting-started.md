@@ -6,11 +6,12 @@ This guide walks you through setting up a new .NET MAUI app with Spine from scra
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Visual Studio 2022 17.13+ with the **.NET MAUI** workload installed
-- A target platform: Android (API 21+), iOS 15+, Mac Catalyst 15+ or Windows 10 (19041+)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) or later with the `maui` workload (`dotnet workload install maui`)
+- Xcode for iOS and Mac Catalyst
+- Any IDE
+- A target platform: Android (API 21+), iOS 15+, Mac Catalyst 15+ or Windows 10 1809 (17763) or later
 
-> **Mac Catalyst** is supported through the same code as iOS and is exercised less; **Windows** needs Windows 10 19041 or later.
+> **Mac Catalyst** is supported through the same code as iOS and is exercised less; **Windows** needs Windows 10 1809 (17763) or later, and the target framework is `net10.0-windows10.0.19041.0`.
 
 ---
 
@@ -91,6 +92,7 @@ Create a `GlobalUsings.cs` file in your app project:
 global using CommunityToolkit.Mvvm.ComponentModel;
 global using CommunityToolkit.Mvvm.Input;
 global using Plugin.Maui.Spine.Core;
+global using Plugin.Maui.Spine.Presentation;
 ```
 
 And a `GlobalXmlns.cs` with the namespaces of your own pages, so XAML finds the page's view model without an `xmlns:` prefix. One line per namespace; Spine's own namespaces need none, the build declares them for every Spine package the app references:
@@ -124,7 +126,7 @@ public partial class MainPage { public MainPage() => InitializeComponent(); }
     x:TypeArguments="MainPageViewModel"
     x:DataType="MainPageViewModel">
 
-    <VerticalStackLayout Padding="16">
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}">
         <Label Text="Welcome to Spine!" />
     </VerticalStackLayout>
 
@@ -158,6 +160,7 @@ and `MainPage.ViewModel.cs` are compiled as they are and shown under `MainPage.c
 | Passing parameters between pages | [Navigation Parameters](navigation-parameters.md) |
 | Returning results from pages | [Navigation Results](navigation-results.md) |
 | Header bar & page actions | [Page Actions](page-actions.md) |
+| The header title's font (the `HeaderBarTitle` style) | [Regions → The title's style](regions.md#the-titles-style) |
 | Asking before a page or a command (unlock, sign-in) | [Guards](guards.md) |
 | Face ID, fingerprint or Windows Hello before a page or a command | [Biometrics](biometrics.md) |
 | App shortcuts & tray icon | [Shortcuts](shortcuts.md) |

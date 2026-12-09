@@ -7,7 +7,7 @@ dotnet add package Plugin.Maui.Spine.Svg
 `Plugin.Maui.Spine.Svg` does two things with SVG files embedded in an app, or in any assembly it is told about:
 
 - **`SvgImageSource`** renders them as bitmaps for MAUI `Image` and `ImageButton` controls, with tinting, padding, and automatic light/dark theme switching.
-- **`SvgIconService`** converts them into platform-specific icon files — multi-size `.ico` on Windows and `.png` on macOS — for tray and window icons.
+- **`ISvgIconService`** turns them into icon files — a multi-size `.ico` for Windows, a template PDF for the Mac's menu bar, and PNGs at any size — for tray and window icons.
 
 Both are powered by **SkiaSharp** + **Svg.Skia** and share one resource cache, so a short filename like `"settings.svg"` means the same thing to either.
 
@@ -20,13 +20,13 @@ Both are powered by **SkiaSharp** + **Svg.Skia** and share one resource cache, s
 | Android | ✅ Supported | — |
 | Windows (WinUI 3) | ✅ Supported | `.ico` (multi-size): 16, 20, 24, 32, 40, 48, 64, 128, 256 |
 | iOS | ✅ Supported | — |
-| Mac Catalyst | ✅ Supported | `.png` (largest size): 18, 36 |
+| Mac Catalyst | ✅ Supported | PDF, 18 points (`SvgIconOptions.MacOsPdfSize`) |
 
 ---
 
 ## Registration
 
-Call `UseEmbeddedSvgImages()` in your `MauiProgram.cs` builder chain:
+With `UseSpine()` nothing is needed: it calls `UseEmbeddedSvgImages()` with the assemblies given to `AddAssembly`, and `UseSvgIcon()`. Call them yourself only to pass options or more assemblies, or in an app that does not call `UseSpine()`:
 
 ```csharp
 using Plugin.Maui.Spine.Svg;
@@ -50,7 +50,7 @@ builder
     });
 ```
 
-`builder.UseSpine()` calls both for you. With Spine, call `UseSvgIcon(o => …)` only to change the options — before or after `UseSpine()`, every call configures the same `SvgIconOptions`. `UseEmbeddedSvgImages(...)` is additive: a later call scans only assemblies not seen before.
+With Spine, call `UseSvgIcon(o => …)` only to change the options — before or after `UseSpine()`, every call configures the same `SvgIconOptions`. `UseEmbeddedSvgImages(...)` is additive: a later call scans only assemblies not seen before.
 
 ---
 
@@ -82,7 +82,7 @@ The file itself stays as it was exported.
 dotnet add package Plugin.Maui.Spine.Svg.Icons
 ```
 
-**Trend arrows** — `ArrowUp`, `ArrowUpRight`, `ArrowRight`, `ArrowDownRight`, `ArrowDown` — are drawn in the same 2-unit line as the rest of the set. Beside a large number that is too thin: give the arrow its weight where it is drawn, `LineWidthScale="3"` and `RoundLineEnds="True"` on the `SvgImageSource` in the app, `W.Icon(SpineIcons.ArrowUpRight).LineWidthScale(3).RoundLineEnds()` in a widget or Live Activity (see [Line width](#line-width)). Before, the five files had that weight drawn in; an app that showed them beside a value sets it now.
+**Trend arrows** — `ArrowUp`, `ArrowUpRight`, `ArrowRight`, `ArrowDownRight`, `ArrowDown` — are drawn in the same 2-unit line as the rest of the set. Beside a large number that is too thin: give the arrow its weight where it is drawn, `LineWidthScale="3"` and `RoundLineEnds="True"` on the `SvgImageSource` in the app, `W.Icon(SpineIcons.ArrowUpRight).LineWidthScale(3).RoundLineEnds()` in a widget or Live Activity (see [Line width](#line-width)).
 
 **Delete and remove** use `Delete.svg` (`SpineIcons.Delete`), in menus, action sheets, swipe actions and header buttons alike. `Trashcan.svg` is the trash can as an object, not the action.
 
@@ -104,14 +104,13 @@ The build declares `Plugin.Maui.Spine.Svg` in MAUI's global XAML namespace, so n
     Style="{StaticResource SvgImageButtonStyle}" />
 ```
 
-`SvgImageButtonStyle` (defined in the app's `Styles.xaml`) sets `SvgImageSource.EnableSvg`, `SvgImageSource.LightTintColor`, and `SvgImageSource.DarkTintColor`.
+`SvgImageButtonStyle` (defined in the app's `Styles.xaml`) sets `SvgImageSource.LightTintColor` and `SvgImageSource.DarkTintColor`.
 
 ### Manual tint
 
 ```xml
 <ImageButton
     SvgImageSource.Svg="settings.svg"
-    SvgImageSource.EnableSvg="True"
     SvgImageSource.LightTintColor="Blue"
     SvgImageSource.DarkTintColor="LightBlue"
     WidthRequest="48"
@@ -123,7 +122,6 @@ The build declares `Plugin.Maui.Spine.Svg` in MAUI's global XAML namespace, so n
 ```xml
 <Image
     SvgImageSource.Svg="logo.svg"
-    SvgImageSource.EnableSvg="True"
     WidthRequest="64"
     HeightRequest="64" />
 ```
@@ -226,15 +224,16 @@ the lines are made heavier; the header bar turns it on together with its `LineWi
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `SvgImageSource.Svg` | `string` | `null` | Short SVG filename (e.g. `"fish.svg"`) |
-| `SvgImageSource.EnableSvg` | `bool` | `false` | Must be `true` to activate SVG rendering |
+| `SvgImageSource.EnableSvg` | `bool` | `false` | Not needed: setting `Svg` turns rendering on. Kept for styles that set it |
 | `SvgImageSource.LightTintColor` | `Color` | `Black` | Tint applied in light theme; `Transparent` keeps the SVG's own colours |
 | `SvgImageSource.DarkTintColor` | `Color` | `White` | Tint applied in dark theme; `Transparent` keeps the SVG's own colours |
+| `SvgImageSource.TintColor` | `Color` | `null` | One tint for both themes; overrides `LightTintColor` and `DarkTintColor` |
 | `SvgImageSource.Padding` | `Thickness` | `5` | Padding inside the rendered bitmap |
 | `SvgImageSource.AdjustColorsForDark` | `bool?` | `null` | Dark tones for the SVG's own colours in the dark theme; `null` follows `SvgImageOptions.AdjustColorsForDark` |
 | `SvgImageSource.LineWidthScale` | `double` | `1` | Multiplies every stroke width |
 | `SvgImageSource.RoundLineEnds` | `bool` | `false` | Round ends and corners on every stroke |
 
-Setting `Svg` or tint properties while `EnableSvg` is already `true` automatically re-renders the image.
+Setting `Svg` or any other of these properties renders the image again.
 
 ---
 
@@ -251,7 +250,7 @@ ImageSource? source = SvgBitmapLoader.LoadFromEmbedded(
     resourceName, width: 48, height: 48, tint: Colors.Black);
 
 // With padding
-ImageSource? source = SvgBitmapLoader.LoadFromEmbedded(
+ImageSource? padded = SvgBitmapLoader.LoadFromEmbedded(
     resourceName, 48, 48, Colors.Black, new Thickness(4));
 ```
 
@@ -271,65 +270,55 @@ The `SvgImageSourceBehavior` automatically re-renders when the app theme changes
 
 ## Icon files
 
-Generated icons are cached on disk using SHA-256 keys, so repeated calls return instantly.
-
-### Basic — tray icon with defaults
+`ISvgIconService` creates an `SvgIcon` from an SVG, and the `SvgIcon` renders the files that the platforms' window, tray and menu APIs take. A render is kept in memory, and a file is written once.
 
 ```csharp
-var registry = services.GetRequiredService<ResourceNameCache>();
+var icons = services.GetRequiredService<ISvgIconService>();
+SvgIcon icon = icons.FromEmbeddedSvg("settings.svg");
 
-string iconPath = await SvgIconService.GetOrCreateAsync(
-    "settings.svg",
-    registry,
-    PlatformIconKind.Tray);
+string icoPath = icon.GetWindowsIconFilePath(SvgTheme.Dark); // multi-size .ico (SvgIconOptions.IcoSizes)
+string pngPath = icon.GetPngFilePath(32);                    // one PNG, 32 × 32 pixels
+byte[] pdf = icon.GetMacOsPdf();                             // PDF for the Mac's menu bar (SvgIconOptions.MacOsPdfSize points)
 ```
 
-### With options
+`FromEmbeddedSvg` finds the file by its short name, as `SvgImageSource.Svg` does, and throws `FileNotFoundException` when there is none. `FromSvg` takes the SVG itself, as a string or a stream.
 
-```csharp
-string iconPath = await SvgIconService.GetOrCreateAsync(
-    "logo.svg",
-    registry,
-    PlatformIconKind.AppIcon,
-    options: new PlatformIconOptions
-    {
-        Tint     = Colors.White,
-        Sizes    = [16, 32, 64, 128],
-        Padding  = new Thickness(2),
-        PngQuality = 100
-    },
-    appName: "MyApp");
-```
-
-`GetOrCreateAsync` returns the absolute file path to the generated icon. The path is safe to pass directly to platform window or tray APIs.
-
-### `PlatformIconKind`
-
-| Value | Description |
+| Method | Returns |
 |---|---|
-| `Tray` | System tray / dock icon |
-| `AppIcon` | Application window icon |
+| `GetWindowsIcon(theme)` / `GetWindowsIconFilePath(theme)` | An `.ico` with every size in `IcoSizes`: the bytes, or the path of the file |
+| `GetPng(size, theme)` / `GetPngFilePath(size, theme)` | A square PNG of `size` pixels |
+| `GetMacOsPdf(theme)` / `GetMacOsPdfFilePath(theme)` | A PDF of `MacOsPdfSize` points, drawn without a tint: the Mac shows it as a template image |
 
-### `PlatformIconOptions` reference
+`theme` is `SvgTheme.Light` unless given. It picks `LightTintColor` or `DarkTintColor` for the `.ico` and the PNG. A returned path is absolute and safe to pass directly to platform window or tray APIs.
+
+### `SvgIconOptions` reference
+
+Set them in `UseSvgIcon(options => …)`.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Tint` | `Color` | `Colors.Black` | Colour of the SVG's `currentColor` parts, or of the whole SVG when it has none |
-| `Padding` | `Thickness` | `new Thickness(0)` | Inset inside the rendered bitmap |
-| `Sizes` | `IReadOnlyList<int>?` | `null` (platform default) | Override rendered pixel sizes |
-| `PngQuality` | `int` | `100` | PNG compression quality (0–100) |
+| `IcoSizes` | `int[]` | `[16, 20, 24, 32, 40, 48, 64, 128, 256]` | Pixel sizes in the `.ico` file |
+| `CacheDirectory` | `string` | `SvgIconCache` in the local application data folder | Where the icon files are written |
+| `FileNameTemplate` | `string` | `"{name}_{hash}"` | File name without extension: `{name}` is the icon's name, `{hash}` a hash of the SVG |
+| `PaddingPercent` | `float` | `0` | Padding on each side, as a fraction of the icon's size |
+| `LineWidthScale` | `float` | `1` | Multiplies every stroke width |
+| `LightTintColor` | `Color` | `Colors.Black` | Tint for `SvgTheme.Light`; `Transparent` keeps the SVG's own colours |
+| `DarkTintColor` | `Color` | `Colors.White` | Tint for `SvgTheme.Dark`; `Transparent` keeps the SVG's own colours |
+| `AdjustColorsForDark` | `bool` | `false` | Dark tones for the SVG's own colours in the `SvgTheme.Dark` render |
+| `PngQuality` | `int` | `100` | PNG encoding quality (0–100) |
+| `MacOsPdfSize` | `int` | `18` | Page size of the Mac's PDF, in points |
 
 ### Disk cache
 
-Icons are cached at:
+The `…FilePath` methods write to `SvgIconOptions.CacheDirectory`, which by default is:
 
 ```
-%LOCALAPPDATA%/SvgIconCache/<appName>/
+%LOCALAPPDATA%/SvgIconCache/
 ```
 
-(`Shared` is used when `appName` is `null`.)
+(or the platform's equivalent of the local application data folder.)
 
-The cache key is a SHA-256 hash of the SVG file bytes, resource name, platform identifier, icon kind, and render options (tint, padding, quality, sizes). If the file already exists at the computed path, it is returned immediately without re-rendering.
+The file name follows `FileNameTemplate`: the icon's name (the SVG's file name without extension, or `icon` for `FromSvg`, unless a name is passed) and the first 16 characters of a SHA-256 hash of the SVG file's bytes. The dark render adds `_dark` and a PNG adds its size, as in `settings_<hash>_dark_32px.png`. If the file already exists at that path, it is returned without being written again.
 
 ---
 
@@ -342,15 +331,13 @@ The cache key is a SHA-256 hash of the SVG file bytes, resource name, platform i
 | `SvgBitmapLoader` | Static renderer; SVG → PNG via SkiaSharp with in-memory cache |
 | `SvgImageOptions` | App-wide options: `AdjustColorsForDark`, `DarkColors`, `DarkColorMuting` |
 | `ResourceNameCache` | Singleton; scans embedded resources and resolves short filenames |
-| `SvgIconService` | Resolves, renders, caches, and returns icon file paths |
-| `PlatformIconKind` | `Tray` or `AppIcon` |
-| `PlatformIconOptions` | Render options for icon files: tint, padding, sizes, quality |
+| `ISvgIconService` | Creates an `SvgIcon` from an SVG: embedded, a string or a stream |
+| `SvgIcon` | Renders `.ico`, PNG and PDF, in memory or as a file in the cache folder |
+| `SvgIconOptions` | Options for icon files: sizes, cache folder, file names, padding, tints, quality |
 
 ---
 
 ## Do not
 
 - Do **not** use a returned icon path as a MAUI `ImageSource` — it is a raw file path for platform-native icon APIs.
-- Do **not** call `SvgIconService.GetOrCreateAsync` on the UI thread — it performs file I/O and should be awaited from a background context.
-- Do **not** use `SvgIconService` for inline MAUI view images — use the `SvgImageSource` attached properties instead.
-- Do **not** call `UseEmbeddedSvgImages()` or `UseSvgIcon()` when the app uses `Plugin.Maui.Spine` except to pass options or extra assemblies — `UseSpine()` already calls both.
+- Do **not** use `ISvgIconService` for inline MAUI view images — use the `SvgImageSource` attached properties instead.

@@ -1,6 +1,6 @@
 # Page Actions (Header Bar Buttons)
 
-**Page actions** are buttons rendered in Spine's built-in header bar. They appear in the trailing (right) slot of the bar, next to the back/close button. Each action shows a text label or an SVG icon, and can carry a small badge.
+**Page actions** are buttons rendered in Spine's built-in header bar. The trailing side holds the page's actions; one `Primary` action can take the back button's place on the leading side. Each action shows a text label or an SVG icon, and can carry a small badge.
 
 <p align="center">
   <img src="images/animated-label-and-page-actions.png" width="210" alt="An SVG page action (gear) in the header bar">
@@ -18,7 +18,7 @@ Put `[PageAction]` on a `[RelayCommand]` method. Spine creates the `PageAction` 
 ```csharp
 public partial class MainPageViewModel(INavigationService _navigation) : ViewModelBase
 {
-    // Icon-only button (SVG from Resources/Images)
+    // Icon-only button (an embedded SVG, see svg.md)
     [PageAction(Svg = "settings.svg")]
     [RelayCommand]
     private async Task OpenSettings() => await _navigation.NavigateToAsync<SettingsPage>();
@@ -50,6 +50,7 @@ The command property is found by the toolkit's naming rule (`SaveAsync` and `Sav
 | `IsVisible` | `true` | Initial visibility |
 | `ShowsBusy` | `false` | `IsBusy` follows the async command while it runs; see [A busy action](#a-busy-action) |
 | `SpinsWhenBusy` | `false` | The icon turns while the action is busy, rather than only dimming |
+| `Haptic` | `None` | A haptic played on tap; see [A haptic on tap](#a-haptic-on-tap) |
 | `Command` | `null` | Name of the command property, when not derived from the member |
 
 ### Adding actions by hand
@@ -84,7 +85,7 @@ void OnEditingChanged(bool editing) => FilterAction.IsVisible = !editing;
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `Text` | `string?` | — | Label shown on the button. `null` for icon-only buttons |
-| `Svg` | `string?` | `null` | SVG resource name from `Resources/Images`; changing it cross-fades |
+| `Svg` | `string?` | `null` | Short name of an embedded SVG; changing it cross-fades |
 | `Badge` | `string?` | `null` | Short text in a small pill over the button, e.g. `"3"`; `null` hides it |
 | `ShowsDot` | `bool` | `false` | A small dot over the button with no text, for a state rather than a count ("the filter is changed"); ignored while `Badge` has text |
 | `BadgeColor` | `Color?` | `null` | The pill's or the dot's colour; `null` is the red of the native tab badges |
@@ -97,9 +98,18 @@ void OnEditingChanged(bool editing) => FilterAction.IsVisible = !editing;
 | `Tint` | `Color?` | `null` | A colour of the button's own for its glyph or text; it also fills a confirm or a selected button |
 | `DarkTint` | `Color?` | `null` | The `Tint` in dark mode; `null` uses `Tint` in both |
 | `IsVisible` | `bool` | `true` | Whether the button is shown; the next visible action in the slot takes over |
-| `Command` | `ICommand` | — | Command executed when the button is tapped (fixed at creation) |
+| `Command` | `ICommand?` | — | Command executed when the button is tapped (fixed at creation); `null` for an action that opens a `Menu` |
+| `AsyncCommand` | `IAsyncRelayCommand?` | `null` | The same command, when the action was created with an `IAsyncRelayCommand` (fixed at creation); see [Async commands](#async-commands) |
 | `CommandParameter` | `object?` | `null` | Optional parameter forwarded to the command |
 | `Placement` | `PageActionPlacement` | `Secondary` | `Primary` (left) or `Secondary` (right) slot (fixed at creation) |
+| `Role` | `PageActionRole` | `None` | `Confirm` (checkmark) or `Cancel` (X) (fixed at creation); see [Roles](#roles-confirm-and-cancel) |
+| `Menu` | `MenuItems?` | `null` | A menu the button opens instead of running a command; see [An action that opens a menu](#an-action-that-opens-a-menu) |
+| `MenuShowsSelection` | `bool` | `false` | With a text action and a `Menu`, the text follows the picked row |
+| `Haptic` | `Haptic` | `None` | A haptic played on tap; see [A haptic on tap](#a-haptic-on-tap) |
+| `IsStatus` | `bool` | `false` | Shows the action as a status instead of a button; see [A status beside the buttons](#a-status-beside-the-buttons) |
+| `FontFamily` | `string?` | `null` | Font of a status's text; `null` is the app's default font |
+| `FontSize` | `double` | `13` | Size of a status's text |
+| `Description` | `string?` | `null` | What a screen reader says for an icon-only button; the tooltip of a status |
 
 ---
 
@@ -180,8 +190,6 @@ try { await Task.WhenAll(SyncAsync(), Task.Delay(900)); }   // at least one turn
 finally { _refresh.IsBusy = false; }
 ```
 
-Up to Spine 0.1.19 every busy icon turned. A button that should keep turning, such as a refresh, now needs `SpinsWhenBusy = true` on the attribute or the `PageAction`.
-
 ## A haptic on tap
 
 `[PageAction("Save", Haptic = Haptic.Success)]` or `new PageAction("Save", SaveCommand) { Haptic = Haptic.Success }` plays a haptic when the button is tapped, before the command runs. See [Haptics](haptics.md).
@@ -191,6 +199,8 @@ Up to Spine 0.1.19 every busy icon turned. A button that should keep turning, su
 On iOS 26 and Mac Catalyst 26 the header bar renders its back button and page actions as Liquid Glass, the way a `UINavigationBar` shows its items. The SVG keeps the tint `PageActionView` gives it (black in light theme, white in dark); a text action keeps the app's accent (`Primary`, or `IThemeService.Accent`). Turn it off in `UseSpine` with `options.Apple.GlassHeaderActions = false`. See [Glass buttons](glass-buttons.md) for the attached property behind it.
 
 Two or more trailing actions share one glass capsule, as the bar button items of one group do in a `UINavigationBar`: each icon shows glass of its own only while it is pressed. A prominent action (a `Confirm`, a selected action) stays in the capsule and shows its prominent glass there, so the group never breaks apart. `options.Apple.GroupHeaderActions = false` gives every action its own circle on iOS and the Mac; the option does nothing on Android and Windows, where the actions are icon buttons.
+
+When an action is replaced (Back into Cancel, an icon into a text capsule), UIKit morphs the glass: one glass button whose content and size change inside a spring animation, as a `UINavigationBar`'s items do. `options.Apple.MorphHeaderActions = false` crossfades two buttons instead.
 
 `HeaderBarGlass = HeaderBarGlass.Transient` (on the attribute, in `options.RegionDefaults`/`SheetDefaults`, or on the view model) draws the buttons as plain icons and shows regular glass only while one is pressed (`GlassStyle.Transient`), like the icons of a Mac toolbar. A `Confirm` stays prominent glass. Where the buttons are not glass, `Transient` is a bare icon button with the platform's pressed state. On iOS 26 transient buttons sit next to each other without a gap, as one group of a navigation bar's does, so the bare icons are not spread out.
 
@@ -255,7 +265,7 @@ Use a text button only for an action with no standard icon (Filter, Sort, a word
 
 ## SVG icons
 
-SVG images require **Plugin.Maui.Spine.Svg** (included transitively with Spine). Place `.svg` files in `Resources/Images/` and reference them by file name:
+Icons are embedded SVGs, named by file name ([SVG → Adding SVG assets](svg.md#adding-svg-assets)): `<EmbeddedResource Include="Resources\Svg\*.svg" />`.
 
 ```csharp
 [PageAction(Svg = "settings.svg")]

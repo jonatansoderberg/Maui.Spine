@@ -1,6 +1,6 @@
 # Code field
 
-`CodeField` takes a short code typed by hand: one cell per character, in groups with a dash between them, as the code is printed or sent. A one-time `482913`, an emailed `KMZG-HR4T`, a gift card's `HM7K-Q2X9-PD4M`. It is in the core package (`Plugin.Maui.Spine.Presentation`).
+`CodeField` takes a short code typed by hand: one cell per character, in groups with a dash between them, as the code is printed or sent. A one-time `482913`, an emailed `KMZG-HR4T`, a gift card's `HM7K-Q2X9-PD4M`. It is part of the core package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`).
 
 <p align="center">
   <img src="images/code-field.png" width="300" alt="Two code fields in the Showcase: six empty digit cells, and a twelve-character code in groups of four, accepted, every cell lit in the accent">
@@ -46,3 +46,7 @@
 ## In Spine
 
 The sign-in sheet takes the emailed code with it: eight characters, four and four, in the server's alphabet. It sends the code when the last cell is filled while the email is being verified. For a reset it waits for the new password.
+
+## Sample
+
+The Showcase's **Code field** page (`samples/MauiSpineSampleApp/Pages/CodeField`) has a one-time code of six digits and a printed code in groups that a server checks, with the cells pulsing, lighting up or shaking as the answer comes.

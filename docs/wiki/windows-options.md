@@ -82,7 +82,7 @@ none. Tab then goes to the first button with its rectangle, as in Windows' own a
 |---|---|---|---|
 | `ShowInTaskbar` | `bool` | `true` | Whether the window appears in the taskbar and Alt+Tab |
 | `ShowTrayIcon` | `bool` | `false` | Show a system-tray icon |
-| `TrayIconSvg` | `string?` | `null` | SVG filename (e.g. `"app_icon.svg"`) rendered at runtime via `Plugin.Maui.Spine.Svg`. Takes precedence over `TrayIconPath` when set |
+| `TrayIconSvg` | `string?` | `null` | SVG filename (e.g. `"app_icon.svg"`) rendered at runtime (the core package brings `Plugin.Maui.Spine.Svg`). Takes precedence over `TrayIconPath` when set |
 | `TrayIconPath` | `string` | `"Resources/Raw/light_theme.ico"` | Path to a pre-built tray icon (relative to app package). Used when `TrayIconSvg` is null |
 | `TrayIconTooltip` | `string` | `""` | Tooltip text when hovering the tray icon |
 | `CloseToBackground` | `bool` | `false` | Hide the window instead of exiting when closed |
@@ -109,7 +109,7 @@ again shows its window.
 
 Enable the tray icon and pair it with `CloseToBackground` to allow the user to restore the app from the tray.
 
-**Preferred approach — SVG rendered at runtime** (requires `Plugin.Maui.Spine.Svg`):
+**Preferred approach — SVG rendered at runtime**:
 
 ```csharp
 options.Windows.ShowTrayIcon      = true;
@@ -127,7 +127,7 @@ options.Windows.TrayIconTooltip   = "My App";
 options.Windows.CloseToBackground = true;
 ```
 
-Tray menu items are populated automatically from shortcuts registered via `options.Shortcuts.UseHandler<MyHandler>()` where `showInTray = true`. See [Shortcuts](shortcuts.md).
+Tray menu items are populated automatically from shortcuts registered via `options.Shortcuts.UseHandler<MyHandler>()`, unless a shortcut passes `showInTray: false`. See [Shortcuts](shortcuts.md).
 
 ---
 
@@ -190,7 +190,7 @@ By default, only one instance of the app is allowed to run. A second launch acti
 
 ## Title bar (desktop header)
 
-When `IsTitleBarVisible = true` (the default on desktop), Spine renders a custom `TitleBar` control that:
+When `IsTitleBarVisible = true` (the default on Windows), Spine renders a custom `TitleBar` control that:
 
 - Displays `SpineOptions.AppTitle` as the window title, and gives it to the window itself (taskbar, Alt+Tab) when the app hasn't set `Window.Title`
 - Shows the current page's `Title` (from the ViewModel) as the subtitle

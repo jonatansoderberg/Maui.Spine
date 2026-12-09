@@ -51,4 +51,7 @@ var frame = audio.UpdateFrame();                        // on the UI's tick: lev
 
 The app writes `NSMicrophoneUsageDescription` in Info.plist.
 
-Documentation: [Voice](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/voice.md).
+## Documentation
+
+- [Voice](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/voice.md)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

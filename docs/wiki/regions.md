@@ -31,7 +31,7 @@ public partial class SettingsPage { public SettingsPage() => InitializeComponent
 | `IsHeaderBarVisible` | `bool` | platform default | Show/hide the Spine in-page header bar |
 | `IsBackButtonVisible` | `bool` | `true` | Show/hide the back arrow in the header bar |
 | `IsTitleBarVisible` | `bool` | platform default | Show/hide the native window title bar (desktop only) |
-| `TitlePlacement` | `TitlePlacement` | platform default | `HeaderBar` or `TitleBar` |
+| `TitlePlacement` | `TitlePlacement` | platform default | `HeaderBar`, `TitleBar` or `None` |
 | `TitleAlignment` | `TitleAlignment` | platform default | `Left` or `Center` |
 | `SafeAreaEdges` | `SafeAreaEdges` | `All` | Which edges Spine pads for system bars. Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually. A page that sets neither this nor `ScrollInset` and whose scroll view reaches its bottom edge scrolls under the bottom bar by itself; see [Scrolling under a bar](#scrolling-under-a-bar) |
 | `HeaderBar` | `HeaderBarMode` | `Normal` | Where the content starts: below the bar (`Normal`) or at the top of the screen behind it (`Overlay`). See [Header bar](#header-bar) |
@@ -43,15 +43,16 @@ public partial class SettingsPage { public SettingsPage() => InitializeComponent
 | `ScrollInset` | `SafeAreaEdges` | `None` | Edges on which the page's first `ScrollView` / `CollectionView` takes the safe-area inset as a native content inset, so it can scroll under an excluded bar and still reach its last row. See [Scrolling under a bar](#scrolling-under-a-bar) |
 | `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](#the-on-screen-keyboard) |
 | `KeepLoaded` | `bool` | `false` | The page stays in the window, hidden, while the next page is shown over it, so it is drawn at once when that page goes back. For a page with GL views. See [Keeping a page loaded](#keeping-a-page-loaded) |
+| `HidesTabBar` | `bool` | `false` | The tab bar goes away while this page is pushed in a tab's stack. See [Tab host](tab-host.md) |
 
 Platform defaults:
 
 | Platform | `IsHeaderBarVisible` | `IsTitleBarVisible` | `TitlePlacement` | `TitleAlignment` |
 |---|---|---|---|---|
-| Mobile (Android) | `true` | `false` | `HeaderBar` | `Center` |
-| Desktop (Windows) | `false` | `true` | `TitleBar` | `Left` |
+| Android, iOS, Mac Catalyst | `true` | `false` | `HeaderBar` | `Center` |
+| Windows | `false` | `true` | `TitleBar` | `Left` |
 
-> **iOS / Mac Catalyst** use the mobile defaults; Mac Catalyst is exercised less than iOS.
+What a Mac app sets on top of these is in [macOS Platform Options](macos-options.md).
 
 ---
 
@@ -289,7 +290,7 @@ The iOS large title and the Material 3 medium top app bar: the page opens on its
 ```
 
 ```xml
-<CollectionView ItemsSource="{Binding Messages}" SafeArea.ScrollInset="Bottom">
+<CollectionView ItemsSource="{Binding Messages}">
     <CollectionView.Header>
         <HeaderBarLargeTitle />
     </CollectionView.Header>
@@ -305,7 +306,23 @@ The iOS large title and the Material 3 medium top app bar: the page opens on its
 - The bar's title fades in over the last `HeaderBarConstants.LargeTitleFadeLength` points before the collapse distance: `HeaderBar.CollapseDistance` when the page sets it, otherwise the offset at which the `HeaderBarLargeTitle`'s text has gone under the bar (its top in the scroll content plus half its row and half its font size), otherwise `HeaderBarConstants.LargeTitleCollapseDistance`.
 - `ViewModelBase.HeaderBarCollapseProgress` (0 to 1) follows the title's fade, for a page that fades something of its own with it.
 - With Reduce Motion on (iOS), animations removed (Android) or animation effects off (Windows) there is no fade: the title and the background switch at the middle of their ranges.
-- The large-title constants are per platform: 34-point bold in a 52-point row on iOS, 24 sp in 56 dp on Android (Material 3 medium top app bar), 28 on Windows, all with 16 points of side margin.
+- The large-title constants are per platform: 34-point bold in a 52-point row on iOS (26-point bold in a 40-point row with the Mac idiom), 24 sp in 56 dp on Android (Material 3 medium top app bar), 28 bold in a 48-point row on Windows, all with the page margin at the sides (`HeaderBarConstants.LargeTitleMargin`).
+
+### The title's style
+
+The bar's title is a `Label` that Spine creates without a font, size or weight of its own. Give it one with a `Style` keyed `HeaderBarTitle` in the app's resources (`App.xaml`, or a dictionary merged into it such as `Styles.xaml`). When the app defines the key, Spine sets that style on the title of every header bar: regions, tabs and sheets. Without the key the title is MAUI's default label text.
+
+```xml
+<!-- Resources/Styles/Styles.xaml -->
+<Style x:Key="HeaderBarTitle" TargetType="Label">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontAttributes" Value="Bold" />
+</Style>
+```
+
+- Spine looks the key up when a header bar's title is created, in the application's resources and the dictionaries merged into them. A page's own resources are not searched.
+- `TextColor` in the style has no effect. The title is black or white with the theme, or the page's `HeaderBarForeground`.
+- The large title is not styled by this key: `HeaderBarLargeTitle` has the platform's large-title size and weight.
 
 ### Scroll edge
 
@@ -383,6 +400,7 @@ The header bar is a row of items (`HeaderBarConstants.Height`: the back button, 
 |---|---|---|
 | iOS / Mac Catalyst 26 and later | 44 | 54: the items at the top, 10 points of bar below, as `UINavigationBar` |
 | iOS / Mac Catalyst before 26 | 44 | 44 |
+| Mac Catalyst with the Mac idiom | 32 | 40 |
 | Android | 48 | 48 |
 | Windows | 32 | 32 |
 
@@ -409,6 +427,8 @@ the home indicator. The default applies only to a page that leaves its edges to 
 `SafeAreaEdges` or `ScrollInset` (on the attribute or in `options.RegionDefaults` / `TabDefaults` / `SheetDefaults`),
 or `SafeArea.ScrollInset` on the scroll view, keeps exactly what it set. Turn it off with
 `options.RegionDefaults.ScrollUnderBottomBar = false` (and `TabDefaults` / `SheetDefaults`).
+
+Only a page that must keep a different set of edges needs the rest of this section; the default above covers a list that reaches the bottom edge.
 
 Excluding an edge from `SafeAreaEdges` lets content draw behind that bar — the home indicator, the gesture bar, or the floating tab bar inside the tab host. A list that does this still has to let its last row scroll clear of the bar. Give the list the inset as a *content inset* instead of a spacer:
 

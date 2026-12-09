@@ -9,7 +9,7 @@
 
 Screen readers get the same feature without a drag: every item offers **Move up**, **Move down**, **Move to top** and **Move to bottom**.
 
-`Reorder` is in the core package (`Plugin.Maui.Spine.Extensions`). Nothing needs to be registered.
+`Reorder` is in the core package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Extensions`). Nothing needs to be registered.
 
 ```xml
 <CollectionView ItemsSource="{Binding Cards}"
@@ -118,7 +118,7 @@ A header and a footer stay where they are. Grouped lists (`IsGrouped="True"`) ar
 - `Reorder.IsDragging` is true on the layout while an item is lifted. An app that rebuilds its items on a timer should wait for it to be false, or the item is taken from under the pointer.
 - Every item gets the screen-reader actions, as in a list.
 
-For now this is iOS and Mac Catalyst, in `LongPress` mode; `Handle` behaves the same there. On Android and Windows a bindable layout does not reorder yet.
+This works on iOS, Mac Catalyst and Windows, in `LongPress` mode; `Handle` behaves the same there. On Windows a mouse or pen lifts the item as soon as it moves, and a finger after a long press. On Android a bindable layout does not reorder yet.
 
 ## Platforms
 

@@ -146,10 +146,10 @@ Looked at after TV:Dash's first month, from the code the app had to write itself
 |---|---|---|
 | `FocusTile`: a focusable Border with ring, glow, pulse, OK and long-press commands, focus restore | nothing for the D-pad yet | A `FocusTile` (or `Tile`) control in `Plugin.Maui.Spine`, with the handler mapping, `TileFocusChanged`, the restore helper and the three focus looks as properties. The most reused piece: every page has it. |
 | `KeyRouter` + the `DispatchKeyEvent` override | nothing | A `SpinePage.OnKey` hook (Android TV, also Mac Catalyst keyboards) offered before the focus search, so a page or an overlay takes keys without the app touching `MainActivity`. |
-| Section-wise scrolling (`KeepSectionInView`) | the page pattern scrolls under bars | A `ScrollView` helper that keeps a focused view's section in view, minimally, a moment after Android's own scroll. |
+| Section-wise scrolling (`KeepSectionInView`) | regions scroll under bars ([Regions](regions.md#scrolling-under-a-bar)) | A `ScrollView` helper that keeps a focused view's section in view, minimally, a moment after Android's own scroll. |
 | `GlassPill` (Skia liquid glass) | `Materials` (blur, Liquid Glass on iOS 26) and `glass-buttons` | Give Materials a Skia-drawn glass for Android and the television, with the pill's parameters; TV:Dash's pill is the reference look. |
 | `SettingsRow` + its templates (badge, title, line, value, toggle, chevron) | `settings-pages.md`'s `Menu` / `Status` rows | A television variant of the settings rows: focusable, 52 points, the badge colours by kind, OK steps a value; the convention page gets a "television" section. |
-| The 960 by 540 frame, no safe area, margins inside the scroll content | `page-pattern.md` | A "television" section in the page pattern, with the rules above. |
+| The 960 by 540 frame, no safe area, margins inside the scroll content | `regions.md` (page margin, scrolling under a bar) | A "television" section in the page pattern, with the rules above. |
 | The Android audio engine | done: Spine.Voice #562 | — |
 | The self-pairing adb client and the home-screen takeover | too specific for a library | Stays in the app; the wiki can point at it as the way to a real home screen on Google TV. |
 | The screensaver (a `DreamService` of plain Android views on one tick) | nothing | Stays in the app for now; a second app with a dream would make a small `Spine` dream base (the tick, the OLED shift, the switch) worth having. |

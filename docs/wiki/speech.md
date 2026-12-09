@@ -1,5 +1,9 @@
 # Speech
 
+```bash
+dotnet add package Plugin.Maui.Spine.Speech
+```
+
 `Plugin.Maui.Spine.Speech` reads text aloud with the platform's voices and says where it is: when the audio starts, each word as the voice reaches it, the position, and how it ended. That is what a caption that highlights the word being spoken needs, and what an avatar needs to move its mouth with the voice. It also writes speech down and renders the voices to audio, for a voice conversation that plays through its own engine.
 
 ```csharp
@@ -22,7 +26,7 @@ public sealed class ReaderViewModel(ISpineSpeech speech)
 
 ## Voices
 
-`GetVoicesAsync(language)` lists the installed voices, best first: the exact language before others of the same language, then by quality (`Premium`, `Enhanced`, `Default`). Without a `VoiceId`, `Speak` takes the best voice for `SpeakOptions.Language`, or the platform's default when no language is given.
+`GetVoicesAsync(language)` lists the installed voices, best first: the exact language before others of the same language, then by quality (`Premium`, `Enhanced`, `Default`). Without a `VoiceId`, `Speak` takes the best voice for `SpeakOptions.Language`, or the platform's default when no language is given. `SpeakOptions` also has `Rate` (1 is the voice's normal pace, 0.5–2), `Pitch` (1 is the voice's own, 0.5–2) and `Volume` (0–1, 1 by default).
 
 | Platform | Voices | Notes |
 | --- | --- | --- |
@@ -34,6 +38,8 @@ public sealed class ReaderViewModel(ISpineSpeech speech)
 
 | Member | What |
 | --- | --- |
+| `Text`, `Options` | The text and the `SpeakOptions` it was spoken with |
+| `State`, `IsSpeaking` | `Queued`, `Speaking` or `Ended`; `IsSpeaking` is true while it is `Speaking` |
 | `Started` | The audio started |
 | `Word` | A word reached: `Start`, `Length` in the text, `At` the position then |
 | `Viseme` | A mouth shape with its time (Azure Speech's ids 0–21), from a voice that reports them: `ServerSpeech` with an Azure feature |
@@ -90,7 +96,7 @@ speech.Failed += e => status.Text = e.Message;   // a refusal (budget, rate), th
 avatar.Driver = new SpeechAvatarDriver(speech);
 ```
 
-The voice is the server feature's, so `SpeakOptions` other than the text are not sent and `GetVoicesAsync` is empty. `Position` is what the engine has played. The engine starts with the first utterance and closes five seconds after the last. Only iOS and Mac Catalyst have Spine.Voice's engine so far; elsewhere `IsSupported` is false and an utterance fails.
+The voice is the server feature's, so `SpeakOptions` other than the text are not sent and `GetVoicesAsync` is empty. `Position` is what the engine has played. The engine starts with the first utterance and closes five seconds after the last. Spine.Voice's engine runs on iOS, Mac Catalyst and Android; on Windows `IsSupported` is false and an utterance fails.
 
 ## With an avatar
 
