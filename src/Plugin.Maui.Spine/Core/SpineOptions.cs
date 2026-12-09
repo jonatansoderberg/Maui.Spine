@@ -74,9 +74,9 @@ public abstract class NavigableDefaults
 public sealed class SpineOptions
 {
     /// <summary>
-    /// The assemblies Spine will scan for <see cref="NavigableAttribute"/>-decorated pages.
-    /// Add your app assembly via <see cref="AddAssembly"/>.
-    /// When empty the entry assembly is used automatically.
+    /// The assemblies Spine will scan for <see cref="NavigableAttribute"/>-decorated pages, embedded
+    /// SVGs and string files. The app's own assembly is always among them; add a library with pages
+    /// of its own via <see cref="AddAssembly"/>.
     /// </summary>
     public IList<Assembly> Assemblies { get; } = new List<Assembly>();
 
@@ -88,9 +88,16 @@ public sealed class SpineOptions
     public bool DiscoverNavigables { get; set; } = true;
 
     /// <summary>
-    /// Application title shown in the native window title bar on desktop platforms.
+    /// Application title shown in the native window title bar on desktop platforms, and the tray
+    /// icon's tooltip. The app's name (<c>ApplicationTitle</c> in the project file) unless set.
     /// </summary>
-    public string AppTitle { get; set; } = string.Empty;
+    public string AppTitle
+    {
+        get => _appTitle ??= AppInfo.Current.Name ?? string.Empty;
+        set => _appTitle = value;
+    }
+
+    private string? _appTitle;
 
     /// <summary>Default values applied to all region pages unless overridden per-page.</summary>
     public RegionDefaultsConfig RegionDefaults { get; } = new RegionDefaultsConfig();
@@ -117,7 +124,8 @@ public sealed class SpineOptions
     public SpineHapticsOptions Haptics { get; } = new SpineHapticsOptions();
 
     /// <summary>
-    /// Adds <paramref name="assembly"/> to the list of assemblies Spine will scan for navigable pages.
+    /// Adds <paramref name="assembly"/> to the list of assemblies Spine will scan for navigable pages:
+    /// a library with pages of its own. The app's own assembly needs no call.
     /// Returns <see langword="this"/> for fluent chaining.
     /// </summary>
     /// <param name="assembly">The assembly to scan.</param>

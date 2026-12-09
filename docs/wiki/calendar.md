@@ -11,13 +11,8 @@ No registration is needed. The first calendar the app creates registers the cale
 (the week column header and the words a screen reader speaks) with [strings](strings.md). The
 package depends on `Plugin.Maui.Spine`.
 
-In XAML the control is in the `Plugin.Maui.Spine.Controls` namespace, assembly
-`Plugin.Maui.Spine.Controls.Calendar`; add it to the global namespace like the other controls:
-
-```csharp
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Calendar")]
-```
+In XAML the control needs no prefix: it is in the `Plugin.Maui.Spine.Controls` namespace, which the
+build declares for every Spine package the app references (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 In C#, a file that also imports `System.Globalization` sees two `Calendar` types. Alias the one you
 mean:

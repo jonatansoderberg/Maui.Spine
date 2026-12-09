@@ -160,6 +160,14 @@ A package that has to touch the `MauiAppBuilder` (handlers, SkiaSharp, lifecycle
 3. Pack it: `<None Include="build\**" Pack="true" PackagePath="build\;buildTransitive\" />` in the csproj (already there when the package has a `build` folder).
 4. Say in the package README and wiki page that `UseSpine()` registers it, and when the explicit call is still needed.
 
+A package with types for XAML also declares their namespace in the same props file, so apps write them without a prefix (see [Page pattern → Global XAML namespaces](page-pattern.md#global-xaml-namespaces)):
+
+```xml
+<ItemGroup>
+	<SpineXmlns Include="<AssemblyName>" Namespace="<Namespace>" />
+</ItemGroup>
+```
+
 The samples reference the projects, not the packages; `samples/Directory.Build.targets` imports every `src/*/build/*.props` and the core's generator, so a new module is picked up there without further changes.
 
 ### Hooks in the core for packages
@@ -219,9 +227,10 @@ These packages carry MSBuild files that run in the consuming app's build, import
 
 | Package | What its build files do |
 |---|---|
-| `Plugin.Maui.Spine` | Writes `SpineModules.g.cs` into the app: a `[ModuleInitializer]` that hands each referenced package's registration to `UseSpine()` (from the `SpineModule` items below). Only in an app project; `SpineGenerateModuleRegistrations=false` turns it off. Nests each page's `*.View.xaml` and `*.ViewModel.cs` under its code-behind in the IDE (`SpinePageNesting=false`), and embeds the string documents in `Resources/Strings/` (`SpineEmbedStrings=false`) |
-| `Plugin.Maui.Spine.Widgets`, `.PushNotifications`, `.BackgroundTasks`, `.Biometrics`, `.Biometrics.Core`, `.Controls.AnimatedLabel`, `.Controls.DataGrid`, `.Controls.Highlight`, `.Scanner`, `.Images`, `.AI`, `.Voice`, `.Authentication`, `.Authentication.Microsoft` | Declare their `SpineModule` in `<PackageId>.props` |
-| `Plugin.Maui.Spine.Common` | Gives the layout generator the project's `*.layout.xml`, `*.resources.xml` and `Strings/strings*.xml` as additional files (`SpineLayouts=false` turns it off); writes the app's iOS entitlements file once from the `SpineEntitlement` items the other packages contribute, and one partial `Info.plist` with `UIBackgroundModes` and `BGTaskSchedulerPermittedIdentifiers` from the `SpineBackgroundMode` and `SpineBackgroundTaskIdentifier` items, merged with the app's own |
+| `Plugin.Maui.Spine` | Writes `SpineModules.g.cs` into the app: a `[ModuleInitializer]` that hands each referenced package's registration to `UseSpine()` (from the `SpineModule` items below). Only in an app project; `SpineGenerateModuleRegistrations=false` turns it off. The same initializer names the app's assembly, where `UseSpine()` looks for pages. Writes `SpineXmlns.g.cs` into every project with XAML: one `XmlnsDefinition` per XAML namespace of the referenced Spine packages (from the `SpineXmlns` items below; `SpineGenerateXmlns=false` turns it off). Nests each page's `*.View.xaml` and `*.ViewModel.cs` under its code-behind in the IDE (`SpinePageNesting=false`), and embeds the string documents in `Resources/Strings/` (`SpineEmbedStrings=false`) |
+| `Plugin.Maui.Spine.Widgets`, `.PushNotifications`, `.BackgroundTasks`, `.Biometrics`, `.Biometrics.Core`, `.Controls.AnimatedLabel`, `.Controls.Avatar`, `.Controls.DataGrid`, `.Controls.Highlight`, `.Controls.MeshBackground`, `.Scanner`, `.Images`, `.AI`, `.Speech`, `.Voice`, `.Authentication`, `.Authentication.Microsoft` | Declare their `SpineModule` in `<PackageId>.props` |
+| Every package with types for XAML (the controls, `.Svg`, `.Images`, `.Barcodes`, `.Scanner`, `.Purchases`, `.Authentication`, `.Biometrics`, `.Speech`, `.AI`, `.Widgets`) | Declare their XAML namespace as a `SpineXmlns` item in `<PackageId>.props` |
+| `Plugin.Maui.Spine.Common` | Gives the layout generator the project's `*.layout.xml`, `*.resources.xml` and `Strings/strings*.xml` as additional files (`SpineLayouts=false` turns it off); writes the app's iOS entitlements file once from the `SpineEntitlement` items the other packages contribute, and one partial `Info.plist` with `UIBackgroundModes` and `BGTaskSchedulerPermittedIdentifiers` from the `SpineBackgroundMode` and `SpineBackgroundTaskIdentifier` items, merged with the app's own; and one partial `Info.plist` with `CFBundleURLTypes` from the `SpineUrlScheme` items, beside the app's own entries |
 | `Plugin.Maui.Spine.Widgets` | Compiles the WidgetKit extension and the bridge framework with `swiftc` on iOS; generates the manifest overlay and provider metadata on Android |
 | `Plugin.Maui.Spine.PushNotifications` | Contributes the `aps-environment` entitlement; compiles the Notification Service Extension on iOS when `SpinePushNotificationsImages` is on |
 | `Plugin.Maui.Spine.Authentication` | Adds the `com.apple.developer.applesignin` entitlement when the app sets `SpineSignInWithApple=true` |

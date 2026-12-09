@@ -1,94 +1,6 @@
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.AnimatedLabel")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Calendar")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Charts")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Core", AssemblyName = "Plugin.Maui.Spine")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Presentation", AssemblyName = "Plugin.Maui.Spine")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Extensions", AssemblyName = "Plugin.Maui.Spine")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Layouts", AssemblyName = "Plugin.Maui.Spine")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Svg", AssemblyName = "Plugin.Maui.Spine.Svg")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.HeroCollectionView")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.DataGrid")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Shimmer")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Rows")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.MeshBackground")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Markdown")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Chat")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Highlight")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Avatar")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls.Avatar", AssemblyName = "Plugin.Maui.Spine.Controls.Avatar.Core")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Speech", AssemblyName = "Plugin.Maui.Spine.Speech")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Barcodes", AssemblyName = "Plugin.Maui.Spine.Barcodes")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Scanner", AssemblyName = "Plugin.Maui.Spine.Scanner")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Images", AssemblyName = "Plugin.Maui.Spine.Images")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Biometrics", AssemblyName = "Plugin.Maui.Spine.Biometrics")]
+// The app's own namespaces in MAUI's global XAML namespace, so pages are written without prefixes.
+// Spine's namespaces are not listed: each referenced Spine package declares its own, and the build
+// writes them into obj/.../SpineXmlns.g.cs.
 
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
@@ -256,10 +168,6 @@
 
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.AI", AssemblyName = "Plugin.Maui.Spine.AI")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
     "MauiSpineSampleApp.Pages.Markdown")]
 
 [assembly: XmlnsDefinition(
@@ -321,9 +229,11 @@
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MauiSpineSampleApp.Pages.BackgroundTasks")]
+
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MauiSpineSampleApp.Pages.Push")]
+
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MauiSpineSampleApp.Pages.LocalNotifications")]
@@ -335,14 +245,6 @@
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MauiSpineSampleApp.Pages.Mesh")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Authentication", AssemblyName = "Plugin.Maui.Spine.Authentication")]
-
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Purchases", AssemblyName = "Plugin.Maui.Spine.Purchases")]
 
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",

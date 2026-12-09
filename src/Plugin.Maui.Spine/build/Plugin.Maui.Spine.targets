@@ -9,6 +9,8 @@
 		Include is the package's assembly name; Register is a static method taking the builder (further
 		parameters must be optional). This target writes one C# file into the app with a
 		[ModuleInitializer] that hands each Register method to SpineModules, and UseSpine() runs them.
+		The same initializer names the app's own assembly, where UseSpine() looks for pages, so the
+		app does not call options.AddAssembly for it.
 
 		Only modules whose assembly is among the resolved references are written, so a declaration
 		imported for a package the app does not compile against is ignored. Only an app is given the
@@ -74,7 +76,7 @@
 			<Output TaskParameter="Filtered" ItemName="_SpineModuleRegister" />
 		</RemoveDuplicates>
 
-		<ItemGroup Condition="'@(_SpineModuleRegister)' != ''">
+		<ItemGroup Condition="'$(_SpineCoreReferenced)' == 'true'">
 			<_SpineModulesLine Include="// &lt;auto-generated&gt;" />
 			<_SpineModulesLine Include="//   Written by Plugin.Maui.Spine.targets from the SpineModule items of the referenced Spine packages." />
 			<_SpineModulesLine Include="// &lt;/auto-generated&gt;" />
@@ -86,21 +88,78 @@
 			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent)[global::System.Runtime.CompilerServices.ModuleInitializer]" />
 			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent)internal static void Register()" />
 			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent){" />
+			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent)$(_SpineIndent)global::Plugin.Maui.Spine.Extensions.SpineModules.SetAppAssembly(typeof(SpineModuleRegistrations).Assembly)%3B" />
 			<_SpineModulesLine Include="@(_SpineModuleRegister->'$(_SpineIndent)$(_SpineIndent)$(_SpineIndent)global::Plugin.Maui.Spine.Extensions.SpineModules.Add(static builder => global::%(Identity)(builder))%3B')" />
 			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent)}" />
 			<_SpineModulesLine Include="$(_SpineIndent)}" />
 			<_SpineModulesLine Include="}" />
 		</ItemGroup>
 
-		<WriteLinesToFile Condition="'@(_SpineModuleRegister)' != ''"
+		<WriteLinesToFile Condition="'$(_SpineCoreReferenced)' == 'true'"
 						  File="$(_SpineModulesFile)"
 						  Lines="@(_SpineModulesLine)"
 						  Overwrite="true"
 						  WriteOnlyWhenDifferent="true" />
 
-		<ItemGroup Condition="'@(_SpineModuleRegister)' != ''">
+		<ItemGroup Condition="'$(_SpineCoreReferenced)' == 'true'">
 			<Compile Include="$(_SpineModulesFile)" />
 			<FileWrites Include="$(_SpineModulesFile)" />
+		</ItemGroup>
+	</Target>
+
+	<!--
+		XAML namespaces. A Spine app writes its XAML in MAUI's global namespace, without prefixes, and
+		a type is found there only when its CLR namespace is declared for it with an XmlnsDefinition
+		attribute in the project. A package with types for XAML declares the namespace in its
+		buildTransitive props, by assembly name:
+
+		  <SpineXmlns Include="Plugin.Maui.Spine.Controls.Rows" Namespace="Plugin.Maui.Spine.Controls" />
+
+		and this target writes one attribute per declaration into every project with XAML that
+		references the assembly. A line the project also has in a file of its own does no harm.
+		Set SpineGenerateXmlns to false to turn it off.
+	-->
+	<ItemGroup>
+		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Core" />
+		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Presentation" />
+		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Extensions" />
+		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Layouts" />
+	</ItemGroup>
+
+	<Target Name="_SpineGenerateXmlns"
+			BeforeTargets="CoreCompile"
+			Condition="'$(SpineGenerateXmlns)' != 'false' And '$(Language)' == 'C#' And '@(MauiXaml)' != ''">
+
+		<ItemGroup>
+			<_SpineXmlnsReferencedAssembly Include="@(ReferencePath->'%(Filename)')" />
+			<_SpineXmlnsUnreferenced Include="@(SpineXmlns)" Exclude="@(_SpineXmlnsReferencedAssembly)" />
+			<_SpineXmlns Include="@(SpineXmlns)" Exclude="@(_SpineXmlnsUnreferenced)" />
+		</ItemGroup>
+
+		<PropertyGroup>
+			<_SpineXmlnsFile>$(IntermediateOutputPath)SpineXmlns.g.cs</_SpineXmlnsFile>
+		</PropertyGroup>
+
+		<RemoveDuplicates Inputs="@(_SpineXmlns->'[assembly: global::Microsoft.Maui.Controls.XmlnsDefinition(&quot;http://schemas.microsoft.com/dotnet/maui/global&quot;, &quot;%(Namespace)&quot;, AssemblyName = &quot;%(Identity)&quot;)]')">
+			<Output TaskParameter="Filtered" ItemName="_SpineXmlnsAttribute" />
+		</RemoveDuplicates>
+
+		<ItemGroup Condition="'@(_SpineXmlnsAttribute)' != ''">
+			<_SpineXmlnsLine Include="// &lt;auto-generated&gt;" />
+			<_SpineXmlnsLine Include="//   Written by Plugin.Maui.Spine.targets from the SpineXmlns items of the referenced Spine packages." />
+			<_SpineXmlnsLine Include="// &lt;/auto-generated&gt;" />
+			<_SpineXmlnsLine Include="@(_SpineXmlnsAttribute)" />
+		</ItemGroup>
+
+		<WriteLinesToFile Condition="'@(_SpineXmlnsAttribute)' != ''"
+						  File="$(_SpineXmlnsFile)"
+						  Lines="@(_SpineXmlnsLine)"
+						  Overwrite="true"
+						  WriteOnlyWhenDifferent="true" />
+
+		<ItemGroup Condition="'@(_SpineXmlnsAttribute)' != ''">
+			<Compile Include="$(_SpineXmlnsFile)" />
+			<FileWrites Include="$(_SpineXmlnsFile)" />
 		</ItemGroup>
 	</Target>
 

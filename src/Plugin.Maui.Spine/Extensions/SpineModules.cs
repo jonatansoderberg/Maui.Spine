@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Reflection;
 
 namespace Plugin.Maui.Spine.Extensions;
 
@@ -19,6 +20,15 @@ public static class SpineModules
 
     /// <summary>Adds a package's registration. Called by the generated module initializer.</summary>
     public static void Add(Action<MauiAppBuilder> register) => Registrations.Add(register);
+
+    /// <summary>
+    /// The app's own assembly, where <c>UseSpine()</c> looks for pages when the app names none.
+    /// <see cref="Assembly.GetEntryAssembly"/> is null on Android, so the app's module initializer says which it is.
+    /// </summary>
+    internal static Assembly? AppAssembly { get; private set; }
+
+    /// <summary>Names the app's assembly. Called by the generated module initializer.</summary>
+    public static void SetAppAssembly(Assembly assembly) => AppAssembly = assembly;
 
     internal static void Run(MauiAppBuilder builder)
     {

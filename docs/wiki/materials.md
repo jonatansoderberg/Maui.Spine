@@ -135,13 +135,7 @@ A container that spans more than its buttons, such as a header whose buttons mov
 
 ## Registration
 
-None. `UseSpine()` registers the handler mappings. Add the namespace to the app's `GlobalXmlns.cs` so `Material.Kind` works without a prefix:
-
-```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Extensions", AssemblyName = "Plugin.Maui.Spine")]
-```
+None. `UseSpine()` registers the handler mappings, and `Material.Kind` needs no prefix in XAML (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ## Also built on it
 

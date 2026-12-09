@@ -92,7 +92,7 @@ Referencing it is all it takes: `Plugin.Maui.Spine.Svg` loads the assembly by na
 
 ## XAML usage
 
-`Plugin.Maui.Spine.Svg` is mapped to the global MAUI xmlns via `GlobalXmlns.cs` in the consuming app, so no explicit `xmlns` alias is needed.
+The build declares `Plugin.Maui.Spine.Svg` in MAUI's global XAML namespace, so no `xmlns` alias is needed (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ### ImageButton with style
 

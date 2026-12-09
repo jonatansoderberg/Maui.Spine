@@ -30,13 +30,7 @@ builder.UseSpineImages(options =>
 });
 ```
 
-For XAML, map the namespace in the app's `GlobalXmlns.cs`:
-
-```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Images", AssemblyName = "Plugin.Maui.Spine.Images")]
-```
+In XAML the package's types need no prefix; the build declares the namespace (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ---
 
