@@ -48,7 +48,7 @@ bar, so pages end the same distance above the bar and no page carries a bottom p
 - Docs: "Scrolling under a bar" in `docs/wiki/regions.md` (the space, the new condition, the inset for a floating
   button or a fixed footer), `tab-host.md`, `rows.md`, `hero-collection-view.md`, `reference-app.md`, the page
   guidelines in `CLAUDE.md`, a line in `upgrading.md`, the plan.
-- Tests: `BottomBarDefaultTests` (16 cases) in `Plugin.Maui.Spine.Core.Tests`.
+- Tests: `BottomBarDefaultTests` (15 cases) in `Plugin.Maui.Spine.Core.Tests`.
 
 ## Seen
 
