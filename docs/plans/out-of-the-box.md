@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E2, E5, E6, E8, E9, G1, G5, G6, H1 and H3 in review; seen together on the iOS simulator; #937 filed; no step is left "Ready"; `Icon` decided as the name for an icon)
+**Last updated:** 2026-12-09 (the owner answered the open questions one at a time: sixteen decisions under "Decisions", one question left; A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E2, E5, E6, E8, E9, G1, G5, G6, H1, H3 and the `Icon` part of E3 in review)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -27,14 +27,14 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | A1 | Attribute titles are string keys | A localized title set by the view model is overwritten by the attribute's: AD 5 guards, HD 7 handlers for 14 pages, GL 14 re-sets, HO 13 pages, HM 2, FM 4, OR; the workaround is printed in `macos-options.md` | `[Navigable*(Title)]`, `TabTitle` and `[PageAction]` text resolve through the string store and follow a language change; an empty attribute title no longer clears the view model's | In review (#918) |
 | A2 | Page files and strings need no project entries | Two csproj items per page: HO 140 lines, GL 119, HM 77, AD 58, AL 56, SC 176; `WithCulture="false"` for strings in every app | The core package's targets nest `X.View.xaml` and `X.ViewModel.cs` under `X.cs` and embed `Resources/Strings/*.xml` | In review (#920) |
-| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the core's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | In review (#934) |
+| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the core's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | In review (#934). Next, decided 2026-12-09: the app's own namespaces come from the folders that hold its XAML files, so `GlobalXmlns.cs` goes |
 | A4 | The app's assembly is found | `options.AddAssembly(typeof(MauiProgram).Assembly)` in 9 of 9 apps, with a comment about Android; the fallback resolves to Spine's own assembly | The generated module initializer hands the app assembly to the core; `AddAssembly` stays for extra assemblies | In review (#934) |
 | A5 | `AppTitle` and tray tooltip default to the app's name | `AppTitle` repeats `<ApplicationTitle>` in every app; the tooltip repeats `AppTitle` | Default from `AppInfo.Name`; tooltip defaults to `AppTitle` | In review (#934) |
-| A6 | The version scheme ships with Spine | `Version.props` copied into each repo and drifting: HO and HM 37 lines behind, HD 16, GL lacks the targets, FM still on `0.1`; the build-date maths with a hard-coded epoch is pasted from the wiki | The props and targets as build assets of a small package; `SpineAppInfo.Version` / `BuildDate` at run time | Proposal |
+| A6 | The version scheme ships with Spine | `Version.props` copied into each repo and drifting: HO and HM 37 lines behind, HD 16, GL lacks the targets, FM still on `0.1`; the build-date maths with a hard-coded epoch is pasted from the wiki | The props and targets as build assets of a small package; `SpineAppInfo.Version` / `BuildDate` at run time | Ready (decided 2026-12-09: a version package) |
 | A7 | SVG files and `EnableSvg` | An embed glob per app; `SvgImageSource.EnableSvg="True"` beside `Svg` (OR 26 uses, HO 10, AL 5) although the code attaches by itself; `svg.md` says it is required | Embed `Resources/**/*.svg` by default (opt-out); fix the doc | In review (#941: `Resources\Svg` only; the `EnableSvg` docs are in #925) |
 | A8 | Push installs itself | `SpinePushNotifications.Install()` in each app's `Program.cs`; Release builds signed for development fail every push until `SpinePushNotificationsEnvironment` is set (GL) | Install from the module initializer; default the environment from the signing entitlement | Proposal |
-| A9 | A project template | Each app started from the MAUI template and then undid parts of it: `Styles.xaml` 436 to 516 lines with one real change (AD, HD, TV, SC), scene delegate, `PrivacyInfo`, Info.plist keys, Android accent overlay, Material 3 | `dotnet new spine-app` and `spine-page`, built from the Showcase's skeleton | Proposal |
-| A10 | Release tooling | `ci/release.sh` identical in 4 repos, `release.yml` templated | A reusable workflow or a tool package; apps keep `release.conf` | Proposal |
+| A9 | A project template | Each app started from the MAUI template and then undid parts of it: `Styles.xaml` 436 to 516 lines with one real change (AD, HD, TV, SC), scene delegate, `PrivacyInfo`, Info.plist keys, Android accent overlay, Material 3 | `dotnet new spine-app` and `spine-page`, built from the Showcase's skeleton | Ready (decided 2026-12-09: `dotnet new` templates, built from the reference pages of H4) |
+| A10 | Release tooling | `ci/release.sh` identical in 4 repos, `release.yml` templated | A reusable workflow or a tool package; apps keep `release.conf` | Ready (decided 2026-12-09; to be proven against a real TestFlight and Play upload before an app switches) |
 | A11 | Dark launch screen | Own storyboard, colour set and `values-night` (OR, GL) | `SpineSplashColor` / `SpineSplashDarkColor` build properties | Proposal |
 
 ### B. Page frame: margins and clearances
@@ -47,19 +47,19 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | B4 | Sheet content | 13 different content paddings and the default overlay repeated on 17 of 20 sheets (OR); `"75%"` and `"45%"` literals; `SheetPage` style on 5 to 8 sheets (AD, HD) | `SheetDefaults`: detents, grabber, corner radius; a sheet content padding constant; named detents; transparent sheet pages by default | Proposal |
 | B5 | Spine's own controls use the page margin | `TopTabs.BarMargin` and Chat's padding are a literal 16 | Default to `HeaderBarConstants.PageMargin` | In review (#939) |
 | B6 | Text aligned with a section | `Margin="16,0"` for notes under a section: HD 15, SC 6, HO 10 (`4,0`) and 13 warning labels with three negative margins | A public row inset and a section note / error line (see D4) | Proposal |
-| B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets (known since #842 and noted in `regions.md`). Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Proposal |
+| B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets (known since #842 and noted in `regions.md`). Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Ready (decided 2026-12-09: a report to MAUI, read by the owner before it is posted; a margin per cell in the Showcase grids without reorder meanwhile) |
 
 ### C. Default look
 
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
-| C1 | The header title has a platform default | The title label is unstyled unless the app defines `HeaderBarTitle`; 8 apps define the same style; the key is mentioned once in the wiki | Platform typography by default; the key stays as the override and is documented | Proposal |
-| C2 | Platform defaults that every app flips | Android title `Left` (SC, OR), Windows header bar in the caption row (4 apps), Mac `UnifiedTitleBar` (3 apps), Windows `IsMaximizable` and `PersistWindowPosition`, transient glass on desktops (AD and HD verbatim) | Change the defaults; the old behaviour stays one option away | Proposal |
-| C3 | The recommended row style | `DefaultSpineRowStyleOptions` with seven values pasted in HD, GL, OR, HM, AL (OR's copy has drifted); SC shows the other look | The default on Apple platforms, or a named preset | Proposal |
+| C1 | The header title has a platform default | The title label is unstyled unless the app defines `HeaderBarTitle`; 8 apps define the same style; the key is mentioned once in the wiki | Platform typography by default; the key stays as the override and is documented | Ready (decided 2026-12-09: the platform's own typography; an uppercase brand title is the app's style) |
+| C2 | Platform defaults that every app flips | Android title `Left` (SC, OR), Windows header bar in the caption row (4 apps), Mac `UnifiedTitleBar` (3 apps), Windows `IsMaximizable` and `PersistWindowPosition`, transient glass on desktops (AD and HD verbatim) | Change the defaults; the old behaviour stays one option away | Ready (decided 2026-12-09: all four change; the Mac title bar is seen on a Mac before a release) |
+| C3 | The recommended row style | `DefaultSpineRowStyleOptions` with seven values pasted in HD, GL, OR, HM, AL (OR's copy has drifted); SC shows the other look | The default on Apple platforms, or a named preset | Ready (decided 2026-12-09: grey without a badge is the default; a row that names a colour shows the badge) |
 | C4 | Row conveniences | `DetailMarquee="True"` on nearly every row (AD 48, HD 18 of 20); a `Switch` in `Accessory` (AD 26, GL 3, SC); prediction and spell check off on every entry row (HD) | `DetailMarquee` as a style option; a switch row in one attribute; entry rows for passwords, URLs and mail switch prediction off | Proposal |
 | C5 | Styles Spine merges under the app's | Template purple shows through (Android `colorPrimary`, `Switch`, `RefreshView`, `ActivityIndicator`); implicit `Label` ink in all apps; `ContentPage` background fights the Mac title bar; the Showcase strips `ThumbColor` setters at run time | A small default dictionary: page background, label ink, controls on `Accent`; no MAUI template styles needed | Proposal |
-| C6 | Semantic colours and text styles | GL 62 × `#86868B` and 54 × `FontSize="15"`; AL 28 per-platform font sizes and 18 opacities for secondary text; OR 30 label styles; SC 323 font-size and 141 colour literals and a `SecondaryText` resource that does not exist | Tokens (`SecondaryText`, `Separator`, `Destructive`, grouped background, raised surface) and a small type scale that knows the Mac idiom | Proposal |
-| C7 | Shared metrics | Body font on Mac is 13 in Rows, 14 in Markdown, 17 in Chat; a DataGrid row is 56 everywhere while a row is 52/44/38/56 by platform; six secondary greys, five destructive reds, three accent fallbacks, no card radius | One public metrics type used by every options class | Proposal |
+| C6 | Semantic colours and text styles | GL 62 × `#86868B` and 54 × `FontSize="15"`; AL 28 per-platform font sizes and 18 opacities for secondary text; OR 30 label styles; SC 323 font-size and 141 colour literals and a `SecondaryText` resource that does not exist | Tokens (`SecondaryText`, `Separator`, `Destructive`, grouped background, raised surface) and a small type scale that knows the Mac idiom | Ready (decided 2026-12-09: tokens and a type scale, in the base package of F2) |
+| C7 | Shared metrics | Body font on Mac is 13 in Rows, 14 in Markdown, 17 in Chat; a DataGrid row is 56 everywhere while a row is 52/44/38/56 by platform; six secondary greys, five destructive reds, three accent fallbacks, no card radius | One public metrics type used by every options class | Ready (decided 2026-12-09, with C6) |
 | C8 | One accent | `CodeField` and `ScannerOverlay` read the `"Accent"` key, charts default to `DodgerBlue` and treat an unspecified theme as dark; HM bypasses the accent because yellow needs a darker text colour; Android `colors.xml` by hand | `SpineTheme.GetAccent` everywhere; a text variant of the accent; Android colours from the accent | First half in review (#947: `CodeField` and the scanner marking); the rest waits for answers |
 | C9 | Icon buttons | `SvgImageButtonStyle` is used in wiki samples and exists only in the Showcase; header-bar sizes copied onto `ImageButton`s (OR 6, HO, SC start page) | Ship the style; an icon button with the header bar's metrics | Proposal |
 | C10 | Desktop options in one place | Tray icon, tooltip and close-to-background set once per desktop (AD, HD, FM, TV); window sizes exist only under `Windows` | `options.Desktop` carries the shared ones; the Mac gets initial and minimum size | Proposal |
@@ -70,12 +70,12 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | D1 | Alert, confirm and prompt | `Application.Current.Windows[0].Page.DisplayAlert…`: HD 9, GL 8 (two copies of a helper), HO 12, OR 6, AD 4, and 3 inside Spine; the wrong presenter when a sheet is up (HD) | `IDialogService` (alert, confirm with a destructive role, prompt) with Spine's strings | In review (#929) |
 | D2 | Settings and About kit | The About sheet (markdown from `about[.culture].md`) is near-identical in 7 apps; About rows, version text, build date, feedback mail, theme and language rows are pasted from the wiki | `AboutSheet`, `AboutSection`, theme and language rows (with "same as the system"), a notifications row in the push package, an account section in the sign-in package | Proposal |
-| D3 | Buttons and tap targets | Primary and secondary buttons styled per app (HM 6, HD 12, OR 4 styles); OR 58 `TapGestureRecognizer` and no `Tap.Command`; pill buttons at 36 pt | Button styles by role on `Accent`; `Tap.Command` as the documented way, with a pressed state | Proposal |
-| D4 | Card, chip, badge, notice | Cards: GL 15, OR, SC 10 with eight radii; chips: OR 4 controls, SC 3 files; status badges: AD 6, OR 6 styles; warning lines: HO 13; toast: TV, FM | A card, a chip row / group, a badge, a section note and a notice | Proposal |
+| D3 | Buttons and tap targets | Primary and secondary buttons styled per app (HM 6, HD 12, OR 4 styles); OR 58 `TapGestureRecognizer` and no `Tap.Command`; pill buttons at 36 pt | Button styles by role on `Accent`; `Tap.Command` as the documented way, with a pressed state | Ready (decided 2026-12-09: button styles by role on `Accent`) |
+| D4 | Card, chip, badge, notice | Cards: GL 15, OR, SC 10 with eight radii; chips: OR 4 controls, SC 3 files; status badges: AD 6, OR 6 styles; warning lines: HO 13; toast: TV, FM | A card, a chip row / group, a badge, a section note and a notice | Parked (decided 2026-12-09: cards, chips, badges and notices stay the app's for now) |
 | D5 | Hero header | Header buttons drawn by hand with per-platform numbers on the hero page (SC 150 lines, HO, OR 181, HM 45 per page) | `HeroCollectionView` shows the page's actions on the header-bar line; collapse helpers | Proposal |
 | D6 | Loading states for fetched lists | Own view-state views and skeleton rows (OR 800 lines, HM 5 view models with the same catch and label) | `TaskState` keeps the last value while refreshing; a refresh error line; an empty state with icon and action; list skeletons | Proposal |
 | D7 | App links | HM 240 lines in 5 files, HD, FM; Spine has three private copies of the wiring | A route table shared by links, push routes and widget links | Proposal |
-| D8 | Language handling | "Same as the system", pinning a language, syncing `CultureInfo`, picking the first system language with a document (HD, TV, OR, HO) | On `ISpineStrings` and `options.Strings` | Proposal |
+| D8 | Language handling | "Same as the system", pinning a language, syncing `CultureInfo`, picking the first system language with a document (HD, TV, OR, HO) | On `ISpineStrings` and `options.Strings` | Ready in part (decided 2026-12-09: the string store remembers the chosen language; a Language row in the Showcase and in the settings convention) |
 | D9 | Small helpers | `HasText` / `Not` converters (HO 18 uses, OR), `IsDesktop` (AD 25 uses, HD), minute clock (AL, HO), typed settings or JSON stores (TV 7 classes, OR 13 stores, FM) | Converters in the global namespace; public platform facts; a ticker; a settings type | Proposal |
 | D10 | TV and D-pad | Focus tiles, key routing and focus restore written twice (TV, HO: 140 `#if ANDROID` lines, 17 focus rings) | As `tv-apps.md` proposes | Proposal |
 | D11 | Sheets | Sheets that do not follow a theme change (FM), `OnDisappearingAsync` not called when a sheet closes on X (OR), closing a whole flow (GL) | Fixes and `CloseAllSheetsAsync` | Proposal |
@@ -88,10 +88,10 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | E1 | Style options cascade whole | `SpineStyleOptions.Resolve` merges colours only: a per-row `StyleOptions` drops the app-wide sizes and flags, so the example in `rows.md` brings badges back | Every property merges instance, then resource, then code | Proposal |
 | E2 | The conventions written down | A label is `Title`, `Text` or `Header`; an icon is `Svg`, `Icon`, `IconSvg`, `Glyph` or `SystemImage`; loading is `IsLoading` or `IsActive`; four ways to give a dark colour; options types end in `Options`, `Config` or `Style` | A "Control conventions" wiki page and a CLAUDE.md section; new API follows it | In review (#953) |
-| E3 | Renames with obsolete aliases | `SafeAreaEdges` clashes with MAUI's type (written fully qualified in every app); `PageActionPlacement.Primary` means leading; `SafeArea.PageMargin` (bool) and `HeaderBarConstants.PageMargin` (double); `AnimatedLabel` `Enable*`, `*Ms`, `*Dp`; `Skeleton.IsActive`; `AvatarPresenter.Avatar`; `Svg` on `[PageAction]`, `PageAction`, `MenuAction`, `Segment` and `TopTab`, and `IconSvg` on `DataGridSwipeAction`, where the convention says `Icon` | Old names stay one release with `[Obsolete]` | Proposal |
+| E3 | Renames with obsolete aliases | `SafeAreaEdges` clashes with MAUI's type (written fully qualified in every app); `PageActionPlacement.Primary` means leading; `SafeArea.PageMargin` (bool) and `HeaderBarConstants.PageMargin` (double); `AnimatedLabel` `Enable*`, `*Ms`, `*Dp`; `Skeleton.IsActive`; `AvatarPresenter.Avatar`; `Svg` on `[PageAction]`, `PageAction`, `MenuAction`, `Segment` and `TopTab`, and `IconSvg` on `DataGridSwipeAction`, where the convention says `Icon` | Old names stay one release with `[Obsolete]` | Ready (decided 2026-12-09: `SafeAreaEdges` becomes `PageEdges`). `Icon` for `Svg` in review (#957) |
 | E4 | Registration | Three shapes: inside `UseSpine`, an order-independent `UseSpineX`, and `UseSpinePurchases`, which must come after and throws on a second call; `UseSpineScanner()` before `UseSpine()` leaves the scan sheet unregistered; six calls without `Spine`; extension classes in `.Extensions` sub-namespaces; client and server options with the same name | `UseSpineX(o => …)` for every package, idempotent and order-independent; forwards for the old names | Proposal |
-| E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949) |
-| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951; the host types stay public, see open question 15) |
+| E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949). Follows in the same PR, decided 2026-12-09: the command runs on a tap only unless the control says otherwise, and the event tells a tap from code |
+| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951). Follows in the same PR, decided 2026-12-09: the host types become internal |
 | E7 | Platform support is visible | `Glass`, `Transition.Tag`, `Semantic.Merge`, `Reorder` on layouts and `ButtonExtensions.Compact` do nothing on some platforms without saying so | `IsSupported`, and a `[Spine]` console line when an attached property cannot act | Proposal |
 | E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | In review (#943: Calendar, Chat and Scanner; `AnimatedLabel`'s copy waits for F2) |
 | E9 | Theme tracking | Charts and `CodeField` subscribe to theme changes by hand and miss accent changes | `SpineTheme.Track` | In review (#945) |
@@ -100,14 +100,14 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
-| F1 | Scanner without the core | Only the scan sheet, one overlay line and the registration use the core (about 430 of 2,725 lines); 5 apps repeat the same scan call at 7 sites | `Scanner.Core` (view, handlers, readers; Barcodes and Common only) and `Scanner` (the sheet), as Biometrics is split; an `IBarcodeScanner` service | Proposal |
-| F2 | A toolkit under the core | Calendar, Charts, Markdown, Shimmer and MeshBackground need only theme, style options, Reduce Motion and platform values, and get navigation and WinUIEx with them; several READMEs say "an app without Spine" for packages that reference the core | A base package with type forwards from the core | Proposal |
+| F1 | Scanner without the core | Only the scan sheet, one overlay line and the registration use the core (about 430 of 2,725 lines); 5 apps repeat the same scan call at 7 sites | `Scanner.Core` (view, handlers, readers; Barcodes and Common only) and `Scanner` (the sheet), as Biometrics is split; an `IBarcodeScanner` service | Ready (decided 2026-12-09: split now, not after F9) |
+| F2 | A toolkit under the core | Calendar, Charts, Markdown, Shimmer and MeshBackground need only theme, style options, Reduce Motion and platform values, and get navigation and WinUIEx with them; several READMEs say "an app without Spine" for packages that reference the core | A base package with type forwards from the core | Ready (decided 2026-12-09: split now, not after F9) |
 | F3 | BackgroundTasks and Widgets without the core | They use `SpineOptions.Assemblies` and one `SetRootAsync` call | An assemblies contract in Common | Proposal |
 | F4 | Sign-in without the core | Authentication already compiles its core-less half separately; the three provider packages use no core symbol | `Authentication.Core` | Proposal |
 | F5 | Common is a grab bag | 57 % widget tree, with a Roslyn generator and a file glob that reach every consumer, servers included | Widget tree and generator to `Widgets.Core`, with type forwards | Proposal |
-| F6 | Avatar without Voice | `Controls.Avatar` references Voice; HD strips the microphone entitlement by hand to show a drawn avatar | The voice driver in a package of its own (reverses #630) | Proposal |
+| F6 | Avatar without Voice | `Controls.Avatar` references Voice; HD strips the microphone entitlement by hand to show a drawn avatar | The voice driver in a package of its own (reverses #630) | Ready (decided 2026-12-09) |
 | F7 | Controls that live in the core | `CodeField`, `ColorPicker` / `ColorWell`, `WheelTimePicker` and `Reorder` use no core internal | Move to `Controls.*` packages | Proposal |
-| F8 | What does not belong | `Server.Messaging` has no tie to any other package; the light-grid reader has no user among the nine apps; `docs/plans/glucose-app*.md` describe an app; twelve packages have no consumer among the nine apps | Move out, or mark experimental | Proposal |
+| F8 | What does not belong | `Server.Messaging` has no tie to any other package; the light-grid reader has no user among the nine apps; `docs/plans/glucose-app*.md` describe an app; twelve packages have no consumer among the nine apps | Move out, or mark experimental | Ready (decided 2026-12-09: marked experimental, in the text and with `[Experimental]`; nothing moves out) |
 | F9 | Release weight | 62 releases of all 45 packages in five weeks; the 26 MB `Symbols.Tool` left one release half-published; CI runs 6 of 20 test projects and the release workflow 1 | Tools on their own train; run every test project | Proposal |
 | F10 | Asked for by apps, not for the core | Location (AL), self-update feed (TV, AD), secret store and synced preferences (AD, HD), log and crash capture (HD) | Packages of their own if at all | Parked |
 
@@ -115,7 +115,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change | Status |
 |---|---|---|---|---|
-| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925: the wiki pages a to l, then m to z and the package READMEs) |
+| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925: the wiki pages a to l, then m to z and the package READMEs). Next, decided 2026-12-09: examples use `MyApp`, not a real app's name |
 | G2 | One page shape | Two shapes coexist; section names drift (Setup / Registration, Limits in five wordings, See also / Related) | One template: Platforms, Setup, task sections, Reference, Limits, Sample, See also | Proposal |
 | G3 | Getting started that works as written | No xmlns step, a csproj step that is wrong | Rewritten on top of A2 to A5, when most steps disappear | In progress (#934 rewrites the setup steps; the project-file step follows #920) |
 | G4 | Package tables from the project files | `packages.md` and README disagree with the csproj files in 22 places | Generate the table and the graph in CI | Proposal |
@@ -129,7 +129,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | H1 | The default bottom-bar path | `RegionDefaults.SafeAreaEdges` / `ScrollInset` app-wide, from before #657; four pages compensate | Remove the override and the compensations | In review (#936) |
 | H2 | Mechanical fixes | About 45: literal 20s, an undefined `SecondaryText` resource, `UseHighlights()`, two `async void`, loads started in a constructor, `Task.Delay` in a sheet's `OnAppearingAsync` | Fix | In progress (#936: first part in review) |
 | H3 | The Settings page follows the convention | `FlexLayout` swatches, literals, two sections | As `settings-pages.md` | In review (#955) |
-| H4 | Pages an app can copy | 71 of 89 pages sit inside the sample-only `SampleLayout`; no tab host and no custom transition sample | A few reference pages written as an app would (list, form, detail, settings, tabs) | Proposal |
+| H4 | Pages an app can copy | 71 of 89 pages sit inside the sample-only `SampleLayout`; no tab host and no custom transition sample | A few reference pages written as an app would (list, form, detail, settings, tabs) | Ready (decided 2026-12-09: reference pages beside the catalogue) |
 | H5 | The start page | Hand-built header buttons | After D5 | Proposal |
 | H6 | Template leftovers | `Styles.xaml` from the MAUI template, unused fonts, root namespace | After C5 and A9 | Proposal |
 
@@ -141,8 +141,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
   `SpineEmbedStrings`). An explicit entry in the app's project file still wins.
 - **Nesting only when the page file exists.** MAUI names a XAML resource after the file it depends on, so a view
   without a code-behind file of the same name keeps its explicit entry.
-- **No default that changes how an existing app looks goes in without being seen on a device.** C1 to C5 are
-  proposals until then.
+- **No default that changes how an existing app looks is released without being seen on a device.** C1 to C3 are
+  decided (below); C4 and C5 are proposals.
 - **The apps were read, not changed.** Each clean-up follows the Spine release that makes it possible.
 - **XAML namespaces are declared per package, in its build props** (`SpineXmlns` items), and written into one
   generated file in the app. The app's own namespaces stay in its `GlobalXmlns.cs`.
@@ -154,37 +154,46 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
   and `[NavigableRegion]`. `Svg` on `[PageAction]`, `Segment` and `TopTab`, and `IconSvg` on `DataGridSwipeAction`,
   are the exceptions; renaming them belongs to E3.
 
+Decided by the owner on 2026-12-09, one question at a time:
+
+- **C3: a row's icon is a grey glyph without a badge by default.** A row that names a colour shows the coloured badge
+  as before, so the choice stays per row. The colours that rows carry today come out.
+- **C2: four platform defaults change.** Windows puts the header in the caption row; the Mac uses the unified title
+  bar; the Android title sits at the leading edge; a Windows window can be maximized and remembers its place and
+  size. The old behaviour of each stays one option away.
+- **C1: the default title is the platform's own typography.** The uppercase brand title that eight apps share is an
+  app style (`HeaderBarTitle`), not a Spine preset.
+- **F1, F2: both splits are made now,** not after the release has trains: `Scanner.Core` under `Scanner`, and a base
+  package under the core with type forwards.
+- **F6: the voice driver gets a package of its own;** `Controls.Avatar` only draws (reverses #630).
+- **F8: nothing moves out of the repository.** `Server.Messaging` (with its two transports) and the light-grid reader
+  are marked experimental and leave the ordinary release once it has trains. AI, Chat, Voice and `Server.AI.Assets`
+  are marked experimental in their READMEs and package descriptions and with `[Experimental]`.
+- **E3: Spine's `SafeAreaEdges` type becomes `PageEdges`.** The properties that take it keep their names.
+- **A6, A9, A10: all three ship from Spine:** a version package, `dotnet new spine-app` / `spine-page`, and release
+  tooling. No sync script.
+- **C6, C7, D3: tokens, a type scale, shared metrics and button styles by role.** They live in the base package of F2
+  (the package was not asked about; it follows from F2). D4 (card, chip, badge, notice) is not built now.
+- **H4: reference pages in the Showcase** (list, form, detail, settings, tabs, a custom transition), written as an
+  app would write them. The catalogue pages keep `SampleLayout`. The reference pages are the template's skeleton.
+- **B7 (#937): MAUI is asked.** The report is drafted here and read by the owner before anything is posted. Until
+  there is an answer the limitation stays in the wiki, and the Showcase grids that do not reorder get a margin per
+  cell. Spine does not replace MAUI's grid layout.
+- **A3: the app's own XAML namespaces are derived from the folders that hold XAML files** (`RootNamespace` and the
+  folder). More are added with a project item and a property turns it off.
+- **G1: examples in the wiki and the READMEs use `MyApp`.** `docs/plans` and `issues/` are history and keep the
+  names.
+- **E5: a selection command runs on a tap only, by default.** A property on the control makes it run on every
+  change, and the event (raised on every change) says whether a tap caused it.
+- **E6: `NavigationRegion`, `SpineHostPage` and `SpineTabbedHostPage` become internal now,** without an obsolete
+  step.
+- **H3, D8: the string store remembers the chosen language,** as the theme service remembers the theme; "follow
+  the system" clears it. The Showcase and the settings convention get a Language row.
+
 ## Open questions
 
-1. **C3:** should the grey row style without badges be the default on Apple platforms, or a preset an app opts into?
-   Five apps use it and the wiki recommends it; AD, HO, TV and the Showcase show badges today.
-2. **C2:** which of the platform defaults change (Android title to the leading edge, Windows header in the caption
-   row, Mac unified title bar, maximizable and remembered windows)?
-3. **C1:** the default title typography per platform, and whether the uppercase brand title that eight apps share is
-   an app style or a Spine preset.
-4. **F1, F2:** split Scanner now, and build the toolkit package under the core, or wait until the release has trains
-   (F9)? Each split adds a package to every release.
-5. **F6:** bring back the separate voice package for avatars (reverses #630)?
-6. **F8:** move `Server.Messaging` and the light-grid reader out of the repository? Mark AI, Chat, Voice and
-   `Server.AI.Assets` experimental?
-7. **E3:** rename `SafeAreaEdges`, and to what?
-8. **A6, A9, A10:** a build package and a `dotnet new` template, or keep copying with a sync script?
-9. **C6, D3, D4:** how much of a design system belongs in Spine (type scale, card, chip, buttons), and in which
-   package?
-10. **H4:** reference pages in the Showcase, or make the sample scaffold a Spine control?
-11. **B7 (#937):** which way to give a grid its page margin on iOS 26: Spine's own grid layout (exact, but repeats
-    MAUI's private layout class and replaces its handler), a request to MAUI, or a per-cell margin and translation
-    (wrong during reorder and insert animations)?
-12. **A3:** should Spine also derive the app's own XAML namespaces (from the folders of its XAML files, or from
-    `RootNamespace`), so `GlobalXmlns.cs` disappears altogether? The Showcase still lists 62.
-13. **G1:** public docs use a real app's name in the widget layout examples; use `MyApp` instead?
-14. **E5 (#949):** the selection commands run when the value changes, by a tap or from code, like the events beside
-    them. Should they run on a tap only? And does the calendar need a `DayTapped` for a tap on the day already
-    selected?
-15. **E6 (#951):** `NavigationRegion`, `SpineHostPage` and `SpineTabbedHostPage` are public and their comments invite
-    apps to inspect them, but no app does. Make them internal?
-16. **H3 (#955):** should the Showcase's settings page have a Language row? The string store's culture is not saved
-    between launches, so it needs storage and a line at startup, or the store learns to remember it.
+1. **E5 (#949):** does the calendar need a `DayTapped` (event and command) for a tap on the day that is already
+   selected? Asked on 2026-12-09 and not answered.
 
 ## Verification backlog
 

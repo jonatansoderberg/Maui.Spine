@@ -24,6 +24,8 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
   questions 15 to 17; the upgrading page takes over the "what the apps can delete" rows as steps merge.
 - Decided the same morning: `Icon` is the name for an SVG file name on new API. The question left the open list
   (sixteen remain) and the renames of `Svg` joined E3.
+- The open questions were put to the owner one at a time, with the alternatives drawn where a picture helped. All
+  but one were answered; the answers are under "Decisions" in the plan and the steps they unlock say "Ready".
 
 ## Decisions
 
