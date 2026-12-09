@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (A1 to A5, B1, B2, B5, D1, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
+**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, D1, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -31,7 +31,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | A4 | The app's assembly is found | `options.AddAssembly(typeof(MauiProgram).Assembly)` in 9 of 9 apps, with a comment about Android; the fallback resolves to Spine's own assembly | The generated module initializer hands the app assembly to the core; `AddAssembly` stays for extra assemblies | In review (#934) |
 | A5 | `AppTitle` and tray tooltip default to the app's name | `AppTitle` repeats `<ApplicationTitle>` in every app; the tooltip repeats `AppTitle` | Default from `AppInfo.Name`; tooltip defaults to `AppTitle` | In review (#934) |
 | A6 | The version scheme ships with Spine | `Version.props` copied into each repo and drifting: HO and HM 37 lines behind, HD 16, GL lacks the targets, FM still on `0.1`; the build-date maths with a hard-coded epoch is pasted from the wiki | The props and targets as build assets of a small package; `SpineAppInfo.Version` / `BuildDate` at run time | Proposal |
-| A7 | SVG files and `EnableSvg` | An embed glob per app; `SvgImageSource.EnableSvg="True"` beside `Svg` (OR 26 uses, HO 10, AL 5) although the code attaches by itself; `svg.md` says it is required | Embed `Resources/**/*.svg` by default (opt-out); fix the doc | Ready |
+| A7 | SVG files and `EnableSvg` | An embed glob per app; `SvgImageSource.EnableSvg="True"` beside `Svg` (OR 26 uses, HO 10, AL 5) although the code attaches by itself; `svg.md` says it is required | Embed `Resources/**/*.svg` by default (opt-out); fix the doc | In review (#941: `Resources\Svg` only; the `EnableSvg` docs are in #925) |
 | A8 | Push installs itself | `SpinePushNotifications.Install()` in each app's `Program.cs`; Release builds signed for development fail every push until `SpinePushNotificationsEnvironment` is set (GL) | Install from the module initializer; default the environment from the signing entitlement | Proposal |
 | A9 | A project template | Each app started from the MAUI template and then undid parts of it: `Styles.xaml` 436 to 516 lines with one real change (AD, HD, TV, SC), scene delegate, `PrivacyInfo`, Info.plist keys, Android accent overlay, Material 3 | `dotnet new spine-app` and `spine-page`, built from the Showcase's skeleton | Proposal |
 | A10 | Release tooling | `ci/release.sh` identical in 4 repos, `release.yml` templated | A reusable workflow or a tool package; apps keep `release.conf` | Proposal |
@@ -210,6 +210,7 @@ Still to verify:
 | A2 | The per-page `MauiXaml` / `Compile` items, `Compile Remove="**\*.ViewModel.cs"`, the strings `EmbeddedResource` item |
 | A3 | The Spine lines of `GlobalXmlns.cs` |
 | A4, A5 | `AddAssembly(typeof(MauiProgram).Assembly)`, `AppTitle` |
+| A7 | `<EmbeddedResource Include="Resources\Svg\*.svg" />` |
 | B2, C3 | The four-attribute page wrapper and `DefaultSpineRowStyleOptions` in `Styles.xaml` |
 | D1 | `AlertAsync` / `ConfirmAsync` helpers and the `Windows[0].Page` lookups |
 | D2, A6 | `AboutPage.*`, the version and build-date code, `Version.props` |
