@@ -2,7 +2,7 @@
 
 A lightbox shows photos full screen on black, as Photos does: swipe sideways between them, pinch or double-tap to zoom, tap to hide the bars, and drag down to close. It opens out of the thumbnail you tapped and closes into the thumbnail of the photo showing, even after paging to another one. Share and Save sit in a toolbar under the photo, next to the page's own actions.
 
-It is a page of its own kind, `[NavigableLightbox]`, with a `Lightbox` on it. Both are in the core package.
+It is a page of its own kind, `[NavigableLightbox]`, with a `Lightbox` on it. Both are part of the core package, `Plugin.Maui.Spine`.
 
 ---
 
@@ -119,6 +119,10 @@ Turn the built-in ones off on the attribute: `[NavigableLightbox(Share = false, 
 | Drag down to close | Yes | Yes | — |
 | Share / Save | Share sheet / Photos | Share sheet / MediaStore | — |
 | Tab bar | Slides away | Goes, and fades back | — |
+
+## Sample
+
+The Showcase's **Lightbox** page (`samples/MauiSpineSampleApp/Pages/Photos`) opens a photo out of its thumbnail in a grid, from a region and from a sheet.
 
 ## See also
 

@@ -37,8 +37,8 @@ public partial class LivePage { public LivePage() => InitializeComponent(); }
 
 | Property | Meaning |
 |---|---|
-| `Title` | Header-bar title, and the tab label unless `TabTitle` is set. |
-| `TabTitle` | Bar label when it should differ from the header-bar title. |
+| `Title` | Header-bar title, and the tab label unless `TabTitle` is set. The text itself, or its key in the string store (see [Strings](strings.md#titles-in-attributes)). |
+| `TabTitle` | Bar label when it should differ from the header-bar title. The text or its key, as `Title`. |
 | `Icon` | Short SVG name (embedded resource, resolved like all Spine SVGs). Monochrome/template-style — the native bar tints selected/unselected states itself. Omit for a text-only tab. |
 | `Order` | Bar position. Effectively required: assembly scan order is nondeterministic, and two tabs left at the default `0` fail startup validation as duplicates. |
 | `Lifetime` | Defaults to `Singleton` (a tab's stack lives as long as the app), unlike the `Transient` region default. |
@@ -157,7 +157,7 @@ the properties above applied on top ([#22](https://github.com/jonatansoderberg/M
 Spine's explicit safe-area contract extends into tabs: the **bottom inset a tab page sees includes the native tab bar**.
 
 - `SafeAreaEdges.All` (default): content is padded above the bar — nothing to do. A page whose scroll view reaches its bottom edge scrolls under the bar by itself, its last row clear of it ([Scrolling under a bar](regions.md#scrolling-under-a-bar)).
-- Excluding `Bottom`: content renders behind the bar (required for the full iOS 26 glass effect on scrolling content). Give the list `SafeArea.ScrollInset="Bottom"` — or set `ScrollInset = SafeAreaEdges.Bottom` on the attribute or `options.TabDefaults` — so it scrolls under the bar and its last row still comes clear of it; see [Scrolling under a bar](regions.md#scrolling-under-a-bar). Offset non-scrolling content via `SafeAreaInsets` exactly as for system bars.
+- Excluding `Bottom`: content renders behind the bar. A scrolling page needs nothing: it runs under the bar by default (`ScrollUnderBottomBar`), and a page that sets `SafeAreaEdges` or `ScrollInset` itself turns that default off. Exclude `Bottom` yourself only for content that is not a scroll view and should draw behind the bar, and offset it via `SafeAreaInsets` exactly as for system bars.
 - With the on-screen keyboard up, the tab's content ends above the keyboard, which covers the tab bar; see [The on-screen keyboard](regions.md#the-on-screen-keyboard).
 
 On Android the opaque Material bar owns the bottom edge and content lays out above it; the same page code works unchanged.

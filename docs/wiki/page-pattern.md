@@ -8,9 +8,9 @@ Every page in a Spine application is made up of exactly three files. This docume
 
 ```
 Pages/
-  MyPage.cs                ? code-behind: navigation attribute + partial class
-  MyPage.View.xaml         ? XAML layout: SpinePage root element
-  MyPage.ViewModel.cs      ? ViewModel: ViewModelBase subclass
+  MyPage.cs                ← code-behind: navigation attribute + partial class
+  MyPage.View.xaml         ← XAML layout: SpinePage root element
+  MyPage.ViewModel.cs      ← ViewModel: ViewModelBase subclass
 ```
 
 Pages in a subdirectory follow the same pattern:
@@ -62,7 +62,7 @@ The root element must always be `<SpinePage>`. Bind the ViewModel via `x:TypeArg
     x:TypeArguments="MyPageViewModel"
     x:DataType="MyPageViewModel">
 
-    <VerticalStackLayout Padding="16">
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}">
         <Label Text="{Binding Title}" />
         <Button Text="Do Something" Command="{Binding DoSomethingCommand}" />
     </VerticalStackLayout>
@@ -125,49 +125,36 @@ Both resolve through the owning `SpinePage`, at any nesting depth, and work in s
 
 ## Project file entries
 
-`*.ViewModel.cs` files are excluded by a wildcard `<Compile Remove>` rule by default. You must explicitly include the ViewModel and XAML files with `<DependentUpon>` so they are grouped under the code-behind node in Solution Explorer and compiled correctly.
+None. The three files of a page need no entry in the project file: MAUI compiles every `.xaml` and `.cs` file in the
+project, and Spine's package nests `MyPage.View.xaml` and `MyPage.ViewModel.cs` under `MyPage.cs` in the IDE, in any
+folder.
+
+A file with a `DependentUpon` of its own keeps it, so a project that still lists its pages builds as before; the
+entries can be deleted, together with the `<Compile Remove="**\*.ViewModel.cs" />` that was only there for them.
+`<SpinePageNesting>false</SpinePageNesting>` turns the nesting off.
+
+A view is nested only when the code-behind of its name is beside it. A second page declared in another page's file
+(`KeyboardSheetPage` in `KeyboardPage.cs`) is left alone, since MAUI names a XAML file after the class in the file it
+depends on and stops the build when that file is missing; give it its own file, or say where it belongs:
 
 ```xml
-<!-- In MyApp.csproj -->
-
-<MauiXaml Update="Pages\MyPage.View.xaml">
-  <Generator>MSBuild:Compile</Generator>
-  <DependentUpon>MyPage.cs</DependentUpon>
-</MauiXaml>
-
-<Compile Include="Pages\MyPage.ViewModel.cs">
-  <DependentUpon>MyPage.cs</DependentUpon>
-</Compile>
+<MauiXaml Update="Pages\Keyboard\KeyboardSheetPage.View.xaml" DependentUpon="KeyboardPage.cs" />
 ```
 
-For a page in a subdirectory:
-
-```xml
-<MauiXaml Update="Pages\Settings\SettingsPage.View.xaml">
-  <Generator>MSBuild:Compile</Generator>
-  <DependentUpon>SettingsPage.cs</DependentUpon>
-</MauiXaml>
-
-<Compile Include="Pages\Settings\SettingsPage.ViewModel.cs">
-  <DependentUpon>SettingsPage.cs</DependentUpon>
-</Compile>
-```
-
-> **Duplicate-entry warning:** Visual Studio automatically inserts a bare `<Compile Include="...">` entry when a new `.cs` file is added, and a bare `<MauiXaml Update="...">` when a new `.xaml` file is added. Before adding the `<DependentUpon>` version, remove the bare entry. Having both causes duplicate-compilation errors.
+> A project that references Spine's projects instead of its packages imports
+> `src/Plugin.Maui.Spine/build/Plugin.Maui.Spine.targets` itself, as `samples/Directory.Build.targets` does.
 
 ---
 
 ## Global XAML namespaces
 
-Add a `GlobalXmlns.cs` file in your app project to make Spine types and your page namespaces available in XAML without explicit `xmlns:` declarations:
+Pages are written in MAUI's global XAML namespace (`xmlns="http://schemas.microsoft.com/dotnet/maui/global"`), so no type needs an `xmlns:` prefix. A type is found there when its CLR namespace is declared for it with an `XmlnsDefinition` attribute in the project.
+
+**Spine's namespaces are declared by the build.** Every Spine package with types for XAML names its namespace in its build files, and `Plugin.Maui.Spine.targets` writes one attribute per referenced package into `obj/…/SpineXmlns.g.cs`. Adding a package is enough to use its controls in XAML; removing it removes the line.
+
+**Your own namespaces go in a `GlobalXmlns.cs`** in the app project, one line per namespace with pages, view models or controls used from XAML:
 
 ```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Core", AssemblyName = "Plugin.Maui.Spine")]
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Presentation", AssemblyName = "Plugin.Maui.Spine")]
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MyApp.Pages")]
@@ -175,6 +162,10 @@ Add a `GlobalXmlns.cs` file in your app project to make Spine types and your pag
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MyApp.Pages.Settings")]
 ```
+
+- A Spine line an app still has in its `GlobalXmlns.cs` does no harm; it can be deleted.
+- Two Spine types with the same name in different namespaces cannot both be reached without a prefix. Turn the generated file off with `<SpineGenerateXmlns>false</SpineGenerateXmlns>` in the project file and list the namespaces you want yourself.
+- A project that references Spine's projects instead of its packages imports the packages' `build/*.props` itself, as `samples/Directory.Build.targets` does.
 
 ---
 

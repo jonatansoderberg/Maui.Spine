@@ -40,12 +40,15 @@ internal static class PageActionDiscovery
                     $"[PageAction] on {viewModel.GetType().Name}: '{template.Command.Name}' is null when the page is prepared.");
 
             var attribute = template.Attribute;
+            var keyed = default(KeyedText);
+            var text = keyed.Resolve(attribute.Text);
             // Svg before Role, so a role keeps an icon the attribute names; the attribute's placement already
             // falls back to the role's slot
             var action = command is IAsyncRelayCommand asyncCommand
-                ? new PageAction(attribute.Text, asyncCommand) { Svg = attribute.Svg, Role = attribute.Role, Placement = attribute.Placement }
-                : new PageAction(attribute.Text, command) { Svg = attribute.Svg, Role = attribute.Role, Placement = attribute.Placement };
+                ? new PageAction(text, asyncCommand) { Svg = attribute.Svg, Role = attribute.Role, Placement = attribute.Placement }
+                : new PageAction(text, command) { Svg = attribute.Svg, Role = attribute.Role, Placement = attribute.Placement };
 
+            action.KeyedText = keyed;
             action.Badge = attribute.Badge;
             action.IsVisible = attribute.IsVisible;
             action.Haptic = attribute.Haptic;

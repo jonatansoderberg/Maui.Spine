@@ -7,25 +7,22 @@ How a Spine app's settings page is laid out, so the settings of every app built 
 ```xml
 <SpinePage x:Class="MyApp.Pages.SettingsPage"
            x:TypeArguments="SettingsPageViewModel"
-           x:DataType="SettingsPageViewModel"
-           BackgroundColor="{AppThemeBinding Light={x:Static SpineSection.PageBackgroundLight},
-                                             Dark={x:Static SpineSection.PageBackgroundDark}}">
-    <ScrollView>
-        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,12,0,24"
-                             Spacing="28" MaximumWidthRequest="640">
-            <SpineSection Header="{String Settings.Display}" Footer="{String Settings.DisplayFooter}">
-                ...
-            </SpineSection>
-        </VerticalStackLayout>
-    </ScrollView>
+           x:DataType="SettingsPageViewModel">
+    <SpineForm>
+        <SpineSection Header="{String Settings.Display}" Footer="{String Settings.DisplayFooter}">
+            ...
+        </SpineSection>
+    </SpineForm>
 </SpinePage>
 ```
 
+[`SpineForm`](rows.md#spineform) is the page's scroll view, and it gives every settings page the same frame:
+
 - **The grouped background** (`SpineSection.PageBackgroundLight`/`Dark`) behind the sections. A Mac window with a translucent backdrop keeps its backdrop instead.
-- **The page margin** from `HeaderBarConstants.PagePadding` on the stack inside the `ScrollView`, never a number of your own and never on the `ScrollView` (see the page guidelines in the repository's `CLAUDE.md`). `Margin="0,12,0,24"` on the stack leaves air above the first section and below the last; the page still scrolls under the bottom bar.
-- **28 points between sections**, as `Spacing` on the stack, not a `Margin` on each section.
+- **The page margin** (`HeaderBarConstants.PagePadding`) inside the scroll view, with 12 points above the first section and 24 below the last; the page still scrolls under the bottom bar.
+- **28 points between sections.** No `Margin` on a section.
 - **At most 640 points wide**, centred, so the rows don't stretch across a Mac window or an iPad in landscape.
-- **The title "Settings"** from the app's strings (`Settings.Title`). An app with more than one language sets it again after the attribute's title has been applied (see [macOS options](macos-options.md#the-page-title-from-navigableregiontitle--overwrites-a-localized-one)).
+- **The title "Settings"** from the app's strings: `[NavigableRegion(Title = "Settings.Title")]`, the key in the attribute (see [Strings](strings.md#titles-in-attributes)).
 
 ## Open at once, load after
 
@@ -80,7 +77,7 @@ A section has a header when it has more than one row or when its row doesn't say
 | switches something on or off | a `Switch` as `Accessory`, no `Command`: a tap anywhere flips it |
 | picks one of a few options (theme, unit, language) | `Menu` with a `MenuPicker`; the pick is the row's value |
 | picks one of many options, or options with explanations | `Command` to a page of `IsSelected` rows |
-| picks a colour (an accent) | swatches in a [`WrapLayout`](rows.md#swatches-and-chips-in-a-section), one tap to pick, a ring round the one in use; on iOS and the Mac also a row with a [`ColorWell`](pickers.md) whose command opens the system's picker for any colour (`ColorPicker.IsSupported`). Where there is no picker, a row with the colour's name as `Value` over the swatches; a menu shows only names |
+| picks a colour (an accent) | a row that names the setting, then [`ColorSwatches`](color-swatches.md) under it: one tap to pick, a ring round the one in use. On iOS and the Mac the row has a [`ColorWell`](pickers.md) as its accessory and its command opens the system's picker for any colour (`ColorPicker.IsSupported`); a colour from the picker has no disc and no ring. Where there is no picker the row shows the colour's name as `Value`. A menu shows only names |
 | sets a level (volume, brightness, sensitivity) | a [`SpineSliderRow`](rows.md#spinesliderrow) alone in a section whose header names it, its `Command` sending the value when the slider is let go |
 | lists what the app found (devices, networks, places) | a section with `ItemsSource` and `ItemCommand` ([rows from a list](rows.md#rows-from-a-list)) |
 | shows something that works (a saved key, a linked account) | `Status="Ok"`, `Command` to manage it, no chevron |
@@ -168,7 +165,7 @@ The settings page turns the build id back into the day of the build, so no secon
 ```csharp
 // Abbreviated months end in a dot in some languages (Swedish "okt."), left out.
 public string BuildDate => int.TryParse(AppInfo.Current.BuildString, out var minutes)
-    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", culture).Replace(".", "")
+    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture).Replace(".", "")
     : "";
 ```
 
@@ -176,4 +173,4 @@ A release build can pin the build id with `-p:BuildId=<n>`. The widget and notif
 
 ## Sample
 
-The Showcase's settings page (the gear on its start page) has a Display section with the appearance as a menu row and the accent as swatches, and the About section: an About sheet from `Resources/Raw/about.md`, feedback as an issue on GitHub (the Showcase is open source, so it has no mail address to write to) and the version with the day of its build. Its **Rows** page has a section of menu rows, status marks and a destructive row.
+The Showcase's settings page (the gear on its start page) has a Display section with the appearance as a menu row, an Accent section with an Accent row whose `ColorWell` opens the system's picker on iOS and the Mac (elsewhere the row shows the accent's name) over the accents as `ColorSwatches`, and the About section: an About sheet from `Resources/Raw/about.md` (`about.sv.md` in Swedish), feedback as an issue on GitHub (the Showcase is open source, so it has no mail address to write to) and the version with the day of its build. Its texts are `Settings.*` keys in `Resources/Strings/strings.xml` and `strings.sv.xml`, the page's title included. Its **Rows** page has a section of menu rows, status marks and a destructive row.

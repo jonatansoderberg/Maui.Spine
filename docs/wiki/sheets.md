@@ -46,6 +46,8 @@ public partial class OptionsPage { public OptionsPage() => InitializeComponent()
 | `SafeAreaEdges` | `SafeAreaEdges` | `All` | Which edges Spine pads for system bars. Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually |
 | `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](regions.md#the-on-screen-keyboard) |
 
+A sheet also takes `ScrollInset` and the header-bar properties of a region page (`TitlePlacement`, `HeaderBar`, `LargeTitle`, `HeaderBarBackground`, `HeaderBarForeground`, `HeaderBarGlass`, `StatusBarStyle`): see [Regions](regions.md#attribute-properties).
+
 ---
 
 ## Background overlays
@@ -89,7 +91,7 @@ Detents define the heights the sheet can snap to. Use the named `SheetDetent` co
 
 You can also specify:
 - A percentage string: `"75%"`
-- An absolute pixel string: `"300px"`
+- A fixed height in points: `"300px"`
 
 `options.Haptics.SheetDetent = Haptic.Selection` plays a haptic when the user drags a sheet to another detent (iOS and Android); a sheet that springs back, or moves from code, stays silent. See [Haptics](haptics.md#tabs-and-sheets).
 
@@ -184,14 +186,16 @@ navigation bar above the screen's edge.
   ```xml
   <SpinePage …>
       <ScrollView>
-          <VerticalStackLayout Padding="20,0,20,16" Spacing="12">
+          <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,0,0,16" Spacing="12">
               <Entry Text="{Binding Email}" Placeholder="Email" />
               <Entry Text="{Binding Password}" IsPassword="True" Placeholder="Password" />
           </VerticalStackLayout>
       </ScrollView>
 
       <SpinePage.Footer>
-          <Button Text="Log in" Command="{Binding LogInCommand}" Margin="20,12" />
+          <Grid Padding="{x:Static HeaderBarConstants.PagePadding}">
+              <Button Text="Log in" Command="{Binding LogInCommand}" Margin="0,12" />
+          </Grid>
       </SpinePage.Footer>
   </SpinePage>
   ```

@@ -29,8 +29,6 @@ public static partial class SpineExtensions
     /// <code>
     /// builder.UseSpine(options =>
     /// {
-    ///     options.AddAssembly(typeof(App).Assembly);
-    ///     options.AppTitle = "My App";
     ///     options.Windows.InitialWidth = 900;
     /// });
     /// </code>
@@ -137,9 +135,15 @@ public static partial class SpineExtensions
             return host;
         });
 
-        if (options.Assemblies.Count == 0)
+        // The app's own assembly first, named by its generated module initializer; the entry assembly
+        // (null on Android) only for an app built without Spine's targets.
+        if (SpineModules.AppAssembly is { } appAssembly)
         {
-            var entryAssembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
+            if (!options.Assemblies.Contains(appAssembly))
+                options.Assemblies.Insert(0, appAssembly);
+        }
+        else if (options.Assemblies.Count == 0 && Assembly.GetEntryAssembly() is { } entryAssembly)
+        {
             options.Assemblies.Add(entryAssembly);
         }
 

@@ -1,6 +1,6 @@
 # Plugin.Maui.Spine.Svg
 
-SVG rendering for .NET MAUI on SkiaSharp: embedded SVG files as image sources with tinting and light/dark switching, an icon service that hands the same SVG to the header bar and the tab bar, and SVG-to-icon conversion (`.ico`, `.png`) for tray and window icons. `Plugin.Maui.Spine` depends on this package; it also works on its own.
+SVG rendering for .NET MAUI on SkiaSharp: embedded SVG files as image sources with tinting and light/dark switching, an icon service that hands the same SVG to the header bar and the tab bar, and SVG-to-icon conversion (`.ico` on Windows, PNG and a template PDF on the Mac) for tray and window icons. `Plugin.Maui.Spine` depends on this package; it also works on its own.
 
 ```bash
 dotnet add package Plugin.Maui.Spine.Svg
@@ -21,7 +21,6 @@ builder
 <!-- Resolved by file name across every registered assembly -->
 <ImageButton
     SvgImageSource.Svg="settings.svg"
-    SvgImageSource.EnableSvg="True"
     SvgImageSource.LightTintColor="Black"
     SvgImageSource.DarkTintColor="White"
     WidthRequest="48" HeightRequest="48" />

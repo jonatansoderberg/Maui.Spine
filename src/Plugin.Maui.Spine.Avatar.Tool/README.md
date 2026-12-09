@@ -21,4 +21,7 @@ spine-avatar report shipped/*.spineavatar
 
 Exit codes: 0 done, 1 a package failed, 2 a usage or file error.
 
-Docs: https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/avatars.md#making-a-package
+## Documentation
+
+- [Avatars: Making a package](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/avatars.md#making-a-package)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

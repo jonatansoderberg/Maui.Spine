@@ -29,9 +29,15 @@ The server side is [Realtime voice sessions](ai-server.md#realtime-voice-session
 builder.UseSpineVoice(o =>
 {
     o.SessionEndpoint = new Uri("https://api.example.com/ai");      // the prefix given to MapSpineRealtimeSessions
-    o.AuthorizationHeader = ct => auth.GetHeaderAsync(ct);           // realtime features answer signed-in callers by default
+    o.AuthorizationHeader = SignedInHeaderAsync;                      // realtime features answer signed-in callers by default
     o.Functions.Add(SharedFunctions.ShowTime);                         // runs in the app; shared with UseSpineAI
 });
+
+// The header of the signed-in session (ISignedInSession, with Plugin.Maui.Spine.Authentication)
+static Task<string?> SignedInHeaderAsync(CancellationToken cancellationToken) =>
+    IPlatformApplication.Current?.Services.GetService<ISignedInSession>() is { } session
+        ? session.GetAuthorizationHeaderAsync(cancellationToken)
+        : Task.FromResult<string?>(null);
 ```
 
 The session offers only what the server's feature lists, the same list typed chat uses. An app function is offered when the feature lists it and the server declared it for the device (`ai.Functions.Add(fn, SpineAIFunctionSides.Device)` or `Both`); the app's `o.Functions` only supplies its implementation. The token also carries the feature's `MaxToolRounds`, the calls allowed per user turn: one more answers `refused`. It also carries `MaxToolResultCharacters`, the cap on a device result.
@@ -52,16 +58,17 @@ public partial class AssistantViewModel(IVoiceSession voice) : ViewModelBase   /
 
 - **Barge-in.** When the provider hears the user start to speak while the answer plays, the session does three things at once: it flushes the engine, it tells the model how much of the answer was heard (`conversation.item.truncate` with the played milliseconds), and it cancels the running response. `Interrupt()` does the same from a button. The state shows `Interrupted` for a moment, then `Listening`.
 - **States:**
+  - `Idle` is before `ConnectAsync` and after the session ends.
   - `Connecting` lasts while the token, the socket and the microphone open, and while the echo canceller settles.
   - `Listening` is when the user talks.
   - `Thinking` lasts from the response until its first audio.
   - `Speaking` lasts while the answer plays, which is longer than the provider sends it.
-  - `Interrupted` and `Muted` are the other two.
+  - `Interrupted` (a moment after a barge-in) and `Muted` are the other two.
   - `StateChanged` is raised on the main thread.
 - **The transcript.** `Transcript` is an observable list of Microsoft.Extensions.AI `ChatMessage`s, changed on the main thread, so `Plugin.Maui.Spine.Controls.Chat`'s `ChatView` shows it as it is spoken. Neither package references the other.
-  - The user's turn appears when it is committed, empty and marked pending (`AdditionalProperties["spine.pending"]`, `ChatView.PendingKey`), so `ChatView` shows a shimmering bubble; it gets its words when the transcription comes. A turn that could not be transcribed is removed.
+  - The user's turn appears when it is committed, empty and marked pending (`AdditionalProperties["spine.pending"]`: `VoiceSession.PendingKey`, the same value as `ChatView.PendingKey`), so `ChatView` shows a shimmering bubble; it gets its words when the transcription comes. A turn that could not be transcribed is removed.
   - The model's answer streams in.
-  - An answer cut off by the user has `spine.interrupted` in its `AdditionalProperties`. Its text is what the provider transcribed, which can run ahead of what was heard.
+  - An answer cut off by the user has `spine.interrupted` (`VoiceSession.InterruptedKey`) in its `AdditionalProperties`. Its text is what the provider transcribed, which can run ahead of what was heard.
   - Tool calls appear as `FunctionCallContent` and `FunctionResultContent`.
 - **Functions.**
   - The token lists the server feature's functions, and the session declares them with the app's own (`SpineVoiceOptions.Functions`, the same set as `SpineAIOptions.Functions`) in one `session.update` when it connects.

@@ -2,7 +2,9 @@
 
 Animated characters and ambient visuals for a voice assistant, text-to-speech, a streamed chat answer, a guide or a status indicator. An avatar is content, a `.spineavatar` file the app bundles or downloads; Spine draws it, drives it and checks it.
 
-> **Status:** in progress, following [the plan](../plans/spine-avatar.md). Core, the view, the drivers, the presenter, scripts and chat wiring exist; the tool follows.
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Avatar
+```
 
 ## Packages
 
@@ -12,6 +14,8 @@ Animated characters and ambient visuals for a voice assistant, text-to-speech, a
 | `Plugin.Maui.Spine.Controls.Avatar.Core` | The format, the scheduler, the drivers' contract and the text driver, visemes, glTF; no MAUI |
 | `Plugin.Maui.Spine.Speech` | Text-to-speech with word boundaries, which `SpeechAvatarDriver` speaks through ([Speech](speech.md)) |
 | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` command: checks, packs and draws `.spineavatar` files ([Making a package](#making-a-package)) |
+
+`Plugin.Maui.Spine.Controls.Avatar` brings `.Controls.Avatar.Core`, `.Speech` and [`.Voice`](voice.md), so the one package is enough in the app.
 
 ## The view
 
@@ -65,7 +69,7 @@ The view runs no timer while it is detached, hidden (itself or an ancestor), scr
 
 ## Presenters and scripts
 
-`AvatarPresenter` is an avatar that presents: setting `Text` makes it say the text (aloud with `Speak="True"` and Spine.Speech, mouthed otherwise) while a caption bubble fills in with it. `Placement` puts the avatar `Left`, `Right` or `Top` of the caption; `ShowsCaption="False"` leaves only the avatar (in a tour card, which shows the tip itself). A screen reader hears one element, the caption.
+`AvatarPresenter` is an avatar that presents: setting `Text` makes it say the text (aloud with `Speak="True"` and Spine.Speech, mouthed otherwise) while a caption bubble fills in with it. `Placement` puts the avatar `Left`, `Right` or `Top` of the caption; `AvatarSize` is its width and height (96 by default); `ShowsCaption="False"` leaves only the avatar (in a tour card, which shows the tip itself). A screen reader hears one element, the caption.
 
 ```xml
 <AvatarPresenter Avatar="{Binding Avatar}" Text="{Binding Caption}" Placement="Left" />
@@ -191,3 +195,11 @@ compares versions to update it. The Showcase does this for Kairo (`Pages/Avatars
 what it offers at `GET /sample/avatars` (id, name, profile, version, file, size, SHA-256, read from each package at startup, with the posters beside it), the app reads the
 kept copy's version from its manifest, offers the update when the server's is later, and keeps a download only when it matches
 the server's hash. A source never touches the network; the app opens the kept file with `AvatarSource.FromFile`.
+
+## Sample
+
+The Showcase has three pages:
+
+- **Avatars** (`samples/MauiSpineSampleApp/Pages/Avatars`): bundled, built-in and downloaded avatars, driven by hand or mouthing text, with their size, motion and frame rate.
+- **Avatar guide** (`samples/MauiSpineSampleApp/Pages/AvatarGuide`): a presenter that plays a script, a guided tour and a one-step hint.
+- **Assistant** (`samples/MauiSpineSampleApp/Pages/Assistant`): a voice assistant with a face.

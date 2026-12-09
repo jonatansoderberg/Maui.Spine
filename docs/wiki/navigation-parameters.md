@@ -108,3 +108,5 @@ When navigating with a parameter, Spine calls the ViewModel methods in this orde
 
 1. `OnNavigationParameterAsync(param)` — populate ViewModel state from the parameter
 2. `OnAppearingAsync(NavigationDirection.NavigateTo)` — standard appearing lifecycle hook
+
+With `ShowAsync<TPage, TParam>(param)` a page that is already in front gets `OnNavigationParameterAsync` but no `OnAppearingAsync`, so act on the parameter there (see [Showing a page from outside the app](regions.md#showing-a-page-from-outside-the-app)).

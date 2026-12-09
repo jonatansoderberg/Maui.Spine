@@ -17,7 +17,7 @@ Draws attention to any view: a rim of moving colour while a model works on a car
         Highlight.Kind="Pulse" Highlight.Repeat="UntilTapped" Highlight.Key="onboarding.add" />
 ```
 
-The attached properties need no registration. `IHighlights` (play from code, forget keys) is registered by `UseSpine()` for an app that references the package; an app without Spine calls `builder.UseHighlights()`.
+The attached properties need no registration. `IHighlights` (play from code, forget keys) is registered by `UseSpine()` for an app that references the package; an app that does not call `UseSpine()` calls `builder.UseHighlights()` itself. The package references `Plugin.Maui.Spine` either way.
 
 ---
 

@@ -87,7 +87,7 @@ One RevenueCat **project per app**, with an **App Store app** and a **Play Store
 
 **Google:**
 
-- **license testers** (Play Console → Manage account → License testing, an email list) buy without being charged, on a build installed from a test track (internal testing is enough).;
+- **license testers** (Play Console → Manage account → License testing, an email list) buy without being charged, on a build installed from a test track (internal testing is enough);
 - an emulator works when it has the Play Store and is signed in as a tester.
 
 **Done when** a purchase on each store shows in RevenueCat (sandbox data) *and* reaches the server: a `txn:` row (consumable) or an owned product in the ledger. Only then turn on anything that checks the ledger, such as paid push tags (`AllowTagsAsync`). A build still on the test store sells without the server hearing of it.
@@ -115,5 +115,5 @@ The API refuses this: `inAppPurchaseSubmissions` answers `STATE_ERROR.FIRST_CONS
 ## See also
 
 - [Purchases](purchases.md): the code, the paywall, credits and the server
-- [Releasing](releasing.md)
+- [Versioning](versioning.md): the app's version and build number, which every store upload needs
 - The `spine-purchases` agent skill (`.claude/skills/spine-purchases`)

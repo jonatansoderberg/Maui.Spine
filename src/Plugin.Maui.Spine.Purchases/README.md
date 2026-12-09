@@ -6,6 +6,8 @@ Subscriptions and one-time purchases for a Spine app. `IAppPurchases` takes memb
 dotnet add package Plugin.Maui.Spine.Purchases
 ```
 
+`UseSpine()` does not register this package, because the call names the app's enums. Call `UseSpinePurchases` once, after `UseSpine()`:
+
 ```csharp
 public enum AppPurchase { [PurchaseId("pro")] Pro, Supporter }
 
@@ -42,3 +44,4 @@ await purchases.ShowPaywallAsync();
 
 - [Purchases](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/purchases.md)
 - [The proposal](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/proposals/spine-purchases.md)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

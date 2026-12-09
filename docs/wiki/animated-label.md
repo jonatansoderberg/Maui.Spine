@@ -33,7 +33,7 @@ using Plugin.Maui.Spine.Controls;
 
 builder
     .UseMauiApp<App>()
-    .UseAnimatedLabel();
+    .UseAnimatedLabel();   // only in an app without UseSpine()
 ```
 
 ---
@@ -147,3 +147,9 @@ The Showcase's AnimatedLabel page has gold, silver and bronze rows with every op
 - Set `EnableScrolling="False"` if you only want the fade-on-change effect without marquee scrolling.
 - Use `ScrollSpeedDpPerSecond` and `PauseAtEndsMs` together to control the feel — a lower speed with a longer pause gives a gentler effect.
 - The control renders via SkiaSharp (`SKCanvasView`), so it does not participate in the standard MAUI label layout. It sets its own `HeightRequest` from `FontSize` (`FontSize × 1.45 + 4`, or the icon's size + 4 when that is taller), again whenever the font or the icon changes, so a `HeightRequest` of your own does not last. It fills the width it is given.
+
+---
+
+## Sample
+
+The Showcase's **AnimatedLabel** page (`samples/MauiSpineSampleApp/Pages/Marquee`) has long text that scrolls beside short text that stays, new text that fades in, numbers that roll and the metal fills.

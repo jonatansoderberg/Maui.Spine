@@ -68,7 +68,7 @@ The attribute on a `[RelayCommand]` method or an `ICommand` property asks wherev
 
 `Fresh = true` asks every time, even right after an unlock. Use it for something that cannot be undone.
 
-A plain `Command="{Binding DeleteCommand}"` on a `Button` runs the command itself, so the attribute does not reach it. Use `Unlock.Command` instead:
+A plain `Command="{Binding DeleteAccountCommand}"` on a `Button` runs the command itself, so the attribute does not reach it. Use `Unlock.Command` instead:
 
 ```xml
 <Button Text="Show the code" Unlock.Command="{Binding ShowCodeCommand}" Unlock.Reason="Show the code" />
@@ -226,7 +226,10 @@ To see the app lock and the shield:
 - **iOS Simulator.** Go home, then swipe up from the bottom edge and hold to open the app switcher. The card shows the cover.
 - **Android emulator.** On a `[PrivacyShield]` page, `adb exec-out screencap -p` comes out black. `adb shell dumpsys window windows` lists `SECURE` among the flags of the app's windows. To check the app-switcher thumbnail, go home first and then open the overview. Opened straight from the app, the card shows the app live.
 
+## Sample
+
+The Showcase's **Biometrics** page (`samples/MauiSpineSampleApp/Pages/Biometrics`) has an unlock from code, a page and a command behind `[RequiresUnlock]`, the app lock and a `[PrivacyShield]` page.
+
 ## See also
 
 - [Guards](guards.md): the mechanism behind `[RequiresUnlock]`
-- The Biometrics page in Spine Showcase

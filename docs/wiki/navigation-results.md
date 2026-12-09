@@ -23,7 +23,7 @@ Getting a result requires changes on both sides:
 ## Step 1 — Define the result type
 
 ```csharp
-public sealed record FullscreenSheetResult(string Message);
+public sealed record ConfirmPageResult(string Message);
 ```
 
 ---
@@ -95,7 +95,7 @@ private async Task ShowConfirmWithResult()
 
 | Property | Type | Description |
 |---|---|---|
-| `IsSuccess` | `bool` | `true` when `ReturnAsync` was called (even with `null`); `false` when dismissed or closed with `CloseAsync` |
+| `IsSuccess` | `bool` | `true` when `ReturnAsync` was called (even with `null`); `false` when the page was dismissed, or closed with `CloseAsync` or `BackAsync` |
 | `Value` | `TResult?` | The result value when `IsSuccess` is `true`; `default` otherwise |
 
 ---
@@ -115,7 +115,7 @@ public partial class EditItemSheet :
 ```
 
 ```csharp
-public partial class EditItemSheetViewModel : ViewModelBase,
+public partial class EditItemSheetViewModel(INavigationService _navigation) : ViewModelBase,
     IReceivesNavigationParameter<Item>
 {
     [ObservableProperty] public partial string? Name { get; set; }
@@ -131,8 +131,6 @@ public partial class EditItemSheetViewModel : ViewModelBase,
         await _navigation.ReturnAsync(new Item(Name!));
 }
 ```
-
-Navigate from the caller:
 
 Navigate with both in a single call, using the three-type-argument overload:
 

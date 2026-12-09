@@ -3,4 +3,8 @@
 	<ItemGroup>
 		<SpineModule Include="Plugin.Maui.Spine.Controls.AnimatedLabel" Register="Plugin.Maui.Spine.Controls.AnimatedLabelExtensions.UseAnimatedLabel" />
 	</ItemGroup>
+	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineXmlns Include="Plugin.Maui.Spine.Controls.AnimatedLabel" Namespace="Plugin.Maui.Spine.Controls" />
+	</ItemGroup>
 </Project>

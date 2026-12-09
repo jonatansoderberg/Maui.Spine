@@ -1,5 +1,9 @@
 # Charts
 
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Charts
+```
+
 `Plugin.Maui.Spine.Controls.Charts` has the charts a dashboard needs, drawn with Microsoft.Maui.Graphics:
 
 | Control | Shows |
@@ -92,6 +96,9 @@ time just after it at each round time.
   is no fade under the line: the band is the backdrop. A small graph with `ShowBand="False"` keeps its fade, in the
   line's colours. `BandLabel` names the band at its top edge. `ShowBand="False"` keeps the colours but not the band, for a
   small graph where colour over the line would read as data.
+- **The fade.** `Fill` (on by default) draws the fade under the line. Give `FadeColor` the colour behind the chart and
+  the fade runs out into it downwards; without it the fade has one strength from top to bottom. The hollow last point
+  of `IsCurrent="False"` is filled with it too.
 - **Gaps.** A pause longer than `GapAfter` (three times the usual spacing when null, never less than `MinimumGap`)
   breaks the line. A short gap is crossed by a dotted line; one longer than `LongGap` (twice the break when null)
   breaks the band too and says `GapLabel` when it is wide enough. Nothing is drawn across a gap that isn't there.
@@ -128,9 +135,9 @@ Percentiles = [
 
 ## Scrolling back through history
 
-`ChartScroller` holds a `LineChart` or a `ColumnChart` and moves it along time, so a chart can show any stretch of a
-long history while only the days near the window are loaded. `RingChart` and `BarChart` show one share and have no
-time to move along.
+`ChartScroller` holds a `LineChart` or a `ColumnChart` as its content (`Chart`) and moves it along time, so a chart
+can show any stretch of a long history while only the days near the window are loaded. `RingChart` and `BarChart`
+show one share and have no time to move along.
 
 ```xml
 <charts:ChartScroller Source="{Binding History}" Earliest="{Binding NinetyDaysAgo}"
@@ -210,7 +217,12 @@ public IChartHistory History { get; } = new ChartHistory(async (from, to, ct) =>
   of a scroll, `ShowHistory(slice)` when the loaded days change, `SelectsByDragging` (off while scrolling),
   `ClearSelection()`, `HoldSelection(x)` for a scrub, and `PlotMargin`, its space outside the plot at either side,
   for the names to line up with. A chart with everything it shows already in hand needs no `Source`: it draws the
-  window it is given from its own data, and `Earliest`/`Latest` are its first and last moment. The Home app's weather
-  forecast is one, drawn with SkiaSharp (symbols, wind, rain and two fixed scales).
+  window it is given from its own data, and `Earliest`/`Latest` are its first and last moment. A weather forecast
+  drawn with SkiaSharp (symbols, wind, rain and two fixed scales) is one.
 - **Not yet:** keys on a television or a keyboard, VoiceOver's and TalkBack's adjustable action, and Windows' mouse
   wheel. On the Mac the trackpad's swipe and the mouse drag scroll the chart.
+
+## Sample
+
+The Showcase's **Chart scroller** page (`samples/MauiSpineSampleApp/Pages/Charts`) scrolls a line chart back through its history a day at a time,
+shows a forecast ahead of now and columns along time.

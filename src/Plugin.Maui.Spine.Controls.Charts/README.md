@@ -10,5 +10,13 @@ Charts for dashboards, drawn with Microsoft.Maui.Graphics:
 - `ChartScroller`: a line or column chart moved along time with two fingers (or one), the history loaded a day at a
   time from the app's `IChartHistory` as the window nears it, with the day or month names following over the plot.
 
-The track is the value's colour mixed towards the background (`ChartColors.Track`), and follows the theme. See
-[Charts](../../docs/wiki/charts.md).
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Charts
+```
+
+The track is the value's colour mixed towards the background (`ChartColors.Track`), and follows the theme.
+
+## Documentation
+
+- [Charts](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/charts.md)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

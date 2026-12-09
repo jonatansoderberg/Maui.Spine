@@ -80,8 +80,9 @@ public abstract class NavigableAttribute : Attribute
         && defaultEdges == SafeAreaEdges.All && defaultInset == SafeAreaEdges.None;
 
     /// <summary>
-    /// Text displayed as the page title in the header bar or title bar.
-    /// When empty the title area is not populated.
+    /// Text displayed as the page title in the header bar or title bar, or its key in the string store
+    /// (<c>"Settings.Title"</c>), which is looked up when the page is prepared and again when the culture changes.
+    /// When empty the view model's own <see cref="ViewModelBase.Title"/> is left as it is.
     /// </summary>
     public string Title { get; init; } = string.Empty;
 
@@ -331,7 +332,8 @@ public sealed class NavigableTabAttribute : NavigableAttribute
 
     /// <summary>
     /// Label shown in the tab bar. Defaults to <see cref="NavigableAttribute.Title"/> when empty —
-    /// set this when the bar label should differ from the header-bar title.
+    /// set this when the bar label should differ from the header-bar title. A key in the string store is looked up,
+    /// as for <see cref="NavigableAttribute.Title"/>.
     /// </summary>
     public string TabTitle { get; init; } = string.Empty;
 

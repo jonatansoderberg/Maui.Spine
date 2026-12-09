@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strings>
+  <s key="Strings.Title">Strings</s>
   <s key="Strings.Greeting">Hello {0}, it is {1:HH:mm}.</s>
   <s key="Strings.Apples.one">{0} apple in the basket</s>
   <s key="Strings.Apples.zero">The basket is empty</s>
@@ -7,4 +8,25 @@
   <s key="Strings.More">One more</s>
   <s key="Strings.Fewer">One fewer</s>
   <s key="Spine.Header.Back">Home</s>
+  <s key="Settings.Title">Settings</s>
+  <s key="Settings.Display">Display</s>
+  <s key="Settings.Appearance">Appearance</s>
+  <s key="Settings.Theme.System">System</s>
+  <s key="Settings.Theme.Light">Light</s>
+  <s key="Settings.Theme.Dark">Dark</s>
+  <s key="Settings.Accent">Accent</s>
+  <s key="Settings.Accent.Blue">Blue</s>
+  <s key="Settings.Accent.Indigo">Indigo</s>
+  <s key="Settings.Accent.Purple">Purple</s>
+  <s key="Settings.Accent.Pink">Pink</s>
+  <s key="Settings.Accent.Red">Red</s>
+  <s key="Settings.Accent.Orange">Orange</s>
+  <s key="Settings.Accent.Yellow">Yellow</s>
+  <s key="Settings.Accent.Green">Green</s>
+  <s key="Settings.Accent.Mint">Mint</s>
+  <s key="Settings.Accent.Teal">Teal</s>
+  <s key="Settings.About">About</s>
+  <s key="Settings.AboutApp">About Spine Showcase</s>
+  <s key="Settings.Feedback">Send feedback</s>
+  <s key="Settings.Version">Version</s>
 </strings>

@@ -31,13 +31,7 @@ A `DataGridColumn` has no position. Each named `DataGridLayout` places columns w
 
 ## Registration
 
-`UseSpine()` registers the grid, through `UseDataGrid()`: on Android that adds the view that keeps a row's swipe out of a scroll (see [Swipe actions](#swipe-actions)). An app without `UseSpine()` calls `builder.UseDataGrid()` itself; without it the grid works, but Android rows swipe as MAUI's `SwipeView` does on its own. The grid's texts register themselves the first time a grid is created (see [Text](#text)), and it depends on `Plugin.Maui.Spine` only for the theme signal, the style-options chain and the string store. Add the namespace to the app's global XAML namespace:
-
-```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.DataGrid")]
-```
+`UseSpine()` registers the grid, through `UseDataGrid()`: on Android that adds the view that keeps a row's swipe out of a scroll (see [Swipe actions](#swipe-actions)). An app without `UseSpine()` calls `builder.UseDataGrid()` itself; without it the grid works, but Android rows swipe as MAUI's `SwipeView` does on its own. The grid's texts register themselves the first time a grid is created (see [Text](#text)), and it depends on `Plugin.Maui.Spine` only for the theme signal, the style-options chain and the string store. In XAML the grid needs no prefix; the build declares the namespace (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ---
 
@@ -225,7 +219,7 @@ Rows are only wrapped in a `SwipeView` when a grid has actions.
 
 A drag only becomes a swipe when it goes mostly sideways (within about 34° of the horizontal), measured once the finger has moved as far as a scroll needs: about 10 points on iOS, the system's touch slop on Android. Anything steeper is the list's for the whole drag, so a scroll that wobbles sideways never moves a row, and a row does not take a scroll that starts at a slight angle. A swipe that has started holds the list still. An open row can be dragged closed in any direction. On their own, MAUI's `SwipeView`s pick the direction from the first move: on iOS rows slid sideways while the list scrolled, and on Android the row took the whole drag and the list did not move.
 
-The command parameter is the row item or the value at `CommandParameterPath`; `IsVisiblePath` and `IsEnabledPath` are bool paths on the row item for actions that apply to some rows only. `IconSvg` takes an embedded SVG (tinted with the text colour), or `IconGlyph` with `IconFontFamily` an icon-font glyph.
+The command parameter is the row item or the value at `CommandParameterPath`; `IsVisiblePath` and `IsEnabledPath` are bool paths on the row item for actions that apply to some rows only. `IconSvg` takes an embedded SVG (tinted with the text colour), or `IconGlyph` with `IconFontFamily` an icon-font glyph. `TextColor` is the action's text and icon colour; the style options' `SwipeActionTextColor` when it is not set.
 
 ## Pull-to-refresh and load more
 
@@ -238,6 +232,8 @@ The command parameter is the row item or the value at `CommandParameterPath`; `I
 `LoadMoreCommand` runs when the list comes within `LoadMoreThreshold` rows (5) of its end while `HasMoreItems` is true, and from the "Load more" link in the status row, which also covers a list shorter than the screen and screen-reader users. While more pages exist the status row shows the count (`StatusTextFormatMore`); once everything is in, `ShowLoadedStatus` shows the loaded count (`StatusTextFormat`, or `StatusTextFormatWithTotal` with `TotalItemCount`).
 
 When a view model replaces the list with a superset, or adds rows at the end of an `ObservableCollection`, the grid appends in place and keeps the scroll position. A list with rows only removed is also applied in place. Anything else renders afresh. Replace a list wholesale rather than `Clear()` and `Add()` row by row, so the `Auto` widths are measured once over the whole list.
+
+`IsRefreshEnabled="False"` turns pull-to-refresh off while `RefreshCommand` stays set.
 
 `IsLoading` shows the loading view (`LoadingText` or `LoadingView`) in place of the empty view (`EmptyText` or `EmptyView`).
 
@@ -256,21 +252,25 @@ When a view model replaces the list with a superset, or adds rows at the end of 
 | Property | Default |
 |---|---|
 | `FontFamily`, `HeaderFontFamily`, `GroupHeaderFontFamily` | The platform font |
-| `FontSize` / `HeaderFontSize` / `StatusFontSize` | 14 / 13 / 12 on a phone, 15 / 14 / 13 elsewhere |
+| `FontSize` / `HeaderFontSize` / `StatusFontSize` / `GroupHeaderFontSize` | 14 / 13 / 12 / 14 on a phone, 15 / 14 / 13 / 15 elsewhere |
 | `HeaderFontAttributes`, `GroupHeaderFontAttributes` | Bold |
 | `ItemHeight`, `MultiRowItemExtraHeight`, `HeaderRowHeight`, `GroupHeaderHeight` | 56, 16, 48, 48 |
 | `CellPadding` / `HeaderCellPadding` | `10,1,4,1` / `10,6,4,6` on a phone, 12 on the left elsewhere |
 | `CheckboxSize`, `SortIndicatorSize` | 24, 10 |
 | `LongPressDuration`, `TooltipVisibleDuration` | 500 ms, 3 s |
-| Row and header colours | Neutral greys close to the platform's grouped lists, striped rows |
-| `LinkColor`, `AccentColor`, `SwipeActionBackgroundColor` | The system blue |
+| `TooltipFontSize`, `TooltipCornerRadius`, `TooltipPadding` | 13 on a phone and 14 elsewhere, 8, `12,8` |
+| `RowBackgroundColor`, `AlternatingRowBackgroundColor`, `HeaderBackgroundColor`, `GroupHeaderBackgroundColor` | Neutral greys close to the platform's grouped lists, striped rows |
+| `TextColor`, `HeaderTextColor`, `GroupHeaderTextColor`, `SortIndicatorColor`, `GroupChevronColor` | Black in light mode, white in dark mode |
+| `MutedTextColor`, `StatusTextColor` | A muted grey |
+| `LinkColor`, `AccentColor`, `SwipeActionBackgroundColor` | The app's accent (`SpineTheme.GetAccent`), or the system blue without one |
+| `SwipeActionTextColor` | Black or white, whichever reads on `SwipeActionBackgroundColor` |
 | `TooltipBackgroundColor` / `TooltipTextColor` | An inverse surface: dark in light mode, light in dark mode |
 
 The sort caret and the group chevron are drawn as paths in the header's text colour, so the package needs no icon font. The grid colours its rows in code, so it repaints itself on a theme change through `SpineTheme.Track`, keeping the scroll position.
 
 ## Text
 
-The grid's own texts come from `SpineStrings.Current` under the `DataGrid.` prefix, in English and Swedish, and register themselves the first time a grid is created. An app overrides any key by defining it in its own strings document; a property set on the grid (`EmptyText`, `LoadingText`, the status formats, `UngroupedGroupText`) wins over both.
+The grid's own texts come from `SpineStrings.Current` under the `Spine.DataGrid.` prefix, in English and Swedish, and register themselves the first time a grid is created. An app overrides any key by defining it in its own strings document; a property set on the grid (`EmptyText`, `LoadingText`, the status formats, `UngroupedGroupText`) wins over both.
 
 | Key | English |
 |---|---|
@@ -312,4 +312,4 @@ Cells bind by property path, because templates built in code cannot use compiled
 
 ## Sample
 
-The sample app's **DataGrid** page (`samples/MauiSpineSampleApp/Pages/DataGrid`) shows the Wide/Narrow layouts (rotate the device), sorting, grouping, a link and a checkbox column, swipe actions, a row context menu with the copy row, load more, pull-to-refresh, the header tooltip, cell copy and a theme toggle in the header bar.
+The Showcase's **DataGrid** page (`samples/MauiSpineSampleApp/Pages/DataGrid`) shows the Wide/Narrow layouts (rotate the device), sorting, grouping, a link and a checkbox column, swipe actions, a row context menu with the copy row, load more, pull-to-refresh, the header tooltip, cell copy and a theme toggle in the header bar.

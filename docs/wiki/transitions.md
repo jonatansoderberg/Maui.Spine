@@ -65,7 +65,7 @@ Put the tag on the page itself, and the whole page grows out of the view with th
 - **The other view is not on screen**, for example a list row scrolled out of sight. The page moves as usual rather than flying or zooming into a place that is not there.
 - **Reduce Motion** is on.
 - **The page opens as a sheet, or the user switches tabs.** Tags pair up within one navigation stack: a region, a tab or a sheet's own stack.
-- **`SetRootAsync`, or `PopToAsync` across several pages.**
+- **`SetRootAsync`, or going back several pages at once** (`ShowAsync` to a page further down the stack).
 
 ---
 

@@ -52,7 +52,7 @@ public enum AppProduct
 
 ## Setup
 
-Call it after `UseSpine()`:
+`UseSpine()` cannot register this package for you, because the call names the app's enums. Call it once, after `UseSpine()`:
 
 ```csharp
 builder.UseSpinePurchases<AppPurchase, AppProduct>(o => o
@@ -78,6 +78,7 @@ The start-up stops with a message in these cases:
 - a product has no `[StoreProduct]`;
 - a `[Grants]` names something that is not a purchase;
 - `UseSpinePurchases` is called twice, or before `UseSpine()`;
+- [credits](#credits) are declared, the store is not the test store, and `Credits(c => c.Server = …)` is missing;
 - a Release build is on the test store. Set `o.AllowTestStoreInRelease = true` for a build that sells nothing, as the Showcase does.
 
 **Terms per store.** An app without terms of its own uses Apple's standard licence on the App Store, which does not fit a Google Play build. Give each store its own link; `.Terms(uri)` stays the one for every store, and a store's own link comes first:
@@ -279,6 +280,10 @@ credits.IsUnlimited(AppCredit.LiveMatch);
 ## The server
 
 `Plugin.Maui.Spine.Server.Purchases` keeps the ledger, takes RevenueCat's webhook, and lets the app's own endpoints ask about a caller's purchases and credits:
+
+```bash
+dotnet add package Plugin.Maui.Spine.Server.Purchases
+```
 
 ```csharp
 builder.Services.AddSpinePurchases<AppPurchase, AppProduct, AppCredit>(o =>

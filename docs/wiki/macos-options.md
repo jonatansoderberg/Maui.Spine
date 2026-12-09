@@ -61,7 +61,7 @@ By default a Mac window has its title bar and Spine's header bar below it: two r
 
 - Spine gives the window an empty `NSToolbar` in the `UnifiedCompact` style, so the title bar row is a toolbar's height with the close, minimise and zoom buttons centred in it.
 - A region page's header bar is laid over that row. Its leading action (a back button or a `Primary` action) and the title start after the zoom button; the trailing actions keep their place at the right.
-- The bar's buttons are a toolbar's: compact, 34-point glass circles with a 20-point glyph (`HeaderBarConstants.CompactButtonHeight`, `CompactGlyphSize`). They and the title are centred on the window buttons. The page's content starts below the row.
+- The bar's buttons are a toolbar's: compact glass circles, 34 points with a 20-point glyph (28 and 18 with the Mac idiom; `HeaderBarConstants.CompactButtonHeight`, `CompactGlyphSize`). They and the title are centred on the window buttons. The page's content starts below the row.
 - The window's own title is hidden in the bar.
 - A floating page's content starts where the row ends, so the space above the title equals the space below it. It stays for Mission Control and the Window menu.
 - Sheets, and pages without a header bar, are unchanged.
@@ -176,14 +176,7 @@ EntryHandler.Mapper.AppendToMapping("GroupedRowField", (handler, _) =>
 
 **Cause:** Spine applies the attribute's metadata to the view model when it navigates to the page, after `OnAppearingAsync`.
 
-**Fix:** keep the localized title when it changes:
-
-```csharp
-PropertyChanged += (_, e) =>
-{
-    if (e.PropertyName == nameof(Title) && Title != _strings["Settings.Title"]) Title = _strings["Settings.Title"];
-};
-```
+**Fix:** none needed from 2026-12-09 (#918): write the key in the attribute, `[NavigableRegion(Title = "Settings.Title")]`, and Spine looks it up, also when the language changes; or leave `Title` out of the attribute and the view model's own title stays. See [Strings](strings.md#titles-in-attributes). A handler that sets the title again whenever it changes can go.
 
 ### A sheet page never raises `Loaded`
 
@@ -201,7 +194,7 @@ PropertyChanged += (_, e) =>
 
 ### Strings: one document per culture, and "same as the system"
 
-- `strings.xml` (neutral) and `strings.<culture>.xml` are one document per culture for the whole assembly. Use `WithCulture="false"` on the `EmbeddedResource`, or `strings.sv.xml` ends up in a satellite assembly. See [Strings](strings.md).
+- `strings.xml` (neutral) and `strings.<culture>.xml` are one document per culture for the whole assembly. Spine embeds the ones in `Resources/Strings/`; a document embedded by hand needs `WithCulture="false"`, or `strings.sv.xml` ends up in a satellite assembly. See [Strings](strings.md).
 - A chosen culture is stored as `Spine.Culture` and applied at the next launch. For a "same as the system" choice, set the culture from the system's first language and remove that preference.
 - Text that providers or services build at runtime, such as quota names or "N requests this month", does not re-resolve. Rebuild it when `ISpineStrings.Changed` fires.
 

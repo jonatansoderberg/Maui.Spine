@@ -1,6 +1,6 @@
 # Colour and time pickers
 
-Three pieces for picking a colour or a time the way the platform's own settings do. All are in the core package (`Plugin.Maui.Spine.Presentation`); `UseSpine()` registers what needs registering.
+Three pieces for picking a colour or a time the way the platform's own settings do. All are in the core package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`); `UseSpine()` registers what needs registering. The rows in the examples are from `Plugin.Maui.Spine.Controls.Rows` ([Rows](rows.md)).
 
 | | iOS, Mac Catalyst | Android, Windows |
 |---|---|---|
@@ -43,7 +43,7 @@ private async Task PickColor()
 
 `PickAsync(color, title, changing, supportsAlpha)` presents the system's picker over the page on top with `color` chosen (white for `null`) and returns when it is closed: the colour chosen then, or `null` when it is still the one it opened with. `changing` is called with each colour while the picker is open, for a preview; `supportsAlpha` (off by default) adds the opacity slider. Wide-gamut colours are clamped to sRGB.
 
-On Android and Windows MAUI has no colour picker: `IsSupported` is `false` and `PickAsync` returns `null` at once. Show the well's row only where it works and offer a fixed set of colours everywhere, for example swatches in a [`WrapLayout`](rows.md#swatches-and-chips-in-a-section).
+On Android and Windows MAUI has no colour picker: `IsSupported` is `false` and `PickAsync` returns `null` at once. Show the well's row only where it works and offer a fixed set of colours everywhere with [`ColorSwatches`](color-swatches.md), which shows no ring for a colour from the picker that is none of its discs'.
 
 ## WheelTimePicker
 

@@ -2,6 +2,10 @@
 
 `Plugin.Maui.Spine.BackgroundTasks` runs work while the app is not on screen: fetch standings, sync a database, plan tomorrow's notifications, and rebuild the widgets from what was fetched. A task is a class with `[BackgroundTask]`, found at startup the way pages and widgets are found, and Spine books it with the platform's scheduler.
 
+```bash
+dotnet add package Plugin.Maui.Spine.BackgroundTasks
+```
+
 **The platform decides when a task runs, and Spine cannot change that.** Plan for it:
 
 - **iOS** runs a task when it judges the app worth it, from how often the user opens the app. That is typically a few times a day, sometimes not for days, and never on a clock. It runs nothing after the user swipes the app away in the app switcher, or with Background App Refresh turned off.
@@ -137,3 +141,7 @@ A task marked `Long` runs as a `BGProcessingTask` when the app sets `SpineBackgr
   adb shell cmd jobscheduler run -f <package> <job id>
   ```
   The job id is logged when Spine books the job (`Booked background task "standings" as job 1338566023 every 15 min.`). A forced run follows the same rule as any job, because Android does not tell the app that a run was forced: within half a period of the task's last start it is skipped and logged (`skipped its scheduled run: it started 61 s ago`). Wait out the half period, or use `RequestAsync`, which never skips.
+
+## Sample
+
+The Showcase's **Background tasks** page (`samples/MauiSpineSampleApp/Pages/BackgroundTasks`) has a task the system runs (`samples/MauiSpineSampleApp/BackgroundTasks/SampleSyncTask.cs`), every task with its status and a run on request, and a task started by a push.

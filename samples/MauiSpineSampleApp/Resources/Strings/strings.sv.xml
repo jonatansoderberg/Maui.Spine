@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strings culture="sv">
+  <s key="Strings.Title">Texter</s>
   <s key="Strings.Greeting">Hej {0}, klockan är {1:HH:mm}.</s>
   <s key="Strings.Apples.one">{0} äpple i korgen</s>
   <s key="Strings.Apples.zero">Korgen är tom</s>
@@ -7,4 +8,25 @@
   <s key="Strings.More">Ett till</s>
   <s key="Strings.Fewer">Ett färre</s>
   <s key="Spine.Header.Back">Hem</s>
+  <s key="Settings.Title">Inställningar</s>
+  <s key="Settings.Display">Visning</s>
+  <s key="Settings.Appearance">Utseende</s>
+  <s key="Settings.Theme.System">System</s>
+  <s key="Settings.Theme.Light">Ljust</s>
+  <s key="Settings.Theme.Dark">Mörkt</s>
+  <s key="Settings.Accent">Accentfärg</s>
+  <s key="Settings.Accent.Blue">Blå</s>
+  <s key="Settings.Accent.Indigo">Indigo</s>
+  <s key="Settings.Accent.Purple">Lila</s>
+  <s key="Settings.Accent.Pink">Rosa</s>
+  <s key="Settings.Accent.Red">Röd</s>
+  <s key="Settings.Accent.Orange">Orange</s>
+  <s key="Settings.Accent.Yellow">Gul</s>
+  <s key="Settings.Accent.Green">Grön</s>
+  <s key="Settings.Accent.Mint">Mint</s>
+  <s key="Settings.Accent.Teal">Blågrön</s>
+  <s key="Settings.About">Om</s>
+  <s key="Settings.AboutApp">Om Spine Showcase</s>
+  <s key="Settings.Feedback">Skicka synpunkter</s>
+  <s key="Settings.Version">Version</s>
 </strings>

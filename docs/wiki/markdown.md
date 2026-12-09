@@ -59,7 +59,7 @@ Tapping a link goes through three steps:
 
 ## Styling
 
-`MarkdownStyleOptions` is set on one view, or app-wide as a resource keyed `DefaultMarkdownStyleOptions`. A colour left unset follows the theme, and the link colour follows the app's accent.
+`MarkdownStyleOptions` is set on one view (`MarkdownView.StyleOptions`), or app-wide as a resource keyed `DefaultMarkdownStyleOptions`. A colour left unset follows the theme, and the link colour follows the app's accent.
 
 ```xml
 <MarkdownStyleOptions x:Key="DefaultMarkdownStyleOptions" HeadingFontFamily="BrandonGrotesqueBlack" LinkColor="#E0457B" />
@@ -68,7 +68,7 @@ Tapping a link goes through three steps:
 | Option | Default |
 |---|---|
 | `FontFamily`, `HeadingFontFamily` | The app's font |
-| `FontSize` | The platform's body size: 17 on Apple, 16 on Android, 14 on Windows |
+| `FontSize` | The platform's body size: 17 on iOS, 16 on Android, 14 on the Mac and on Windows |
 | `HeadingScales` | 1.6, 1.35, 1.2, 1.05, 1.0 and 0.9 times `FontSize` |
 | `HeadingFontAttributes` | Bold |
 | `CodeFontFamily`, `CodeScale` | Menlo on Apple, monospace on Android, Consolas on Windows; 0.88 |

@@ -38,4 +38,7 @@ a.Passkeys(p =>
 app.MapSpinePasskeyAssociations();
 ```
 
-See [Passkeys](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md#passkeys) in the wiki.
+## Documentation
+
+- [Authentication: Passkeys](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md#passkeys)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

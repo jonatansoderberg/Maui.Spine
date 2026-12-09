@@ -5,19 +5,18 @@ views. Swipe or tap the arrows to change month; tap the title for the months of 
 for the years of the decade. ISO 8601 week numbers run down the side, colours follow the app's
 theme, and month and weekday names follow the culture.
 
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Calendar
+```
+
 ## Setup
 
 No registration is needed. The first calendar the app creates registers the calendar's own text
 (the week column header and the words a screen reader speaks) with [strings](strings.md). The
 package depends on `Plugin.Maui.Spine`.
 
-In XAML the control is in the `Plugin.Maui.Spine.Controls` namespace, assembly
-`Plugin.Maui.Spine.Controls.Calendar`; add it to the global namespace like the other controls:
-
-```csharp
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Calendar")]
-```
+In XAML the control needs no prefix: it is in the `Plugin.Maui.Spine.Controls` namespace, which the
+build declares for every Spine package the app references (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 In C#, a file that also imports `System.Globalization` sees two `Calendar` types. Alias the one you
 mean:
@@ -30,7 +29,7 @@ using Calendar = Plugin.Maui.Spine.Controls.Calendar;
 
 ```xml
 <ScrollView>
-    <VerticalStackLayout Padding="20">
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}">
         <Calendar SelectedDate="{Binding Date}"
                   DisplayDate="{Binding Month}"
                   ShowWeekNumbers="True"
@@ -225,7 +224,7 @@ the calendar, which is how fonts change.
 ## Text and accessibility
 
 Month and weekday names come from the culture. The rest is in [strings](strings.md) under the
-`Calendar.` prefix, in English and Swedish; the app overrides any key by defining it itself:
+`Spine.Calendar.` prefix, in English and Swedish; the app overrides any key by defining it itself:
 
 | Key | English |
 |---|---|

@@ -3,41 +3,36 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MauiSpineSampleApp.Pages.Settings.SettingsPage"
     x:TypeArguments="SettingsPageViewModel"
-    x:DataType="SettingsPageViewModel"
-    xmlns:settings="clr-namespace:MauiSpineSampleApp.Pages.Settings"
-    BackgroundColor="{AppThemeBinding Light={x:Static SpineSection.PageBackgroundLight}, Dark={x:Static SpineSection.PageBackgroundDark}}">
+    x:DataType="SettingsPageViewModel">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,12,0,24"
-                             Spacing="28" MaximumWidthRequest="640">
-            <SpineSection Header="Display">
-                <SpineRow Icon="theme.svg" IconBackground="#007AFF" Title="Appearance" Menu="{Binding ThemeMenu}" />
-                <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="Accent" Value="{Binding AccentName}" />
-                <!-- The accents as swatches, one tap to pick: a ring round the one in use. -->
-                <FlexLayout Padding="16,10,16,14" Direction="Row" JustifyContent="SpaceBetween" AlignItems="Center"
-                            BindableLayout.ItemsSource="{Binding Accents}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="settings:AccentSwatch">
-                            <Grid WidthRequest="30" HeightRequest="30"
-                                  Tap.Command="{PageCommand PickAccent}" Tap.CommandParameter="{Binding .}"
-                                  SemanticProperties.Description="{Binding Description}">
-                                <Ellipse Stroke="{Binding Fill}" StrokeThickness="2" IsVisible="{Binding IsSelected}" />
-                                <Ellipse Fill="{Binding Fill}" Margin="4" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </FlexLayout>
-            </SpineSection>
+    <SpineForm>
+        <SpineSection Header="{String Settings.Display}">
+            <SpineRow Icon="theme.svg" IconBackground="#007AFF" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
+        </SpineSection>
 
-            <SpineSection Header="About">
-                <SpineRow Icon="info.svg" IconBackground="#8E8E93" Title="About Spine Showcase"
-                          Command="{Binding OpenAboutCommand}" />
-                <SpineRow Icon="externallink.svg" IconBackground="#5856D6" Title="Send feedback"
-                          Command="{Binding SendFeedbackCommand}" />
-                <SpineRow Icon="tag.svg" IconBackground="#8E8E93" Title="Version"
-                          Value="{Binding Version}" Detail="{Binding BuildDate}" DetailMarquee="True" />
-            </SpineSection>
-        </VerticalStackLayout>
-    </ScrollView>
+        <SpineSection Header="{String Settings.Accent}">
+            <!-- A colour well that opens the system's colour picker where there is one; elsewhere the accent's name. -->
+            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}"
+                      Command="{Binding PickAnyColorCommand}" IsVisible="{Binding CanPickAnyColor}">
+                <SpineRow.Accessory>
+                    <ColorWell SelectedColor="{Binding AccentColor}" />
+                </SpineRow.Accessory>
+            </SpineRow>
+            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}" Value="{Binding AccentName}"
+                      IsVisible="{Binding HasNoColorPicker}" />
+            <!-- One tap to pick, a ring round the one in use; a colour from the picker has no disc and no ring. -->
+            <ColorSwatches ItemsSource="{Binding Accents}" SelectedColor="{Binding AccentColor, Mode=OneWay}"
+                           SelectionChangedCommand="{Binding PickAccentCommand}" />
+        </SpineSection>
+
+        <SpineSection Header="{String Settings.About}">
+            <SpineRow Icon="info.svg" IconBackground="#8E8E93" Title="{String Settings.AboutApp}"
+                      Command="{Binding OpenAboutCommand}" />
+            <SpineRow Icon="externallink.svg" IconBackground="#5856D6" Title="{String Settings.Feedback}"
+                      Command="{Binding SendFeedbackCommand}" />
+            <SpineRow Icon="tag.svg" IconBackground="#8E8E93" Title="{String Settings.Version}"
+                      Value="{Binding Version}" Detail="{Binding BuildDate}" DetailMarquee="True" />
+        </SpineSection>
+    </SpineForm>
 
 </SpinePage>
