@@ -88,7 +88,7 @@ internal static class BottomSheetPageExtensions
         }
 
         // ── Sheet view controller ────────────────────────────────────────────────
-        var sheetVc = new SpineSheetViewController(nativeContent, tcs, bottomSheetBuilder.SurfaceColor?.ToPlatform());
+        var sheetVc = new SpineSheetViewController(nativeContent, tcs);
         sheetVc.ModalPresentationStyle = UIModalPresentationStyle.PageSheet;
         // Block interactive swipe-to-dismiss; every attempt goes through the delegate.
         sheetVc.ModalInPresentation = true;
@@ -362,16 +362,14 @@ internal static class BottomSheetPageExtensions
     {
         private readonly UIView _nativeContent;
         private readonly TaskCompletionSource<bool> _tcs;
-        private readonly UIColor? _surface;
 
         /// <summary>Runs after each layout of the sheet's view.</summary>
         public Action? LaidOut { get; set; }
 
-        public SpineSheetViewController(UIView nativeContent, TaskCompletionSource<bool> tcs, UIColor? surface)
+        public SpineSheetViewController(UIView nativeContent, TaskCompletionSource<bool> tcs)
         {
             _nativeContent = nativeContent;
             _tcs = tcs;
-            _surface = surface;
         }
 
         public override void ViewDidLayoutSubviews()
@@ -388,7 +386,7 @@ internal static class BottomSheetPageExtensions
             // glass header button (the close button) had nothing to sample and drew flat grey in the light theme
             // (#555). The system background is what a native sheet's view has. An iPhone sheet at a partial detent
             // is glass itself and stays clear.
-            View!.BackgroundColor = _surface ?? (OperatingSystem.IsMacCatalyst() ? UIColor.SystemBackground : UIColor.Clear);
+            View!.BackgroundColor = OperatingSystem.IsMacCatalyst() ? UIColor.SystemBackground : UIColor.Clear;
 
             _nativeContent.TranslatesAutoresizingMaskIntoConstraints = false;
             View!.AddSubview(_nativeContent);

@@ -485,7 +485,6 @@ internal sealed class NavigationService : INavigationService
         if (meta is NavigableSheetAttribute sheetMeta)
         {
             message.BackgroundPageOverlay = sheetMeta.BackgroundPageOverlay;
-            message.SurfaceColor = IsDarkTheme() ? sheetMeta.DarkSurfaceColor : sheetMeta.SurfaceColor;
             (message.AllowedDetents, message.SelectedDetent) = SheetDetent.Resolve(sheetMeta.AllowedDetents, sheetMeta.InitialDetent);
         }
 
@@ -501,10 +500,6 @@ internal sealed class NavigationService : INavigationService
 
         return message;
     }
-
-    private static bool IsDarkTheme() =>
-        Application.Current?.RequestedTheme == AppTheme.Dark
-        || (Application.Current?.RequestedTheme != AppTheme.Light && Application.Current?.PlatformAppTheme == AppTheme.Dark);
 
     private static NavigationResult<TResult> ResolveResult<TResult>(object? raw)
     {

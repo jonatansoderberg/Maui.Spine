@@ -219,6 +219,30 @@ public class SpineEntryRow : ContentView
     /// <summary>Puts the cursor in the field and raises the keyboard.</summary>
     public bool FocusField() => _entry.Focus();
 
+#if ANDROID
+    // With Material 3 on (MAUI 11's UseMaterial3), an Entry is a Material text field: an outlined box, a floating
+    // label and, for a password, an eye of its own. The row is the frame, so its field gets the plain entry handler,
+    // given here, before the row's content is created; MAUI keeps a handler a view already has for the same context.
+    // The switch is asked and not the handler factory, which names no handler for a type that takes its handler
+    // from an attribute, as Entry does.
+    protected override void OnHandlerChanging(HandlerChangingEventArgs args)
+    {
+        base.OnHandlerChanging(args);
+
+        if (args.NewHandler?.MauiContext is not { } context || _entry.Handler?.MauiContext == context)
+            return;
+        if (!AppContext.TryGetSwitch(Material3Switch, out var material3) || !material3)
+            return;
+
+        var handler = new Microsoft.Maui.Handlers.EntryHandler();
+        handler.SetMauiContext(context);
+        _entry.Handler = handler;
+    }
+
+    // What <UseMaterial3> in the app's project file becomes at run time.
+    const string Material3Switch = "Microsoft.Maui.RuntimeFeature.IsMaterial3Enabled";
+#endif
+
     protected override void OnPropertyChanged(string? propertyName = null)
     {
         base.OnPropertyChanged(propertyName);

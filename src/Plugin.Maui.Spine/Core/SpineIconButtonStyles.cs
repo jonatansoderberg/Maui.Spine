@@ -16,9 +16,9 @@ public enum SpineIconButtonSize
     Compact,
 
     /// <summary>
-    /// A button inside a row or a card, one or several side by side: 40 points with a 22-point glyph (28 and 18 with
-    /// the Mac idiom, 32 and 20 on Windows). Smaller than the platform's recommended touch target on a phone (44
-    /// points, 48 dp): for the secondary buttons of a row, not for a page's main action.
+    /// A button inside a row or a card, one or several side by side: the platform's touch target (44 points on iOS,
+    /// 48 dp on Android, 28 with the Mac idiom, 32 on Windows) around a smaller glyph than the header bar's (22
+    /// points; 18 with the Mac idiom, 20 on Windows).
     /// </summary>
     Row,
 }
@@ -34,7 +34,8 @@ public enum SpineIconButtonSize
 /// and glyph size of its <see cref="SpineIconButtonSize"/>, the header bar's stroke weight, and a glyph in the text
 /// colour (<see cref="SpineColors.Keys.PrimaryText"/>, read as a dynamic resource, so it follows the theme). A pressed
 /// button dims where the platform has no ripple, and a disabled one is dimmed as a disabled row is. Anything set on
-/// the button itself wins: <c>SvgImageSource.TintColor</c> for another colour, <c>BackgroundColor</c> for a fill.
+/// the button itself wins: <c>SvgImageSource.TintColor</c> for another colour, <c>BackgroundColor</c> for a fill,
+/// which takes the header bar's shape (a circle; a rounded rectangle on Windows).
 /// <para>
 /// The styles are merged after the app's own resources have loaded, so an app's style cannot name one in
 /// <c>BasedOn</c>: put what differs on the button, or write the app's own style with <see cref="Size"/> and
@@ -63,7 +64,10 @@ public static class SpineIconButtonStyles
     {
         // The compact button belongs to bars taller than itself; on Windows the bar's own button is already smaller.
         SpineIconButtonSize.Compact => Math.Min(HeaderBarConstants.CompactButtonHeight, HeaderBarConstants.Height),
-        SpineIconButtonSize.Row => PlatformValue.IsMacIdiom ? 28 : DeviceInfo.Platform == DevicePlatform.WinUI ? 32 : 40,
+        SpineIconButtonSize.Row => PlatformValue.IsMacIdiom ? 28
+            : DeviceInfo.Platform == DevicePlatform.WinUI ? 32
+            : DeviceInfo.Platform == DevicePlatform.Android ? 48
+            : 44,
         _ => HeaderBarConstants.Height,
     };
 
@@ -102,9 +106,13 @@ public static class SpineIconButtonStyles
             },
         };
 
-        // Android's ripple fills the button's shape: a circle, as the header bar's is.
-        if (android)
-            style.Setters.Add(new Setter { Property = ImageButton.CornerRadiusProperty, Value = (int)(side / 2) });
+        // The header bar's shape, which a fill, Android's ripple and Windows' hover take: a circle, and WinUI's
+        // rounded rectangle on Windows.
+        style.Setters.Add(new Setter
+        {
+            Property = ImageButton.CornerRadiusProperty,
+            Value = DeviceInfo.Platform == DevicePlatform.WinUI ? 4 : (int)(side / 2),
+        });
 
         return Styles[size] = style;
     }

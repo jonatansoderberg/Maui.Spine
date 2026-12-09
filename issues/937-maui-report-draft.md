@@ -91,3 +91,4 @@ Lists: a margin on each row. Grids: none that keeps equal cells and equal gaps w
 - Option 1 is the smallest change for MAUI and needs no new API; I would lead with it.
 - The claim about #34667 comes from the commit that added the lines (found by searching the repository's commits for
   `ContentInsetsReference`); I read the current source, not the PR's whole diff.
+- A second draft, about the splash screen's incremental builds, is in `issues/1009-maui-splash-report-draft.md`.

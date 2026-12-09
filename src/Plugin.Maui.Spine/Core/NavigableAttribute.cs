@@ -397,13 +397,7 @@ public sealed class NavigableSheetAttribute : NavigableAttribute
             source.ScrollInsetSet, ScrollInset);
         (AllowedDetents, InitialDetent) = SheetDetent.WithDefaults(source.AllowedDetents, source.InitialDetent,
             defaults.AllowedDetents, defaults.InitialDetent);
-        SurfaceColor = defaults.BackgroundColor;
-        DarkSurfaceColor = defaults.DarkBackgroundColor ?? defaults.BackgroundColor;
     }
-
-    /// <summary>The app-wide sheet surface colour (<c>SheetDefaults.BackgroundColor</c>), or <see langword="null"/> for the platform's.</summary>
-    internal Color? SurfaceColor { get; }
-    internal Color? DarkSurfaceColor { get; }
 
     internal NavigableSheetAttribute WithDefaults(SpineOptions.SheetDefaultsConfig defaults) => new(this, defaults);
 

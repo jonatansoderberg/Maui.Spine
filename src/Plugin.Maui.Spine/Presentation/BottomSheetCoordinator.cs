@@ -77,7 +77,6 @@ internal sealed class BottomSheetCoordinator : IDisposable
                         b.SetSelectedDetent(message.SelectedDetent);
                         b.SetBackgroundPageOverlay(message.BackgroundPageOverlay);
                         b.SetSheetBackdrop(SheetBackdrop);
-                        b.SurfaceColor = message.SurfaceColor;
 
                         if (fit is not null)
                         {
