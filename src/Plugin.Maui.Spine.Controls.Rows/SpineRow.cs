@@ -468,6 +468,8 @@ public class SpineRow : ContentView
         if (_accessory is not null)
             return _accessory;
         _accessory = AddPart(new ContentView { VerticalOptions = LayoutOptions.Center }, 3);
+        // A button's size comes with its style, which may arrive after the accessory.
+        _accessory.MeasureInvalidated += (_, _) => ApplyAccessoryMargin(RowStyle);
         return _accessory;
     }
 
@@ -742,6 +744,29 @@ public class SpineRow : ContentView
             ApplyAccessory();
     }
 
+    void ApplyAccessoryMargin(SpineRowStyleOptions style)
+    {
+        if (_accessory is null)
+            return;
+
+        // Icon buttons take the platform's touch target and draw less: they reach into the row's vertical padding,
+        // so the row is no taller for them. Any other accessory stays inside the padding.
+        var reach = EndView is { } end && IsIconButtons(end);
+
+        // The side margin only with an accessory: an empty one kept its margin in the grid on Windows, 12 points
+        // before the edge.
+        var margin = new Thickness(EndView is null ? 0 : style.Spacing, reach ? -style.Padding.Top : 0, 0, reach ? -style.Padding.Bottom : 0);
+        if (_accessory.Margin != margin)
+            _accessory.Margin = margin;
+    }
+
+    static bool IsIconButtons(IView view) => view switch
+    {
+        ImageButton button => button.HeightRequest > 0 && button.HeightRequest <= SpineIconButtonStyles.Size(SpineIconButtonSize.Row),
+        Layout layout => layout.Count > 0 && layout.All(IsIconButtons),
+        _ => false,
+    };
+
     void ApplyAccessory()
     {
         if (_watchedSwitch is not null)
@@ -756,8 +781,7 @@ public class SpineRow : ContentView
             if (view.Content != EndView)
                 view.Content = EndView;
             view.IsVisible = EndView is not null;
-            // Only with an accessory: an empty one kept its margin in the grid on Windows, 12 points before the edge.
-            view.Margin = new Thickness(EndView is null ? 0 : RowStyle.Spacing, 0, 0, 0);
+            ApplyAccessoryMargin(RowStyle);
         }
 
         ApplyCommand();
@@ -931,9 +955,7 @@ public class SpineRow : ContentView
         // Spacing as margins rather than ColumnSpacing: the grid would keep the spacing of an
         // empty column, and a row without a chevron would end short of its padding.
         _grid.ColumnSpacing = 0;
-        if (_accessory is not null)
-            // Only with an accessory: an empty one kept its margin in the grid on Windows, 12 points before the edge.
-            _accessory.Margin = new Thickness(EndView is null ? 0 : style.Spacing, 0, 0, 0);
+        ApplyAccessoryMargin(style);
         if (_menuButton is not null)
             _menuButton.Margin = new Thickness(-style.Padding.Left, -style.Padding.Top, -style.Padding.Right, -style.Padding.Bottom);
         _grid.Opacity = IsEnabled ? 1 : style.DisabledOpacity;

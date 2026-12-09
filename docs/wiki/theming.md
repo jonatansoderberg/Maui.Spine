@@ -108,21 +108,31 @@ What Spine does to a plain control without being asked is not its look, with one
 - A `Switch` on Windows is as wide as its track: WinUI keeps 154 points for "On"/"Off" text that MAUI never shows.
 - A `ScrollView` and a `CollectionView` under the header bar get their insets ([Regions](regions.md)).
 
-**On Android, a plain control does not follow a theme change while the app is open.** MAUI's activity is not
-recreated, and a control with no colour set keeps what it read from the theme when it was created; MAUI does the
-same without Spine, where the window keeps its old background as well. Spine repaints the window, so a `Label`,
-a `Picker` or a `DatePicker` with no `TextColor` is then dark on dark, or light on light, until the page is
-created again. Spine's rows and controls follow. For plain text that must follow, set the colour, on the control
-or once for all of them:
+**On Android, Spine makes plain controls follow a theme change while the app is open.** MAUI's activity handles
+the change itself, so nothing is recreated and a native view keeps what it read from the theme when it was made.
+MAUI reads the text colour of `Entry`, `Editor` and `SearchBar` again and nothing else, so without help a `Label`,
+a `Picker` or a `DatePicker` with no `TextColor` stays dark on dark, the underlines keep their old tint, and a
+`RadioButton` sits on a box in the old window colour.
 
-```xml
-<Style TargetType="Label">
-    <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
-</Style>
-```
+After a change, the system's or the app's own (`IThemeService.Current`), Spine goes through the pages in the window
+and an open sheet and gives every control **whose colour the app has not set** what a new control of its kind reads
+from the theme now: text and placeholder colours, the underline of a text field and of the search bar, the radio
+button's ring and the fill MAUI puts behind it, and the tracks of `Switch` (Material 2 and 3), `Slider` and
+`ProgressBar`. A colour the app set stays as it is, so no style is needed for this, and one an app added for it can
+go. An open sheet's surface is painted again, and the sheet is a child of the host page, so `AppThemeBinding` and
+`DynamicResource` colours in it follow too.
 
-The text styles (`BodyLabel` and the others) set a size and a weight and no colour, so the same holds for a label
-with one of them. iOS and the Mac follow on their own.
+What it costs and where it stops:
+
+- One walk of the visual tree per theme change, with one throw-away native view per kind of text control and one per
+  text field (a field's underline is a drawable of its own). Nothing runs when the theme does not change.
+- Recreating the activity is the platform's own way and was not chosen: an activity that is recreated starts a
+  Spine app's navigation over (seen with a font-size change, which MAUI does not handle itself).
+- A page that is kept in memory but is not in the window when the theme changes is not visited.
+- A `Label` whose `TextColor` is set and later cleared goes back to the colour MAUI remembered when the label was
+  made, which may be the other theme's.
+
+iOS and the Mac follow on their own.
 
 ## Android background
 
