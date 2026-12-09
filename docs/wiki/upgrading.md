@@ -1,0 +1,29 @@
+# Upgrading: what an app can delete
+
+Spine takes over things apps first wrote themselves. The app's own version keeps working after an upgrade, so nothing says it can go, and it stays: a second way to do the same thing, which the next page copies. This page lists, per release, what an app can delete once it is on that version.
+
+Release notes say what was added. This page says what the addition replaces.
+
+## How it is kept
+
+- A pull request that makes app code unnecessary adds a line under **Next release**: what to delete, and what does the work now.
+- At a release, the **Next release** heading takes the version (`## 0.261209.1650`) and a new, empty one goes above it ([Releasing](releasing.md)).
+- A recipe in [macOS options](macos-options.md) or [Windows options](windows-options.md) that became the default is removed from that page in the same pull request and gets a line here.
+
+## Next release
+
+Nothing yet.
+
+## Already in Spine
+
+In the released packages for some time, and still written by hand in apps built before them.
+
+| Delete in the app | Spine does it |
+|---|---|
+| An `IsLoading` / `HasError` / `IsEmpty` set of flags with a spinner, an error label and a retry button per page | `TaskState` and `StateView` ([Loading states](loading-states.md)) |
+| Setting `Application.UserAppTheme` and saving the choice in `Preferences`; an accent kept in the app's own resources | `IThemeService` ([Theming](theming.md#the-users-choice)) |
+| An `Entry` wrapped in a `Grid` with a label and a separator to look like a settings row | `SpineEntryRow` ([Rows](rows.md#spineentryrow)) |
+| `HapticFeedback.Default.Perform(…)` calls, and platform code for a lighter tick | `Haptics` ([Haptics](haptics.md)) |
+| `Application.Current.Windows[0].Page.DisplayActionSheet(…)` | `INavigationService.ShowActionsAsync` ([Menus](menus.md#action-sheets)) |
+| A `TapGestureRecognizer` with hand-made press feedback (opacity or scale on `Pressed`) | `Tap.Command` ([Rows](rows.md#tapcommand)) |
+| Four or six `Entry` boxes that move focus by hand for a pairing or verification code | `CodeField` ([Code field](code-field.md)) |

@@ -49,6 +49,7 @@ An API key from nuget.org still works for a push from the command line, but nuge
 - `src/Directory.Build.targets` keeps `AssemblyVersion` at `major.0.0.0` and splits the date in `FileVersion` (`0.26.1031.812`): an assembly version part stops at 65535.
 - A package to try in an app before a release is a prerelease of the next version, `-p:Version=0.261031.812-dev.1`.
 - Release notes are the merged pull request titles since the previous tag. Write PR titles as the line you want in the notes.
+- What a release lets an app delete is in [Upgrading](upgrading.md): before the release run, give its **Next release** heading the version and add an empty one above it.
 
 ## Checking a package locally
 
