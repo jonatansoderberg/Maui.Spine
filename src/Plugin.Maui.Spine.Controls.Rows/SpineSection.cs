@@ -347,6 +347,9 @@ public class SpineSection : ContentView
             separator.IsVisible = style.ShowSeparators && row.IsVisible && anyVisibleAbove;
             separator.HeightRequest = thickness;
             separator.Color = style.SeparatorColor;
+            // The background too: the MAUI template's implicit BoxView style gives every BoxView a near-black
+            // BackgroundColor, which showed instead of the colour on an iPhone. A local value beats a style.
+            separator.BackgroundColor = style.SeparatorColor;
 
             var leading = row is SpineRow spineRow ? spineRow.TextInset : SpineRowStyleOptions.Resolve(null).Padding.Left;
             separator.Margin = new Thickness(leading, 0, style.SeparatorTrailingInset, 0);
