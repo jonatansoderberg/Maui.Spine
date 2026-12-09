@@ -32,3 +32,4 @@ Steps E2, G5 and G6 of `docs/plans/out-of-the-box.md` (roadmap #924).
 - The upgrading page lists only what is on master. The lines for the open pull requests of this plan stay in the plan's "What the apps can delete afterwards" table and move to the page as each one merges; a page that promised them now would be wrong if it merged first.
 - "Prune `macos-options.md` as recipes become defaults" has nothing to prune yet: no recipe has become a default on master. The rule for it is on the upgrading page.
 - Docs only; nothing built.
+- The selection rule follows the owner's decision of 2026-12-09 (made in #949): the command runs for the user's picks, the event for every change with `IsUserInitiated`, and `SelectionCommandTrigger` widens the command. `SegmentedControl`, `TopTabs` and `Calendar` have it with #950; the other controls with a selection do not yet.

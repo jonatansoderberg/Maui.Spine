@@ -64,12 +64,13 @@ A control the user picks something in has three things, with the same value in e
 | | Name | |
 |---|---|---|
 | Property | `Selected<What>`: `SelectedIndex`, `SelectedDate`, `SelectedColor` | Two-way by default |
-| Event | `SelectionChanged` | With the old and the new value |
+| Event | `SelectionChanged` | With the old and the new value, and `IsUserInitiated` |
 | Command | `SelectionChangedCommand` | With the new value as its parameter |
+| Property | `SelectionCommandTrigger` | `UserOnly` (default) or `AnyChange` |
 
-The event and the command run for every change of the value, by the user or from code, so a view model sees one stream.
+The event is raised for every change of the value, and `IsUserInitiated` says whether the user picked in the control or a binding or code set the value. The command runs for the user's picks only, so a view model that sets the value when its page loads does not get its own change back; `SelectionCommandTrigger="AnyChange"` makes it run for every change.
 
-**Today:** `Calendar` has `DateSelected` and `DateSelectedCommand`, after MAUI's `DatePicker.DateSelected`. `LineChart.Selection` is the selected point.
+**Today:** `Calendar` has `DateSelected` and `DateSelectedCommand`, after MAUI's `DatePicker.DateSelected`. `LineChart.Selection` is the selected point. Only `SegmentedControl`, `TopTabs` and `Calendar` have `SelectionCommandTrigger` and `IsUserInitiated` so far.
 
 ## Commands and events
 
