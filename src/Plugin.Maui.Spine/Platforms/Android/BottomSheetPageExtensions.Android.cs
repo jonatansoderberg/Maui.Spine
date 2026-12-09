@@ -101,8 +101,12 @@ internal static class BottomSheetPageExtensions
         var screenHeightPx = displayMetrics.HeightPixels;
         var density        = (double)displayMetrics.Density;
 
+        // The fitted height of the sheet in pixels: the region's, plus what the sheet has around it (the handle).
+        double? fitHeightPx = null;
+
         double ResolveDetentHeightPx(SheetDetent detent)
         {
+            if (detent.IsFitContent && fitHeightPx is { } fitted) return Math.Min(fitted, screenHeightPx);
             if (detent.AbsoluteHeight.HasValue) return detent.AbsoluteHeight.Value * density;
             if (detent.Percentage.HasValue)     return screenHeightPx * detent.Percentage.Value;
             return screenHeightPx * 0.5;
@@ -222,10 +226,34 @@ internal static class BottomSheetPageExtensions
 
             dialog.SetBehaviorAndStateProvider(behavior, () => lastSettledState);
 
+            if (sortedDetents.Any(d => d.IsFitContent))
+            {
+                // The same mapping as above, with the fitted height in place of the first guess; the state stays.
+                void ApplyFit()
+                {
+                    if (bottomSheetBuilder.FitHeight?.Invoke() is not { } fit || nativeContent.Height == 0)
+                        return;
+
+                    var fitted = fit * density + Math.Max(0, outerWrapper.Height - nativeContent.Height);
+                    if (fitHeightPx is { } last && Math.Abs(fitted - last) < 1)
+                        return;
+
+                    fitHeightPx = fitted;
+                    var heights = sortedDetents.Select(d => (int)ResolveDetentHeightPx(d)).ToArray();
+                    behavior.PeekHeight        = heights[0];
+                    behavior.HalfExpandedRatio = Math.Clamp(
+                        (float)(heights[heights.Length == 2 ? 1 : heights.Length / 2] / (double)screenHeightPx), 0.01f, 0.99f);
+                    behavior.ExpandedOffset    = Math.Max(0, screenHeightPx - heights[^1]);
+                }
+
+                bottomSheetBuilder.FitHeightChanged += ApplyFit;
+                outerWrapper.LayoutChange += (_, _) => outerWrapper.Post(() => bottomSheetBuilder.RefreshFit?.Invoke());
+            }
+
             // The sheet is laid out at full height and slid down to each detent, so the part of it
             // below the screen is the overhang a page footer is lifted by. A drag moves the sheet
             // with offsetTopAndBottom — no layout — and onSlide is the only callback that sees it.
-            var smallestDetentPx = ResolveDetentHeightPx(sortedDetents[0]);
+            double SmallestDetentPx() => ResolveDetentHeightPx(sortedDetents[0]);
 
             void ReportOverhang(AView sheet)
             {
@@ -233,7 +261,7 @@ internal static class BottomSheetPageExtensions
                     return;
 
                 // Below the smallest detent the sheet is on its way out; the footer goes with it.
-                var overhangPx = Math.Clamp(sheet.Top + sheet.Height - parent.Height, 0, Math.Max(0, parent.Height - smallestDetentPx));
+                var overhangPx = Math.Clamp(sheet.Top + sheet.Height - parent.Height, 0, Math.Max(0, parent.Height - SmallestDetentPx()));
                 region.SetSheetOverhang(overhangPx / density);
             }
 
@@ -243,7 +271,7 @@ internal static class BottomSheetPageExtensions
             {
                 ReportOverhang(sheet);
                 if (blurOverlay is not null && sheet.Parent is AView parent && parent.Height > 0)
-                    blurOverlay.Slide = (float)((parent.Height - sheet.Top) / smallestDetentPx);
+                    blurOverlay.Slide = (float)((parent.Height - sheet.Top) / SmallestDetentPx());
             }
 
             // Track the last stable state so a rejected cancel can snap back to it.
@@ -309,7 +337,7 @@ internal static class BottomSheetPageExtensions
                     .Build();
 
                 var shapeDrawable = new MaterialShapeDrawable(shape);
-                shapeDrawable.FillColor = ColorStateList.ValueOf(ResolveSurfaceColor(activity));
+                shapeDrawable.FillColor = ColorStateList.ValueOf(bottomSheetBuilder.SurfaceColor?.ToPlatform() ?? ResolveSurfaceColor(activity));
 
                 bottomSheet.SetBackground(shapeDrawable);
 

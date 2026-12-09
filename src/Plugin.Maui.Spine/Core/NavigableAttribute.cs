@@ -395,9 +395,15 @@ public sealed class NavigableSheetAttribute : NavigableAttribute
         ScrollInset = source.ScrollInsetSet ? source.ScrollInset : defaults.ScrollInset;
         ScrollsUnderBottomBar = BottomBarDefault.LeavesBottomToSpine(defaults.ScrollUnderBottomBar, source.SafeAreaEdgesSet, SafeAreaEdges,
             source.ScrollInsetSet, ScrollInset);
-        InitialDetent = source.InitialDetent;
-        AllowedDetents = source.AllowedDetents;
+        (AllowedDetents, InitialDetent) = SheetDetent.WithDefaults(source.AllowedDetents, source.InitialDetent,
+            defaults.AllowedDetents, defaults.InitialDetent);
+        SurfaceColor = defaults.BackgroundColor;
+        DarkSurfaceColor = defaults.DarkBackgroundColor ?? defaults.BackgroundColor;
     }
+
+    /// <summary>The app-wide sheet surface colour (<c>SheetDefaults.BackgroundColor</c>), or <see langword="null"/> for the platform's.</summary>
+    internal Color? SurfaceColor { get; }
+    internal Color? DarkSurfaceColor { get; }
 
     internal NavigableSheetAttribute WithDefaults(SpineOptions.SheetDefaultsConfig defaults) => new(this, defaults);
 
@@ -405,7 +411,8 @@ public sealed class NavigableSheetAttribute : NavigableAttribute
     /// The detent the sheet snaps to when it first opens.
     /// Use one of the <see cref="SheetDetent"/> string constants, a percentage string such as <c>"50%"</c>,
     /// or an absolute pixel string such as <c>"300px"</c>.
-    /// When empty the first entry in <see cref="AllowedDetents"/> is used.
+    /// When empty the first entry in <see cref="AllowedDetents"/> is used; a sheet that takes the app's detents
+    /// (<see cref="SpineOptions.SheetDefaultsConfig.AllowedDetents"/>) opens at the app's initial detent.
     /// </summary>
     public string InitialDetent { get; init; } = string.Empty;
 
@@ -414,7 +421,10 @@ public sealed class NavigableSheetAttribute : NavigableAttribute
     /// Each entry follows the same format as <see cref="InitialDetent"/>.
     /// Use the <see cref="SheetDetent"/> string constants for the built-in sizes:
     /// <see cref="SheetDetent.Compact"/>, <see cref="SheetDetent.Medium"/>,
-    /// <see cref="SheetDetent.Expanded"/>, <see cref="SheetDetent.FullScreen"/>.
+    /// <see cref="SheetDetent.Expanded"/>, <see cref="SheetDetent.FullScreen"/>, and
+    /// <see cref="SheetDetent.FitContent"/> for a sheet as tall as its content.
+    /// When empty the app's <see cref="SpineOptions.SheetDefaultsConfig.AllowedDetents"/> are used, and
+    /// <see cref="SheetDetent.Medium"/> when the app sets none.
     /// </summary>
     public string[] AllowedDetents { get; init; } = [];
 

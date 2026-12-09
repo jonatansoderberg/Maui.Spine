@@ -13,6 +13,8 @@
                 <Button Text="Medium, then full screen" Command="{Binding ShowDetentsCommand}" />
                 <Button Text="Compact" Command="{Binding ShowCompactCommand}" />
                 <Button Text="Full screen" Command="{Binding ShowFullScreenCommand}" />
+                <Button Text="As tall as its content" Command="{Binding ShowFitCommand}" />
+                <Button Text="With its own background" Command="{Binding ShowTintedCommand}" />
             </VerticalStackLayout>
             <Example.Code>
                 [NavigableSheet(Title = "Details",
@@ -22,6 +24,13 @@
                 // A small sheet for a quick choice, or one that covers the screen
                 AllowedDetents = [SheetDetent.Compact]
                 AllowedDetents = [SheetDetent.FullScreen]
+
+                // As tall as the content needs, and it follows the content
+                AllowedDetents = [SheetDetent.FitContent]
+
+                // The app's usual detents and sheet colour, once
+                options.SheetDefaults.AllowedDetents = [SheetDetent.Medium, SheetDetent.FullScreen];
+                options.SheetDefaults.BackgroundColor = Colors.White;
 
                 // Opened like any other page
                 await _navigation.NavigateToAsync&lt;DetailsSheet&gt;();

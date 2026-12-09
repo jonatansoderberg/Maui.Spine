@@ -16,10 +16,17 @@ public sealed record SheetDetent
     /// <summary>Absolute height in device-independent units. <see langword="null"/> for percentage detents.</summary>
     public double? AbsoluteHeight { get; }
 
-    private SheetDetent(double? percentage = null, double? absoluteHeight = null)
+    /// <summary>
+    /// <see langword="true"/> for <see cref="FitContent"/>: the height is what the sheet's content needs, measured
+    /// when the sheet opens and again when the content changes size.
+    /// </summary>
+    public bool IsFitContent { get; }
+
+    private SheetDetent(double? percentage = null, double? absoluteHeight = null, bool fitContent = false)
     {
         Percentage = percentage;
         AbsoluteHeight = absoluteHeight;
+        IsFitContent = fitContent;
     }
 
     // ── Named Keys (const — valid as attribute arguments) ──────────────────────
@@ -33,6 +40,15 @@ public sealed record SheetDetent
     public const string Expanded   = "Expanded";
     /// <summary>Full-screen snap height — 100% of the container. Usable as an attribute string argument.</summary>
     public const string FullScreen = "FullScreen";
+    /// <summary>
+    /// As tall as the sheet's content needs: its header bar, the page's content at its natural height and the space
+    /// under it, and no taller than the largest sheet. The height follows the content when it grows or shrinks, and
+    /// content taller than the largest sheet scrolls (give the page a <see cref="ScrollView"/>). For a short sheet:
+    /// a confirmation, a few choices, a form with two fields. A page whose content is a <see cref="CollectionView"/>
+    /// has no natural height and opens at <see cref="Medium"/>, as the sheet does on Windows.
+    /// Usable as an attribute string argument.
+    /// </summary>
+    public const string FitContent = "FitContent";
 
     // ── Static Presets ─────────────────────────────────────────────────────────
 
@@ -44,6 +60,8 @@ public sealed record SheetDetent
     public static readonly SheetDetent ExpandedDetent   = new(percentage: 0.85);
     /// <summary>Preset for <see cref="FullScreen"/> — 100% of the container height.</summary>
     public static readonly SheetDetent FullScreenDetent = new(percentage: 1.00);
+    /// <summary>Preset for <see cref="FitContent"/> — the height the sheet's content needs.</summary>
+    public static readonly SheetDetent FitContentDetent = new(fitContent: true);
 
     // ── Factory Methods ────────────────────────────────────────────────────────
 
@@ -74,7 +92,7 @@ public sealed record SheetDetent
     /// <summary>
     /// Parses a detent string from a <see cref="NavigableSheetAttribute"/>.
     /// <list type="bullet">
-    ///   <item>Named presets: <c>"Compact"</c>, <c>"Medium"</c>, <c>"Expanded"</c>, <c>"FullScreen"</c></item>
+    ///   <item>Named presets: <c>"Compact"</c>, <c>"Medium"</c>, <c>"Expanded"</c>, <c>"FullScreen"</c>, <c>"FitContent"</c></item>
     ///   <item>Percentage: <c>"50%"</c> (value 1–100)</item>
     ///   <item>Absolute height: <c>"200px"</c></item>
     /// </list>
@@ -94,6 +112,7 @@ public sealed record SheetDetent
             Medium     => MediumDetent,
             Expanded   => ExpandedDetent,
             FullScreen => FullScreenDetent,
+            FitContent => FitContentDetent,
             _ => null
         };
 
@@ -119,6 +138,42 @@ public sealed record SheetDetent
         return false;
     }
 
+    // ── Defaults ──────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A sheet's detents with the app's defaults behind them (<c>SheetDefaults.AllowedDetents</c> and
+    /// <c>InitialDetent</c>): a sheet that lists its own detents keeps them and opens at its own initial detent or its
+    /// first; one that lists none takes the app's, and the app's initial detent unless it names one.
+    /// </summary>
+    internal static (string[] Allowed, string Initial) WithDefaults(IReadOnlyList<string>? allowed, string? initial,
+        IReadOnlyList<string>? defaultAllowed, string? defaultInitial)
+    {
+        if (allowed is { Count: > 0 })
+            return ([.. allowed], initial ?? string.Empty);
+
+        return (defaultAllowed is { Count: > 0 } ? [.. defaultAllowed] : [],
+            string.IsNullOrEmpty(initial) ? defaultInitial ?? string.Empty : initial);
+    }
+
+    /// <summary>
+    /// The detents a sheet opens with: the entries of <paramref name="allowed"/> that parse, or
+    /// <see cref="MediumDetent"/> alone when there are none, and <paramref name="initial"/> or else the first of them.
+    /// </summary>
+    internal static (IReadOnlyList<SheetDetent> Allowed, SheetDetent Selected) Resolve(IReadOnlyList<string>? allowed, string? initial)
+    {
+        var parsed = new List<SheetDetent>();
+        foreach (var spec in allowed ?? [])
+        {
+            if (TryParse(spec, out var detent))
+                parsed.Add(detent!);
+        }
+
+        if (parsed.Count == 0)
+            parsed.Add(MediumDetent);
+
+        return (parsed, TryParse(initial, out var chosen) ? chosen! : parsed[0]);
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     /// <summary><see langword="true"/> when the detent is defined as a proportional height.</summary>
@@ -131,6 +186,7 @@ public sealed record SheetDetent
     {
         if (IsPercentage) return $"Percent({Percentage:P0})";
         if (IsAbsolute) return $"Height({AbsoluteHeight}px)";
+        if (IsFitContent) return FitContent;
         return "Invalid";
     }
 }

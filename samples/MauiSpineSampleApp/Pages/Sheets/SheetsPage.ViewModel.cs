@@ -8,5 +8,7 @@ public partial class SheetsPageViewModel(INavigationService _navigation) : Sampl
     [RelayCommand] private async Task ShowBlurred() => await _navigation.NavigateToAsync<SimpleBottomSheetPage>();
     [RelayCommand] private async Task ShowEditSheet() => await _navigation.NavigateToAsync<EditSheetPage>();
     [RelayCommand] private async Task ShowLoginSheet() => await _navigation.NavigateToAsync<LoginSheetPage>();
+    [RelayCommand] private async Task ShowFit() => await _navigation.NavigateToAsync<FitSheetPage>();
+    [RelayCommand] private async Task ShowTinted() => await _navigation.NavigateToAsync<TintedSheetPage>();
     [RelayCommand] private async Task ShowLateAction() => await _navigation.NavigateToAsync<LateActionSheet>();
 }

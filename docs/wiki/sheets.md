@@ -88,6 +88,7 @@ Detents define the heights the sheet can snap to. Use the named `SheetDetent` co
 | `SheetDetent.Medium` | ~50% of container |
 | `SheetDetent.Expanded` | ~85% of container |
 | `SheetDetent.FullScreen` | 100% of container |
+| `SheetDetent.FitContent` | What the content needs, at most the largest sheet |
 
 You can also specify:
 - A percentage string: `"75%"`
@@ -115,6 +116,42 @@ You can also specify:
     InitialDetent = SheetDetent.Medium,
     AllowedDetents = [SheetDetent.Medium, SheetDetent.FullScreen])]
 ```
+
+### A sheet as tall as its content
+
+`SheetDetent.FitContent` gives a short sheet the height it needs, instead of a percentage found by trial: the header
+bar, the page's content at its natural height and the space under it.
+
+```csharp
+[NavigableSheet(Title = "Rename", AllowedDetents = [SheetDetent.FitContent])]
+public partial class RenameSheet { public RenameSheet() => InitializeComponent(); }
+```
+
+- The height follows the content: a row that appears or a text that wraps onto another line makes the sheet taller,
+  with the platform's own animation.
+- It is capped at the largest sheet. Put the content in a `ScrollView` (or `SpineForm`) and what does not fit
+  scrolls; content in a plain layout is measured the same way and is cut off past the cap.
+- It can stand beside other detents: `[SheetDetent.FitContent, SheetDetent.FullScreen]`.
+- A page whose content is a `CollectionView` has no natural height and opens at `Medium`.
+
+| Platform | |
+|---|---|
+| iOS 16 and later | A custom detent. On iOS 15 the sheet opens at `Medium`. |
+| Android | The sheet's height, set once the content has been laid out. |
+| Mac Catalyst | The sheet is a card whose size the system decides; Spine gives it the fitted height as its preferred content size. |
+| Windows | Opens at `Medium`: the fitted height is not applied there yet. |
+
+### The app's usual detents
+
+A sheet that lists no detents has `Medium` alone. Say the app's usual ones once, instead of on every sheet:
+
+```csharp
+options.SheetDefaults.AllowedDetents = [SheetDetent.Medium, SheetDetent.FullScreen];
+options.SheetDefaults.InitialDetent = SheetDetent.Medium;   // optional: the first allowed detent otherwise
+```
+
+A sheet that lists its own `AllowedDetents` keeps them and opens at its own `InitialDetent`, or its first. The
+default overlay is `Dimmed`, so `BackgroundPageOverlay = BackgroundPageOverlay.Dimmed` on a sheet says nothing.
 
 ### Sizes chosen per navigation
 
@@ -144,7 +181,43 @@ public partial class PickerSheetViewModel : ViewModelBase,
 
 ---
 
+## The sheet's background
+
+A sheet shows the platform's own sheet surface: glass on iOS 26, the system background before it and on the Mac, the
+Material surface colour on Android. A sheet page needs no background and no style for that. An app's implicit
+`Page` or `ContentPage` style does not reach a sheet page: a `SpinePage` is a `ContentView`, and the sheet is not
+inside the host page, so a `SheetPage` style with a transparent background, kept to undo such a style, can be
+deleted.
+
+- **One page with its own background:** set `BackgroundColor` on the `SpinePage` (an attribute, a binding or the
+  page's own `Style`). It draws over the surface, under the sheet's rounded corners.
+- **Every sheet:** `options.SheetDefaults.BackgroundColor`, with `DarkBackgroundColor` for the dark theme, colours
+  the surface itself. A page's own `BackgroundColor` still draws over it.
+
+```csharp
+options.SheetDefaults.BackgroundColor = Color.FromArgb("#F2F2F7");
+options.SheetDefaults.DarkBackgroundColor = Color.FromArgb("#1C1C1E");
+```
+
+---
+
 ## Layout inside a sheet
+
+A sheet page's content needs the page margin at its sides and nothing else:
+
+```xml
+<!-- content that scrolls: Spine keeps 24 points after the last row, above the home indicator -->
+<ScrollView>
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="12"> … </VerticalStackLayout>
+</ScrollView>
+
+<!-- content that does not scroll: the same 24 points, written out -->
+<VerticalStackLayout Padding="{PagePadding Bottom=24}" Spacing="12"> … </VerticalStackLayout>
+```
+
+The top is Spine's (`HeaderBarConstants.SheetTopPadding`, below), the sides are `PagePadding`, and the space after the
+last row is `HeaderBarConstants.PageBottomSpace` ([Scrolling under a bar](regions.md#scrolling-under-a-bar)). There is
+no separate sheet padding.
 
 ### The top: the sheet's own buttons are already cleared
 
@@ -186,7 +259,7 @@ navigation bar above the screen's edge.
   ```xml
   <SpinePage …>
       <ScrollView>
-          <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,0,0,16" Spacing="12">
+          <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="12">
               <Entry Text="{Binding Email}" Placeholder="Email" />
               <Entry Text="{Binding Password}" IsPassword="True" Placeholder="Password" />
           </VerticalStackLayout>

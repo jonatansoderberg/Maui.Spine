@@ -310,6 +310,9 @@ internal sealed partial class NavigationRegion : ContentView
         _frameActionView.Margin = new Thickness(insets.Left, topMargin, insets.Right, 0);
     }
 
+    /// <summary>The part of the sheet below the screen's edge, in points, as last reported.</summary>
+    internal double SheetOverhang { get; private set; }
+
     /// <summary>
     /// Reported by the Android sheet presenter: how far this region reaches below the visible edge
     /// of the sheet, in device-independent units. The iOS and Windows sheets resize the region
@@ -317,6 +320,7 @@ internal sealed partial class NavigationRegion : ContentView
     /// </summary>
     internal void SetSheetOverhang(double overhang)
     {
+        SheetOverhang = overhang;
         ViewModel.FrontView.SetSheetOverhang(overhang);
         ViewModel.BackView.SetSheetOverhang(overhang);
     }

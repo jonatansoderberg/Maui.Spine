@@ -67,7 +67,7 @@
     </SpinePage.Resources>
 
     <ScrollView>
-        <VerticalStackLayout Padding="{PagePadding Top=4, Bottom=20}" Spacing="22"
+        <VerticalStackLayout Padding="{PagePadding Top=4}" Spacing="22"
                              BindableLayout.ItemsSource="{Binding Options}"
                              BindableLayout.ItemTemplateSelector="{StaticResource OptionTemplate}" />
     </ScrollView>

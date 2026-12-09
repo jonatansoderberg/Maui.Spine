@@ -54,6 +54,23 @@ internal class BottomSheetBuilder
     /// <summary>Backdrop material applied to the sheet surface itself (Windows only).</summary>
     public WindowBackdrop SheetBackdrop { get; private set; } = WindowBackdrop.None;
 
+        /// <summary>The colour of the sheet's surface, or <see langword="null"/> for the platform's.</summary>
+        public Color? SurfaceColor { get; set; }
+
+        /// <summary>
+        /// The height the sheet's content needs in points, platform chrome and system insets outside the region not
+        /// counted, or <see langword="null"/> before it is known (<see cref="SheetDetent.FitContent"/>).
+        /// </summary>
+        public Func<double?>? FitHeight { get; set; }
+
+        /// <summary>Measures again after the layout pass under way and raises <see cref="FitHeightChanged"/> if the height differs.</summary>
+        public Action? RefreshFit { get; set; }
+
+        /// <summary>The value of <see cref="FitHeight"/> changed: the content grew or shrank, or was laid out for the first time.</summary>
+        public event Action? FitHeightChanged;
+
+        internal void RaiseFitHeightChanged() => FitHeightChanged?.Invoke();
+
         /// <summary>Sets the <see cref="BackgroundPageOverlay"/> applied behind the sheet.</summary>
         public BottomSheetBuilder SetBackgroundPageOverlay(BackgroundPageOverlay overlay)
         {

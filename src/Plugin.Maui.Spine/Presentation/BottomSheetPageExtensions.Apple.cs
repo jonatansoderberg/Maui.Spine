@@ -88,7 +88,7 @@ internal static class BottomSheetPageExtensions
         }
 
         // ── Sheet view controller ────────────────────────────────────────────────
-        var sheetVc = new SpineSheetViewController(nativeContent, tcs);
+        var sheetVc = new SpineSheetViewController(nativeContent, tcs, bottomSheetBuilder.SurfaceColor?.ToPlatform());
         sheetVc.ModalPresentationStyle = UIModalPresentationStyle.PageSheet;
         // Block interactive swipe-to-dismiss; every attempt goes through the delegate.
         sheetVc.ModalInPresentation = true;
@@ -120,7 +120,30 @@ internal static class BottomSheetPageExtensions
             if (!OperatingSystem.IsIOSVersionAtLeast(26) && !OperatingSystem.IsMacCatalystVersionAtLeast(26))
                 spc.PreferredCornerRadius = 20;
 
-            ConfigureDetents(spc, allowedDetents, selectedDetent, bottomSheetBuilder.BackgroundPageOverlay);
+            // A custom detent's value leaves the bottom safe area out; the region's height includes it.
+            double? FitValue() => bottomSheetBuilder.FitHeight?.Invoke() is { } fit
+                ? Math.Max(1, fit - (double)(sheetVc.ViewIfLoaded?.SafeAreaInsets.Bottom ?? 0))
+                : null;
+
+            ConfigureDetents(spc, allowedDetents, selectedDetent, bottomSheetBuilder.BackgroundPageOverlay, FitValue);
+
+            if (allowedDetents.Any(d => d.IsFitContent)
+                && (OperatingSystem.IsIOSVersionAtLeast(16) || OperatingSystem.IsMacCatalystVersionAtLeast(16, 1)))
+            {
+                // The first layout comes as the sheet starts to rise, so it rises to the fitted height.
+                sheetVc.LaidOut = () => bottomSheetBuilder.RefreshFit?.Invoke();
+                bottomSheetBuilder.FitHeightChanged += () =>
+                {
+                    if (sheetVc.ViewIfLoaded?.Window is null || sheetVc.IsBeingPresented)
+                        spc.InvalidateDetents();
+                    else
+                        spc.AnimateChanges(spc.InvalidateDetents);
+
+                    // A Mac sheet is a card of the system's size, which follows the preferred content size.
+                    if (OperatingSystem.IsMacCatalyst() && FitValue() is { } height && sheetVc.ViewIfLoaded is { } view)
+                        sheetVc.PreferredContentSize = new CoreGraphics.CGSize(view.Bounds.Width, height);
+                };
+            }
 
             if (bottomSheetBuilder.BackgroundPageOverlay == BackgroundPageOverlay.Blurred)
                 blurOverlay = new SheetBlurOverlay(presenterVc.View!, spc, () => _ = DismissActiveBottomSheet());
@@ -162,10 +185,11 @@ internal static class BottomSheetPageExtensions
         UISheetPresentationController spc,
         List<SheetDetent> detents,
         SheetDetent selectedDetent,
-        BackgroundPageOverlay overlay)
+        BackgroundPageOverlay overlay,
+        Func<double?> fit)
     {
         if (OperatingSystem.IsIOSVersionAtLeast(16) || OperatingSystem.IsMacCatalystVersionAtLeast(16, 1))
-            ConfigureCustomDetents(spc, detents, selectedDetent, overlay);
+            ConfigureCustomDetents(spc, detents, selectedDetent, overlay, fit);
         else
             ConfigureNativeDetents(spc, detents, selectedDetent, overlay);
     }
@@ -176,7 +200,8 @@ internal static class BottomSheetPageExtensions
         UISheetPresentationController spc,
         List<SheetDetent> detents,
         SheetDetent selectedDetent,
-        BackgroundPageOverlay overlay)
+        BackgroundPageOverlay overlay,
+        Func<double?> fit)
     {
         var sortedDetents = detents.OrderBy(NormalisedValue).ToList();
 
@@ -185,6 +210,7 @@ internal static class BottomSheetPageExtensions
                 $"spine_{i}",
                 ctx =>
                 {
+                    if (d.IsFitContent && fit() is { } fitted) return (nfloat)Math.Min(fitted, (double)ctx.MaximumDetentValue);
                     if (d.AbsoluteHeight.HasValue) return (nfloat)d.AbsoluteHeight.Value;
                     if (d.Percentage.HasValue)     return (nfloat)(ctx.MaximumDetentValue * d.Percentage.Value);
                     return ctx.MaximumDetentValue * 0.5f;
@@ -336,11 +362,22 @@ internal static class BottomSheetPageExtensions
     {
         private readonly UIView _nativeContent;
         private readonly TaskCompletionSource<bool> _tcs;
+        private readonly UIColor? _surface;
 
-        public SpineSheetViewController(UIView nativeContent, TaskCompletionSource<bool> tcs)
+        /// <summary>Runs after each layout of the sheet's view.</summary>
+        public Action? LaidOut { get; set; }
+
+        public SpineSheetViewController(UIView nativeContent, TaskCompletionSource<bool> tcs, UIColor? surface)
         {
             _nativeContent = nativeContent;
             _tcs = tcs;
+            _surface = surface;
+        }
+
+        public override void ViewDidLayoutSubviews()
+        {
+            base.ViewDidLayoutSubviews();
+            LaidOut?.Invoke();
         }
 
         public override void ViewDidLoad()
@@ -351,7 +388,7 @@ internal static class BottomSheetPageExtensions
             // glass header button (the close button) had nothing to sample and drew flat grey in the light theme
             // (#555). The system background is what a native sheet's view has. An iPhone sheet at a partial detent
             // is glass itself and stays clear.
-            View!.BackgroundColor = OperatingSystem.IsMacCatalyst() ? UIColor.SystemBackground : UIColor.Clear;
+            View!.BackgroundColor = _surface ?? (OperatingSystem.IsMacCatalyst() ? UIColor.SystemBackground : UIColor.Clear);
 
             _nativeContent.TranslatesAutoresizingMaskIntoConstraints = false;
             View!.AddSubview(_nativeContent);

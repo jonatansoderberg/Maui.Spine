@@ -5,7 +5,7 @@
     x:TypeArguments="SmallSheetPageViewModel"
     x:DataType="SmallSheetPageViewModel">
 
-    <VerticalStackLayout Padding="{PagePadding Top=24, Bottom=24}" Spacing="12">
+    <VerticalStackLayout Padding="{PagePadding Bottom=24}" Spacing="12">
         <Label Text="Small sheet (compact detent)" />
         <Button Text="Close" Command="{Binding CloseCommand}" />
     </VerticalStackLayout>
