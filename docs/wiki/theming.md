@@ -79,6 +79,51 @@ Material `colorPrimary`, which tints the radio button circle and the text cursor
 build time: give them the default accent in `Platforms/Android/Resources/values/colors.xml`. The
 sample's Theme page shows a picker of Apple's system colours.
 
+## Plain MAUI controls
+
+Spine puts no implicit style on a MAUI control. A `Button`, `Entry`, `Editor`, `Picker`, `DatePicker`, `Switch`,
+`Slider`, `CheckBox`, `RadioButton`, `SearchBar`, `ProgressBar`, `ActivityIndicator` or `Label` with nothing set
+looks as the platform draws it, in an app with Spine as in one without:
+
+| | iOS and the Mac | Android |
+|---|---|---|
+| `Button` | Text in the tint, no fill | A filled Material button in `colorPrimary` |
+| `Entry`, `Picker`, `DatePicker` | A rounded border | An underline |
+| `Switch` | Green when on | Material, tinted with `colorPrimary` |
+| `CheckBox`, `RadioButton`, `Slider`, `ProgressBar` | The system blue (the radio button is black or white) | `colorPrimary` |
+| `ActivityIndicator` | Grey | `colorPrimary` |
+| `Label` | Black on light, white on dark | The theme's text colour |
+
+On Android `colorPrimary` comes from `Platforms/Android/Resources/values/colors.xml` (and `values-night`). The
+`spine-app` template sets it to the default accent; the MAUI template's is purple.
+
+Spine's look is in what an app asks for by name: the button styles (`PrimaryButton`, `IconButton`,
+[Buttons](buttons.md)), the text styles (`BodyLabel`, [Design tokens](design-tokens.md#text-styles)), the rows
+and the other controls. To style plain controls, the app writes its own implicit styles in `App.xaml`, as in
+[The accent](#the-accent) above, and they win: Spine adds nothing under them.
+
+What Spine does to a plain control without being asked is not its look, with one exception:
+
+- A `Switch` on iOS settles a tap the moment the touch lifts, also inside a sheet or a page that can be swiped back.
+- A `Switch` on Windows is as wide as its track: WinUI keeps 154 points for "On"/"Off" text that MAUI never shows.
+- A `ScrollView` and a `CollectionView` under the header bar get their insets ([Regions](regions.md)).
+
+**On Android, a plain control does not follow a theme change while the app is open.** MAUI's activity is not
+recreated, and a control with no colour set keeps what it read from the theme when it was created; MAUI does the
+same without Spine, where the window keeps its old background as well. Spine repaints the window, so a `Label`,
+a `Picker` or a `DatePicker` with no `TextColor` is then dark on dark, or light on light, until the page is
+created again. Spine's rows and controls follow. For plain text that must follow, set the colour, on the control
+or once for all of them:
+
+```xml
+<Style TargetType="Label">
+    <Setter Property="TextColor" Value="{DynamicResource PrimaryText}" />
+</Style>
+```
+
+The text styles (`BodyLabel` and the others) set a size and a weight and no colour, so the same holds for a label
+with one of them. iOS and the Mac follow on their own.
+
 ## Android background
 
 MAUI's activity declares `UiMode` among its configuration changes, so a theme switch does not

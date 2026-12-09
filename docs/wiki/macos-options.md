@@ -112,7 +112,9 @@ Each of these showed up while building a menu-bar app on Spine. Spine handles th
 
 **Cause:** Spine extends the content under a transparent title bar. Without focus, AppKit draws no title bar material of its own, so the host page's background shows through. The MAUI template's implicit `Page` and `ContentPage` style paints it white.
 
-**Fix:** give the implicit page style the grouped background the pages use, not white:
+An app without the MAUI template's `Styles.xaml` has no such style and no white title bar: the `spine-app` template has none ([Theming](theming.md#plain-maui-controls)).
+
+**Fix:** take the implicit page style out, or give it the grouped background the pages use, not white:
 
 ```xml
 <Style TargetType="Page" ApplyToDerivedTypes="True">
