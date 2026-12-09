@@ -21,7 +21,7 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Server | `Plugin.Maui.Spine.Server.Purchases` | The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, the subscriptions RevenueCat reports, and `IPurchaseLedger` for the app's endpoints. In memory or Azure Tables | `.Common`, `Azure.Data.Tables` |
 | Outside the window | `Plugin.Maui.Spine.BackgroundTasks` | `[BackgroundTask]` classes on BGTaskScheduler (iOS) and JobScheduler (Android), a timer while the app runs elsewhere | `Plugin.Maui.Spine`, `.Common` |
 | Controls | `Plugin.Maui.Spine.Controls.HeroCollectionView` | `CollectionView` with a collapsing hero header | `.Svg`, SkiaSharp |
-| Controls | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Marquee and fade label on SkiaSharp; rolling numbers; metal with a glint and a leading icon | `.Svg`, SkiaSharp.Views.Maui.Controls |
+| Controls | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Marquee and fade label on SkiaSharp; rolling numbers; metal with a glint and a leading icon | `.Svg`, `.Base`, SkiaSharp.Views.Maui.Controls |
 | Controls | `Plugin.Maui.Spine.Controls.Calendar` | Month calendar with swipe navigation, year and decade pickers, week numbers and days marked from your own source | `.Base` |
 | Controls | `Plugin.Maui.Spine.Controls.DataGrid` | Responsive row grid on `CollectionView` with layouts, sorting, grouping and swipe actions | `Plugin.Maui.Spine` |
 | Controls | `Plugin.Maui.Spine.Controls.Charts` | [`LineChart`, `RingChart`, `BarChart` and `ColumnChart`](charts.md) for dashboards, and `ChartScroller` to scroll a chart back through its history | `.Base` |
@@ -68,7 +68,7 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
   Scanner.Core ──► Barcodes (and ZXing.Net), Common (not the core)
   Purchases.RevenueCat ──► Purchases, Common (and Plugin.RevenueCat)
   Spine ──► Base ──► Common
-  Calendar, Charts, Markdown, Shimmer, MeshBackground ──► Base (not the core)
+  Calendar, Charts, Markdown, Shimmer, MeshBackground, AnimatedLabel ──► Base (not the core)
   PushNotifications ──► Common
   Images ──► Common
   Voice ──► Common, Speech, AI.Functions
