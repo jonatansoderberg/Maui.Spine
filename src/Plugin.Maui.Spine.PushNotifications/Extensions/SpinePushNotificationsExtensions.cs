@@ -19,10 +19,11 @@ public static partial class SpinePushNotificationsExtensions
     /// <param name="configure">The backend, the permission policy, the channels and the handler.</param>
     /// <returns>The same builder, for chaining.</returns>
     /// <remarks>
-    /// On iOS and Mac Catalyst the app must also call <c>SpinePushNotifications.Install()</c> in its
-    /// <c>Program.Main</c>, before <c>UIApplication.Main</c> — see the wiki. UIKit reads which
-    /// callbacks the delegate implements when the delegate is assigned, which is too early for this
-    /// method to be the one that adds them.
+    /// On iOS and Mac Catalyst the remote-notification delegate methods have to be added before
+    /// <c>UIApplication.Main</c>, which is too early for this method: UIKit reads which callbacks the delegate
+    /// implements when the delegate is assigned. An app built on <c>Plugin.Maui.Spine</c> gets them from the
+    /// module initializer Spine generates; an app without it calls <c>SpinePushNotifications.Install()</c> in its
+    /// <c>Program.Main</c>, see the wiki.
     /// </remarks>
     public static MauiAppBuilder UseSpinePushNotifications(this MauiAppBuilder builder, Action<SpinePushNotificationsOptions>? configure = null)
     {

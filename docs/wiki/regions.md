@@ -103,9 +103,8 @@ The back button in the header bar calls this automatically. Implement `OnBackReq
 ```csharp
 public override async Task<bool> OnBackRequestedAsync()
 {
-    // e.g. prompt the user if there are unsaved changes
-    bool confirmed = await DisplayAlert("Discard changes?", "", "Yes", "No");
-    return confirmed;
+    // e.g. ask the user if there are unsaved changes
+    return await _navigation.ShowConfirmAsync("Discard changes?", confirmText: "Discard", isDestructive: true);
 }
 ```
 

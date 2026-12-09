@@ -246,10 +246,8 @@ Override `OnCloseRequestedAsync` in the ViewModel to intercept or cancel sheet d
 public override async Task<bool> OnCloseRequestedAsync()
 {
     if (_hasUnsavedChanges)
-    {
-        bool confirmed = await Shell.Current.DisplayAlert("Discard?", "Changes will be lost.", "Discard", "Keep");
-        return confirmed;
-    }
+        return await _navigation.ShowConfirmAsync("Discard?", "Changes will be lost.", confirmText: "Discard", cancelText: "Keep", isDestructive: true);
+
     return true;
 }
 ```

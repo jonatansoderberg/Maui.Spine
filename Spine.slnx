@@ -82,5 +82,6 @@
   <Project Path="tests/Plugin.Maui.Spine.Images.Tests/Plugin.Maui.Spine.Images.Tests.csproj" />
   <Project Path="tests/Plugin.Maui.Spine.BackgroundTasks.Tests/Plugin.Maui.Spine.BackgroundTasks.Tests.csproj" />
   <Project Path="tests/Plugin.Maui.Spine.Biometrics.Tests/Plugin.Maui.Spine.Biometrics.Tests.csproj" />
+  <Project Path="tests/Plugin.Maui.Spine.PushNotifications.Tests/Plugin.Maui.Spine.PushNotifications.Tests.csproj" />
   <Project Path="tests/Plugin.Maui.Spine.Purchases.Tests/Plugin.Maui.Spine.Purchases.Tests.csproj" />
 </Solution>

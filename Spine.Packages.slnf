@@ -61,6 +61,7 @@
       "tests\\Plugin.Maui.Spine.Authentication.Tests\\Plugin.Maui.Spine.Authentication.Tests.csproj",
       "tests\\Plugin.Maui.Spine.BackgroundTasks.Tests\\Plugin.Maui.Spine.BackgroundTasks.Tests.csproj",
       "tests\\Plugin.Maui.Spine.Biometrics.Tests\\Plugin.Maui.Spine.Biometrics.Tests.csproj",
+      "tests\\Plugin.Maui.Spine.PushNotifications.Tests\\Plugin.Maui.Spine.PushNotifications.Tests.csproj",
       "tests\\Plugin.Maui.Spine.Purchases.Tests\\Plugin.Maui.Spine.Purchases.Tests.csproj",
       "tests\\Plugin.Maui.Spine.Barcodes.Tests\\Plugin.Maui.Spine.Barcodes.Tests.csproj",
       "tests\\Plugin.Maui.Spine.Controls.Tests\\Plugin.Maui.Spine.Controls.Tests.csproj",

@@ -12,7 +12,10 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
-Nothing yet.
+| Delete in the app | Spine does it |
+|---|---|
+| `SpinePushNotifications.Install()` in `Platforms/iOS/Program.cs` (and the Mac's), with its `using` | The module initializer Spine generates in the app adds the remote-notification delegate methods before `Main`. `SpinePushNotificationsAppDelegate` names a delegate class that is not called `AppDelegate` ([Push notifications](push-notifications.md#the-delegate-methods-on-apple-platforms)) |
+| `<SpinePushNotificationsEnvironment>` in the project file, a condition that sets it per configuration, and `-p:SpinePushNotificationsEnvironment=…` in build scripts | The build takes `aps-environment` from the provisioning profile the app is signed with, and the app reports the environment of its embedded profile ([Push notifications](push-notifications.md#apple)). Keep the property only where the signing happens out of the build's sight |
 
 ## 0.261209.1836
 

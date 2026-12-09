@@ -3,4 +3,17 @@
 	<ItemGroup>
 		<SpineModule Include="Plugin.Maui.Spine.PushNotifications" Register="Plugin.Maui.Spine.PushNotifications.Extensions.SpinePushNotificationsExtensions.UseSpinePushNotifications" />
 	</ItemGroup>
+
+	<!--
+		On iOS and Mac Catalyst the remote-notification delegate methods have to be on the AppDelegate class before
+		UIApplication.Main, so the app's generated module initializer adds them. On the Mac only when remote push is
+		set up (it needs a provisioning profile there, see the targets). SpinePushNotificationsInstall=false leaves
+		the call to the app; SpinePushNotificationsAppDelegate names another delegate class. The properties are
+		defaulted in the targets, which is early enough: items are evaluated after every property.
+	-->
+	<ItemGroup Condition="'$(SpinePushNotificationsInstall)' == 'true' And '$(_SpinePushNotificationsApple)' == 'true'">
+		<SpineModuleStartup Include="Plugin.Maui.Spine.PushNotifications"
+							Call="Plugin.Maui.Spine.PushNotifications.SpinePushNotifications.InstallAtStartup"
+							Arguments="&quot;$(SpinePushNotificationsAppDelegate)&quot;" />
+	</ItemGroup>
 </Project>

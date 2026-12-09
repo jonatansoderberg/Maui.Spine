@@ -108,9 +108,9 @@
 			<_SpineWidgetsArgs Condition="'@(SpineControl)' != '' And '$(_SpineControlsApple)' == 'true'">$(_SpineWidgetsArgs) --assets &quot;$(_SpineWidgetsNativeDir)SpineIcons.xcassets&quot;</_SpineWidgetsArgs>
 			<_SpineWidgetsArgs Condition="'$(_SpineWidgetsAssetCatalogDir)' != ''">$(_SpineWidgetsArgs) --assets &quot;$(_SpineWidgetsAssetCatalogDir.TrimEnd('/'))&quot;</_SpineWidgetsArgs>
 			<!-- The APNs host the widget token belongs to follows the app's, which Plugin.Maui.Spine.PushNotifications sets. -->
-			<_SpineWidgetsPushEnvironment>$(SpinePushNotificationsEnvironment)</_SpineWidgetsPushEnvironment>
-			<_SpineWidgetsPushEnvironment Condition="'$(_SpineWidgetsPushEnvironment)' == '' And '$(Configuration)' == 'Debug'">development</_SpineWidgetsPushEnvironment>
-			<_SpineWidgetsPushEnvironment Condition="'$(_SpineWidgetsPushEnvironment)' == ''">production</_SpineWidgetsPushEnvironment>
+			<!-- The first value, from Plugin.Maui.Spine.Common: the app's choice, or the configuration's until the
+			     signing is known (_SpineWidgetsPushEnvironmentFromSigning below). -->
+			<_SpineWidgetsPushEnvironment>$(_SpinePushEnvironment)</_SpineWidgetsPushEnvironment>
 		</PropertyGroup>
 
 		<!-- Said on every build that turns it on, because what it costs is not visible until someone opens
@@ -224,6 +224,23 @@
 	</Target>
 
 	<!--
+		The extension's aps-environment follows the app's: once the SDK knows what the app is signed with,
+		Plugin.Maui.Spine.Common says which environment that is, and the extension's entitlements file, which the
+		script wrote before that, is corrected before the SDK signs the extension with it. Only a device or Mac
+		build with SpineWidgetsPush has the key in that file; on the simulator it lies in the binary, and
+		there is no profile to correct it from.
+	-->
+	<Target Name="_SpineWidgetsPushEnvironmentFromSigning"
+			Condition="'$(SpineWidgetsEnabled)' == 'true' And '$(_SpineWidgetsApple)' == 'true' And '$(SpineWidgetsPush)' == 'true' And '$(RuntimeIdentifier)' != '' And '$(DesignTimeBuild)' != 'true'"
+			DependsOnTargets="_SpineWidgetsPrepare;_SpinePushEnvironmentFromSigning"
+			BeforeTargets="_CompileEntitlements">
+		<SpineSetPushEnvironment
+			Condition="'$(_SpinePushEnvironmentSigned)' != '' And '$(_SpinePushEnvironmentSigned)' != '$(_SpinePushEnvironment)'"
+			Files="$(_SpineWidgetsOutDir)$(SpineWidgetsExtensionName).entitlements"
+			Environment="$(_SpinePushEnvironmentSigned)" />
+	</Target>
+
+	<!--
 		After the merge the extension holds a lipo'd binary under the signature one architecture's build gave
 		it, and the SDK signs only what the inner builds listed, which does not include an extension from
 		AdditionalAppExtensions. So the merged extension is signed here, with the app's identity and the
@@ -231,7 +248,7 @@
 	-->
 	<Target Name="_SpineWidgetsSignMergedExtension"
 			AfterTargets="_CreateMergedAppBundle"
-			DependsOnTargets="_DetectSigningIdentity"
+			DependsOnTargets="_DetectSigningIdentity;_SpinePushEnvironmentFromSigning"
 			Condition="'$(SpineWidgetsEnabled)' == 'true' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst' And '@(SpineWidget)' != '' And '@(_AssemblyPublishDirectories)' != '' And '$(EnableCodeSigning)' != 'false' And $([MSBuild]::IsOSPlatform('OSX'))">
 		<PropertyGroup>
 			<_SpineWidgetsFirstRid>$(RuntimeIdentifiers.Split(';')[0])</_SpineWidgetsFirstRid>
@@ -241,6 +258,10 @@
 			<_SpineWidgetsSigningKey Condition="'$(_SpineWidgetsSigningKey)' == ''">-</_SpineWidgetsSigningKey>
 			<_SpineWidgetsSigningOptions Condition="'$(UseHardenedRuntime)' == 'true'">--options runtime</_SpineWidgetsSigningOptions>
 		</PropertyGroup>
+		<SpineSetPushEnvironment
+			Condition="'$(SpineWidgetsPush)' == 'true' And '$(_SpinePushEnvironmentSigned)' != '' And '$(_SpinePushEnvironmentSigned)' != '$(_SpinePushEnvironment)'"
+			Files="$(_SpineWidgetsMergedEntitlements)"
+			Environment="$(_SpinePushEnvironmentSigned)" />
 		<Exec Condition="Exists('$(_SpineWidgetsMergedAppex)')"
 			  Command="/usr/bin/codesign --force --timestamp=none --sign &quot;$(_SpineWidgetsSigningKey)&quot; $(_SpineWidgetsSigningOptions) --entitlements &quot;$(_SpineWidgetsMergedEntitlements)&quot; &quot;$(_SpineWidgetsMergedAppex)&quot;" />
 	</Target>

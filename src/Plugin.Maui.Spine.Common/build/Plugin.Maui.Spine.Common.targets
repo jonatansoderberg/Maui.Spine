@@ -28,6 +28,100 @@
 						 Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);@(AdditionalFiles)" />
 	</ItemGroup>
 
+	<!--
+		The APNs environment (aps-environment) is shared by Plugin.Maui.Spine.PushNotifications and the widget
+		extension of Plugin.Maui.Spine.Widgets, so it is worked out here. An app that sets
+		SpinePushNotificationsEnvironment is taken at its word. Otherwise it follows what the app is signed with, and
+		that is known late: the SDK's _DetectSigningIdentity needs the entitlements file to exist. So the file is
+		written with a first value, development for Debug and production otherwise, and
+		_SpinePushEnvironmentFromSigning below corrects it once the SDK has found the profile. Without that a
+		Release build signed with a development profile asks for production, which the profile does not allow,
+		and the SDK stops the build with MT7137.
+
+		Neither package assigns SpinePushNotificationsEnvironment, so "the app set it" is the same as "it is not
+		empty", whatever order the packages' targets are imported in.
+	-->
+	<PropertyGroup>
+		<_SpinePushEnvironment>$(SpinePushNotificationsEnvironment)</_SpinePushEnvironment>
+		<_SpinePushEnvironment Condition="'$(_SpinePushEnvironment)' == '' And '$(Configuration)' == 'Debug'">development</_SpinePushEnvironment>
+		<_SpinePushEnvironment Condition="'$(_SpinePushEnvironment)' == ''">production</_SpinePushEnvironment>
+	</PropertyGroup>
+
+	<!--
+		What the provisioning profile the SDK picked allows: its aps-environment, development or production, or
+		nothing when the profile has no push or is not on this machine (a build from Windows signs on the paired
+		Mac). The SDK names the profile by UUID; Xcode and the SDK keep profiles in two folders, in files named
+		by that UUID, and a file put there by hand may be called anything, so the folders are searched too.
+	-->
+	<UsingTask TaskName="SpineReadProfilePushEnvironment" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Profile ParameterType="System.String" Required="true" />
+			<Environment ParameterType="System.String" Output="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System" />
+			<Using Namespace="System.IO" />
+			<Using Namespace="System.Linq" />
+			<Using Namespace="System.Text" />
+			<Using Namespace="System.Text.RegularExpressions" />
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				Environment = "";
+				var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
+				var folders = new[]
+				{
+					Path.Combine(home, "Library", "Developer", "Xcode", "UserData", "Provisioning Profiles"),
+					Path.Combine(home, "Library", "MobileDevice", "Provisioning Profiles"),
+				}.Where(Directory.Exists).ToArray();
+
+				Func<string, string> read = path =>
+				{
+					try { return Encoding.UTF8.GetString(File.ReadAllBytes(path)); }
+					catch (Exception) { return ""; }
+				};
+				Func<string, bool> isProfile = path => path.EndsWith(".mobileprovision") || path.EndsWith(".provisionprofile");
+				var identity = new Regex(@"<key>UUID</key>\s*<string>" + Regex.Escape(Profile) + "</string>");
+
+				var text = folders
+					.SelectMany(folder => new[] { Path.Combine(folder, Profile + ".mobileprovision"), Path.Combine(folder, Profile + ".provisionprofile") })
+					.Where(File.Exists)
+					.Concat(folders.SelectMany(folder => Directory.EnumerateFiles(folder).Where(isProfile)))
+					.Select(read)
+					.FirstOrDefault(content => identity.IsMatch(content));
+
+				if (text != null)
+				{
+					var entitlements = Regex.Match(text, @"<key>Entitlements</key>\s*<dict>(.*?)</dict>", RegexOptions.Singleline);
+					var value = Regex.Match(entitlements.Groups[1].Value, @"<key>(?:com\.apple\.developer\.)?aps-environment</key>\s*<string>([^<]*)</string>");
+					if (value.Success) Environment = value.Groups[1].Value.Trim();
+				}
+			]]></Code>
+		</Task>
+	</UsingTask>
+
+	<!-- Sets the value of every aps-environment key in an entitlements file, in either spelling. -->
+	<UsingTask TaskName="SpineSetPushEnvironment" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+			<Environment ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+		<Task>
+			<Using Namespace="System.IO" />
+			<Using Namespace="System.Text.RegularExpressions" />
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				foreach (var file in Files)
+				{
+					var path = file.ItemSpec;
+					if (!File.Exists(path)) continue;
+					var before = File.ReadAllText(path);
+					var after = Regex.Replace(before, @"(aps-environment</key>\s*<string>)[^<]*(</string>)", "${1}" + Environment + "${2}");
+					if (after == before) continue;
+					File.WriteAllText(path, after);
+					Log.LogMessage(MessageImportance.Normal, "Spine: aps-environment is " + Environment + " in " + path + ".");
+				}
+			]]></Code>
+		</Task>
+	</UsingTask>
+
 	<PropertyGroup>
 		<_SpineEntitlementsApplies Condition="($([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' Or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst') And '$(DesignTimeBuild)' != 'true'">true</_SpineEntitlementsApplies>
 	</PropertyGroup>
@@ -81,6 +175,40 @@
 
 		<Message Importance="normal" Text="Spine: entitlements written to $(CodesignEntitlements) with @(SpineEntitlement->'%(Identity)', ', ')."
 				 Condition="'$(_SpineEntitlementsAppOwned)' != 'true'" />
+	</Target>
+
+	<!--
+		The second half of the APNs environment: what the app is signed with. The SDK's signing detection names
+		the provisioning profile it picked (_ProvisioningProfile; its _DistributionType says Any for a profile
+		found on its own, so it is no help). A development profile allows only aps-environment development and
+		issues sandbox tokens, every other kind only production. With no profile, as on the simulator, the
+		first value stands. Runs whenever the SDK compiles the entitlements, after its signing detection; an
+		entitlements file the app owns is never touched. Packages that sign something of their own with the key
+		(the widget extension) depend on this target and read _SpinePushEnvironmentSigned.
+	-->
+	<Target Name="_SpinePushEnvironmentFromSigning"
+			Condition="'$(_SpineEntitlementsApplies)' == 'true' And '$(SpinePushNotificationsEnvironment)' == ''"
+			DependsOnTargets="_DetectSigningIdentity"
+			BeforeTargets="_CompileEntitlements">
+		<SpineReadProfilePushEnvironment Condition="'$(_ProvisioningProfile)' != ''" Profile="$(_ProvisioningProfile)">
+			<Output TaskParameter="Environment" PropertyName="_SpinePushEnvironmentSigned" />
+		</SpineReadProfilePushEnvironment>
+
+		<PropertyGroup>
+			<_SpinePushEnvironmentSigned Condition="'$(_SpinePushEnvironmentSigned)' != 'development' And '$(_SpinePushEnvironmentSigned)' != 'production'"></_SpinePushEnvironmentSigned>
+		</PropertyGroup>
+
+		<Message Importance="normal" Condition="'$(_SpinePushEnvironmentSigned)' != ''"
+				 Text="Spine: the APNs environment is $(_SpinePushEnvironmentSigned), from the provisioning profile the app is signed with. Set SpinePushNotificationsEnvironment to decide it yourself." />
+		<Message Importance="normal" Condition="'$(_SpinePushEnvironmentSigned)' == '' And '$(_ProvisioningProfile)' != ''"
+				 Text="Spine: the APNs environment is $(_SpinePushEnvironment), from the configuration: the provisioning profile was not found on this machine, or has no aps-environment. Set SpinePushNotificationsEnvironment if that is not what the app is signed for." />
+		<Message Importance="low" Condition="'$(_ProvisioningProfile)' == ''"
+				 Text="Spine: the APNs environment is $(_SpinePushEnvironment), from the configuration; the build has no provisioning profile." />
+
+		<SpineSetPushEnvironment
+			Condition="'$(_SpinePushEnvironmentSigned)' != '' And '$(_SpinePushEnvironmentSigned)' != '$(_SpinePushEnvironment)' And '$(_SpineEntitlementsFile)' != '' And '$(_SpineEntitlementsAppOwned)' != 'true'"
+			Files="$(_SpineEntitlementsFile)"
+			Environment="$(_SpinePushEnvironmentSigned)" />
 	</Target>
 
 	<!--
