@@ -22,8 +22,7 @@ and the Showcase's back button, which has glass at rest, should behave the same 
 - `SpineOptions`: `PlatformHeaderBarGlass()` gives `Transient` on Mac Catalyst and `Regular` elsewhere, set in
   `RegionDefaultsConfig` and `TabDefaultsConfig`. `SheetDefaultsConfig` keeps `Regular`.
 - XML comments of `GlassStyle.Transient` and `HeaderBarGlass.Transient`.
-- Wiki: `glass-buttons.md`, `page-actions.md`, `macos-options.md` (the one-row section and the finding about a
-  translucent window).
+- Wiki: `glass-buttons.md`, `macos-options.md` (the one-row section and the finding about a translucent window).
 
 ## Decisions
 
@@ -54,3 +53,6 @@ and the Showcase's back button, which has glass at rest, should behave the same 
 
 - `docs/wiki/regions.md`, the `HeaderBarGlass` row of the attribute table: the default is `Transient` on the Mac
   (left out: #925 and #953 change the same table).
+- `docs/wiki/page-actions.md`, the `HeaderBarGlass.Transient` paragraph: "only while one is pressed" becomes "while
+  one is pressed or a pointer is over it", and it says that this is the default of region and tab pages on the Mac
+  (left out for the same reason).
