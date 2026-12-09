@@ -30,9 +30,9 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     /// <summary>Font of the row's text. <see langword="null"/> = the app's default font.</summary>
     public string? FontFamily { get; set; }
 
-    public double TitleFontSize { get; set; } = IsAndroid ? 16 : IsWindows ? 14 : IsMac ? 13 : 17;
-    public double DetailFontSize { get; set; } = IsAndroid ? 14 : IsWindows ? 12 : IsMac ? 11 : 13;
-    public double ValueFontSize { get; set; } = IsAndroid ? 16 : IsWindows ? 14 : IsMac ? 13 : 17;
+    public double TitleFontSize { get; set; } = SpineMetrics.BodyFontSize;
+    public double DetailFontSize { get; set; } = SpineMetrics.FontSize(SpineTextStyle.Footnote);
+    public double ValueFontSize { get; set; } = SpineMetrics.BodyFontSize;
     public FontAttributes TitleFontAttributes { get; set; }
 
     /// <summary>
@@ -102,13 +102,13 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     public double IconBadgeCornerRadius { get; set; } = IsAndroid ? 20 : IsMac ? 5 : 7;
 
     /// <summary>Height of a row with one line of text.</summary>
-    public double MinimumHeight { get; set; } = IsAndroid ? 56 : IsWindows ? 69 : IsMac ? 38 : IsModernApple ? 52 : 44;
+    public double MinimumHeight { get; set; } = IsWindows ? 69 : SpineMetrics.RowHeight;
 
     /// <summary>Height of a row with a second line (a detail, or the value under the title).</summary>
     public double TwoLineMinimumHeight { get; set; } = IsAndroid ? 72 : IsWindows ? 69 : IsMac ? 44 : IsModernApple ? 52 : 44;
 
     public Thickness Padding { get; set; } = IsMac ? new(12, 6) : new(16, 8);
-    public double Spacing { get; set; } = IsAndroid ? 16 : IsMac ? 9 : 12;
+    public double Spacing { get; set; } = SpineMetrics.Spacing;
 
     /// <summary>
     /// Stroke of the chevron and the check mark, relative to the glyph's own. Heavier than an icon,
@@ -188,7 +188,7 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     protected override void ApplyThemeDefaults(AppTheme theme)
     {
         bool dark = theme == AppTheme.Dark;
-        var accent = SpineTheme.GetAccent(theme) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
+        var accent = SpineColors.Accent(theme);
 
         // The system label colours, opaque: secondary for detail and value. Icons and the chevron share the system
         // grey, which reads on the light and the dark grouped background: the fainter tertiary grey beside a menu
@@ -197,20 +197,19 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
         if (IsWindows)
         {
             // Windows' text fill colours: secondary text, and glyphs in the text colour; success and caution fills.
-            DetailColor ??= Color.FromArgb(dark ? "#CFCFCF" : "#616161");
             ChevronColor ??= TitleColor;
             IconColor ??= TitleColor;
             StatusOkColor ??= Color.FromArgb(dark ? "#6CCB5F" : "#0F7B0F");
             StatusAttentionColor ??= Color.FromArgb(dark ? "#FCE100" : "#9D5D00");
         }
 
-        DetailColor ??= Color.FromArgb(dark ? "#98989F" : "#8A8A8E");
+        DetailColor ??= SpineColors.SecondaryText(theme);
         ValueColor ??= DetailColor;
         ChevronColor ??= SystemGrey;
         IconColor ??= SystemGrey;
         IconBadgeGlyphColor ??= Colors.White;
         CheckColor ??= accent;
-        DestructiveColor ??= Color.FromArgb(IsAndroid ? (dark ? "#F2B8B5" : "#B3261E") : (dark ? "#FF453A" : "#FF3B30"));
+        DestructiveColor ??= SpineColors.Destructive(theme);
         StatusOkColor ??= Color.FromArgb(dark ? "#30D158" : "#34C759");
         StatusAttentionColor ??= Color.FromArgb(dark ? "#FF9F0A" : "#FF9500");
         StatusGlyphColor ??= Colors.White;

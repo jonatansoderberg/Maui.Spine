@@ -20,6 +20,7 @@ Release notes say what was added. This page says what the addition replaces.
 | `GlobalXmlns.cs`: the `XmlnsDefinition` lines for Spine's namespaces and for the app's own pages | The build writes them: Spine's from the referenced packages, the app's from its `RootNamespace` and the folders that hold XAML files ([Page pattern](page-pattern.md#global-xaml-namespaces)). Delete the file. A namespace of the app's that no folder with XAML gives (controls written in C#, a namespace not named after its folder) becomes `<SpineAppXmlns Include="MyApp.Controls" />` in the project file; without it the build says the type is not found |
 | A preference of the app's own for the chosen language ("same as the system" or a language), read at start to set `ISpineStrings.Culture` | `ISpineStrings.Language`: the choice, or `null` to follow the system. Spine stores it and applies it at the next start ([Strings](strings.md#language)). A culture stored by an earlier release is read as the choice |
 | `Version.props` copied from the Maui.Spine repository and its `<Import>` in `Directory.Build.props`; the two properties on the settings page that format `AppInfo`'s version and turn the build id into a date | Reference `Plugin.Maui.Spine.Versioning` from the app project: its build files are that file ([Versioning](versioning.md)). Keep `VersionMajor`. `SpineAppInfo.Version` and `SpineAppInfo.BuildDateText(culture)` give the two texts |
+| `#86868B`, `#8E8E93` and other greys on secondary text, an `Opacity` on a label to dim it, a red of the app's own for delete rows, and `FontSize="13"` / `"15"` / `"17"` on labels, with other numbers on the Mac and Android | `{DynamicResource SecondaryText}`, `Separator`, `Destructive`, `GroupedBackground`, `RaisedSurface`, and the styles `TitleLabel`, `HeadlineLabel`, `BodyLabel`, `SubheadlineLabel`, `FootnoteLabel`, `CaptionLabel`, each with the platform's value ([Design tokens](design-tokens.md)). A key the app already defines stays the app's |
 
 Packages that changed shape. An app that references the package it already has needs no change:
 
@@ -31,6 +32,22 @@ Packages that need a change in the app:
 
 - **`Plugin.Maui.Spine.Controls.Avatar` no longer brings `Plugin.Maui.Spine.Voice`**, and `VoiceAvatarDriver` moved to a package of its own, `Plugin.Maui.Spine.Controls.Avatar.Voice` (same namespace, `Plugin.Maui.Spine.Controls`). An app that uses `VoiceAvatarDriver` adds one reference, `<PackageReference Include="Plugin.Maui.Spine.Controls.Avatar.Voice" />`; it brings the avatar and the voice package. Until then the build fails with "type not found" and the warning `SPINEAVATAR002` names the package. An app that only draws avatars but used `IVoiceSession`, `IVoiceAudio` or `ServerSpeech` through the avatar package references `Plugin.Maui.Spine.Voice` itself. An app that draws an avatar and never used a voice can delete what it added to keep the microphone out: the avatar package no longer brings the sandbox's audio-input entitlement on Mac Catalyst.
 - **Messaging, generated assets and the light-grid reader are marked experimental.** A project that uses `Plugin.Maui.Spine.Server.Messaging` (or a transport, or `Plugin.Maui.Spine.Server.AI.Assets`) adds `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`; one that uses `LightGridReader`, `LightGridOptions` or a `LightGrid` property adds `SPINELIGHTGRID001`. Without it the build stops on the first use, with a link to [Experimental](packages.md#experimental). Nothing else about them changed.
+
+Looks that changed with the shared colours and measures ([Design tokens](design-tokens.md)). An app that set the option itself sees no change:
+
+| Control | Was | Is |
+|---|---|---|
+| `DataGrid` row (`ItemHeight`) | 56 everywhere | `SpineMetrics.RowHeight`: 52 on iOS 26, 44 before it, 38 on the Mac; still 56 on Android and Windows |
+| `MarkdownView` text on the Mac (`FontSize`) | 14 | 13 |
+| `ChatView` text on the Mac (`FontSize`) | 17 | 13 |
+| `ChatView` composer and buttons on the Mac (`ControlHeight`) | 44 | 32 |
+| Secondary text in `ChatView` and `DataGrid` (light) | `#6C6C70` | `#8A8A8E`, as a row's detail (Windows: `#616161`, dark `#CFCFCF`) |
+| Quote text in `MarkdownView` | `#6C6C70`, dark `#AEAEB2` | `#8A8A8E`, dark `#98989F` |
+| Rule in `MarkdownView` (light) | `#D1D1D6` | `#C6C6C8`, `#E8E8E8` on iPhone and iPad with iOS 26, as a section's separator |
+| Weekday names in `Calendar` | `#8E8E93` | `#8A8A8E`, dark `#98989F` |
+| Axis and column labels in `LineChart` and `ColumnChart` | `#86868B` or `#6D6D72`, dark `#8D8D93` | `#8A8A8E`, dark `#98989F` |
+| Error text in `ChatView` | `#C62828`, dark `#FF6B6B` | the platform's red: `#FF3B30`, dark `#FF453A`; Material's on Android |
+| Error in `CodeField` on Android | `#FF3B30`, dark `#FF453A` | `#B3261E`, dark `#F2B8B5` |
 
 ## Already in Spine
 

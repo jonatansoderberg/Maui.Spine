@@ -856,8 +856,7 @@ internal sealed class PageActionView : ContentView
             || (Application.Current?.RequestedTheme != AppTheme.Light
                 && Application.Current?.PlatformAppTheme == AppTheme.Dark);
 
-        static Color Accent() => SpineTheme.GetAccent(IsDark ? AppTheme.Dark : AppTheme.Light)
-            ?? Color.FromArgb(IsDark ? "#0A84FF" : "#007AFF");
+        static Color Accent() => SpineColors.Accent(IsDark ? AppTheme.Dark : AppTheme.Light);
 
         Color? Tint() => _action is null ? null : IsDark ? _action.DarkTint ?? _action.Tint : _action.Tint;
 

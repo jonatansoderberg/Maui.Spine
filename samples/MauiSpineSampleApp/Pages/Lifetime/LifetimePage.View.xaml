@@ -13,7 +13,7 @@
                 <Label Text="{Binding Ticks, StringFormat='Ticks: {0}'}" FontSize="28" Text.FontFeatures="TabularFigures" />
                 <Label Text="{Binding LastTick, StringFormat='Last tick at {0}'}" TextColor="Gray" />
                 <Label Text="Send the app to the background and come back: the count stops meanwhile and ticks at once on return."
-                       FontSize="13" TextColor="Gray" Margin="0,6,0,0" />
+                       Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" Margin="0,6,0,0" />
             </VerticalStackLayout>
             <Example.Code>
                 public ScoresViewModel(IScoreService scores)
@@ -29,7 +29,7 @@
             <VerticalStackLayout Spacing="6">
                 <Button Text="Start a 10-second download" Command="{Binding StartDownloadCommand}" HorizontalOptions="Start" />
                 <Label Text="{Binding Download}" />
-                <Label Text="Go back while it runs: it is cancelled with the page." FontSize="13" TextColor="Gray" />
+                <Label Text="Go back while it runs: it is cancelled with the page." Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 [RelayCommand]
@@ -42,7 +42,7 @@
                  Summary="WhileVisible subscribes to an event when the page appears and unsubscribes when it goes, so a page in the back stack does no work and nothing leaks. The handler runs on the UI thread.">
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding Network, StringFormat='Network: {0}'}" />
-                <Label Text="Toggle airplane mode: the label follows while this page shows." FontSize="13" TextColor="Gray" />
+                <Label Text="Toggle airplane mode: the label follows while this page shows." Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 WhileVisible&lt;ConnectivityChangedEventArgs&gt;(

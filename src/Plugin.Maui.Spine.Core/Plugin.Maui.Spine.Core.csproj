@@ -13,7 +13,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>What Spine's controls share, without navigation: theme tracking and the app's accent (SpineTheme), style options that resolve instance, resource and theme defaults (SpineStyleOptions), the system's Reduce Motion setting (ReducedMotion) and values per platform (PlatformValue). Plugin.Maui.Spine forwards these types; install this one only to build on them without navigation.</Description>
+		<Description>What Spine's controls share, without navigation: theme tracking and the app's accent (SpineTheme), style options that resolve instance, resource and theme defaults (SpineStyleOptions), the system's Reduce Motion setting (ReducedMotion), values per platform (PlatformValue), and the shared colours, type scale and measures (SpineColors, SpineStyles, SpineMetrics). Plugin.Maui.Spine forwards these types; install this one only to build on them without navigation.</Description>
 		<PackageTags>$(PackageTags);theme;accent;reduce-motion;controls</PackageTags>
 	</PropertyGroup>
 

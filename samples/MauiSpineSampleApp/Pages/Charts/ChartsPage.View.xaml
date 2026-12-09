@@ -22,7 +22,7 @@
                         </ChartScroller>
                     </VerticalStackLayout>
                 </Border>
-                <Label Text="{Binding LineAsked}" FontSize="13" TextColor="{DynamicResource SecondaryText}" />
+                <Label Text="{Binding LineAsked}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 &lt;ChartScroller Source="{Binding History}"
@@ -95,7 +95,7 @@
                         </ChartScroller>
                     </VerticalStackLayout>
                 </Border>
-                <Label Text="{Binding ColumnAsked}" FontSize="13" TextColor="{DynamicResource SecondaryText}" />
+                <Label Text="{Binding ColumnAsked}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 &lt;ChartScroller Source="{Binding Steps}"

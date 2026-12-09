@@ -32,7 +32,7 @@ A control with two icons names them by place: `MinimumIcon`, `MaximumIcon`.
 ## Colours
 
 - A colour property ends in `Color` and takes one `Color?`: `TextColor`, `AccentColor`, `TrackColor`.
-- `null` means "from the theme": the control then reads the app's accent (`SpineTheme.GetAccent`) or the platform's colour for that part, and follows it as it changes.
+- `null` means "from the theme": the control then reads the app's accent (`SpineColors.Accent`) or the platform's colour for that part from `SpineColors` ([Design tokens](design-tokens.md)), and follows it as it changes. A control does not write a system grey, red or blue of its own.
 - In XAML a colour for each theme is an `AppThemeBinding` on that one property. There is no second property for dark.
 - Where a binding cannot be written (an attribute, an options class, a constant), the pair is `X` and `DarkX`: `Tint` and `DarkTint` on `[PageAction]`.
 
@@ -86,6 +86,7 @@ The event is raised for every change of the value, and `IsUserInitiated` says wh
 - Lengths are `double` in device-independent units, with no unit in the name: `IconSize`, `Spacing`.
 - Times are `TimeSpan`, named `…Duration`, `…Delay` or `…Interval`: `WaveDuration`, `LongPressDuration`.
 - A margin that should line up with the page is `HeaderBarConstants.PageMargin`, never a number of the control's own.
+- A size the platform decides (the body font, a row's height, a control's height, a section's or a card's corners) is the default from `SpineMetrics` ([Design tokens](design-tokens.md)), not a number per control.
 
 **Today:** `AnimatedLabel` counts in `…Ms` and `…Dp` (`FadeDurationMs`, `FadeEdgeWidthDp`).
 

@@ -67,7 +67,7 @@
                             Highlight.Intensity="{Binding Intensity}" Highlight.Outset="{Binding Outset}" />
                 </Grid>
                 <Button Text="Play again" Command="{Binding PlayAgainCommand}" HorizontalOptions="Start" />
-                <Label Text="{Binding Log}" FontSize="13" TextColor="{DynamicResource SecondaryText}" />
+                <Label Text="{Binding Log}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 &lt;Button Highlight.Kind="Pulse"
@@ -85,7 +85,7 @@
                 <Button Text="Add an event" HorizontalOptions="Start"
                         Highlight.Kind="Pulse" Highlight.Repeat="UntilTapped" Highlight.Key="showcase.highlight.add"
                         Highlight.Tip="Add an event from here" />
-                <Label Text="{Binding HintState}" FontSize="13" TextColor="{DynamicResource SecondaryText}" />
+                <Label Text="{Binding HintState}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
                 <Button Text="Show tips again" Command="{Binding ShowTipsAgainCommand}" HorizontalOptions="Start" />
             </VerticalStackLayout>
             <Example.Code>
@@ -141,7 +141,7 @@
                 <Label x:Name="TourHidden" Text="Hidden" IsVisible="False" />
                 <Button Text="Take the tour" Command="{Binding TakeTourCommand}" CommandParameter="{x:Reference TourDemo}"
                         HorizontalOptions="Start" />
-                <Label Text="{Binding TourLog}" FontSize="13" TextColor="{DynamicResource SecondaryText}" />
+                <Label Text="{Binding TourLog}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 var result = await highlights.TourAsync("onboarding",
@@ -180,7 +180,7 @@
                     <Button Text="Stop" Command="{Binding StopEdgeCommand}" />
                 </HorizontalStackLayout>
                 <Button Text="Open a sheet" Command="{Binding OpenSheetCommand}" HorizontalOptions="Start" />
-                <Label Text="{Binding EdgeState}" FontSize="13" TextColor="{DynamicResource SecondaryText}" />
+                <Label Text="{Binding EdgeState}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 using var edge = highlights.AttachEdge(window);

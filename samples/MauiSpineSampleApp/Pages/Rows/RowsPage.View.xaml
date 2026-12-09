@@ -274,7 +274,7 @@
                       Tap.Command="{Binding TapCardCommand}" Semantic.Merge="True">
                     <Label Text="A card is a button too" FontSize="17" FontAttributes="Bold" />
                     <Label Grid.Row="1" Text="Tap anywhere on the card."
-                           FontSize="13" TextColor="Gray" />
+                           Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
                     <Label Grid.Column="1" Grid.RowSpan="2" Text="{Binding CardTaps}" FontSize="28"
                            VerticalOptions="Center" />
                 </Grid>

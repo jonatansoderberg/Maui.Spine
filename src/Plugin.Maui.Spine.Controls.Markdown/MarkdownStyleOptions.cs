@@ -20,7 +20,7 @@ public class MarkdownStyleOptions : SpineStyleOptions<MarkdownStyleOptions>
     public string? HeadingFontFamily { get; set; }
 
     /// <summary>Size of body text: the platform's body size.</summary>
-    public double FontSize { get; set; } = IsAndroid ? 16 : IsWindows || PlatformValue.IsMacIdiom ? 14 : 17;
+    public double FontSize { get; set; } = SpineMetrics.BodyFontSize;
 
     /// <summary>Heading sizes for levels 1 to 6, as multiples of <see cref="FontSize"/>.</summary>
     public double[] HeadingScales { get; set; } = [1.6, 1.35, 1.2, 1.05, 1.0, 0.9];
@@ -41,7 +41,7 @@ public class MarkdownStyleOptions : SpineStyleOptions<MarkdownStyleOptions>
     public double ListIndent { get; set; } = 22;
 
     /// <summary>Corner radius of code blocks.</summary>
-    public double CodeCornerRadius { get; set; } = 10;
+    public double CodeCornerRadius { get; set; } = SpineMetrics.ControlCornerRadius;
 
     /// <summary>Line height of body text, as a multiple of the font's own.</summary>
     public double LineHeight { get; set; } = 1.15;
@@ -90,12 +90,12 @@ public class MarkdownStyleOptions : SpineStyleOptions<MarkdownStyleOptions>
 
         TextColor ??= dark ? Colors.White : Colors.Black;
         HeadingColor ??= TextColor;
-        LinkColor ??= SpineTheme.GetAccent(theme) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
+        LinkColor ??= SpineColors.Accent(theme);
         CodeBackground ??= Color.FromArgb(dark ? "#2C2C2E" : "#F2F2F7");
         CodeTextColor ??= TextColor;
         QuoteRuleColor ??= Color.FromArgb(dark ? "#48484A" : "#C7C7CC");
-        QuoteTextColor ??= Color.FromArgb(dark ? "#AEAEB2" : "#6C6C70");
-        RuleColor ??= Color.FromArgb(dark ? "#38383A" : "#D1D1D6");
+        QuoteTextColor ??= SpineColors.SecondaryText(theme);
+        RuleColor ??= SpineColors.Separator(theme);
         TableHeaderBackground ??= Color.FromArgb(dark ? "#1C1C1E" : "#F9F9FB");
     }
 }

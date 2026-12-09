@@ -741,13 +741,13 @@ public sealed class CodeField : ContentView
         if (_row is null || _cells.Length == 0)
             return;
         var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
-        var accent = AccentColor ?? SpineTheme.GetAccent(dark ? AppTheme.Dark : AppTheme.Light) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
+        var accent = AccentColor ?? SpineColors.Accent(dark ? AppTheme.Dark : AppTheme.Light);
         var onAccent = OnAccentColor ?? SpineAccent.TextOn(accent);
         var text = TextColor ?? (dark ? Colors.White : Colors.Black);
         var fill = CellColor ?? Color.FromArgb(dark ? "#1C1C1E" : "#F2F2F7");
         var line = text.WithAlpha(0.12f);
         var filledLine = text.WithAlpha(0.3f);
-        var error = ErrorColor ?? Color.FromArgb(dark ? "#FF453A" : "#FF3B30");
+        var error = ErrorColor ?? SpineColors.Destructive(dark ? AppTheme.Dark : AppTheme.Light);
 
         var code = Code;
         var editing = State is CodeFieldState.Editing or CodeFieldState.Rejected;
