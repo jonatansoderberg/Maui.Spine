@@ -40,7 +40,7 @@
                     <SpineRow Icon="printer.svg" Title="Printer" Detail="Disabled: no press, no command" IsEnabled="False"
                               Command="{Binding OpenCommand}" CommandParameter="Printer" />
                 </SpineSection>
-                <Label Text="{Binding LastTap}" FontSize="15" Margin="16,0" />
+                <Label Text="{Binding LastTap}" FontSize="15" SpineSection.TextInset="True" />
             </VerticalStackLayout>
             <Example.Code>
                 &lt;SpineSection Header="Connections"
@@ -136,7 +136,7 @@
                         </DataTemplate>
                     </SpineSection.ItemTemplate>
                 </SpineSection>
-                <Label Text="{Binding LastPlace}" FontSize="15" Margin="16,0" />
+                <Label Text="{Binding LastPlace}" FontSize="15" SpineSection.TextInset="True" />
             </VerticalStackLayout>
             <Example.Code>
                 &lt;SpineSection Header="Places" ItemsSource="{Binding Places}"
@@ -169,7 +169,7 @@
                                     MinimumText="Harder" MaximumText="Easier" MaximumIcon="microphone.svg"
                                     Command="{Binding SendSensitivityCommand}" />
                 </SpineSection>
-                <Label Text="{Binding SliderSent}" FontSize="15" Margin="16,0" />
+                <Label Text="{Binding SliderSent}" FontSize="15" SpineSection.TextInset="True" />
             </VerticalStackLayout>
             <Example.Code>
                 &lt;SpineSection Header="Volume"&gt;
@@ -249,7 +249,7 @@
                     <SpineEntryRow x:Name="PasswordRow" Text="{Binding Password}" Placeholder="Password" IsPassword="True"
                                    ReturnType="Go" ReturnCommand="{Binding SignInCommand}" />
                 </SpineSection>
-                <Label Text="{Binding SignInState}" FontSize="15" Margin="16,0" />
+                <Label Text="{Binding SignInState}" FontSize="15" SpineSection.TextInset="True" />
             </VerticalStackLayout>
             <Example.Code>
                 &lt;SpineSection Header="Account"&gt;

@@ -58,6 +58,62 @@ public class SpineSection : ContentView
     /// <summary>The page behind grouped sections in dark mode; see <see cref="PageBackgroundLight"/>.</summary>
     public static Color PageBackgroundDark { get; } = SpineColors.GroupedBackground(AppTheme.Dark);
 
+    /// <summary>
+    /// Space before a section's header and footer text, from the section's edge:
+    /// <see cref="SpineSectionStyleOptions.TextInset"/> of the app-wide <c>DefaultSpineSectionStyleOptions</c>
+    /// resource when the app has one, the platform's otherwise (16; 12 on the Mac; 1 on Windows).
+    /// </summary>
+    public static double DefaultTextInset => SpineSectionStyleOptions.Resolve(null).TextInset;
+
+    /// <summary>
+    /// Lines a view that sits between sections up with their header and footer text: its left and right margin
+    /// become <see cref="DefaultTextInset"/>. For the loose text of a form (an intro, an "empty" line, a note under
+    /// a section) in place of a hand-written <c>Margin="16,0"</c>. The view keeps its own top and bottom margin,
+    /// and nothing else of it is touched: the colour, the size and the font stay the view's.
+    /// </summary>
+    public static readonly BindableProperty TextInsetProperty = BindableProperty.CreateAttached(
+        "TextInset", typeof(bool), typeof(SpineSection), false,
+        propertyChanged: static (bindable, _, _) => OnTextInsetChanged(bindable));
+
+    /// <summary>Gets whether <paramref name="view"/> takes the sections' text inset as its left and right margin.</summary>
+    public static bool GetTextInset(BindableObject view) => (bool)view.GetValue(TextInsetProperty);
+
+    /// <summary>Sets whether <paramref name="view"/> takes the sections' text inset as its left and right margin.</summary>
+    public static void SetTextInset(BindableObject view, bool value) => view.SetValue(TextInsetProperty, value);
+
+    static readonly BindableProperty TextInsetTrackedProperty = BindableProperty.CreateAttached(
+        "TextInsetTracked", typeof(bool), typeof(SpineSection), false);
+
+    static void OnTextInsetChanged(BindableObject bindable)
+    {
+        if (bindable is not View view)
+            return;
+
+        if (GetTextInset(view) && !(bool)view.GetValue(TextInsetTrackedProperty))
+        {
+            view.SetValue(TextInsetTrackedProperty, true);
+
+            // A Margin set after the attached property, by a later attribute or a style, would take the sides back.
+            view.PropertyChanged += static (sender, e) =>
+            {
+                if (e.PropertyName == nameof(Margin) && sender is View changed && GetTextInset(changed))
+                    ApplyTextInset(changed);
+            };
+            SpineTheme.Track(view, () => ApplyTextInset(view));
+        }
+
+        ApplyTextInset(view);
+    }
+
+    static void ApplyTextInset(View view)
+    {
+        var inset = GetTextInset(view) ? DefaultTextInset : 0;
+        var margin = view.Margin;
+
+        if (margin.Left != inset || margin.Right != inset)
+            view.Margin = new Thickness(inset, margin.Top, inset, margin.Bottom);
+    }
+
     public static readonly BindableProperty HeaderProperty = BindableProperty.Create(
         nameof(Header), typeof(string), typeof(SpineSection), null,
         propertyChanged: static (b, _, _) => ((SpineSection)b).ApplyText());
