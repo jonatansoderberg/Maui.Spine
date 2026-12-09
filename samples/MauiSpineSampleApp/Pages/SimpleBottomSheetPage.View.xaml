@@ -5,7 +5,7 @@
     x:TypeArguments="SimpleBottomSheetPageViewModel"
     x:DataType="SimpleBottomSheetPageViewModel">
 
-    <VerticalStackLayout Margin="{x:Static HeaderBarConstants.PagePadding}" Padding="0,24" Spacing="5">
+    <VerticalStackLayout Padding="{PagePadding Top=24, Bottom=24}" Spacing="5">
         <Label Text="The page behind is blurred. Tick Prevent dismiss, then swipe down: the sheet springs back." />
 
         <HorizontalStackLayout Spacing="0">

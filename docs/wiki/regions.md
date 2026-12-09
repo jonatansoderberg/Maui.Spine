@@ -335,7 +335,7 @@ Every page lines its content up with the header bar's outermost buttons: `Header
 - **iOS and Mac Catalyst, a grid:** the margin becomes the collection view's layout margins, and its compositional layout lays its sections out inside them (`ContentInsetsReference = LayoutMargins`); the header and footer get it as their content insets. On iOS 26 with MAUI 10.0.60 or later the sections ignore it, and a grid has no outer margin there: a margin on each cell would double the gap between the columns, so give such a grid's cells their outer margin yourself if it matters.
 - **Android:** the margin is added to the `RecyclerView`'s padding (with `clipToPadding` off, as for `SafeArea.ScrollInset`), on top of the negative padding MAUI gives a list with item spacing.
 - **Windows:** the margin is added to the list's `Padding`.
-- A `ScrollView` has no `PageMargin`: put `Padding="{x:Static HeaderBarConstants.PagePadding}"` on its content.
+- A `ScrollView` has no `PageMargin`: put `Padding="{x:Static HeaderBarConstants.PagePadding}"` on its content, or `Padding="{PagePadding Top=12, Bottom=24}"` when the content also has a top and a bottom of its own. Both give the page margin at the sides.
 
 ### A row under the header bar
 

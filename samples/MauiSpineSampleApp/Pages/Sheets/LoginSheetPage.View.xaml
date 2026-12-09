@@ -6,7 +6,7 @@
     x:DataType="LoginSheetPageViewModel">
 
     <ScrollView>
-        <VerticalStackLayout Margin="{x:Static HeaderBarConstants.PagePadding}" Padding="0,0,0,16" Spacing="12">
+        <VerticalStackLayout Padding="{PagePadding Bottom=16}" Spacing="12">
             <Label Text="Log in is this sheet's own primary action, so it sits in the Footer: at the bottom of the visible sheet at every detent, following the sheet while you drag it."
                    FontSize="14" />
 

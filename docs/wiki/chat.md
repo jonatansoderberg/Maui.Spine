@@ -115,7 +115,7 @@ chat.Streamed += (_, e) =>
 | Option | Default |
 |---|---|
 | `FontFamily`, `FontSize` | The app's font; the platform's body size |
-| `MessageSpacing`, `Padding` | 18; 16 × 12 |
+| `MessageSpacing`, `Padding` | 18; the page margin × 12 |
 | `BubbleCornerRadius`, `BubbleMaxWidth` | 18; 0.8 of the view's width |
 | `ControlHeight` | 44 on Apple, 48 on Android, 40 on Windows |
 | `ComposerMaxLines` | 5 |
