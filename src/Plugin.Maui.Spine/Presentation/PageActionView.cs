@@ -234,8 +234,8 @@ internal sealed class PageActionView : ContentView
         if (newValue is PageAction newAction)
             newAction.PropertyChanged += view.OnActionPropertyChanged;
 
-        var oldSvg = (oldValue as PageAction)?.Svg;
-        var newSvg = (newValue as PageAction)?.Svg;
+        var oldSvg = (oldValue as PageAction)?.Icon;
+        var newSvg = (newValue as PageAction)?.Icon;
         var sameGlyph = !string.IsNullOrWhiteSpace(oldSvg) && oldSvg == newSvg;
 
         // The same icon under another action (a page's Save after the previous page's Save) is not
@@ -252,10 +252,10 @@ internal sealed class PageActionView : ContentView
     {
         switch (e.PropertyName)
         {
-            case nameof(PageAction.Svg) when _morph:
+            case nameof(PageAction.Icon) when _morph:
                 Morph(Action);
                 break;
-            case nameof(PageAction.Svg):
+            case nameof(PageAction.Icon):
                 _ = SwapAsync(Action);
                 break;
             case nameof(PageAction.IsVisible):
@@ -568,9 +568,9 @@ internal sealed class PageActionView : ContentView
             var secondary = _owner.EffectiveForeground?.WithAlpha(0.6f) ?? (IsDark ? Color.FromArgb("#AEAEB2") : Color.FromArgb("#6C6C70"));
             _statusText.TextColor = secondary;
             var names = IPlatformApplication.Current?.Services.GetService<ResourceNameCache>();
-            _statusIcon.IsVisible = !string.IsNullOrWhiteSpace(action.Svg) && names?.Resolve(action.Svg!) is not null;
+            _statusIcon.IsVisible = !string.IsNullOrWhiteSpace(action.Icon) && names?.Resolve(action.Icon!) is not null;
             if (_statusIcon.IsVisible)
-                _statusIcon.Source = SvgBitmapLoader.LoadFromEmbedded(names!.Resolve(action.Svg!)!, StatusGlyphSize, StatusGlyphSize,
+                _statusIcon.Source = SvgBitmapLoader.LoadFromEmbedded(names!.Resolve(action.Icon!)!, StatusGlyphSize, StatusGlyphSize,
                     Tint() ?? secondary, Thickness.Zero, lineWidthScale: (float)HeaderBarConstants.GlyphLineWidthScale, roundLineEnds: true);
         }
 
@@ -594,7 +594,7 @@ internal sealed class PageActionView : ContentView
             MenuButton.SetShowsSelection(_textButton, action.MenuShowsSelection);
             Haptics.SetOnTap(_textButton, action.Haptic);
 
-            _currentSvg = hasSvg ? action.Svg : null;
+            _currentSvg = hasSvg ? action.Icon : null;
             ApplyProminence(action);
 
             // The icon is not the glass button's image: a glass configuration that has held an
@@ -1025,7 +1025,7 @@ internal sealed class PageActionView : ContentView
             }
             _status.IsVisible = false;
 
-            var hasSvg = !string.IsNullOrWhiteSpace(action.Svg);
+            var hasSvg = !string.IsNullOrWhiteSpace(action.Icon);
 
             if (_owner._morph)
             {
@@ -1056,21 +1056,21 @@ internal sealed class PageActionView : ContentView
 
             if (hasSvg)
             {
-                if (action.Svg != _currentSvg)
+                if (action.Icon != _currentSvg)
                 {
                     _imageButton.Behaviors.Clear();
                     var behavior = new SvgImageSourceBehavior
                     {
-                        Svg = action.Svg!,
+                        Svg = action.Icon!,
                         LightTintColor = Colors.Black,
                         DarkTintColor = Colors.White,
                         TintColor = GlyphTint(),
-                        Padding = GlyphPadding(action.Svg),
-                        LineWidthScale = LineWidthScale(action.Svg),
+                        Padding = GlyphPadding(action.Icon),
+                        LineWidthScale = LineWidthScale(action.Icon),
                         RoundLineEnds = true,
                     };
                     _imageButton.Behaviors.Add(behavior);
-                    _currentSvg = action.Svg;
+                    _currentSvg = action.Icon;
                 }
 
                 _imageButton.Command = CommandGuards.Wrap(action.Command);

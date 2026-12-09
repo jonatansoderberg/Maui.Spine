@@ -31,7 +31,7 @@ public abstract partial class SampleViewModel : ViewModelBase
             new SubMenu("Accent", "palette.svg") { _accentPicker },
         ];
 
-        PageActions.Add(new PageAction(null, ThemeMenu) { Svg = "palette.svg", Description = "Theme and accent" });
+        PageActions.Add(new PageAction(null, ThemeMenu) { Icon = "palette.svg", Description = "Theme and accent" });
 
         // Another page may have changed the theme while this one was in the back stack.
         WhileVisible(() => { SyncThemeMenu(); _theme.Changed += OnThemeChanged; }, () => _theme.Changed -= OnThemeChanged);

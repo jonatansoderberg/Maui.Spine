@@ -181,13 +181,13 @@ public override Task OnAppearingAsync(NavigationDirection navigationDirection)
     {
         PageActions.Add(new PageAction(text: "Save", command: SaveCommand));
         // or with an SVG icon:
-        PageActions.Add(new PageAction(text: null, command: OpenSettingsCommand) { Svg = "settings.svg" });
+        PageActions.Add(new PageAction(text: null, command: OpenSettingsCommand) { Icon = "settings.svg" });
     }
     return base.OnAppearingAsync(navigationDirection);
 }
 ```
 
-`PageAction` key properties: `Text`, `Svg`, `Command`, `CommandParameter`, `IsVisible`, and `Placement` (`PageActionPlacement.Secondary` trailing/right by default, or `PageActionPlacement.Primary` for the leading/left slot).
+`PageAction` key properties: `Text`, `Icon`, `Command`, `CommandParameter`, `IsVisible`, and `Placement` (`PageActionPlacement.Secondary` trailing/right by default, or `PageActionPlacement.Primary` for the leading/left slot).
 
 ---
 

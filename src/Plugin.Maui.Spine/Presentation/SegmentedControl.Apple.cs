@@ -90,7 +90,7 @@ internal sealed class SegmentedControlHandler : ViewHandler<SegmentedControl, UI
     private UIImage? Image(Segment segment)
     {
         var hasTitle = !string.IsNullOrEmpty(segment.Title);
-        if (MenuButton.Icon(this, segment.Svg, hasTitle ? IconWithTitleSize : IconSize, Colors.Black) is not { } png)
+        if (MenuButton.Icon(this, segment.Icon, hasTitle ? IconWithTitleSize : IconSize, Colors.Black) is not { } png)
             return null;
 
         using var data = NSData.FromArray(png);

@@ -60,7 +60,7 @@ public partial class ContextMenusPageViewModel : SampleViewModel
 
         // The header bar's one trailing slot shows the card's menu instead of the theme menu.
         PageActions.Remove(PageActions.Single(a => a.Menu == ThemeMenu));
-        PageActions.Add(new PageAction(null, CardMenu) { Svg = "more.svg", Description = "Race actions" });
+        PageActions.Add(new PageAction(null, CardMenu) { Icon = "more.svg", Description = "Race actions" });
     }
 
     [RelayCommand]

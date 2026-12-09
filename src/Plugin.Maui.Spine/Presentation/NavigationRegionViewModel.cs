@@ -169,7 +169,7 @@ internal partial class NavigationRegionViewModel : ObservableObject
 
         return new PageAction(null, BackCommand)
         {
-            Svg = closes ? "close.svg" : HeaderBarConstants.BackGlyph,
+            Icon = closes ? "close.svg" : HeaderBarConstants.BackGlyph,
             Placement = PageActionPlacement.Primary,
             Description = SpineStrings.Current[closes ? "Spine.Header.Close" : "Spine.Header.Back"],
         };
@@ -185,7 +185,7 @@ internal partial class NavigationRegionViewModel : ObservableObject
 
         return new PageAction(null, CloseCommand)
         {
-            Svg = "close.svg",
+            Icon = "close.svg",
             Placement = placement,
             Description = SpineStrings.Current["Spine.Header.Close"],
         };

@@ -92,7 +92,7 @@ internal sealed class SegmentedControlHandler : ViewHandler<SegmentedControl, Ma
             {
                 var button = CreateButton(segment);
                 _buttons.Add(button);
-                _icons.Add(Icon(segment.Svg));
+                _icons.Add(Icon(segment.Icon));
                 PlatformView.AddView(button, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WrapContent, 1));
             }
         }

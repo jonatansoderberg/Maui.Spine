@@ -19,7 +19,7 @@ namespace Plugin.Maui.Spine.Core;
 /// [RelayCommand]
 /// private Task SaveAsync() { ... }
 ///
-/// [PageAction(Svg = "settings.svg", Placement = PageActionPlacement.Secondary)]
+/// [PageAction(Icon = "settings.svg", Placement = PageActionPlacement.Secondary)]
 /// [RelayCommand]
 /// private Task OpenSettingsAsync() { ... }
 /// </code>
@@ -27,7 +27,7 @@ namespace Plugin.Maui.Spine.Core;
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Property, AllowMultiple = false, Inherited = true)]
 public sealed class PageActionAttribute : Attribute
 {
-    /// <summary>Declares an icon-only or text-less action; set <see cref="Svg"/>.</summary>
+    /// <summary>Declares an icon-only or text-less action; set <see cref="Icon"/>.</summary>
     public PageActionAttribute() { }
 
     /// <summary>Declares an action with a label <paramref name="text"/>.</summary>
@@ -39,8 +39,12 @@ public sealed class PageActionAttribute : Attribute
     /// <summary>Label text, or <see langword="null"/> for an icon-only button.</summary>
     public string? Text { get; }
 
-    /// <summary>SVG resource name rendered instead of the text, e.g. <c>"settings.svg"</c>.</summary>
-    public string? Svg { get; init; }
+    /// <summary>The icon rendered instead of the text: an SVG resource name, e.g. <c>"settings.svg"</c>.</summary>
+    public string? Icon { get; init; }
+
+    /// <summary>The former name of <see cref="Icon"/>.</summary>
+    [Obsolete("Use Icon.")]
+    public string? Svg { get => Icon; init => Icon = value; }
 
     /// <summary>
     /// Which header-bar slot the button takes. Defaults to <see cref="PageActionPlacement.Secondary"/>, or
@@ -97,7 +101,7 @@ public sealed class PageActionAttribute : Attribute
     /// </summary>
     /// <example>
     /// <code>
-    /// [PageAction(Svg = "Reload.svg", Placement = PageActionPlacement.Primary, ShowsBusy = true, SpinsWhenBusy = true)]
+    /// [PageAction(Icon = "Reload.svg", Placement = PageActionPlacement.Primary, ShowsBusy = true, SpinsWhenBusy = true)]
     /// [RelayCommand]
     /// private Task RefreshAsync() => LoadAsync();
     /// </code>

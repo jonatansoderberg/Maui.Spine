@@ -108,7 +108,7 @@ public static partial class SpineExtensions
                     break;
 
                 case SubMenu { IsVisible: true } subMenu:
-                    children.Add(UIMenu.Create(subMenu.Title, MenuImage(handler, subMenu.Svg), UIMenuIdentifier.None, 0,
+                    children.Add(UIMenu.Create(subMenu.Title, MenuImage(handler, subMenu.Icon), UIMenuIdentifier.None, 0,
                         BuildChildren(handler, owner, subMenu.Items, parameter)));
                     break;
 
@@ -128,7 +128,7 @@ public static partial class SpineExtensions
 
     static UIAction BuildAction(IElementHandler handler, VisualElement owner, MenuAction action, MenuPicker? picker, object? parameter)
     {
-        var uiAction = UIAction.Create(action.Title, MenuImage(handler, action.Svg), null, _ => MenuButton.Pick(owner, action, picker, parameter));
+        var uiAction = UIAction.Create(action.Title, MenuImage(handler, action.Icon), null, _ => MenuButton.Pick(owner, action, picker, parameter));
 
         uiAction.State = action.IsChecked ? UIMenuElementState.On : UIMenuElementState.Off;
 

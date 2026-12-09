@@ -10,7 +10,7 @@ namespace Plugin.Maui.Spine.Core;
 /// </summary>
 /// <remarks>
 /// The rows are the same <see cref="MenuAction"/> as in a menu: <see cref="MenuAction.Title"/>,
-/// <see cref="MenuAction.Svg"/>, <see cref="MenuAction.Command"/>, <see cref="MenuAction.CommandParameter"/>,
+/// <see cref="MenuAction.Icon"/>, <see cref="MenuAction.Command"/>, <see cref="MenuAction.CommandParameter"/>,
 /// <see cref="MenuAction.IsDestructive"/>, <see cref="MenuAction.IsEnabled"/> and
 /// <see cref="MenuAction.IsVisible"/> apply. <see cref="MenuAction.IsChecked"/> and
 /// <see cref="MenuAction.KeepsMenuOpen"/> belong to menus and are not shown. A sheet is one flat list,

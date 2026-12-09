@@ -33,6 +33,9 @@ internal static class PageActionDiscovery
         viewModel.Search ??= PageSearchDiscovery.Create(viewModel);
         CommandGuards.Discover(viewModel);
 
+        // The two lines that build the action still say Svg, the former name of Icon: #919 rewrites
+        // them, and they move to Icon when it has merged
+#pragma warning disable CS0618
         foreach (var template in _templates.GetOrAdd(viewModel.GetType(), Scan))
         {
             if (template.Command.GetValue(viewModel) is not ICommand command)
@@ -50,6 +53,7 @@ internal static class PageActionDiscovery
             action.IsVisible = attribute.IsVisible;
             action.Haptic = attribute.Haptic;
             action.SpinsWhenBusy = attribute.SpinsWhenBusy;
+#pragma warning restore CS0618
 
             if (attribute.ShowsBusy)
             {

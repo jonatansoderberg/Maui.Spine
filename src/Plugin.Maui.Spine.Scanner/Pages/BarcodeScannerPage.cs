@@ -279,7 +279,7 @@ public sealed partial class BarcodeScannerPageViewModel : ViewModelBase, IReceiv
         // slot when the torch takes the trailing one
         _torch = new PageAction(null, ToggleTorchCommand)
         {
-            Svg = "torch.svg", Description = ScannerStrings.Get("Torch"), Haptic = Haptic.Light, IsVisible = false,
+            Icon = "torch.svg", Description = ScannerStrings.Get("Torch"), Haptic = Haptic.Light, IsVisible = false,
         };
         PageActions.Add(_torch);
         UpdateActions();

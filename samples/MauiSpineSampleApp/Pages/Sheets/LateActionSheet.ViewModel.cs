@@ -13,7 +13,7 @@ public partial class LateActionSheetViewModel : ViewModelBase
         Status = "Ready to share.";
     }
 
-    [PageAction(Svg = "share.svg", IsVisible = false)]
+    [PageAction(Icon = "share.svg", IsVisible = false)]
     [RelayCommand]
     private void Share() => Status = "Shared.";
 }

@@ -21,7 +21,7 @@ public partial class PhotoViewerPageViewModel : ViewModelBase, IReceivesNavigati
     private void ShowTitle() => Title = $"{Index + 1} of {Images.Count}";
 
     // The page's own action: a lightbox shows it in its toolbar, next to Share and Save.
-    [PageAction(Svg = "info.svg")]
+    [PageAction(Icon = "info.svg")]
     [RelayCommand]
     private Task ShowInfo() =>
         Application.Current?.Windows[0].Page?.DisplayAlertAsync(

@@ -6,7 +6,7 @@ namespace Plugin.Maui.Spine.Core;
 /// </summary>
 /// <remarks>
 /// A role picks the icon and what a screen reader says (the action's text, or the localised
-/// <c>Spine.Header.Done</c> / <c>Spine.Header.Cancel</c>). An explicit <see cref="PageAction.Svg"/> or
+/// <c>Spine.Header.Done</c> / <c>Spine.Header.Cancel</c>). An explicit <see cref="PageAction.Icon"/> or
 /// <see cref="PageAction.Description"/> still wins. Use a text action only for something with no standard icon.
 /// </remarks>
 public enum PageActionRole

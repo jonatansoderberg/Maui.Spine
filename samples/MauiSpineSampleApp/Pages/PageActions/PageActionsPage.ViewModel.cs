@@ -18,7 +18,7 @@ public partial class PageActionsPageViewModel : SampleViewModel
         // Added before the declared actions, so it sits at the trailing edge while it shows.
         _star = new PageAction(null, ToggleStarCommand)
         {
-            Svg = "star.svg",
+            Icon = "star.svg",
             Description = "Favourite",
             IsVisible = false,
             SelectedStyle = PageActionSelectedStyle.Tinted,
@@ -31,7 +31,7 @@ public partial class PageActionsPageViewModel : SampleViewModel
         _status = new PageAction(null, ToggleStatusCommand)
         {
             IsStatus = true,
-            Svg = "check.svg",
+            Icon = "check.svg",
             Tint = Color.FromArgb("#34C759"),
             Text = $"Saved {DateTime.Now:HH:mm}",
             Description = "Tap to toggle between saved and not saved",
@@ -55,8 +55,8 @@ public partial class PageActionsPageViewModel : SampleViewModel
     [RelayCommand]
     private void ToggleStatus()
     {
-        var saved = _status.Svg != "check.svg";
-        _status.Svg = saved ? "check.svg" : "close.svg";
+        var saved = _status.Icon != "check.svg";
+        _status.Icon = saved ? "check.svg" : "close.svg";
         _status.Tint = Color.FromArgb(saved ? "#34C759" : "#FF3B30");
         _status.Text = saved ? $"Saved {DateTime.Now:HH:mm}" : "Not saved";
     }
@@ -76,7 +76,7 @@ public partial class PageActionsPageViewModel : SampleViewModel
     private void Filter() => Log = $"Filter tapped at {DateTime.Now:HH:mm:ss}";
 
     // Second in the Secondary slot: takes over when Filter hides itself. Busy while it rings, and its icon turns.
-    [PageAction(Svg = "bell.svg", Order = 1, ShowsBusy = true, SpinsWhenBusy = true)]
+    [PageAction(Icon = "bell.svg", Order = 1, ShowsBusy = true, SpinsWhenBusy = true)]
     [RelayCommand]
     private async Task Bell()
     {

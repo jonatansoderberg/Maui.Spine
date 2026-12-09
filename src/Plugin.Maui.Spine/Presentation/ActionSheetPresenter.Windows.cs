@@ -39,7 +39,7 @@ internal static partial class ActionSheetPresenter
             {
                 Text = action.Title,
                 IsEnabled = action.IsEnabled,
-                Icon = SpineExtensions.BuildIcon(services, action.Svg, target.XamlRoot),
+                Icon = SpineExtensions.BuildIcon(services, action.Icon, target.XamlRoot),
             };
 
             if (action.IsDestructive)

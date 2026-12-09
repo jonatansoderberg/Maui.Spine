@@ -17,9 +17,13 @@ public class TopTab : Element
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(
         nameof(Title), typeof(string), typeof(TopTab), null);
 
-    /// <summary>Identifies the <see cref="Svg"/> bindable property.</summary>
-    public static readonly BindableProperty SvgProperty = BindableProperty.Create(
-        nameof(Svg), typeof(string), typeof(TopTab), null);
+    /// <summary>Identifies the <see cref="Icon"/> bindable property.</summary>
+    public static readonly BindableProperty IconProperty = BindableProperty.Create(
+        nameof(Icon), typeof(string), typeof(TopTab), null);
+
+    /// <inheritdoc cref="Segment.SvgProperty"/>
+    [Obsolete("Use IconProperty.")]
+    public static readonly BindableProperty SvgProperty = IconProperty;
 
     /// <summary>Identifies the <see cref="IsEnabled"/> bindable property.</summary>
     public static readonly BindableProperty IsEnabledProperty = BindableProperty.Create(
@@ -40,11 +44,19 @@ public class TopTab : Element
         set => SetValue(TitleProperty, value);
     }
 
-    /// <inheritdoc cref="Segment.Svg"/>
+    /// <inheritdoc cref="Segment.Icon"/>
+    public string? Icon
+    {
+        get => (string?)GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>The former name of <see cref="Icon"/>. A change is announced as <see cref="Icon"/>.</summary>
+    [Obsolete("Use Icon.")]
     public string? Svg
     {
-        get => (string?)GetValue(SvgProperty);
-        set => SetValue(SvgProperty, value);
+        get => Icon;
+        set => Icon = value;
     }
 
     /// <inheritdoc cref="Segment.IsEnabled"/>
@@ -90,7 +102,7 @@ public class TopTab : Element
 /// &lt;TopTabs SelectedIndex="{Binding Section}"&gt;
 ///     &lt;TopTab Title="Class"&gt; … &lt;/TopTab&gt;
 ///     &lt;TopTab Title="Club"&gt; … &lt;/TopTab&gt;
-///     &lt;TopTab Title="Me" Svg="person.svg"&gt;
+///     &lt;TopTab Title="Me" Icon="person.svg"&gt;
 ///         &lt;TopTab.ContentTemplate&gt;
 ///             &lt;DataTemplate&gt; … &lt;/DataTemplate&gt;
 ///         &lt;/TopTab.ContentTemplate&gt;
@@ -202,7 +214,7 @@ public partial class TopTabs : ContentView
         {
             var segment = new Segment();
             segment.SetBinding(Segment.TitleProperty, new Binding(nameof(TopTab.Title), source: tab));
-            segment.SetBinding(Segment.SvgProperty, new Binding(nameof(TopTab.Svg), source: tab));
+            segment.SetBinding(Segment.IconProperty, new Binding(nameof(TopTab.Icon), source: tab));
             segment.SetBinding(Segment.IsEnabledProperty, new Binding(nameof(TopTab.IsEnabled), source: tab));
             _bar.Segments.Add(segment);
         }
