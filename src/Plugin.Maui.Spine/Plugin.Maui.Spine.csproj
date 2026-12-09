@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+	  <ProjectReference Include="..\Plugin.Maui.Spine.Base\Plugin.Maui.Spine.Base.csproj" />
 	  <ProjectReference Include="..\Plugin.Maui.Spine.Svg\Plugin.Maui.Spine.Svg.csproj" />
 	  <ProjectReference Include="..\Plugin.Maui.Spine.Common\Plugin.Maui.Spine.Common.csproj" />
 	</ItemGroup>
@@ -45,12 +46,6 @@
   <!-- FrameTimer, for the views that draw on every frame. -->
   <ItemGroup>
     <InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.Avatar" />
-  </ItemGroup>
-
-  <!-- NativeViews, for the views that walk up the native view tree. -->
-  <ItemGroup>
-    <InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.Charts" />
-    <InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.DataGrid" />
   </ItemGroup>
 
   <ItemGroup>

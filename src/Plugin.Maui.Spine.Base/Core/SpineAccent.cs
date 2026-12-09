@@ -1,7 +1,7 @@
 namespace Plugin.Maui.Spine.Core;
 
 /// <summary>
-/// An accent colour for light and dark mode, set app-wide through <see cref="IThemeService.Accent"/>.
+/// An accent colour for light and dark mode, set app-wide through <c>IThemeService.Accent</c>.
 /// </summary>
 /// <param name="Light">The accent in light mode.</param>
 /// <param name="Dark">The accent in dark mode, usually a little brighter (Apple's system blue is

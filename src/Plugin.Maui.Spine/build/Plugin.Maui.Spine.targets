@@ -121,6 +121,8 @@
 	-->
 	<ItemGroup>
 		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Core" />
+		<!-- SpineAccent, PlatformValue and the other types of the namespace that live in the base package. -->
+		<SpineXmlns Include="Plugin.Maui.Spine.Base" Namespace="Plugin.Maui.Spine.Core" />
 		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Presentation" />
 		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Extensions" />
 		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Layouts" />

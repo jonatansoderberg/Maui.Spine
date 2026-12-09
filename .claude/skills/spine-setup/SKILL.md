@@ -36,13 +36,13 @@ All Spine packages share one version. Reference every Spine package the app uses
 | Queues on the server: typed messages handled by Azure Functions triggers or a hosted pump, with routing, priority lanes, scheduling, retries, large payloads and cleanup (`AddSpineMessaging`, `IMessagePublisher`, `IMessageHandler<T>`, `MessageDispatcher`) | `Plugin.Maui.Spine.Server.Messaging.AzureStorage` (Storage Queues) or `Plugin.Maui.Spine.Server.Messaging.ServiceBus` | `Plugin.Maui.Spine.Server.Messaging` |
 | `HeroCollectionView` (collapsing hero header) | `Plugin.Maui.Spine.Controls.HeroCollectionView` | `Plugin.Maui.Spine.Svg` |
 | `AnimatedLabel` (marquee) | `Plugin.Maui.Spine.Controls.AnimatedLabel` | — |
-| `Calendar` (month calendar, marked days) | `Plugin.Maui.Spine.Controls.Calendar` | the core |
+| `Calendar` (month calendar, marked days) | `Plugin.Maui.Spine.Controls.Calendar` | `Plugin.Maui.Spine.Base` (not the core) |
 | `DataGrid` (responsive row grid) | `Plugin.Maui.Spine.Controls.DataGrid` | the core |
 | `SpineRow` / `SpineSection` (settings and key/value rows) | `Plugin.Maui.Spine.Controls.Rows` | the core and `Plugin.Maui.Spine.Controls.AnimatedLabel` |
-| `Shimmer` and `Skeleton.IsActive` (skeleton loading) | `Plugin.Maui.Spine.Controls.Shimmer` | the core |
-| `MeshBackground` (mesh gradients behind glass) | `Plugin.Maui.Spine.Controls.MeshBackground` | the core |
+| `Shimmer` and `Skeleton.IsActive` (skeleton loading) | `Plugin.Maui.Spine.Controls.Shimmer` | `Plugin.Maui.Spine.Base` (not the core) |
+| `MeshBackground` (mesh gradients behind glass) | `Plugin.Maui.Spine.Controls.MeshBackground` | `Plugin.Maui.Spine.Base` (not the core) and SkiaSharp |
 | `Highlight.Kind` (a glow while a model works, onboarding hints once per install) | `Plugin.Maui.Spine.Controls.Highlight` | the core |
-| `MarkdownView` (markdown on native views: help, release notes, chat answers) | `Plugin.Maui.Spine.Controls.Markdown` | the core and Markdig |
+| `MarkdownView` (markdown on native views: help, release notes, chat answers) | `Plugin.Maui.Spine.Controls.Markdown` | `Plugin.Maui.Spine.Base` (not the core) and Markdig |
 | `ChatView` and `ChatComposer` (a conversation with any `IChatClient`) | `Plugin.Maui.Spine.Controls.Chat` | the core, `.Controls.Markdown`, `.Controls.Shimmer`, Microsoft.Extensions.AI.Abstractions |
 | QR codes and other barcodes on screen (`BarcodeView`, `Barcode.Encode`, SVG) | `Plugin.Maui.Spine.Barcodes` | — |
 | Scanning codes with the camera (`BarcodeScannerView`, the scan sheet) | `Plugin.Maui.Spine.Scanner` | the core and `Plugin.Maui.Spine.Barcodes` |

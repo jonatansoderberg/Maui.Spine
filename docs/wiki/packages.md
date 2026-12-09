@@ -4,7 +4,8 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 
 | Group | Package | What it is | Depends on |
 |---|---|---|---|
-| Core | `Plugin.Maui.Spine` | Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing, theme and string stores | `.Svg`, `.Common`, CommunityToolkit.Mvvm, AsyncAwaitBestPractices; on Windows WinUIEx and Microsoft.WindowsAppSDK |
+| Core | `Plugin.Maui.Spine` | Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing, theme and string stores | `.Base`, `.Svg`, `.Common`, CommunityToolkit.Mvvm, AsyncAwaitBestPractices; on Windows WinUIEx and Microsoft.WindowsAppSDK |
+| Core | `Plugin.Maui.Spine.Base` | What the controls share, without navigation: theme tracking and the accent (`SpineTheme`, `SpineAccent`), `SpineStyleOptions`, `ReducedMotion`, `PlatformValue`. The core forwards its types, so an app with the core installs nothing extra and changes no `using` | `.Common` |
 | Core | `Plugin.Maui.Spine.Svg` | Embedded SVG image sources, icon services, SVG-to-icon for tray and window icons | SkiaSharp.Views.Maui.Controls, Svg.Skia |
 | Core | `Plugin.Maui.Spine.Svg.Icons` | 261 ready-made SVG icons, resolved by file name once referenced | — (found by `.Svg` at startup) |
 | Outside the window | `Plugin.Maui.Spine.Widgets` | Home-screen widgets and Live Activities from C# | `Plugin.Maui.Spine`, `.Common` |
@@ -21,13 +22,13 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Outside the window | `Plugin.Maui.Spine.BackgroundTasks` | `[BackgroundTask]` classes on BGTaskScheduler (iOS) and JobScheduler (Android), a timer while the app runs elsewhere | `Plugin.Maui.Spine`, `.Common` |
 | Controls | `Plugin.Maui.Spine.Controls.HeroCollectionView` | `CollectionView` with a collapsing hero header | `.Svg`, SkiaSharp |
 | Controls | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Marquee and fade label on SkiaSharp; rolling numbers; metal with a glint and a leading icon | `.Svg`, SkiaSharp.Views.Maui.Controls |
-| Controls | `Plugin.Maui.Spine.Controls.Calendar` | Month calendar with swipe navigation, year and decade pickers, week numbers and days marked from your own source | `Plugin.Maui.Spine` |
+| Controls | `Plugin.Maui.Spine.Controls.Calendar` | Month calendar with swipe navigation, year and decade pickers, week numbers and days marked from your own source | `.Base` |
 | Controls | `Plugin.Maui.Spine.Controls.DataGrid` | Responsive row grid on `CollectionView` with layouts, sorting, grouping and swipe actions | `Plugin.Maui.Spine` |
-| Controls | `Plugin.Maui.Spine.Controls.Charts` | [`LineChart`, `RingChart`, `BarChart` and `ColumnChart`](charts.md) for dashboards, and `ChartScroller` to scroll a chart back through its history | `Plugin.Maui.Spine` |
-| Controls | `Plugin.Maui.Spine.Controls.Shimmer` | Skeleton loading: `Shimmer` over placeholders, `Skeleton.IsActive` on real layouts | `Plugin.Maui.Spine` |
-| Controls | `Plugin.Maui.Spine.Controls.MeshBackground` | `MeshBackground`: mesh gradients from the accent, a preset or your own colours, drifting slowly | `Plugin.Maui.Spine`, SkiaSharp.Views.Maui.Controls |
+| Controls | `Plugin.Maui.Spine.Controls.Charts` | [`LineChart`, `RingChart`, `BarChart` and `ColumnChart`](charts.md) for dashboards, and `ChartScroller` to scroll a chart back through its history | `.Base` |
+| Controls | `Plugin.Maui.Spine.Controls.Shimmer` | Skeleton loading: `Shimmer` over placeholders, `Skeleton.IsActive` on real layouts | `.Base` |
+| Controls | `Plugin.Maui.Spine.Controls.MeshBackground` | `MeshBackground`: mesh gradients from the accent, a preset or your own colours, drifting slowly | `.Base`, SkiaSharp.Views.Maui.Controls |
 | Controls | `Plugin.Maui.Spine.Controls.Chat` | [`ChatView` and `ChatComposer`](chat.md): a conversation with any `IChatClient` | `Plugin.Maui.Spine`, `.AI.Functions`, `.Controls.Markdown`, `.Controls.Shimmer`, Microsoft.Extensions.AI.Abstractions |
-| Controls | `Plugin.Maui.Spine.Controls.Markdown` | [`MarkdownView`](markdown.md): markdown on native views, rebuilt block by block while it streams | `Plugin.Maui.Spine`, Markdig |
+| Controls | `Plugin.Maui.Spine.Controls.Markdown` | [`MarkdownView`](markdown.md): markdown on native views, rebuilt block by block while it streams | `.Base`, Markdig |
 | Controls | `Plugin.Maui.Spine.Controls.Avatar` | [`AvatarView`](avatars.md): animated characters and ambient visuals from `.spineavatar` files, drawn with SkiaSharp and SceneKit, driven by the app, by text or by a driver | `Plugin.Maui.Spine`, `.Controls.Avatar.Core`, `.Speech`, `.Voice`, SkiaSharp |
 | Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool for [`.spineavatar` files](avatars.md#making-a-package): inspect, validate (with the shipping profile), pack with rendered posters, strip `source/`, render sheets, report | `.Controls.Avatar.Core`, `.Controls.Avatar` (its Skia renderers), SkiaSharp |
 | Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: writes an app's own SVGs into an asset catalog as custom symbols, for the icon of a [Control Center control](widgets.md#controls) on iOS | SkiaSharp, Svg.Skia |
@@ -58,11 +59,13 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
              ├── Biometrics (and Common) ──► Biometrics.Core ──► Common
              ├── Authentication (and Common) ◄── Authentication.Google (and AndroidX Credentials), Authentication.Microsoft (and MSAL), Authentication.Passkeys
              ├── Purchases (and Common) ──► Rows
-             ├── Calendar, Charts, DataGrid, Shimmer, MeshBackground, Highlight, Markdown
+             ├── DataGrid, Highlight
              ├── Rows ──► AnimatedLabel
              ├── Chat ──► Markdown, Shimmer, AI.Functions
              └── Scanner ──► Barcodes (and ZXing.Net)
   Purchases.RevenueCat ──► Purchases, Common (and Plugin.RevenueCat)
+  Spine ──► Base ──► Common
+  Calendar, Charts, Markdown, Shimmer, MeshBackground ──► Base (not the core)
   PushNotifications ──► Common
   Images ──► Common
   Voice ──► Common, Speech, AI.Functions
@@ -97,8 +100,9 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
 | Lists of remote photos, prefetching, BlurHash placeholders | `Plugin.Maui.Spine.Images` (brings `.Common`; the core is not required) |
 | A server that computes BlurHashes on upload | `Plugin.Maui.Spine.Common` (`BlurHash.Encode`) |
 | The push backend | `Plugin.Maui.Spine.Server` in the server project (brings `.Common`) |
+| A control or library of your own that follows the theme, the accent and Reduce Motion, without the core | `Plugin.Maui.Spine.Base` (brings `.Common`) |
 | A chat with a model, on any `IChatClient` | `Plugin.Maui.Spine.Controls.Chat` (brings the core, Markdown, Shimmer and `.AI.Functions`); with `Plugin.Maui.Spine.AI` for features on the app's server |
-| Markdown text: help, release notes, chat answers | `Plugin.Maui.Spine.Controls.Markdown` (brings the core and Markdig) |
+| Markdown text: help, release notes, chat answers | `Plugin.Maui.Spine.Controls.Markdown` (brings `.Base` and Markdig; the core is not required) |
 | A spoken conversation with a realtime model on the app's server, or the microphone and speaker at once with echo cancellation | `Plugin.Maui.Spine.Voice` (brings `.Common`, `.AI.Functions` and `.Speech`), plus `NSMicrophoneUsageDescription` |
 | That conversation drawn: bars, a ring or a character | `Plugin.Maui.Spine.Controls.Avatar` with `VoiceAvatarDriver` (brings the core, `.Voice` and `.Speech`) |
 | An animated character or ambient visual from a `.spineavatar`: for an assistant, a guide, text mouthed or read aloud | `Plugin.Maui.Spine.Controls.Avatar` (brings the core, `.Controls.Avatar.Core`, `.Speech` and `.Voice`) |
@@ -186,7 +190,7 @@ The samples reference the projects, not the packages; `samples/Directory.Build.t
 
 ### Hooks in the core for packages
 
-A package uses these small public hooks instead of the core's internals. Three packages are the exception and see the core's internals: `.Controls.Avatar` for the frame timer, and `.Controls.Charts` and `.Controls.DataGrid` for the helper that walks the native view tree.
+A package uses these small public hooks instead of the core's internals. The exceptions: `.Controls.Avatar` sees the core's internals for the frame timer, and `.Controls.Charts` and `.Controls.DataGrid` see `.Base`'s for the helper that walks the native view tree. The core itself sees `.Base`'s internals: the theme service drives the repaint registry there.
 
 | Hook | What it gives a package |
 |---|---|
@@ -202,7 +206,7 @@ A package uses these small public hooks instead of the core's internals. Three p
 
 | Package | Frameworks |
 |---|---|
-| MAUI packages (core, Svg, Widgets, PushNotifications, BackgroundTasks, Biometrics, Biometrics.Core, Authentication.Google, Authentication.Microsoft, Authentication.Passkeys, Purchases, Purchases.RevenueCat, the controls but Avatar, Scanner) | `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0` |
+| MAUI packages (core, Base, Svg, Widgets, PushNotifications, BackgroundTasks, Biometrics, Biometrics.Core, Authentication.Google, Authentication.Microsoft, Authentication.Passkeys, Purchases, Purchases.RevenueCat, the controls but Avatar, Scanner) | `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0` |
 | `Plugin.Maui.Spine.Barcodes` | `net10.0` (encoding, `LightGridReader`) and the four MAUI frameworks (adding `BarcodeView`) |
 | `Plugin.Maui.Spine.Images` | `net10.0` (the disk cache only, for tests) and the four MAUI frameworks |
 | `Plugin.Maui.Spine.Speech` | `net10.0` (the utterance, the queue every engine shares and the choice of a voice, for tests) and the four MAUI frameworks (adding the engines and `UseSpineSpeech`) |

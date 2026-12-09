@@ -9,7 +9,7 @@ namespace Plugin.Maui.Spine.Controls;
 /// </summary>
 /// <remarks>
 /// A colour left <see langword="null"/> follows the theme. The accent defaults to the app's accent
-/// (<see cref="SpineTheme.GetAccent"/>: <see cref="IThemeService.Accent"/>, else the <c>Primary</c> /
+/// (<see cref="SpineTheme.GetAccent"/>: <c>IThemeService.Accent</c>, else the <c>Primary</c> /
 /// <c>PrimaryDark</c> colour resources) and to the system blue when the app has none. The mark
 /// fills are the accent blended into the background, opaque, so they follow an accent change.
 /// </remarks>

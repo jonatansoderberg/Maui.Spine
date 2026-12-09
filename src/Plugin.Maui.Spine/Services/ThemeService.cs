@@ -20,11 +20,6 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
     // is collected and silently stops running. The field roots it for the service's lifetime.
     private EventHandler<AppThemeChangedEventArgs>? _handler;
 
-    /// <summary>The instance behind <see cref="SpineTheme"/>, set when the application initializes it.</summary>
-    internal static ThemeService? Instance { get; private set; }
-
-    internal SpineThemeOptions Options => options.Theme;
-
     public AppTheme Current
     {
         get => _app?.UserAppTheme ?? AppTheme.Unspecified;
@@ -77,7 +72,7 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
     internal void Initialize(Application app)
     {
         _app = app;
-        Instance = this;
+        SpineTheme.AccentKeys = () => (options.Theme.AccentLightKey, options.Theme.AccentDarkKey);
         ThemeTracker.TakeOver();
 
         if (options.Theme.Persist
@@ -161,14 +156,9 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
 
     private SpineAccent? ReadOwnAccent(ResourceDictionary resources)
     {
-        if (ReadColor(resources, options.Theme.AccentLightKey) is not { } light)
+        if (SpineTheme.ReadColor(resources, options.Theme.AccentLightKey) is not { } light)
             return null;
 
-        return new SpineAccent(light, ReadColor(resources, options.Theme.AccentDarkKey) ?? light);
+        return new SpineAccent(light, SpineTheme.ReadColor(resources, options.Theme.AccentDarkKey) ?? light);
     }
-
-    internal static Color? ReadColor(ResourceDictionary? resources, string? key) =>
-        key is not null && resources is not null && resources.TryGetValue(key, out var value) && value is Color color
-            ? color
-            : null;
 }
