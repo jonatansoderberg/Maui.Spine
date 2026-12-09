@@ -11,7 +11,7 @@ icons, checkmarks, sections, submenus and destructive rows.
 | Type | What it is |
 |---|---|
 | `MenuItems` | The root collection a menu shows. Observable: change it and the menu follows. |
-| `MenuAction` | One row: `Title`, `Svg`, `Command`, `CommandParameter`, `IsChecked`, `IsEnabled`, `IsVisible`, `IsDestructive`, `KeepsMenuOpen`. |
+| `MenuAction` | One row: `Title`, `Icon`, `Command`, `CommandParameter`, `IsChecked`, `IsEnabled`, `IsVisible`, `IsDestructive`, `KeepsMenuOpen`. |
 | `MenuSection` | An inline group with separators and an optional title. |
 | `SubMenu` | A row that opens a nested menu. `IsVisible` hides it with its rows. |
 | `MenuPicker` | A single-selection group: one row checked, a pick moves the check, sets `Selected` and runs the picker's `Command` with the row's `CommandParameter` (or the row itself). |
@@ -51,7 +51,7 @@ and "Unfollow" with one of them visible.
 ## On a header-bar action
 
 ```csharp
-PageActions.Add(new PageAction(null, menu) { Svg = "more.svg" });
+PageActions.Add(new PageAction(null, menu) { Icon = "more.svg" });
 PageActions.Add(new PageAction("Sort", sortMenu) { MenuShowsSelection = true });
 ```
 
@@ -174,7 +174,7 @@ if (picked is null)
       DeleteResults();
   ```
 
-- **The rows** take `Title`, `Svg`, `Command`, `CommandParameter`, `IsDestructive`, `IsEnabled`
+- **The rows** take `Title`, `Icon`, `Command`, `CommandParameter`, `IsDestructive`, `IsEnabled`
   and `IsVisible`. `IsChecked` and `KeepsMenuOpen` belong to menus and are not shown. A sheet is
   one flat list: no sections, submenus or pickers. A sheet with no visible row shows nothing and
   returns `null`.

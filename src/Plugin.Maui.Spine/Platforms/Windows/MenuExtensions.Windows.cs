@@ -88,7 +88,7 @@ public static partial class SpineExtensions
                     break;
 
                 case SubMenu { IsVisible: true } subMenu:
-                    var sub = new MenuFlyoutSubItem { Text = subMenu.Title, Icon = BuildIcon(handler, subMenu.Svg) };
+                    var sub = new MenuFlyoutSubItem { Text = subMenu.Title, Icon = BuildIcon(handler, subMenu.Icon) };
                     FillFlyout(handler, owner, sub.Items, subMenu.Items, ref root, parameter);
                     target.Add(sub);
                     break;
@@ -119,7 +119,7 @@ public static partial class SpineExtensions
 
         item.Text = action.Title;
         item.IsEnabled = action.IsEnabled;
-        item.Icon = BuildIcon(handler, action.Svg);
+        item.Icon = BuildIcon(handler, action.Icon);
 
         if (action.IsDestructive)
             item.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Firebrick);

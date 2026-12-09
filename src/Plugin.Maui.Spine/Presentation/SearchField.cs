@@ -384,7 +384,7 @@ internal sealed partial class SearchField : ContentView
             InputTransparent = true,
             Action = new PageAction(null, new CommunityToolkit.Mvvm.Input.RelayCommand(End))
             {
-                Svg = "close.svg",
+                Icon = "close.svg",
                 Description = Common.SpineStrings.Current["Spine.Header.Cancel"],
             },
         };

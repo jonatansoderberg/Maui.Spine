@@ -17,7 +17,7 @@
                     new SubMenu("Accent", "palette.svg") { accentPicker },
                 })
                 {
-                    Svg = "palette.svg",
+                    Icon = "palette.svg",
                     Description = "Theme and accent",
                 });
             </Example.Code>

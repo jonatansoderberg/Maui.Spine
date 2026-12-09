@@ -27,14 +27,14 @@ public sealed class MenuItems : ObservableCollection<MenuElement>
 public sealed partial class MenuAction : MenuElement
 {
     /// <summary>A row with a title and an optional SVG icon.</summary>
-    public MenuAction(string title, string? svg = null)
+    public MenuAction(string title, string? icon = null)
     {
         Title = title;
-        Svg = svg;
+        Icon = icon;
     }
 
     /// <summary>A row that runs <paramref name="command"/> when picked.</summary>
-    public MenuAction(string title, string? svg, ICommand command) : this(title, svg)
+    public MenuAction(string title, string? icon, ICommand command) : this(title, icon)
     {
         Command = command;
     }
@@ -43,9 +43,13 @@ public sealed partial class MenuAction : MenuElement
     [ObservableProperty]
     public partial string Title { get; set; }
 
-    /// <summary>An SVG resource name, e.g. <c>"check.svg"</c>, shown beside the title.</summary>
+    /// <summary>The icon shown beside the title: an SVG resource name, e.g. <c>"check.svg"</c>.</summary>
     [ObservableProperty]
-    public partial string? Svg { get; set; }
+    public partial string? Icon { get; set; }
+
+    /// <summary>The former name of <see cref="Icon"/>. A change is announced as <see cref="Icon"/>.</summary>
+    [Obsolete("Use Icon.")]
+    public string? Svg { get => Icon; set => Icon = value; }
 
     /// <summary>Run when the row is picked, with <see cref="CommandParameter"/>.</summary>
     [ObservableProperty]
@@ -114,19 +118,23 @@ public sealed partial class MenuSection : MenuElement, IEnumerable<MenuElement>
 public sealed partial class SubMenu : MenuElement, IEnumerable<MenuElement>
 {
     /// <summary>A submenu titled <paramref name="title"/> with an optional SVG icon.</summary>
-    public SubMenu(string title, string? svg = null)
+    public SubMenu(string title, string? icon = null)
     {
         Title = title;
-        Svg = svg;
+        Icon = icon;
     }
 
     /// <summary>The row's text.</summary>
     [ObservableProperty]
     public partial string Title { get; set; }
 
-    /// <summary>An SVG resource name shown beside the title.</summary>
+    /// <summary>The icon shown beside the title: an SVG resource name.</summary>
     [ObservableProperty]
-    public partial string? Svg { get; set; }
+    public partial string? Icon { get; set; }
+
+    /// <summary>The former name of <see cref="Icon"/>. A change is announced as <see cref="Icon"/>.</summary>
+    [Obsolete("Use Icon.")]
+    public string? Svg { get => Icon; set => Icon = value; }
 
     /// <summary>Whether the row is in the menu at all.</summary>
     [ObservableProperty]

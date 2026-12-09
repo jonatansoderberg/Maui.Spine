@@ -52,7 +52,7 @@ public enum PageActionSelectedStyle
 /// private Task SaveAsync() { ... }
 ///
 /// // Or by hand, e.g. from a constructor:
-/// PageActions.Add(new PageAction(null, OpenSettingsCommand) { Svg = "settings.svg" });
+/// PageActions.Add(new PageAction(null, OpenSettingsCommand) { Icon = "settings.svg" });
 ///
 /// // Later, while the page is showing:
 /// _filter.Text = $"Filter ({count})";
@@ -115,11 +115,15 @@ public sealed partial class PageAction : ObservableObject
     }
 
     /// <summary>
-    /// Optional svg resource name, e.g. <c>"settings.svg"</c>.
+    /// The icon: an optional SVG resource name, e.g. <c>"settings.svg"</c>.
     /// When set the button renders the SVG icon instead of the <see cref="Text"/>.
     /// </summary>
     [ObservableProperty]
-    public partial string? Svg { get; set; }
+    public partial string? Icon { get; set; }
+
+    /// <summary>The former name of <see cref="Icon"/>. A change is announced as <see cref="Icon"/>.</summary>
+    [Obsolete("Use Icon.")]
+    public string? Svg { get => Icon; set => Icon = value; }
 
     /// <summary>The command executed when the button is tapped; <see langword="null"/> for an action that opens a <see cref="Menu"/>.</summary>
     public ICommand? Command { get; }
@@ -164,7 +168,7 @@ public sealed partial class PageAction : ObservableObject
     /// <summary>
     /// What the action does: <see cref="PageActionRole.Confirm"/> shows a checkmark and <see cref="PageActionRole.Cancel"/>
     /// an X, each with a screen-reader description (the action's <see cref="Text"/>, or Spine's localised Done and Cancel).
-    /// An <see cref="Svg"/> or <see cref="Description"/> set as well is kept.
+    /// An <see cref="Icon"/> or <see cref="Description"/> set as well is kept.
     /// </summary>
     /// <example>
     /// <code>
@@ -178,7 +182,7 @@ public sealed partial class PageAction : ObservableObject
         {
             field = value;
             if (value == PageActionRole.None) return;
-            Svg ??= value == PageActionRole.Confirm ? ConfirmGlyph : CancelGlyph;
+            Icon ??= value == PageActionRole.Confirm ? ConfirmGlyph : CancelGlyph;
             Description ??= Text ?? Common.SpineStrings.Current[value == PageActionRole.Confirm ? "Spine.Header.Done" : "Spine.Header.Cancel"];
         }
     }
@@ -216,7 +220,7 @@ public sealed partial class PageAction : ObservableObject
     /// <example>
     /// <code>
     /// // A green bolt on a faint green wash while the Live Activity runs, the usual bolt otherwise.
-    /// _bolt = new PageAction(null, menu) { Svg = "Bolt.svg", SelectedStyle = PageActionSelectedStyle.Tinted };
+    /// _bolt = new PageAction(null, menu) { Icon = "Bolt.svg", SelectedStyle = PageActionSelectedStyle.Tinted };
     /// partial void OnIsLiveChanged(bool value)
     /// {
     ///     _bolt.IsSelected = value;
@@ -257,7 +261,7 @@ public sealed partial class PageAction : ObservableObject
     /// </summary>
     /// <example>
     /// <code>
-    /// _refresh = new PageAction(null, RefreshCommand) { Svg = "Reload.svg", SpinsWhenBusy = true };
+    /// _refresh = new PageAction(null, RefreshCommand) { Icon = "Reload.svg", SpinsWhenBusy = true };
     /// </code>
     /// </example>
     [ObservableProperty]
@@ -265,13 +269,13 @@ public sealed partial class PageAction : ObservableObject
 
     /// <summary>
     /// Shows the action as a status rather than a button, such as "Sent 14:05" beside a desk app's buttons: a small
-    /// <see cref="Svg"/> glyph drawn in <see cref="Tint"/> (green for done, red for a fault) followed by
+    /// <see cref="Icon"/> glyph drawn in <see cref="Tint"/> (green for done, red for a fault) followed by
     /// <see cref="Text"/> in the secondary label colour, with no button shape or glass. A tap runs
     /// <see cref="Command"/> when there is one; <see cref="Description"/> is the tooltip.
     /// </summary>
     /// <example>
     /// <code>
-    /// _sent = new PageAction(null, OpenDeviceCommand) { IsStatus = true, Svg = "Check.svg", Tint = Colors.Green, Text = "Sent 14:05" };
+    /// _sent = new PageAction(null, OpenDeviceCommand) { IsStatus = true, Icon = "Check.svg", Tint = Colors.Green, Text = "Sent 14:05" };
     /// </code>
     /// </example>
     [ObservableProperty]

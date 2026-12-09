@@ -8,7 +8,7 @@ public partial class SamplePage2ViewModel(INavigationService _navigation) : View
     [RelayCommand]
     private async Task Back() => await _navigation.BackAsync();
 
-    [PageAction(Svg = "bus.svg")]
+    [PageAction(Icon = "bus.svg")]
     [RelayCommand]
     private Task DummyAction() => Task.CompletedTask;
 }

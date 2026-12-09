@@ -111,7 +111,7 @@ internal static partial class ActionSheetPresenter
         row.Background = SelectableBackground(context);
         row.Click += (_, _) => picked();
 
-        if (MenuButton.Icon(services, action.Svg, 24, Color.FromUint((uint)iconColor.ToArgb())) is { } png
+        if (MenuButton.Icon(services, action.Icon, 24, Color.FromUint((uint)iconColor.ToArgb())) is { } png
             && Android.Graphics.BitmapFactory.DecodeByteArray(png, 0, png.Length) is { } bitmap)
         {
             var icon = new ImageView(context) { ImportantForAccessibility = ImportantForAccessibility.No };

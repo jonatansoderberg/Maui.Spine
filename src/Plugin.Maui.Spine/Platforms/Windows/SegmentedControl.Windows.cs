@@ -59,7 +59,7 @@ internal sealed class SegmentedControlHandler : ViewHandler<SegmentedControl, Se
                 var item = new SelectorBarItem { Text = segment.Title ?? string.Empty, IsEnabled = segment.IsEnabled };
                 Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(item, segment.Title ?? string.Empty);
 
-                if (MenuButton.Icon(this, segment.Svg, IconSize, foreground) is { } png)
+                if (MenuButton.Icon(this, segment.Icon, IconSize, foreground) is { } png)
                 {
                     var bitmap = new BitmapImage();
                     using (var stream = new MemoryStream(png))

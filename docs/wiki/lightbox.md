@@ -84,7 +84,7 @@ Drag a photo down and it follows the finger, the point you took hold of staying 
 The toolbar under the photo has **Share** at its leading edge and **Save** in the middle; the page's own `PageActionPlacement.Secondary` actions follow, at the trailing edge, as Photos has them:
 
 ```csharp
-[PageAction(Svg = "info.svg")]
+[PageAction(Icon = "info.svg")]
 [RelayCommand]
 private Task ShowInfo() => ...;
 ```

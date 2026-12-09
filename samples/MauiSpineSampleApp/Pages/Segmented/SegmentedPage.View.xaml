@@ -31,22 +31,22 @@
                  Summary="A segment takes an SVG from the app's resources, tinted like its text. With a title too, the title is what a screen reader says. The second row is as wide as its segments.">
             <VerticalStackLayout Spacing="12">
                 <SegmentedControl SelectedIndex="{Binding View}">
-                    <Segment Title="List" Svg="list.svg" />
-                    <Segment Title="Grid" Svg="grid.svg" />
-                    <Segment Title="Map" Svg="map.svg" />
+                    <Segment Title="List" Icon="list.svg" />
+                    <Segment Title="Grid" Icon="grid.svg" />
+                    <Segment Title="Map" Icon="map.svg" />
                 </SegmentedControl>
                 <Label Text="{Binding ViewText}" FontSize="15" />
                 <SegmentedControl SelectedIndex="{Binding View}" HorizontalOptions="Start">
-                    <Segment Svg="list.svg" Title="List" />
-                    <Segment Svg="grid.svg" Title="Grid" />
-                    <Segment Svg="map.svg" Title="Map" />
+                    <Segment Icon="list.svg" Title="List" />
+                    <Segment Icon="grid.svg" Title="Grid" />
+                    <Segment Icon="map.svg" Title="Map" />
                 </SegmentedControl>
             </VerticalStackLayout>
             <Example.Code>
                 &lt;SegmentedControl SelectedIndex="{Binding View}"&gt;
-                    &lt;Segment Title="List" Svg="list.svg" /&gt;
-                    &lt;Segment Title="Grid" Svg="grid.svg" /&gt;
-                    &lt;Segment Title="Map" Svg="map.svg" /&gt;
+                    &lt;Segment Title="List" Icon="list.svg" /&gt;
+                    &lt;Segment Title="Grid" Icon="grid.svg" /&gt;
+                    &lt;Segment Title="Map" Icon="map.svg" /&gt;
                 &lt;/SegmentedControl&gt;
             </Example.Code>
         </Example>

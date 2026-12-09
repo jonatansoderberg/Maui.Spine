@@ -12,7 +12,7 @@ public partial class GrowingContentPageViewModel : SampleViewModel
 
     public string Count => Sections.Count == 1 ? "1 section" : $"{Sections.Count} sections";
 
-    [PageAction("Add a section", Svg = "plus.svg", Order = 0)]
+    [PageAction("Add a section", Icon = "plus.svg", Order = 0)]
     [RelayCommand]
     private void Add()
     {
@@ -20,7 +20,7 @@ public partial class GrowingContentPageViewModel : SampleViewModel
         OnPropertyChanged(nameof(Count));
     }
 
-    [PageAction("Remove a section", Svg = "minus.svg", Order = 1)]
+    [PageAction("Remove a section", Icon = "minus.svg", Order = 1)]
     [RelayCommand]
     private void Remove()
     {

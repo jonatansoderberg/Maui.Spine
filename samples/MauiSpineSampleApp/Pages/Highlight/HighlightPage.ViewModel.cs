@@ -160,7 +160,7 @@ public partial class HighlightPageViewModel(IHighlights _highlights, INavigation
 
         TourLog = "";
         _highlights.Reset(TourKey);
-        var palette = PageActions.First(a => a.Svg == "palette.svg");
+        var palette = PageActions.First(a => a.Icon == "palette.svg");
 
         var result = await _highlights.TourAsync(TourKey,
             new TourStep(views[0], "A card that a model works on. The tour scrolled it into view.") { Title = "Summaries" },

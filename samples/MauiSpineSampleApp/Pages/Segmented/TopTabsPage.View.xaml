@@ -25,7 +25,7 @@
         <TopTab Title="Club">
             <CollectionView ItemsSource="{Binding ClubResults}" ItemTemplate="{StaticResource ResultRow}" SafeArea.PageMargin="True" />
         </TopTab>
-        <TopTab Title="Me" Svg="user.svg">
+        <TopTab Title="Me" Icon="user.svg">
             <TopTab.ContentTemplate>
                 <DataTemplate x:DataType="TopTabsPageViewModel">
                     <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,16" Spacing="8">

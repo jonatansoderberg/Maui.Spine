@@ -115,7 +115,7 @@ public static partial class SpineExtensions
 
                 case SubMenu { IsVisible: true } subMenu:
                     var sub = menu.AddSubMenu(group, AView.GenerateViewId(), IMenu.None, subMenu.Title)!;
-                    if (PopupIcon(handler, subMenu.Svg) is { } icon)
+                    if (PopupIcon(handler, subMenu.Icon) is { } icon)
                         sub.SetIcon(icon);
                     FillPopup(handler, sub, subMenu.Items, 0, ref nextGroup, actions);
                     break;
@@ -140,7 +140,7 @@ public static partial class SpineExtensions
         if (picker is not null || action.KeepsMenuOpen)
             item.SetCheckable(true).SetChecked(action.IsChecked);
 
-        if (PopupIcon(handler, action.Svg, action.IsDestructive ? DestructiveColor : null) is { } icon)
+        if (PopupIcon(handler, action.Icon, action.IsDestructive ? DestructiveColor : null) is { } icon)
             item.SetIcon(icon);
 
         actions[id] = (action, picker);

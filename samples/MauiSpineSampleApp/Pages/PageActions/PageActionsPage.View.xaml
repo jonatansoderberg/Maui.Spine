@@ -16,7 +16,7 @@
                 private void Filter() { … }
 
                 // An icon instead of text
-                [PageAction(Svg = "bell.svg")]
+                [PageAction(Icon = "bell.svg")]
                 [RelayCommand]
                 private void Bell() { … }
             </Example.Code>
@@ -44,7 +44,7 @@
                  Summary="IsBusy dims the button and takes no taps until the work is done. SpinsWhenBusy turns its icon as well, finishing the turn it is on. ShowsBusy sets IsBusy for as long as an async command runs.">
             <Button Text="Ring the bell" Command="{Binding RingCommand}" />
             <Example.Code>
-                [PageAction(Svg = "bell.svg", ShowsBusy = true, SpinsWhenBusy = true)]
+                [PageAction(Icon = "bell.svg", ShowsBusy = true, SpinsWhenBusy = true)]
                 [RelayCommand]
                 private Task Bell() => RingAsync();
 
@@ -65,7 +65,7 @@
             <Example.Code>
                 _star = new PageAction(null, ToggleStarCommand)
                 {
-                    Svg = "star.svg",
+                    Icon = "star.svg",
                     SelectedStyle = PageActionSelectedStyle.Tinted,
                     Tint = Color.FromArgb("#FF9500"),
                     DarkTint = Color.FromArgb("#FF9F0A"),

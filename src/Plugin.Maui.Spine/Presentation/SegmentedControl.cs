@@ -15,9 +15,13 @@ public class Segment : Element
     public static readonly BindableProperty TitleProperty = BindableProperty.Create(
         nameof(Title), typeof(string), typeof(Segment), null);
 
-    /// <summary>Identifies the <see cref="Svg"/> bindable property.</summary>
-    public static readonly BindableProperty SvgProperty = BindableProperty.Create(
-        nameof(Svg), typeof(string), typeof(Segment), null);
+    /// <summary>Identifies the <see cref="Icon"/> bindable property.</summary>
+    public static readonly BindableProperty IconProperty = BindableProperty.Create(
+        nameof(Icon), typeof(string), typeof(Segment), null);
+
+    /// <summary>The former name of <see cref="IconProperty"/>: the same property, so <c>Svg="…"</c> in XAML sets the icon.</summary>
+    [Obsolete("Use IconProperty.")]
+    public static readonly BindableProperty SvgProperty = IconProperty;
 
     /// <summary>Identifies the <see cref="IsEnabled"/> bindable property.</summary>
     public static readonly BindableProperty IsEnabledProperty = BindableProperty.Create(
@@ -30,11 +34,19 @@ public class Segment : Element
         set => SetValue(TitleProperty, value);
     }
 
-    /// <summary>An SVG resource name, e.g. <c>"person.svg"</c>, tinted like the title.</summary>
+    /// <summary>The icon: an SVG resource name, e.g. <c>"person.svg"</c>, tinted like the title.</summary>
+    public string? Icon
+    {
+        get => (string?)GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>The former name of <see cref="Icon"/>. A change is announced as <see cref="Icon"/>.</summary>
+    [Obsolete("Use Icon.")]
     public string? Svg
     {
-        get => (string?)GetValue(SvgProperty);
-        set => SetValue(SvgProperty, value);
+        get => Icon;
+        set => Icon = value;
     }
 
     /// <summary>Whether the segment can be picked.</summary>
@@ -88,7 +100,7 @@ public sealed class SegmentSelectedEventArgs(int oldIndex, int newIndex, bool is
 /// &lt;SegmentedControl SelectedIndex="{Binding Range}"&gt;
 ///     &lt;Segment Title="Day" /&gt;
 ///     &lt;Segment Title="Week" /&gt;
-///     &lt;Segment Title="Month" Svg="calendar.svg" /&gt;
+///     &lt;Segment Title="Month" Icon="calendar.svg" /&gt;
 /// &lt;/SegmentedControl&gt;
 /// </code>
 /// </example>
@@ -226,7 +238,7 @@ public partial class SegmentedControl : View
 
     private void OnSegmentPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(Segment.Title) or nameof(Segment.Svg) or nameof(Segment.IsEnabled))
+        if (e.PropertyName is nameof(Segment.Title) or nameof(Segment.Icon) or nameof(Segment.IsEnabled))
             Handler?.UpdateValue(nameof(Segments));
     }
 }

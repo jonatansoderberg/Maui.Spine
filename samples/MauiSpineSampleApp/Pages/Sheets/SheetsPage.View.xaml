@@ -76,7 +76,7 @@
                  Summary="A sheet can show a page action once it has something for it, like a torch once the camera runs. The X moves to the leading side to make room, whenever the action appears.">
             <Button Text="Open a photo" Command="{Binding ShowLateActionCommand}" />
             <Example.Code>
-                [PageAction(Svg = "share.svg", IsVisible = false)]
+                [PageAction(Icon = "share.svg", IsVisible = false)]
                 [RelayCommand]
                 private void Share() { … }
 

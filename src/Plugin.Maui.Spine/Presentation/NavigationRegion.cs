@@ -1153,7 +1153,7 @@ internal sealed partial class NavigationRegion : ContentView
                 PageAction? share = null;
                 share = new PageAction(null, new AsyncRelayCommand(() => lightbox.ShareAsync(_lightboxToolbar.ViewOf(share!))))
                 {
-                    Svg = "share.svg",
+                    Icon = "share.svg",
                     Description = Common.SpineStrings.Current["Spine.Lightbox.Share"],
                 };
                 actions.Add(share);
@@ -1168,14 +1168,14 @@ internal sealed partial class NavigationRegion : ContentView
                         return;
 
                     // A tick in place of the button for a moment says it went into the library.
-                    save!.Svg = "check.svg";
+                    save!.Icon = "check.svg";
                     save.Description = Common.SpineStrings.Current["Spine.Lightbox.Saved"];
                     await Task.Delay(1500);
-                    save.Svg = "download.svg";
+                    save.Icon = "download.svg";
                     save.Description = Common.SpineStrings.Current["Spine.Lightbox.Save"];
                 }))
                 {
-                    Svg = "download.svg",
+                    Icon = "download.svg",
                     Description = Common.SpineStrings.Current["Spine.Lightbox.Save"],
                 };
                 actions.Add(save);

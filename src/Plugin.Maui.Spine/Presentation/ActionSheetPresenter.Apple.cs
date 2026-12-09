@@ -28,7 +28,7 @@ internal static partial class ActionSheetPresenter
             var style = action.IsDestructive ? UIAlertActionStyle.Destructive : UIAlertActionStyle.Default;
             var row = UIAlertAction.Create(action.Title, style, _ => done.TrySetResult(action));
             row.Enabled = action.IsEnabled;
-            SetImage(row, Image(services, action.Svg));
+            SetImage(row, Image(services, action.Icon));
             alert.AddAction(row);
         }
 

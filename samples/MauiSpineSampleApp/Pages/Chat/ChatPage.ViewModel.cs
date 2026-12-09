@@ -122,7 +122,7 @@ public partial class ChatPageViewModel : SampleViewModel
         {
             new MenuAction("Options", null, ShowChatOptionsCommand),
             new MenuAction("New chat", null, NewChatCommand),
-        }) { Svg = "more.svg", Description = "Chat" });
+        }) { Icon = "more.svg", Description = "Chat" });
     }
 
     /// <summary>The conversation, typed and spoken; the view adds the typed turns, the voice session the spoken ones.</summary>

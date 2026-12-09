@@ -44,7 +44,7 @@
                 ];
 
                 // The same menu in the header bar.
-                PageActions.Add(new PageAction(null, CardMenu) { Svg = "more.svg" });
+                PageActions.Add(new PageAction(null, CardMenu) { Icon = "more.svg" });
             </Example.Code>
         </Example>
 

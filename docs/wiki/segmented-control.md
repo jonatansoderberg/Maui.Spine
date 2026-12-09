@@ -39,13 +39,13 @@
 | `SelectionCommandTrigger` | `UserOnly` (default) or `AnyChange`: with `AnyChange` the command also runs when a binding or code changes the index. `TopTabs` has the same property. |
 | `SegmentSelectedEventArgs.IsUserInitiated` | `true` when the user picked the segment (a tap, the keyboard, an assistive technology), `false` when a binding or code set the index. The event is raised either way. |
 
-A `Segment` has `Title`, `Svg` (an SVG resource name, as everywhere in Spine) and `IsEnabled`. Segments are logical children of the control, so they bind against its binding context:
+A `Segment` has `Title`, `Icon` (an SVG resource name, as everywhere in Spine) and `IsEnabled`. Segments are logical children of the control, so they bind against its binding context:
 
 ```xml
 <SegmentedControl SelectedIndex="{Binding View}">
-    <Segment Title="List" Svg="list.svg" />
-    <Segment Title="Grid" Svg="grid.svg" />
-    <Segment Title="Map" Svg="map.svg" IsEnabled="{Binding HasLocation}" />
+    <Segment Title="List" Icon="list.svg" />
+    <Segment Title="Grid" Icon="grid.svg" />
+    <Segment Title="Map" Icon="map.svg" IsEnabled="{Binding HasLocation}" />
 </SegmentedControl>
 ```
 
@@ -61,7 +61,7 @@ The SVG is tinted like the title: grey when unpicked and disabled, the picked co
 - **Android:** the icon sits before the title. A picked segment without an icon of its own shows a check mark, as Material 3 does.
 - **Windows:** an `ImageIcon` beside the text.
 
-An icon-only segment (`Svg` without `Title`) has nothing for a screen reader to say. Give it a `Title` too, or use text.
+An icon-only segment (`Icon` without `Title`) has nothing for a screen reader to say. Give it a `Title` too, or use text.
 
 ### Colour
 
@@ -112,7 +112,7 @@ partial void OnRangeIndexChanged(int value) =>
     <TopTab Title="Club">
         <CollectionView ItemsSource="{Binding ClubResults}" />
     </TopTab>
-    <TopTab Title="Me" Svg="user.svg">
+    <TopTab Title="Me" Icon="user.svg">
         <TopTab.ContentTemplate>
             <DataTemplate>
                 <views:MyResults />

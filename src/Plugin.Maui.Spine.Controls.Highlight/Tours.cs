@@ -126,7 +126,7 @@ internal static class Tours
                 VisualElement { IsVisible: false } => "hidden",
                 VisualElement { Width: <= 0 } or VisualElement { Height: <= 0 } => "no size",
                 VisualElement => null,
-                PageAction action when !SpineTargets.TryGetFrame(action, out _) => $"no view for PageAction '{action.Text ?? action.Svg}'",
+                PageAction action when !SpineTargets.TryGetFrame(action, out _) => $"no view for PageAction '{action.Text ?? action.Icon}'",
                 Type type when !SpineTargets.TryGetFrame(type, out _) => $"no tab for {type.Name}",
                 PageAction or Type => null,
                 var other => $"{other?.GetType().Name ?? "null"} is not a target: use a VisualElement, a PageAction or a tab page's Type",
@@ -197,7 +197,7 @@ internal static class Tours
 
     static string Describe(object target) => target switch
     {
-        PageAction action => $"PageAction '{action.Text ?? action.Svg}'",
+        PageAction action => $"PageAction '{action.Text ?? action.Icon}'",
         Type type => type.Name,
         _ => target?.GetType().Name ?? "null",
     };
