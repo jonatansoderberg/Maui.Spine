@@ -8,9 +8,9 @@ Every page in a Spine application is made up of exactly three files. This docume
 
 ```
 Pages/
-  MyPage.cs                ? code-behind: navigation attribute + partial class
-  MyPage.View.xaml         ? XAML layout: SpinePage root element
-  MyPage.ViewModel.cs      ? ViewModel: ViewModelBase subclass
+  MyPage.cs                ← code-behind: navigation attribute + partial class
+  MyPage.View.xaml         ← XAML layout: SpinePage root element
+  MyPage.ViewModel.cs      ← ViewModel: ViewModelBase subclass
 ```
 
 Pages in a subdirectory follow the same pattern:
@@ -62,7 +62,7 @@ The root element must always be `<SpinePage>`. Bind the ViewModel via `x:TypeArg
     x:TypeArguments="MyPageViewModel"
     x:DataType="MyPageViewModel">
 
-    <VerticalStackLayout Padding="16">
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}">
         <Label Text="{Binding Title}" />
         <Button Text="Do Something" Command="{Binding DoSomethingCommand}" />
     </VerticalStackLayout>

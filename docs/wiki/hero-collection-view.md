@@ -40,24 +40,23 @@ None. The control needs no builder registration, with or without `UseSpine()`. `
     HeaderTitle="My Collection"
     HeaderTitleColor="White"
     HeaderMaxHeight="230"
-    HeaderMinHeight="42">
+    HeaderMinHeight="42"
+    SafeArea.PageMargin="True">
 
     <HeroCollectionView.ItemTemplate>
-        <DataTemplate x:DataType="vm:ItemViewModel">
-            <Label Text="{Binding Name}" Padding="16,8" />
+        <DataTemplate x:DataType="ItemViewModel">
+            <Label Text="{Binding Name}" Padding="0,8" />
         </DataTemplate>
     </HeroCollectionView.ItemTemplate>
 
 </HeroCollectionView>
 ```
 
----
-
-### Scrolling under the bottom bar
+## Page margin and the bottom bar
 
 Its rows line up with the page margin through `SafeArea.PageMargin="True"`, as on any `CollectionView` (see [Lists inside the page margin](regions.md#lists-inside-the-page-margin)): the list reaches the page's sides, so its scroll bar stands at the screen edge and the hero is full width. Never put the page margin on the `HeroCollectionView` itself as a `Margin`; the scroll bar then stands 16 points in from the edge.
 
-A hero page usually excludes the bottom edge from `SafeAreaEdges` so the list draws behind the home indicator or the floating tab bar. Add `SafeArea.ScrollInset="Bottom"` to the `HeroCollectionView` (or `ScrollInset = SafeAreaEdges.Bottom` on the page attribute) so the last row scrolls clear of the bar without a footer spacer; see [Scrolling under a bar](regions.md#scrolling-under-a-bar).
+The list scrolls under the bottom bar (the home indicator, Android's gesture bar or the floating tab bar) by default, as any `CollectionView` that reaches the page's bottom edge does: nothing to set on the page, and the last row still scrolls clear of the bar without a footer spacer. A page that sets `SafeAreaEdges` or `ScrollInset` itself keeps exactly what it set; see [Scrolling under a bar](regions.md#scrolling-under-a-bar).
 
 ## How it works
 
@@ -180,3 +179,9 @@ In a Spine app the header registers only its drag region, and Spine decides what
 | `AdaptiveLightColor` | `Color` | `White` | Colour used for elements over dark image regions |
 | `AdaptiveDarkColor` | `Color` | `Black` | Colour used for elements over light image regions |
 | `CaptionButtonColorRequested` | `Action<Color>` | `null` | Static callback invoked when the adaptive overlay determines the caption button colour |
+
+---
+
+## Sample
+
+The Showcase's **HeroCollectionView** page (`samples/MauiSpineSampleApp/Pages/Hero`) has a list under a photo that collapses to a compact header, with a choice of what the photo does on the way and what lies over it once the header is compact. The Showcase's start page is a `HeroCollectionView` as well (`samples/MauiSpineSampleApp/Pages/MainPage.View.xaml`).

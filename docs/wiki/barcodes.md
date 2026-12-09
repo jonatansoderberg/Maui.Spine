@@ -154,7 +154,7 @@ Keep the background light and the quiet zone clear; a scanner needs light around
 
 ### Setup
 
-1. Reference `Plugin.Maui.Spine.Scanner`. `UseSpine()` registers it: the camera handlers, the scan sheet and its strings. Without Spine, call `builder.UseSpineScanner()`; the view then works, the sheet does not (it is a Spine page).
+1. Reference `Plugin.Maui.Spine.Scanner`. `UseSpine()` registers it: the camera handlers, the scan sheet and its strings. Without `UseSpine()`, call `builder.UseSpineScanner()`; the view then works, the sheet does not (it is a Spine page). The package references `Plugin.Maui.Spine` either way.
 2. **iOS and Mac Catalyst:** add `NSCameraUsageDescription` to `Platforms/iOS/Info.plist` and `Platforms/MacCatalyst/Info.plist`. iOS ends an app that asks for the camera without it; the view checks first, and instead reports `ScannerProblem.Failed` with *Add NSCameraUsageDescription to Info.plist to use the camera.* A sandboxed Mac Catalyst app also needs the `com.apple.security.device.camera` entitlement.
 
    ```xml

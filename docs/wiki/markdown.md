@@ -59,7 +59,7 @@ Tapping a link goes through three steps:
 
 ## Styling
 
-`MarkdownStyleOptions` is set on one view, or app-wide as a resource keyed `DefaultMarkdownStyleOptions`. A colour left unset follows the theme, and the link colour follows the app's accent.
+`MarkdownStyleOptions` is set on one view (`MarkdownView.StyleOptions`), or app-wide as a resource keyed `DefaultMarkdownStyleOptions`. A colour left unset follows the theme, and the link colour follows the app's accent.
 
 ```xml
 <MarkdownStyleOptions x:Key="DefaultMarkdownStyleOptions" HeadingFontFamily="BrandonGrotesqueBlack" LinkColor="#E0457B" />

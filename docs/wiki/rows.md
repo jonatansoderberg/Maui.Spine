@@ -271,11 +271,26 @@ Content that wraps onto lines (colour swatches, tags) goes in a `WrapLayout` (co
 
 `SpineSectionStyleOptions` (app-wide key `DefaultSpineSectionStyleOptions`) sets the corner radius, `ShowSeparators`, `SeparatorTrailingInset`, `SeparatorThickness` (points, rounded up to whole pixels; `null` = the platform's), the group, separator, header and footer colours and fonts.
 
+| Property | Default | What it sets |
+|---|---|---|
+| `FontFamily` | The app's default font | Font of the header and the footer |
+| `HeaderFontSize`, `HeaderFontAttributes` | 17 bold on iOS 26, 13 regular before (Android and Windows 14 bold; Mac 13, bold from macOS 26) | The header |
+| `FooterFontSize` | 13 (Android 14, Windows 12, Mac 11) | The footer |
+| `CornerRadius` | 26 on iOS 26, 10 before (Android 0, Windows 4, Mac 14) | Corners of the group, or of each row's card with `SeparateRows` |
+| `SeparateRows`, `RowSpacing` | `false`, 4 (Windows `true`) | Each row as a card of its own, `RowSpacing` apart, without separators |
+| `ShowSeparators` | `true` (Android `false`) | Separators between the rows |
+| `SeparatorTrailingInset` | 16 (Mac 12) | Space between a separator's end and the group's trailing edge |
+| `SeparatorThickness` | `null`: 1 point on iOS 26, a hairline elsewhere | Thickness of the separators |
+| `TextInset` | 16 (Windows 1, Mac 12) | Space before the header and footer text, from the group's edge |
+| `BackgroundColor` | The grouped-list fill, `Transparent` on Android | Fill of the group |
+| `BorderColor` | `null`, none (a faint stroke on Windows) | A 1-point stroke around the group or each card |
+| `SeparatorColor`, `HeaderColor`, `FooterColor` | The platform's separator and secondary label colours; the header in the accent on Android and in the text colour on Windows | Separators, header and footer |
+
 Not yet: hiding the separators next to a pressed row, as UIKit does.
 
 ### Styling
 
-Sizes default to each platform's list rows: 52-point rows on iOS 26 as in Settings (44 before) with 17-point titles; the Material 3 list item on Android, 56 dp for one line and 72 dp for two, 16 sp titles and 24 dp icons; on Windows the Settings card: 66 points, 14 and 12-point text, a 20-point glyph 20 points before the text, secondary text and chevron in Windows' text colours, and the success and caution colours for the status dot. Colours follow the theme: title in the label colour, detail and value in the secondary label colour, chevron in the tertiary one, icon in the accent. Override on one row or app-wide; colours left unset stay themed (see [Theming](theming.md) for the style-options chain):
+Sizes default to each platform's list rows: 52-point rows on iOS 26 as in Settings (44 before) with 17-point titles; the Material 3 list item on Android, 56 dp for one line and 72 dp for two, 16 sp titles and 24 dp icons; on Windows the Settings card: 69 points, 14 and 12-point text, a 20-point glyph 20 points before the text, secondary text and chevron in Windows' text colours, and the success and caution colours for the status dot. Colours follow the theme: title in the label colour, detail and value in the secondary label colour, chevron in the tertiary one, icon in the accent. Override on one row or app-wide; colours left unset stay themed (see [Theming](theming.md) for the style-options chain):
 
 ```xml
 <!-- App.xaml -->
@@ -290,6 +305,43 @@ Sizes default to each platform's list rows: 52-point rows on iOS 26 as in Settin
 ```
 
 `IconColor="Transparent"` keeps an SVG's own colours.
+
+A row's own `StyleOptions` takes only its unset colours from the app-wide options. Its fonts, sizes and switches are its own, so repeat the ones the app changed.
+
+`SpineRowStyleOptions`, with the default on iOS first:
+
+| Property | Default | What it sets |
+|---|---|---|
+| `FontFamily` | The app's default font | Font of the row's text |
+| `TitleFontSize`, `ValueFontSize` | 17 (Android 16, Windows 14, Mac 13) | Size of the title and the value |
+| `DetailFontSize` | 13 (Android 14, Windows 12, Mac 11) | Size of the detail line |
+| `TitleFontAttributes` | `None` | Weight of the title |
+| `MinimumHeight` | 52 on iOS 26, 44 before (Android 56, Windows 69, Mac 38) | Height of a row with one line of text |
+| `TwoLineMinimumHeight` | 52 on iOS 26, 44 before (Android 72, Windows 69, Mac 44) | Height of a row with a second line |
+| `Padding` | `16,8` (Mac `12,6`) | Padding inside the row |
+| `Spacing` | 12 (Android 16, Mac 9) | Space before the value, the accessory, the check mark and the chevron |
+| `IconSize` | 28 (Android 24, Windows 26, Mac 22) | Size of the icon without a badge |
+| `IconPadding` | `null`, the SVG's own margin (Windows 1) | Margin of the SVG inside the icon's square, without a badge |
+| `IconLineWidthScale` | `null`, as drawn (Windows 1.25) | Stroke of the icon without a badge |
+| `IconSpacing` | 12 (Android 16, Windows 15, Mac 9) | Space between the icon and the text |
+| `ShowIconBadges` | `true` (Windows `false`) | Whether `IconBackground` draws a badge behind the icon |
+| `IconBadgeSize`, `IconBadgeGlyphSize`, `IconBadgeCornerRadius` | 30, 34, 7 (Android 40, 32, 20; Mac 22, 25, 5) | The badge, the icon on it and the badge's corners |
+| `StatusSize` | 22 (Android 24, Mac 17) | Diameter of the `Status` mark |
+| `StatusAsDot`, `StatusDotSize` | `false`, 8 (Windows `true`, 7; Mac Catalyst `true`, 8) | The status as a small dot before the detail instead of a mark at the end |
+| `ShowSwitchState` | `false` (Windows `true`) | "On" or "Off" before a `Switch` accessory |
+| `MenuAsDropDown` | `false` (Windows `true`) | A `Menu` row's choice in a combo box |
+| `GlyphLineWidthScale` | 1.6 (Windows 2) | Stroke of the chevron and the check mark |
+| `MenuGlyphLineWidthScale` | `null`, a quarter heavier than `GlyphLineWidthScale` | Stroke of a `Menu` row's up-and-down chevron |
+| `DisabledOpacity` | 0.4 | Opacity of a disabled row's content |
+| `TitleColor` | Black, white in dark mode | The title |
+| `DetailColor`, `ValueColor` | The secondary label grey | The detail and the value |
+| `ChevronColor` | The tertiary label grey (Windows: the title's colour) | The chevron |
+| `IconColor` | The accent (Windows: the title's colour) | Tint of the icon; `Transparent` keeps the SVG's own colours |
+| `IconBadgeGlyphColor` | White | Tint of the icon on its badge |
+| `CheckColor` | The accent | The check mark of a selected row |
+| `DestructiveColor` | The system red, the error colour on Android | Title of an `IsDestructive` row |
+| `StatusOkColor`, `StatusAttentionColor`, `StatusGlyphColor` | Green, orange, white (Windows: its success and caution colours) | The status mark's fills and the glyph on it |
+| `DropDownColor`, `DropDownBorderColor` | Windows' control fill and stroke | The combo box of `MenuAsDropDown` |
 
 ## Tap.Command
 

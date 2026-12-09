@@ -9,7 +9,7 @@ dotnet add package Plugin.Maui.Spine.Authentication
 - Sign-in in the system browser: any provider the server brokers, and Apple on Android and Windows.
 - [Sign in with Google](#sign-in-with-google) with `Plugin.Maui.Spine.Authentication.Google`: Credential Manager's sheet on Android, the browser elsewhere.
 - [Sign in with Microsoft](#sign-in-with-microsoft) with `Plugin.Maui.Spine.Authentication.Microsoft`: MSAL with the broker, via the Spine server or straight to an Entra-protected API.
-- [Passkeys](#passkeys) with `Plugin.Maui.Spine.Authentication.Passkeys`: sign-in, sign-up and AutoFill through the platform's own passkey sheet, on iOS and Mac Catalyst.
+- [Passkeys](#passkeys) with `Plugin.Maui.Spine.Authentication.Passkeys`: sign-in, sign-up and AutoFill through the platform's own passkey sheet, on iOS, Mac Catalyst and Windows.
 - `[RequiresSignIn]` on a page or a command.
 - The refresh token in secure storage.
 - An `HttpClient` handler that adds the access token and refreshes it.

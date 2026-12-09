@@ -190,5 +190,6 @@ opt the control out of theming.
 ## Spine's own parts
 
 The header bar title, page action buttons and the Android status bar icons follow the theme on
-their own, and the page action text buttons follow the accent. The tab bar follows the theme on Android (Material colours re-read from the activity theme) and
+their own, and the page action text buttons follow the accent. The title's font comes from the app's
+`HeaderBarTitle` style; see [Regions](regions.md#the-titles-style). The tab bar follows the theme on Android (Material colours re-read from the activity theme) and
 on every platform where its style uses keys.

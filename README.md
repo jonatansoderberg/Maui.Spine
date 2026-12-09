@@ -44,7 +44,7 @@
   <img src="docs/wiki/images/live-activity-lock-screen.png" width="160" alt="A Live Activity on the lock screen">
   <img src="docs/wiki/images/widget-gallery-medium.png" width="160" alt="A home-screen widget built from C#">
 </p>
-<p align="center"><sub>The sample apps on iOS: a hero header, a sheet, Liquid Glass, a Live Activity and a widget. More on each wiki page.</sub></p>
+<p align="center"><sub>The Showcase on iOS: a hero header, a sheet, Liquid Glass, a Live Activity and a widget. More on each wiki page.</sub></p>
 
 ---
 
@@ -61,7 +61,7 @@
 
 ## Packages
 
-One version, thirty-seven packages, all on [nuget.org](https://www.nuget.org/packages?q=Plugin.Maui.Spine). Install what the app needs; see [Packages](docs/wiki/packages.md) for the dependency graph and [Releasing](docs/wiki/releasing.md) for how a version is published.
+One version for every package, all on [nuget.org](https://www.nuget.org/packages?q=Plugin.Maui.Spine). Install what the app needs; see [Packages](docs/wiki/packages.md) for the dependency graph and [Releasing](docs/wiki/releasing.md) for how a version is published.
 
 | Group | Package | What it is |
 |---|---|---|
@@ -71,6 +71,7 @@ One version, thirty-seven packages, all on [nuget.org](https://www.nuget.org/pac
 | Outside the window | `Plugin.Maui.Spine.Widgets` | Home-screen widgets and Live Activities from C# |
 | Outside the window | `Plugin.Maui.Spine.PushNotifications` | Push and local notifications |
 | Outside the window | `Plugin.Maui.Spine.BackgroundTasks` | `[BackgroundTask]` classes run by BGTaskScheduler and JobScheduler while the app is closed |
+| AI | `Plugin.Maui.Spine.Speech` | Text-to-speech with the installed voices and their quality, and each word as the voice reaches it |
 | AI | `Plugin.Maui.Spine.Voice` | Spoken conversations with a realtime model on the app's server (`IVoiceSession`: barge-in, transcript for `ChatView`, functions in the app or on the server, no key in the app) on an audio engine with the platform's echo cancellation, levels and 24 bands each way (iOS and Mac Catalyst first) |
 | AI | `Plugin.Maui.Spine.AI` | One `IChatClient` per named feature: on the device first (Apple Intelligence), then the app's server, streamed; no keys in the app; off, budget and rate limits in one shape; the app's functions for on-device models and server features; generated images from the server on any `Image` |
 | AI | `Plugin.Maui.Spine.AI.Functions` | Functions the model calls, declared once for the app and the server: on the device, on the server or either in an order, with the caller's context hidden from the model, every call logged |
@@ -80,16 +81,19 @@ One version, thirty-seven packages, all on [nuget.org](https://www.nuget.org/pac
 | Security | `Plugin.Maui.Spine.Authentication.Passkeys` | Passkeys through the platform's own sheet: sign-in, sign-up, "Add a passkey" and AutoFill; iOS, Mac Catalyst and Windows |
 | Security | `Plugin.Maui.Spine.Biometrics` | Face ID, Touch ID, fingerprint and Windows Hello; `[RequiresUnlock]` on a page or a command, an app lock and `[PrivacyShield]` |
 | Security | `Plugin.Maui.Spine.Biometrics.Core` | The biometric prompt alone (`IBiometricAuth`), for an app without Spine's core |
+| Security | `Plugin.Maui.Spine.Purchases` | Subscriptions and one-time purchases: `IAppPurchases` with the app's own purchase and product enums, `[RequiresPurchase]` on a page or a command, the paywall sheet and a test store; the real store comes from an adapter |
+| Security | `Plugin.Maui.Spine.Purchases.RevenueCat` | The RevenueCat store for Purchases (`o.UseRevenueCat(…)`) on iOS, Mac Catalyst and Android |
 | Controls | `Plugin.Maui.Spine.Controls.HeroCollectionView` | `CollectionView` with a collapsing hero header |
 | Controls | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Marquee and fade label on SkiaSharp |
 | Controls | `Plugin.Maui.Spine.Controls.Calendar` | Month calendar with swipe navigation, year and decade pickers, week numbers and days marked from your own source |
 | Controls | `Plugin.Maui.Spine.Controls.DataGrid` | Responsive row grid: named layouts, sorting, grouping, swipe actions, load more |
-| Controls | `Plugin.Maui.Spine.Controls.Charts` | `RingChart`, `BarChart`, `ColumnChart`: shares and values per day for dashboards |
+| Controls | `Plugin.Maui.Spine.Controls.Charts` | `RingChart`, `BarChart`, `ColumnChart` and `LineChart` for dashboards, and `ChartScroller` to scroll a chart back through its history |
 | Controls | `Plugin.Maui.Spine.Controls.Shimmer` | Skeleton loading: a shimmer over placeholders, `Skeleton.IsActive` on real layouts |
 | Controls | `Plugin.Maui.Spine.Controls.MeshBackground` | `MeshBackground`: mesh gradients (accent, Aurora, Sunset or your own colours) that drift slowly behind glass |
 | Controls | `Plugin.Maui.Spine.Controls.Highlight` | `Highlight.Kind` on any view: a moving rim while a model works, rings that say tap here, a sweep, a running light or a breathing halo; once per install with a key |
 | Controls | `Plugin.Maui.Spine.Controls.Chat` | `ChatView` and `ChatComposer`: a conversation with any `IChatClient`, answers streamed as markdown that follow the end, Stop, suggestions, tool cards |
 | Controls | `Plugin.Maui.Spine.Controls.Avatar` | `AvatarView`: animated characters and ambient visuals from `.spineavatar` files, driven by state, text, speech or a realtime voice conversation; built-in `bars` and `ring` that show a voice's sound in and out |
+| Controls | `Plugin.Maui.Spine.Controls.Avatar.Core` | The core of avatars with no MAUI: the `.spineavatar` format, the scheduler, the driver contract and the canonical visemes (a dependency of `.Controls.Avatar`) |
 | Controls | `Plugin.Maui.Spine.Controls.Markdown` | `MarkdownView`: markdown on native views (lists, code with Copy, quotes, tables, images), themed; a streamed answer rebuilds only its last block |
 | Controls | `Plugin.Maui.Spine.Controls.Rows` | `SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list with `ItemsSource` |
 | Controls | `Plugin.Maui.Spine.Barcodes` | QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes such as 12 × 12 |
@@ -103,6 +107,9 @@ One version, thirty-seven packages, all on [nuget.org](https://www.nuget.org/pac
 | Server | `Plugin.Maui.Spine.Server.Messaging` | Queues on the server: typed messages with routing, priority, scheduling, retries and failed messages, large payloads through blob storage, cleanup; handled in Azure Functions or a hosted pump |
 | Server | `Plugin.Maui.Spine.Server.Messaging.AzureStorage` | Storage Queues as the transport, and blob storage for every transport's payloads and failed messages |
 | Server | `Plugin.Maui.Spine.Server.Messaging.ServiceBus` | Azure Service Bus as the transport: one topic, correlation filters, native scheduling |
+| Server | `Plugin.Maui.Spine.Server.Purchases` | The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, and `IPurchaseLedger` for the app's endpoints; in memory or Azure Tables |
+| Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool: inspect, validate and pack `.spineavatar` files |
+| Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: an app's own SVG as the icon of a Control Center control on iOS |
 
 ---
 
@@ -156,7 +163,7 @@ public partial class MainPage { public MainPage() => InitializeComponent(); }
     x:TypeArguments="MainPageViewModel"
     x:DataType="MainPageViewModel">
 
-    <VerticalStackLayout Padding="16">
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}">
         <Button Text="Open Settings" Command="{Binding OpenSettingsCommand}" />
         <Button Text="Show Sheet"    Command="{Binding ShowSheetCommand}" />
     </VerticalStackLayout>
@@ -235,30 +242,39 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Searchable items](docs/wiki/searchable-items.md) | Spotlight and searchable items that open a page |
 | [Windows Platform Options](docs/wiki/windows-options.md) | Window size, tray, single-instance, title bar |
 | [macOS Platform Options](docs/wiki/macos-options.md) | Translucent window, menu bar, and what goes wrong in a Mac app |
+| [Spine on a television](docs/wiki/tv-apps.md) | Layout and D-pad navigation for an Android TV app, from one built on Spine |
 | [Custom Transitions](docs/wiki/custom-transitions.md) | Replace the default slide animation |
 | [Shared Elements and Zoom](docs/wiki/transitions.md) | `Transition.Tag` on a view on each page for a shared element, on the page itself for a zoom; a focus view inside the zooming page; the back-swipe zoom |
 | [Lightbox](docs/wiki/lightbox.md) | A full-screen photo viewer page: opening from the thumbnail, paging, zoom, drag down to close, Share, Save and the page's own actions |
 | [Widgets and Live Activities](docs/wiki/widgets.md) | Home-screen widgets, Dynamic Island, Control Center and Quick Settings, built from C# |
+| [Widget layout files](docs/wiki/widget-layout-files.md) | A widget or Live Activity as a `*.layout.xml` file bound to a model, compiled to `W.*` calls at build time |
 | [Code field](docs/wiki/code-field.md) | `CodeField`: cells over one hidden `Entry`, an alphabet and substitutions, a caret by tap, `CompletedCommand`, and `State` for checking, accepted and turned down |
 | [Segmented control and top tabs](docs/wiki/segmented-control.md) | `SegmentedControl` on `UISegmentedControl`, Material segmented buttons and `SelectorBar`; `TopTabs` with lazy, kept tab content that the header bar follows |
 | [Background tasks](docs/wiki/background-tasks.md) | `[BackgroundTask]` on BGTaskScheduler and JobScheduler: what runs when on each platform, status, requests, `spine.task` from a push, and the widgets' refresh as a task |
 | [Push (client)](docs/wiki/push-notifications.md) | Permission, tokens, tags, and the handler that sees every message |
 | [Push (server)](docs/wiki/push-notifications-server.md) | The backend half: register, tag expressions, APNs and FCM |
 | [Sign-in (app)](docs/wiki/authentication.md) | `o.AddAuthentication`: Sign in with Apple, Google, Microsoft, browser sign-in, the mode without a server, email and password, `[RequiresSignIn]`, tokens and the `HttpClient` handler, the push link |
+| [Speech](docs/wiki/speech.md) | `ISpineSpeech`: text read aloud with the platform's voices, each word as the voice reaches it, for a caption or an avatar's mouth |
 | [Voice](docs/wiki/voice.md) | `IVoiceSession`: a spoken conversation with a realtime model, barge-in, the transcript, functions on either side; `IVoiceAudio`: the full-duplex engine with echo cancellation, the playback queue and barge-in, `VoiceFrame` levels and bands, and what was measured on an iPhone |
 | [AI in the app](docs/wiki/ai-client.md) | `UseSpineAI`: features as keyed `IChatClient`s, the fallback between device and server, the answers in one shape, on-device usage |
 | [AI on the server](docs/wiki/ai-server.md) | `AddSpineAI`: named features on Microsoft.Extensions.AI, providers in one line, metering and prices, budgets, rate limits, exposed features streamed as server-sent events, the usage report |
+| [Biometrics](docs/wiki/biometrics.md) | `[RequiresUnlock]` on a page or a command, `Unlock.Command`, `IUnlock`, the app lock and `[PrivacyShield]`, on Face ID, Touch ID, fingerprint and Windows Hello |
+| [Guards](docs/wiki/guards.md) | An attribute on a page or a command, answered by a guard (`IGuard`) the app registers before the page opens or the command runs: the mechanism behind unlock, sign-in and purchases |
+| [Purchases](docs/wiki/purchases.md) | `IAppPurchases`, `[RequiresPurchase]`, the paywall sheet, `PurchasesSection` for a settings page and the test store |
+| [Purchases: the stores](docs/wiki/purchases-stores.md) | What to set up in App Store Connect, Google Play and RevenueCat before a real purchase works |
 | [Sign-in (server)](docs/wiki/authentication-server.md) | `AddSpineAuthentication`: ID tokens from the platforms' sheets, Spine's own ES256 access tokens and rotating refresh tokens, email and password, account deletion, the push register's user from the token |
 | [Generated assets](docs/wiki/ai-assets.md) | `AddSpineAIAssets`: images from a Server.AI feature made once through messaging, the app's prompt and check, versioned blob paths with a cache-buster, failures and cool-down, order limits |
 | [Messaging](docs/wiki/messaging.md) | `AddSpineMessaging`: typed queues on Storage Queues or Service Bus, Azure Functions triggers and hosted pumps, routing, priority lanes, scheduling and cancelling, large payloads through blob storage, retries and failed messages, cleanup, Aspire |
 | [HeroCollectionView](docs/wiki/hero-collection-view.md) | Collapsing sticky header, adaptive overlay |
 | [AnimatedLabel](docs/wiki/animated-label.md) | SkiaSharp marquee label with scroll and fade |
 | [Calendar](docs/wiki/calendar.md) | Month calendar: swipe between months, year and decade pickers, ISO week numbers, marked days, theme and culture aware |
+| [Charts](docs/wiki/charts.md) | `LineChart`, `RingChart`, `BarChart` and `ColumnChart` for dashboards; `ChartScroller` to scroll a chart back through its history |
 | [DataGrid](docs/wiki/data-grid.md) | Row grid on `CollectionView`: Wide/Narrow layouts, sorting, grouping, swipe actions, a row context menu, load more, pull-to-refresh |
 | [Loading states](docs/wiki/loading-states.md) | `TaskState` and `StateView`: loading, error with retry, empty and content from one load that lives with the page |
 | [Shimmer and Skeleton](docs/wiki/shimmer.md) | Skeleton loading that follows the theme and Reduce Motion; `Skeleton.IsActive` turns a real layout into its own skeleton |
 | [Highlight](docs/wiki/highlight.md) | Edge, Pulse, Sheen, Trace and Breathe on any view, drawn by the platform's compositor: once, a number of times, forever or until tapped, once per install with a key, still under Reduce Motion |
 | [Chat](docs/wiki/chat.md) | `ChatView` and `ChatComposer`: the conversation the app owns, streaming and following the end, Stop and Try again, the composer in the footer, styling |
+| [Avatars](docs/wiki/avatars.md) | `AvatarView` and `.spineavatar` files: animated characters and ambient visuals driven by state, text, speech or a voice conversation; the `spine-avatar` tool |
 | [Markdown](docs/wiki/markdown.md) | `MarkdownView`: what each block becomes, line breaks, streaming that rebuilds only the last block, links, style options |
 | [MeshBackground](docs/wiki/mesh-background.md) | Mesh gradients on SkiaSharp: points from the accent, a preset or your own list, a slow drift at a capped frame rate, still under Reduce Motion; a background for materials |
 | [Rows and taps](docs/wiki/rows.md) | `SpineRow` settings and key/value rows with pop-up menus, status marks and destructive rows; `SpineEntryRow` text fields as rows; `SpineSliderRow` slider rows; sections from a list (`ItemsSource`, `ItemCommand`); `WrapLayout` for swatches and chips; `Tap.Command` with native press feedback on any view; `Semantic.Merge` for one screen-reader element |
@@ -275,16 +291,16 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Theming](docs/wiki/theming.md) | `IThemeService`: a stored light/dark choice, token dictionaries, tab bar colours from keys, a repaint hook for code-drawn views |
 | [Strings](docs/wiki/strings.md) | `ISpineStrings`: embedded XML per culture, `{String}` with arguments and plurals, a runtime language switch, overridable control text |
 | [Typography](docs/wiki/typography.md) | `Text.FontFeatures` (tabular digits and other OpenType features) and `Text.TrimToCapHeight` on `Label` |
-| [Packages](docs/wiki/packages.md) | The thirty-seven packages, what depends on what, which to install |
+| [Packages](docs/wiki/packages.md) | Every package, what depends on what, which to install |
 | [Releasing](docs/wiki/releasing.md) | Releases to nuget.org from GitHub Actions, the version worked out from the commit |
 | [Versioning](docs/wiki/versioning.md) | The recommended version scheme for apps and packages: `major.yyMMdd.revision (build id)`, set by the build from the date and git |
 | [Agent skills](docs/wiki/agent-skills.md) | Skills for AI coding agents: set up and use Spine from NuGet the way the samples do |
 
 ---
 
-## Sample apps
+## The Showcase
 
-The `samples/MauiSpineSampleApp` project demonstrates all of the above features:
+The `samples/MauiSpineSampleApp` project is the Showcase. It shows each feature on a page of its own:
 
 | Demo | Page |
 |---|---|
@@ -303,8 +319,8 @@ The `samples/MauiSpineSampleApp` project demonstrates all of the above features:
 | Background tasks: a scheduled task that rebuilds a widget, one that fails, status and Run now | `BackgroundTasks/SampleSyncTask.cs`, `BackgroundTasksPage` |
 | An unlock before a page or a command: `[RequiresUnlock]`, `Fresh`, `Unlock.Command`, `IUnlock` | `BiometricsPage`, `PinPage` |
 | The app lock, `[PrivacyShield]` and a page that locks again (`Relock`) | `BiometricsPage`, `StatementPage` |
-| A guard of the app's own on a page and on commands | `Guards/ConfirmGuard.cs`, `GuardsPage` |
-| Liquid Glass buttons (iOS 26) | `MainPage` → `GlassPage` (second item in the list) |
+| A guard of the app's own on a page and on commands | `Pages/Guards/ConfirmGuard.cs`, `GuardsPage` |
+| Liquid Glass buttons (iOS 26) | `GlassPage` (**Liquid Glass** on the start page) |
 
 ### Push in the Showcase
 
@@ -337,8 +353,6 @@ dotnet build -t:Run -f net11.0-maccatalyst
 dotnet build -t:Run -f net11.0-windows10.0.19041.0
 ```
 
-Or open the solution in Visual Studio 2022 and press **F5**.
-
 ---
 
 ## Dependencies
@@ -347,7 +361,9 @@ Or open the solution in Visual Studio 2022 and press **F5**.
 |---|---|
 | `CommunityToolkit.Mvvm` | Source-generated MVVM (`[ObservableProperty]`, `[RelayCommand]`) |
 | `Plugin.Maui.Spine.Svg` | SVG image support for page action icons |
+| `Plugin.Maui.Spine.Common` | Contracts shared with the other packages and the server, and the string store |
 | `AsyncAwaitBestPractices` | Safe fire-and-forget async helpers |
+| `WinUIEx`, `Microsoft.WindowsAppSDK` | Windows only: window chrome, size and position |
 
 ---
 

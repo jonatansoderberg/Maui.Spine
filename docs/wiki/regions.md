@@ -307,6 +307,22 @@ The iOS large title and the Material 3 medium top app bar: the page opens on its
 - With Reduce Motion on (iOS), animations removed (Android) or animation effects off (Windows) there is no fade: the title and the background switch at the middle of their ranges.
 - The large-title constants are per platform: 34-point bold in a 52-point row on iOS, 24 sp in 56 dp on Android (Material 3 medium top app bar), 28 on Windows, all with 16 points of side margin.
 
+### The title's style
+
+The bar's title is a `Label` that Spine creates without a font, size or weight of its own. Give it one with a `Style` keyed `HeaderBarTitle` in the app's resources (`App.xaml`, or a dictionary merged into it such as `Styles.xaml`). When the app defines the key, Spine sets that style on the title of every header bar: regions, tabs and sheets. Without the key the title is MAUI's default label text.
+
+```xml
+<!-- Resources/Styles/Styles.xaml -->
+<Style x:Key="HeaderBarTitle" TargetType="Label">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontAttributes" Value="Bold" />
+</Style>
+```
+
+- Spine looks the key up when a header bar's title is created, in the application's resources and the dictionaries merged into them. A page's own resources are not searched.
+- `TextColor` in the style has no effect. The title is black or white with the theme, or the page's `HeaderBarForeground`.
+- The large title is not styled by this key: `HeaderBarLargeTitle` has the platform's large-title size and weight.
+
 ### Scroll edge
 
 How the iOS 26 effect is drawn. On a page that gets `SoftEdge` or `HardEdge`, the header's title row gets a `UIScrollEdgeElementContainerInteraction` pointing at the scroll view, and UIKit draws the edge effect as it does behind a `UINavigationBar`: from the top of the screen over the status bar and the whole bar. The glass page actions stay as they are.

@@ -2,6 +2,8 @@
 
 `Glass.Style` renders a `Button` or `ImageButton` as Liquid Glass on iOS 26 and Mac Catalyst 26. It is an attached property on the ordinary controls: no new control type, no handler registration, and the same markup renders the platform's normal button everywhere else.
 
+Part of the core package, `Plugin.Maui.Spine`.
+
 <p align="center">
   <img src="images/glass-buttons.png" width="300" alt="Glass buttons on iOS 26: regular, prominent, clear, and ImageButtons with SVG icons">
 </p>
@@ -15,7 +17,7 @@
 |---|---|
 | iOS 26+ / iPadOS 26+ | ✅ Liquid Glass via `UIButtonConfiguration` |
 | iOS 15–18 | The attribute is ignored; the button renders as today |
-| macOS Catalyst 26 | 🚧 Same code path as iOS, not yet verified |
+| Mac Catalyst 26 | ✅ Liquid Glass, the same code path as iOS. The header bar's own buttons on a Mac are described in [macOS options](macos-options.md) |
 | Android | No change (`MaterialButton` / `ShapeableImageView`, Material 3 when `UseMaterial3` is on) |
 | Windows (WinUI 3) | No change (Fluent) |
 
@@ -40,7 +42,8 @@ None. `UseSpine()` registers the handler mapping. Add the namespace to the app's
 <Button Text="Save" Glass.Style="Prominent" Command="{Binding SaveCommand}" />
 
 <!-- an icon button with one of Spine's SVGs -->
-<ImageButton Style="{StaticResource SvgImageButtonStyle}"
+<ImageButton SvgImageSource.EnableSvg="True"
+             SvgImageSource.LightTintColor="Black" SvgImageSource.DarkTintColor="White"
              SvgImageSource.Svg="settings.svg" SvgImageSource.Padding="10"
              Glass.Style="Regular" WidthRequest="44" HeightRequest="44"
              Command="{Binding OpenSettingsCommand}" />
@@ -79,7 +82,7 @@ Apple's guidance: glass is for the controls that float over content (navigation,
 | `Text`, `FontFamily`, `FontSize`, `FontAttributes`, `CharacterSpacing`, `TextColor` | Honoured. The default app style's white `TextColor` is meant for filled buttons; give glass buttons a label-like colour, for example `{AppThemeBinding Light=Black, Dark=White}` |
 | `Padding` | Becomes the glass content insets when set; when `0` the system's own capsule insets apply |
 | `ContentLayout` (a `Button` with an image) | Image placement and spacing |
-| `ImageButton` image | Shown at the size it was rendered, centred, with no inset from the capsule. `SvgImageSource.Padding="10"` gives a 24-point glyph in a 44-point circle, the size a navigation bar uses |
+| `ImageButton` image | Shown at the size it was rendered, centred, with no inset from the capsule. `SvgImageSource.Padding="10"` gives a 24-point glyph in a 44-point circle, about the size of the header bar's own buttons on iOS |
 | `IsEnabled` | The system dims a disabled glass button itself; `Opacity` setters in the app's visual states still apply |
 | Visual states that set `BackgroundColor` | Neutralised; hover and press feedback is the glass's own |
 
@@ -105,3 +108,9 @@ builder.UseSpine(options =>
 - Do **not** rely on `CornerRadius` or a gradient `Background` for a glass button; the glass draws its own capsule.
 - Do **not** stack a glass button on another glass surface.
 - Do **not** expect the platform look to change on Android or Windows: the attribute is a no-op there by design, so the same page can carry it for every platform.
+
+---
+
+## Sample
+
+The Showcase's **Liquid Glass** page (`samples/MauiSpineSampleApp/Pages/Glass`) shows text and icon buttons floating on glass over a photo, and each `GlassStyle` with what it is for.
