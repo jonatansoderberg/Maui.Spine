@@ -54,7 +54,7 @@
         <Example Title="A mark on a row"
                  Summary="Purchase.Requires on a SpineRow shows the purchase's name while it is not active, and Purchase.Command opens the paywall before the row's command.">
             <SpineSection>
-                <SpineRow Title="Statistics" Icon="graph.svg" IconBackground="#007AFF"
+                <SpineRow Title="Statistics" Icon="graph.svg"
                           Purchase.Command="{Binding OpenStatisticsCommand}" Purchase.Requires="{x:Static app:ShowcasePurchase.Pro}" />
             </SpineSection>
             <Example.Code>

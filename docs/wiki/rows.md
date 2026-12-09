@@ -34,7 +34,7 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
 <SpineRow Title="Version" Value="1.0 (1)" />
 
 <!-- An icon on a coloured square, as in iOS Settings (a circle on Android) -->
-<SpineRow Icon="wireless.svg" IconBackground="#007AFF" Title="Wi-Fi" Value="Home"
+<SpineRow Icon="wireless.svg" Title="Wi-Fi" Value="Home"
           Command="{Binding WiFiCommand}" />
 
 <!-- One choice of a list: a check mark instead of a chevron -->
@@ -43,7 +43,7 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
 
 | Property | |
 |---|---|
-| `Icon` | Short name of an embedded SVG, tinted with the accent (`SpineTheme.GetAccent`) |
+| `Icon` | Short name of an embedded SVG, drawn as a grey glyph (`IconColor`; the text colour on Windows) |
 | `IconSource` | A picture in the icon's place, drawn as it is: no tint and no badge, at the icon's size (`IconSize`). For a club's crest, a person's photo or a service's logo. Wins over `Icon` while set; the row keeps its icon column, so its text and the separator above it line up with the rows around it |
 | `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS (22 points with the Mac idiom), a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. A settings page's recommended style turns the badges off everywhere and draws grey icons ([Settings pages](settings-pages.md#icons-and-their-colours)) |
 | `Title`, `Detail` | Two lines; the detail is smaller and secondary |
@@ -75,16 +75,16 @@ What a settings page needs beyond a plain row, so an app doesn't draw its own ma
 
 ```xml
 <!-- A pop-up menu: the picked row's title is the value -->
-<SpineRow Icon="theme.svg" IconBackground="#007AFF" Title="Appearance" Menu="{Binding AppearanceMenu}" />
+<SpineRow Icon="theme.svg" Title="Appearance" Menu="{Binding AppearanceMenu}" />
 
 <!-- What works, and what needs the user -->
-<SpineRow Icon="key.svg" IconBackground="#FF2D55" Title="API key" Value="Saved"
+<SpineRow Icon="key.svg" Title="API key" Value="Saved"
           Status="Ok" Command="{Binding ManageKeyCommand}" />
-<SpineRow Icon="key.svg" IconBackground="#FF2D55" Title="Add an API key" Value="Missing"
+<SpineRow Icon="key.svg" Title="Add an API key" Value="Missing"
           Status="NeedsAttention" ShowChevron="True" Command="{Binding AddKeyCommand}" />
 
 <!-- What cannot be undone -->
-<SpineRow Icon="delete.svg" IconBackground="#FF3B30" Title="Delete account" IsDestructive="True"
+<SpineRow Icon="delete.svg" Title="Delete account" IsDestructive="True"
           Command="{Binding DeleteAccountCommand}" />
 ```
 
@@ -282,6 +282,20 @@ A choice of colour has a control of its own, [`ColorSwatches`](color-swatches.md
 | `SeparatorColor`, `HeaderColor`, `FooterColor` | The platform's separator and secondary label colours; the header in the accent on Android and in the text colour on Windows | Separators, header and footer |
 
 Not yet: hiding the separators next to a pressed row, as UIKit does.
+
+### Icons and badges
+
+A row's icon is a grey glyph without a badge: the system grey (`#8E8E93`, `IconColor`), 32 points (25 with the Mac idiom, `IconSize`) and half as heavy again as drawn (`IconLineWidthScale`). The chevron has the same grey. Windows draws both in the text colour. A row that names a colour of its own (`IconBackground`) gets the glyph in white on a badge of that colour instead; that is for the few rows that have one, as a named service ([Settings pages](settings-pages.md#icons-and-their-colours)).
+
+App-wide:
+
+| On `DefaultSpineRowStyleOptions` | |
+|---|---|
+| nothing (the default) | A grey glyph on every row; a badge on a row with an `IconBackground` |
+| `IconBadgeColor="#8E8E93"` | A badge in that colour on every row with an icon, Spine's own rows (the purchases section) too; a row's own `IconBackground` still wins |
+| `ShowIconBadges="False"` | No badge anywhere, a row's `IconBackground` is not drawn |
+
+The look before #959 (an icon in the accent at 28 points, a fainter and lighter chevron): `IconColor` set to the accent, `IconSize="28"` (24 on Android, 22 on the Mac), `IconLineWidthScale="1" GlyphLineWidthScale="1.6" MenuGlyphLineWidthScale="2"` and `ChevronColor` `#C4C4C7` in light, `#5A5A5F` in dark.
 
 ### Styling
 

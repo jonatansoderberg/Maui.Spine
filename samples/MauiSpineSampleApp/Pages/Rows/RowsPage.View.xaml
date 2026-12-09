@@ -9,32 +9,35 @@
     <SampleLayout Packages="Plugin.Maui.Spine.Controls.Rows, Plugin.Maui.Spine">
 
         <Example Title="A settings screen, row by row"
-                 Summary="Rows in a SpineSection look like the platform's own settings: an inset group with hairline separators on iOS, plain rows under a coloured header on Android. Each row has an icon, title, detail, value or switch, and the platform's press feedback."
+                 Summary="Rows in a SpineSection look like the platform's own settings: an inset group with hairline separators on iOS, plain rows under a coloured header on Android. Each row has an icon, title, detail, value or switch, and the platform's press feedback. The icon is a grey glyph; a row that names a colour of its own (IconBackground) gets a badge in it, as Health here."
                  OptionsCommand="{Binding ShowRowOptionsCommand}">
             <VerticalStackLayout Spacing="10">
                 <SpineSection Header="Connections" Footer="Tap a row or its switch. A screen reader reads each row as one element.">
-                    <SpineRow Icon="wireless.svg" IconBackground="{Binding BlueBadge}" Title="Wi-Fi"
+                    <SpineRow Icon="wireless.svg" Title="Wi-Fi"
                               Value="{Binding WiFiState}" ValuePlacement="{Binding Placement}">
                         <SpineRow.Accessory>
                             <Switch IsToggled="{Binding WiFi}" />
                         </SpineRow.Accessory>
                     </SpineRow>
-                    <SpineRow Icon="bell.svg" IconBackground="{Binding RedBadge}" Title="Notifications">
+                    <SpineRow Icon="bell.svg" Title="Notifications">
                         <SpineRow.Accessory>
                             <Switch IsToggled="{Binding Notifications}" />
                         </SpineRow.Accessory>
                     </SpineRow>
-                    <SpineRow Icon="lamp.svg" IconBackground="{Binding IndigoBadge}" Title="Appearance"
+                    <SpineRow Icon="lamp.svg" Title="Appearance"
                               Value="{Binding Theme}" ValuePlacement="{Binding Placement}"
                               Command="{Binding CycleThemeCommand}" />
                 </SpineSection>
                 <SpineSection Header="Account">
-                    <SpineRow Icon="user.svg" IconBackground="{Binding GrayBadge}" Title="Account" Detail="Signed in"
+                    <SpineRow Icon="user.svg" Title="Account" Detail="Signed in"
                               Command="{Binding OpenCommand}" CommandParameter="Account" />
-                    <SpineRow Icon="lock.svg" IconBackground="{Binding BlueBadge}" Title="Privacy" DetailMarquee="True"
+                    <SpineRow Icon="lock.svg" Title="Privacy" DetailMarquee="True"
                               Detail="Location, camera, microphone, contacts, photos and every other permission the app asked for"
                               Command="{Binding OpenCommand}" CommandParameter="Privacy" />
-                    <SpineRow Icon="printer.svg" IconBackground="{Binding GrayBadge}" Title="Printer" Detail="Disabled: no press, no command" IsEnabled="False"
+                    <!-- The one badge of the page, on purpose: a service's own row in the service's own colour. -->
+                    <SpineRow Icon="heart.svg" IconBackground="#FF2D55" Title="Health" Detail="Its own colour, so a badge"
+                              Command="{Binding OpenCommand}" CommandParameter="Health" />
+                    <SpineRow Icon="printer.svg" Title="Printer" Detail="Disabled: no press, no command" IsEnabled="False"
                               Command="{Binding OpenCommand}" CommandParameter="Printer" />
                 </SpineSection>
                 <Label Text="{Binding LastTap}" FontSize="15" Margin="16,0" />
@@ -42,15 +45,18 @@
             <Example.Code>
                 &lt;SpineSection Header="Connections"
                               Footer="Wi-Fi turns on again tomorrow."&gt;
-                    &lt;SpineRow Icon="wireless.svg" IconBackground="#007AFF"
+                    &lt;SpineRow Icon="wireless.svg"
                               Title="Wi-Fi" Value="{Binding Network}"&gt;
                         &lt;SpineRow.Accessory&gt;
                             &lt;Switch IsToggled="{Binding WiFi}" /&gt;
                         &lt;/SpineRow.Accessory&gt;
                     &lt;/SpineRow&gt;
-                    &lt;SpineRow Icon="lamp.svg" IconBackground="#5856D6"
+                    &lt;SpineRow Icon="lamp.svg"
                               Title="Appearance" Value="{Binding Theme}"
                               Command="{Binding PickThemeCommand}" /&gt;
+                    &lt;!-- a colour of its own: a badge --&gt;
+                    &lt;SpineRow Icon="heart.svg" IconBackground="#FF2D55"
+                              Title="Health" Command="{Binding OpenHealthCommand}" /&gt;
                 &lt;/SpineSection&gt;
 
                 &lt;!-- iOS: the groups sit on the grouped background --&gt;
@@ -64,28 +70,28 @@
                  Summary="A row with a Menu opens the platform's own pop-up menu and shows the pick as its value. Status marks what works with a green check and what needs the user with an orange mark. IsDestructive turns a title red, for what cannot be undone, at the end of the screen.">
             <VerticalStackLayout Spacing="10">
                 <SpineSection Header="Display">
-                    <SpineRow Icon="theme.svg" IconBackground="#007AFF" Title="Appearance" Menu="{Binding AppearanceMenu}" />
-                    <SpineRow Icon="globe.svg" IconBackground="#007AFF" Title="Language" Menu="{Binding LanguageMenu}" />
+                    <SpineRow Icon="theme.svg" Title="Appearance" Menu="{Binding AppearanceMenu}" />
+                    <SpineRow Icon="globe.svg" Title="Language" Menu="{Binding LanguageMenu}" />
                 </SpineSection>
                 <SpineSection Header="Access" Footer="Tap the key to save it or forget it.">
-                    <SpineRow Icon="user.svg" IconBackground="#FF2D55" Title="Account" Detail="ada@example.com" Status="Ok" />
-                    <SpineRow Icon="key.svg" IconBackground="#FF2D55" Title="API key" Value="{Binding KeyState}"
+                    <SpineRow Icon="user.svg" Title="Account" Detail="ada@example.com" Status="Ok" />
+                    <SpineRow Icon="key.svg" Title="API key" Value="{Binding KeyState}"
                               Status="{Binding KeyStatus}" Command="{Binding ToggleKeyCommand}" />
                 </SpineSection>
                 <SpineSection>
-                    <SpineRow Icon="delete.svg" IconBackground="#FF3B30" Title="Delete account" IsDestructive="True"
+                    <SpineRow Icon="delete.svg" Title="Delete account" IsDestructive="True"
                               Command="{Binding OpenCommand}" CommandParameter="Delete account" />
                 </SpineSection>
             </VerticalStackLayout>
             <Example.Code>
-                &lt;SpineRow Icon="theme.svg" IconBackground="#007AFF"
+                &lt;SpineRow Icon="theme.svg"
                           Title="Appearance" Menu="{Binding AppearanceMenu}" /&gt;
 
-                &lt;SpineRow Icon="key.svg" IconBackground="#FF2D55" Title="API key"
+                &lt;SpineRow Icon="key.svg" Title="API key"
                           Status="{Binding KeyStatus}"
                           Command="{Binding EditKeyCommand}" /&gt;
 
-                &lt;SpineRow Icon="delete.svg" IconBackground="#FF3B30"
+                &lt;SpineRow Icon="delete.svg"
                           Title="Delete account" IsDestructive="True"
                           Command="{Binding DeleteAccountCommand}" /&gt;
 
@@ -126,7 +132,7 @@
                               ItemsSource="{Binding Places}" ItemCommand="{Binding OpenPlaceCommand}">
                     <SpineSection.ItemTemplate>
                         <DataTemplate x:DataType="RowsPlace">
-                            <SpineRow Icon="location.svg" IconBackground="#34C759" Title="{Binding Name}" Value="{Binding Country}" />
+                            <SpineRow Icon="location.svg" Title="{Binding Name}" Value="{Binding Country}" />
                         </DataTemplate>
                     </SpineSection.ItemTemplate>
                 </SpineSection>
@@ -193,7 +199,7 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </WrapLayout>
-                <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="Any colour" IsVisible="{Binding CanPickAnyColor}"
+                <SpineRow Icon="palette.svg" Title="Any colour" IsVisible="{Binding CanPickAnyColor}"
                           Command="{Binding PickAnyColorCommand}">
                     <SpineRow.Accessory>
                         <ColorWell SelectedColor="{Binding Accent}" />

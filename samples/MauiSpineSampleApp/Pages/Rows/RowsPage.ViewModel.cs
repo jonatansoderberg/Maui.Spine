@@ -29,16 +29,6 @@ public partial class RowsPageViewModel : SampleViewModel
     [NotifyCanExecuteChangedFor(nameof(OpenCommand))]
     public partial bool CanOpen { get; set; } = true;
 
-    // The system colours of iOS Settings' icons.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BlueBadge), nameof(RedBadge), nameof(IndigoBadge), nameof(GrayBadge))]
-    public partial bool Badges { get; set; } = true;
-
-    public Color? BlueBadge => Badges ? Color.FromArgb("#007AFF") : null;
-    public Color? RedBadge => Badges ? Color.FromArgb("#FF3B30") : null;
-    public Color? IndigoBadge => Badges ? Color.FromArgb("#5856D6") : null;
-    public Color? GrayBadge => Badges ? Color.FromArgb("#8E8E93") : null;
-
     [ObservableProperty]
     public partial SpineRowValuePlacement Placement { get; set; }
 
@@ -95,7 +85,6 @@ public partial class RowsPageViewModel : SampleViewModel
         placement.Select((int)Placement);
 
         return ShowOptionsAsync("Rows",
-            new ToggleOption("Icon badges", "White icons on coloured squares, as in iOS Settings (circles on Android). Off: the icon tinted with the accent.", () => Badges, value => Badges = value),
             placement,
             new ToggleOption("Rows can open", "Follows CanExecute of the rows' command: off, Account and Privacy give no press feedback and take no taps.", () => CanOpen, value => CanOpen = value));
     }
@@ -188,7 +177,7 @@ public partial class RowsPageViewModel : SampleViewModel
 
     // The swatches start where the rows' titles do: the row's inset, its icon and the space after it.
     public Thickness SwatchPadding => new(
-        SpineRowStyleOptions.Resolve(null).Padding.Left + SpineRowStyleOptions.Resolve(null).IconBadgeSize + SpineRowStyleOptions.Resolve(null).Spacing - 2,
+        SpineRowStyleOptions.Resolve(null).Padding.Left + SpineRowStyleOptions.Resolve(null).IconSize + SpineRowStyleOptions.Resolve(null).IconSpacing,
         10, 12, 10);
 
     public IReadOnlyList<RowsSwatch> Swatches { get; }
