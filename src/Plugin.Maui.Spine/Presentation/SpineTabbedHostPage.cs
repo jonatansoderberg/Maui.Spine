@@ -137,7 +137,7 @@ public partial class SpineTabbedHostPage : TabbedPage, ISpineHost, IDisposable
             var tabInsets = new TabInsetsProvider(insetsProvider);
             var region = new NavigationRegion(regionViewModel, NavigationPresentation.RegionPresentation, transitions, tabInsets);
 
-            var page = new SpineTabPage(region, definition.Meta.EffectiveTabTitle);
+            var page = new SpineTabPage(region, KeyedText.Lookup(definition.Meta.EffectiveTabTitle));
 
 #if !IOS && !MACCATALYST
             // Apple platforms get a density-scaled UITabBarItem image in the platform partial;
@@ -161,6 +161,13 @@ public partial class SpineTabbedHostPage : TabbedPage, ISpineHost, IDisposable
         }
 
         _activeSlot = _slots[0];
+
+        // A tab title that is a key in the string store follows the culture.
+        SpineTheme.Track(this, () =>
+        {
+            foreach (var slot in _slots)
+                slot.Page.Title = KeyedText.Lookup(slot.Definition.Meta.EffectiveTabTitle);
+        });
 
         CurrentPageChanged += OnCurrentPageChangedCore;
         _badges.BadgeChanged += OnBadgeChanged;

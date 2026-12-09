@@ -187,9 +187,9 @@ internal sealed partial class SearchIndex : ISearchIndex
             .Where(page => page.Searchable is not null)
             .Select(page => SearchRecords.From(new SearchableItem(
                 SearchRecords.PageId(page.Page),
-                page.Searchable!.Title ?? (string.IsNullOrEmpty(page.Meta.Title) ? page.Page.Name : page.Meta.Title),
+                KeyedText.Lookup(page.Searchable!.Title ?? (string.IsNullOrEmpty(page.Meta.Title) ? page.Page.Name : page.Meta.Title)),
                 NavigationTarget.ForPage(page.Page),
-                page.Searchable.Description,
+                page.Searchable.Description is { } description ? KeyedText.Lookup(description) : null,
                 page.Searchable.Icon,
                 page.Searchable.Keywords), _options.Search.JsonOptions, now))
             .ToDictionary(r => r.Id);

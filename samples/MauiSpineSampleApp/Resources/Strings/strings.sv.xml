@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <strings culture="sv">
+  <s key="Strings.Title">Texter</s>
   <s key="Strings.Greeting">Hej {0}, klockan är {1:HH:mm}.</s>
   <s key="Strings.Apples.one">{0} äpple i korgen</s>
   <s key="Strings.Apples.zero">Korgen är tom</s>

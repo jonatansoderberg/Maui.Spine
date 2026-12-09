@@ -37,8 +37,8 @@ public partial class LivePage { public LivePage() => InitializeComponent(); }
 
 | Property | Meaning |
 |---|---|
-| `Title` | Header-bar title, and the tab label unless `TabTitle` is set. |
-| `TabTitle` | Bar label when it should differ from the header-bar title. |
+| `Title` | Header-bar title, and the tab label unless `TabTitle` is set. The text itself, or its key in the string store (see [Strings](strings.md#titles-in-attributes)). |
+| `TabTitle` | Bar label when it should differ from the header-bar title. The text or its key, as `Title`. |
 | `Icon` | Short SVG name (embedded resource, resolved like all Spine SVGs). Monochrome/template-style — the native bar tints selected/unselected states itself. Omit for a text-only tab. |
 | `Order` | Bar position. Effectively required: assembly scan order is nondeterministic, and two tabs left at the default `0` fail startup validation as duplicates. |
 | `Lifetime` | Defaults to `Singleton` (a tab's stack lives as long as the app), unlike the `Transient` region default. |

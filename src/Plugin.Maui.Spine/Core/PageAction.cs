@@ -99,6 +99,21 @@ public sealed partial class PageAction : ObservableObject
     [ObservableProperty]
     public partial string? Text { get; set; }
 
+    /// <summary>The <see cref="PageActionAttribute"/>'s text when it is a key in the string store.</summary>
+    internal Services.KeyedText KeyedText;
+
+    internal void RefreshKeyedText()
+    {
+        var spoken = Description == Text;
+
+        if (!KeyedText.TryRefresh(Text, out var text))
+            return;
+
+        Text = text;
+        if (spoken)
+            Description = text;
+    }
+
     /// <summary>
     /// Optional svg resource name, e.g. <c>"settings.svg"</c>.
     /// When set the button renders the SVG icon instead of the <see cref="Text"/>.
