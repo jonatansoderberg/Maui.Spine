@@ -63,6 +63,44 @@ public partial class ActionSheetsPageViewModel(INavigationService _navigation) :
         ResultsStatus = picked == delete ? "Deleted" : "Kept 12 results";
     }
 
+    [ObservableProperty]
+    public partial string ConfirmStatus { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string RaceName { get; set; } = "Night sprint";
+
+    [RelayCommand]
+    private Task ShowAlert() => _navigation.ShowAlertAsync(
+        "The results weren't sent",
+        "The phone is offline. They are sent when it has a connection again.");
+
+    [RelayCommand]
+    private async Task ConfirmRemove()
+    {
+        var removed = await _navigation.ShowConfirmAsync(
+            "Remove Anna Lindqvist?",
+            "Her result is removed from the list.",
+            confirmText: "Remove",
+            isDestructive: true);
+
+        ConfirmStatus = removed ? "Removed" : "Kept";
+    }
+
+    [RelayCommand]
+    private async Task RenameRace()
+    {
+        var name = await _navigation.ShowPromptAsync(new Prompt("Rename the race")
+        {
+            Text = RaceName,
+            Placeholder = "Name",
+            MaxLength = 40,
+            ConfirmText = "Rename",
+        });
+
+        if (!string.IsNullOrWhiteSpace(name))
+            RaceName = name;
+    }
+
     // The same rows for every runner; the sheet's CommandParameter hands each command its runner.
     private MenuAction[] RunnerActions =>
     [

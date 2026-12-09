@@ -349,6 +349,21 @@ internal sealed class NavigationService : INavigationService
             : MainThread.InvokeOnMainThreadAsync(() => ActionSheetPresenter.ShowAsync(_services, sheet, anchor));
     }
 
+    /// <inheritdoc/>
+    public Task ShowAlertAsync(string title, string? message = null, string? closeText = null) =>
+        MainThread.InvokeOnMainThreadAsync(() => DialogPresenter.AlertAsync(title, message, closeText));
+
+    /// <inheritdoc/>
+    public Task<bool> ShowConfirmAsync(string title, string? message = null, string? confirmText = null, string? cancelText = null, bool isDestructive = false) =>
+        MainThread.InvokeOnMainThreadAsync(() => DialogPresenter.ConfirmAsync(title, message, confirmText, cancelText, isDestructive));
+
+    /// <inheritdoc/>
+    public Task<string?> ShowPromptAsync(Prompt prompt)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        return MainThread.InvokeOnMainThreadAsync(() => DialogPresenter.PromptAsync(prompt));
+    }
+
     /// <summary>A value delivered through <see cref="ReturnAsync"/>, which may itself be null.</summary>
     private sealed record Returned(object? Value);
 

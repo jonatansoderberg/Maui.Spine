@@ -21,13 +21,7 @@ internal static partial class ActionSheetPresenter
             string.IsNullOrEmpty(sheet.Message) ? null : sheet.Message,
             UIAlertControllerStyle.ActionSheet);
 
-        // The app's own Light or Dark, which the MAUI window does not pass on to what it presents.
-        alert.OverrideUserInterfaceStyle = Application.Current?.UserAppTheme switch
-        {
-            AppTheme.Dark => UIUserInterfaceStyle.Dark,
-            AppTheme.Light => UIUserInterfaceStyle.Light,
-            _ => UIUserInterfaceStyle.Unspecified,
-        };
+        alert.OverrideUserInterfaceStyle = AppStyle;
 
         foreach (var action in actions)
         {
@@ -59,11 +53,19 @@ internal static partial class ActionSheetPresenter
         }
 
         // Gone without a pick: a tap outside the popover, or dismissed with whatever presented it.
-        alert.View?.AddSubview(new GoneWatcher(done) { Hidden = true });
+        alert.View?.AddSubview(new GoneWatcher(() => done.TrySetResult(null)) { Hidden = true });
 
         presenter.PresentViewController(alert, true, null);
         return done.Task;
     }
+
+    /// <summary>The app's own Light or Dark, which the MAUI window does not pass on to what it presents.</summary>
+    internal static UIUserInterfaceStyle AppStyle => Application.Current?.UserAppTheme switch
+    {
+        AppTheme.Dark => UIUserInterfaceStyle.Dark,
+        AppTheme.Light => UIUserInterfaceStyle.Light,
+        _ => UIUserInterfaceStyle.Unspecified,
+    };
 
     /// <summary>
     /// An icon beside the title. <c>UIAlertAction</c> has no public image property; its <c>image</c>
@@ -94,10 +96,11 @@ internal static partial class ActionSheetPresenter
     }
 
     /// <summary>
-    /// Completes with <see langword="null"/> once the sheet leaves the window without a pick. A row's
-    /// handler runs as the sheet's view leaves, so the check waits a turn of the run loop.
+    /// Runs <paramref name="gone"/> once the sheet or alert it sits in leaves the window, picked from
+    /// or not. A row's handler runs as the view leaves, so the check waits a turn of the run loop and
+    /// <paramref name="gone"/> must do nothing when a pick already completed the task.
     /// </summary>
-    sealed class GoneWatcher(TaskCompletionSource<MenuAction?> done) : UIView
+    internal sealed class GoneWatcher(Action gone) : UIView
     {
         bool _shown;
 
@@ -108,7 +111,7 @@ internal static partial class ActionSheetPresenter
             if (Window is not null)
                 _shown = true;
             else if (_shown)
-                NSRunLoop.Main.BeginInvokeOnMainThread(() => done.TrySetResult(null));
+                NSRunLoop.Main.BeginInvokeOnMainThread(gone);
         }
     }
 }

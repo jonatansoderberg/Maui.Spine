@@ -203,6 +203,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | **Code field** | A short code typed into one cell per character, in groups: the numeric keyboard and iOS's one-time code for digits, misread characters read right, a tap to fix one, and cells that pulse, light up or shake as the code is checked | [Code field](docs/wiki/code-field.md) |
 | **Segmented control and top tabs** | The platform's own segmented control with text or SVG icons, and `TopTabs` that build each tab's content when it is first picked and keep it | [Segmented control](docs/wiki/segmented-control.md) |
 | **Action sheets** | `ShowActionsAsync` from a view model: the platform's action sheet with icons and destructive rows, the picked row as the result, a popover at the button on iPad | [Action sheets](docs/wiki/menus.md#action-sheets) |
+| **Alerts and prompts** | `ShowAlertAsync`, `ShowConfirmAsync` and `ShowPromptAsync` from a view model: the platform's alert with Spine's localised buttons, a destructive confirming button, one line of text as the result | [Alerts, confirmations and prompts](docs/wiki/menus.md#alerts-confirmations-and-prompts) |
 | **Windows options** | Window chrome, tray, single-instance | [Windows Options](docs/wiki/windows-options.md) |
 | **macOS options** | Translucent window, menu bar, Mac pitfalls | [macOS Options](docs/wiki/macos-options.md) |
 | **Custom transitions** | Replace the built-in slide animation | [Custom Transitions](docs/wiki/custom-transitions.md) |
