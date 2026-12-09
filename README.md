@@ -67,7 +67,7 @@ One version for every package, all on [nuget.org](https://www.nuget.org/packages
 |---|---|---|
 | Core | `Plugin.Maui.Spine` | Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing |
 | Core | `Plugin.Maui.Spine.Svg` | Embedded SVG image sources and icon services (a dependency of the core) |
-| Core | `Plugin.Maui.Spine.Base` | What the controls share, without navigation: theme tracking, the accent, style options, Reduce Motion (a dependency of the core; all that Calendar, Charts, Markdown, Shimmer and MeshBackground need) |
+| Core | `Plugin.Maui.Spine.Base` | What the controls share, without navigation: theme tracking, the accent, style options, Reduce Motion (a dependency of the core; all that Calendar, Charts, Markdown, Shimmer, MeshBackground and AnimatedLabel need) |
 | Core | `Plugin.Maui.Spine.Svg.Icons` | 261 ready-made SVG icons, resolved by file name once referenced |
 | Outside the window | `Plugin.Maui.Spine.Widgets` | Home-screen widgets and Live Activities from C# |
 | Outside the window | `Plugin.Maui.Spine.PushNotifications` | Push and local notifications |

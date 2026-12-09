@@ -277,7 +277,7 @@ A page that opens on a photo, a map or a hero wants the content to start at the 
   <ContentView ... HeaderBar.Backdrop="{x:Reference Photo}">
   ```
 
-  The image's source has to be one Spine can read the pixels of: a file in the app package, a stream or a URI. The sampling is `ImageBackdrop` in `Plugin.Maui.Spine.Svg`, the same that `HeroCollectionView`'s adaptive overlay uses for the views in its own header; it reads the image itself, so a scrim or a gradient drawn over the photo is not counted. A button with a `Tint` of its own keeps it. The page's header has to follow its scroll (an `Overlay` bar, a large title or a scroll edge background), which is what a page that opens on a photo has.
+  The image's source has to be one Spine can read the pixels of: a file in the app package, a stream or a URI. The sampling is `ImageBackdrop` in `Plugin.Maui.Spine.Svg`, the same that `HeroCollectionView`'s adaptive overlay uses for the views in its own header; it reads the image itself, so a scrim or a gradient drawn over the photo is not counted. An image drawn scaled (its own `Scale` or a parent's, as when a page stretches its hero while it is pulled past its top) is read where it is drawn. A button with a `Tint` of its own keeps it. The page's header has to follow its scroll (an `Overlay` bar, a large title or a scroll edge background), which is what a page that opens on a photo has.
 - `PullStretch.Mode`: the photo fills the gap above it when the page is pulled past its top. On iOS and the Mac a scroll view can be dragged past its top and springs back; its content moves down with the finger, and the page's background shows above a photo that should reach the top edge. Set it on the photo and on what is drawn over its top edge:
 
   ```xml

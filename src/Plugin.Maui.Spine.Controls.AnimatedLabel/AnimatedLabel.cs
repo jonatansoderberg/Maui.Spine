@@ -1,3 +1,4 @@
+using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Svg;
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
@@ -657,7 +658,7 @@ public sealed class AnimatedLabel : SKCanvasView
             Handler is not null &&
             !string.IsNullOrEmpty(_bufferedText) &&
             next.Length > 0 &&
-            !ReduceMotion.IsEnabled)
+            !ReducedMotion.IsOn)
         {
             StartRoll(next);
             return;
@@ -1199,7 +1200,7 @@ public sealed class AnimatedLabel : SKCanvasView
         IsVisible &&
         _roll is null &&
         !string.IsNullOrEmpty(_bufferedText) &&
-        !ReduceMotion.IsEnabled;
+        !ReducedMotion.IsOn;
 
     /// <summary>Drops a sweep in progress or waiting, and sweeps shortly, as when the label appears.</summary>
     private void RestartSheen()
