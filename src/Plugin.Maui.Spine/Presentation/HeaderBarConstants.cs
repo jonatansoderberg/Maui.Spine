@@ -12,11 +12,6 @@ public static class HeaderBarConstants
     /// <summary>Width that lets a header button size to its text when it has no icon.</summary>
     public const double Auto = -1;
 
-    /// <summary>How long a header bar action takes to fade in, in milliseconds.</summary>
-    public const uint FadeInDuration = 60;
-    /// <summary>How long a header bar action takes to fade out, in milliseconds.</summary>
-    public const uint FadeOutDuration = 90;
-
     /// <summary>
     /// The side margin a page's content lines up with, the same as the header bar's outermost
     /// buttons: UIKit's system layout margin on iOS and Mac Catalyst (16 points on iPhones narrower
@@ -136,8 +131,6 @@ public static class HeaderBarConstants
     public const FontAttributes LargeTitleFontAttributes = FontAttributes.None;
     /// <summary>Height of the large title's row.</summary>
     public const double LargeTitleHeight = 56;
-    /// <summary>Left and right margin of the large title; the laid-out value is <see cref="PageMargin"/>.</summary>
-    public const double LargeTitleSideMargin = 16;
 
 #elif IOS || MACCATALYST
 
@@ -195,8 +188,6 @@ public static class HeaderBarConstants
     public const FontAttributes LargeTitleFontAttributes = FontAttributes.Bold;
     /// <summary>Height of the large title's row.</summary>
     public static double LargeTitleHeight { get; } = Core.PlatformValue.IsMacIdiom ? 40 : 52;
-    /// <summary>Left and right margin of the large title; the laid-out value is <see cref="PageMargin"/>.</summary>
-    public const double LargeTitleSideMargin = 16;
 
 #else
 
@@ -247,8 +238,6 @@ public static class HeaderBarConstants
     public const FontAttributes LargeTitleFontAttributes = FontAttributes.Bold;
     /// <summary>Height of the large title's row.</summary>
     public const double LargeTitleHeight = 48;
-    /// <summary>Left and right margin of the large title; the laid-out value is <see cref="PageMargin"/>.</summary>
-    public const double LargeTitleSideMargin = 16;
 
 #endif
 

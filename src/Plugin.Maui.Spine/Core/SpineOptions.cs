@@ -484,20 +484,17 @@ public sealed class SpineOptions
     internal bool MacFitWindowToContent => MacOS.FitWindowToContent || Desktop.FitWindowToContent == true;
 
     /// <summary>
-    /// Android-specific layout settings for Spine.
+    /// Android-specific settings for Spine.
     /// </summary>
     public sealed class AndroidPlatformOptions
     {
-        /// <summary>When true, page content respects Android safe area insets (status bar, navigation bar).</summary>
-        public bool UseSafeArea { get; set; } = true;
-
         /// <summary>
         /// How <see cref="Extensions.Haptics"/> plays on Android. Defaults to <see cref="AndroidHapticEngine.View"/>.
         /// </summary>
         public AndroidHapticEngine HapticEngine { get; set; } = AndroidHapticEngine.View;
     }
 
-    /// <summary>Android-specific layout settings.</summary>
+    /// <summary>Android-specific settings.</summary>
     public AndroidPlatformOptions Android { get; } = new AndroidPlatformOptions();
 
     /// <summary>Options that apply on iOS and Mac Catalyst.</summary>

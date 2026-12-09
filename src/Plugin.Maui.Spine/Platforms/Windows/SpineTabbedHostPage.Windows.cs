@@ -5,7 +5,7 @@ using Plugin.Maui.Spine.Core;
 
 namespace Plugin.Maui.Spine.Presentation;
 
-public partial class SpineTabbedHostPage
+internal partial class SpineTabbedHostPage
 {
     /// <remarks>MAUI draws the tabs as a <see cref="NavigationView"/>; its items, in visual order, are the tabs.</remarks>
     private partial bool TryGetTabItemFrame(int index, out Rect frame)

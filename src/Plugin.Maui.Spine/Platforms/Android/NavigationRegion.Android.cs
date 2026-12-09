@@ -2,7 +2,7 @@ using Plugin.Maui.Spine.Core;
 
 namespace Plugin.Maui.Spine.Presentation;
 
-public sealed partial class NavigationRegion
+internal sealed partial class NavigationRegion
 {
     // A sheet is a dialog window of its own; the keyboard for its field is still reported by the
     // activity's root, so only the region that holds the focus takes it.

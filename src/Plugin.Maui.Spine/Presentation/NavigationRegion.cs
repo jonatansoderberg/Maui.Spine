@@ -9,11 +9,10 @@ namespace Plugin.Maui.Spine.Presentation;
 /// <summary>
 /// A <see cref="ContentView"/> that hosts a navigation stack and renders the Spine header bar.
 /// Supports interactive back-swipe gestures on mobile.
-/// Created and managed by Spine's DI infrastructure � you do not need to instantiate this directly.
-/// Reference it via <see cref="SpineHostPage.RootNavigationRegion"/> or
-/// <see cref="SpineHostPage.SheetNavigationRegion"/> when you need to inspect the current state.
+/// Created by Spine's registration; the host pages hold one for the root stack (one per tab on the tab host)
+/// and one for sheets.
 /// </summary>
-public sealed partial class NavigationRegion : ContentView
+internal sealed partial class NavigationRegion : ContentView
 {
     private readonly HeaderBarView _frameActionView;
     private readonly LightboxToolbar _lightboxToolbar;

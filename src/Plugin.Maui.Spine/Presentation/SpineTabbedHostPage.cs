@@ -16,7 +16,7 @@ namespace Plugin.Maui.Spine.Presentation;
 /// <c>BottomNavigationView</c> on Android) with one lazily-realized <see cref="NavigationRegion"/>
 /// per tab, each owning its own navigation stack.
 /// </summary>
-public partial class SpineTabbedHostPage : TabbedPage, ISpineHost, IDisposable
+internal partial class SpineTabbedHostPage : TabbedPage, ISpineHost, IDisposable
 {
     /// <summary>Application title forwarded to the Windows title bar subtitle.</summary>
     public string? AppTitle { get; internal set; }

@@ -5,7 +5,7 @@ using Plugin.Maui.Spine.Core;
 
 namespace Plugin.Maui.Spine.Presentation;
 
-public partial class SpineTabbedHostPage
+internal partial class SpineTabbedHostPage
 {
     private BottomNavigationView? _bottomNav;
     private bool _watchingTheme;
