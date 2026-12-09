@@ -312,7 +312,7 @@ public partial class TopTabs : ContentView
     /// </summary>
     private void ApplyScrollInset(View view)
     {
-        if (Page() is { BindingContext: ViewModelBase { ScrollInset: var inset } } && inset != Core.SafeAreaEdges.None
+        if (Page() is { BindingContext: ViewModelBase { ScrollInset: var inset } } && inset != Core.PageEdges.None
             && FirstScrollable(view) is { } scrollable
             && !scrollable.IsSet(SafeArea.ScrollInsetProperty))
         {

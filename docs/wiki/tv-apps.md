@@ -11,7 +11,7 @@ of it is layout and navigation; the last section says what of it should move int
   1040-point panel is a full-screen panel. Design in points, and measure a tile from the grid it sits in (seven icons
   a line is `width / 7`), not in fixed points.
 - **No overscan margin.** Today's televisions show the whole frame; the old 5 % "title safe" border only wastes it.
-  Give the page `SafeAreaEdges.None` and keep the header bar overlaid and hidden (`IsHeaderBarVisible = false`,
+  Give the page `PageEdges.None` and keep the header bar overlaid and hidden (`IsHeaderBarVisible = false`,
   `HeaderBar = HeaderBarMode.Overlay`): the page draws its own header row.
 - **The margin lives inside the scroll content, never on the scroll view.** A focused tile that grows or glows needs
   room; a side margin on the `ScrollView` clips it at the view's edge, while the same margin as `Padding` on the

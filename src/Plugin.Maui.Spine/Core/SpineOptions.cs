@@ -71,7 +71,7 @@ public abstract class NavigableDefaults
     /// <summary>
     /// Whether a page whose scroll source (<see cref="ScrollView"/> or <see cref="CollectionView"/>) reaches its bottom
     /// edge scrolls under the bottom bar — the home indicator, Android's gesture bar, the floating tab bar — the way a
-    /// list does under a navigation controller: Spine leaves <see cref="SafeAreaEdges.Bottom"/> out of the page's safe
+    /// list does under a navigation controller: Spine leaves <see cref="PageEdges.Bottom"/> out of the page's safe
     /// area and gives the scroll source a bottom scroll inset, so its last row still scrolls clear of the bar.
     /// Only for a page that sets neither <c>SafeAreaEdges</c> nor <c>ScrollInset</c> (on its attribute, in these
     /// defaults, or <c>SafeArea.ScrollInset</c> on the view). Defaults to <see langword="true"/>.
@@ -214,16 +214,16 @@ public sealed class SpineOptions
         /// Edges included are managed by the content host; excluded edges cause content to
         /// render edge-to-edge behind that bar — use
         /// <see cref="Plugin.Maui.Spine.Core.ViewModelBase.SafeAreaInsets"/> to offset your content.
-        /// Defaults to <see cref="SafeAreaEdges.All"/> (all bars padded).
+        /// Defaults to <see cref="PageEdges.All"/> (all bars padded).
         /// </summary>
-        public SafeAreaEdges SafeAreaEdges { get; set; } = SafeAreaEdges.All;
+        public PageEdges SafeAreaEdges { get; set; } = PageEdges.All;
 
         /// <summary>
         /// Default edges on which a page's first scrolling view takes the safe-area inset as a
         /// native content inset (the same as setting <c>SafeArea.ScrollInset</c> on that view).
-        /// Defaults to <see cref="SafeAreaEdges.None"/>.
+        /// Defaults to <see cref="PageEdges.None"/>.
         /// </summary>
-        public SafeAreaEdges ScrollInset { get; set; } = SafeAreaEdges.None;
+        public PageEdges ScrollInset { get; set; } = PageEdges.None;
 
         /// <summary>
         /// Default for <see cref="NavigableRegionAttribute.HidesTabBar"/>: whether a page pushed in a tab's
@@ -256,16 +256,16 @@ public sealed class SpineOptions
         /// Edges included are managed by the content host; excluded edges cause content to
         /// render edge-to-edge behind that bar — use
         /// <see cref="Plugin.Maui.Spine.Core.ViewModelBase.SafeAreaInsets"/> to offset your content.
-        /// Defaults to <see cref="SafeAreaEdges.All"/> (all bars padded).
+        /// Defaults to <see cref="PageEdges.All"/> (all bars padded).
         /// </summary>
-        public SafeAreaEdges SafeAreaEdges { get; set; } = SafeAreaEdges.All;
+        public PageEdges SafeAreaEdges { get; set; } = PageEdges.All;
 
         /// <summary>
         /// Default edges on which a page's first scrolling view takes the safe-area inset as a
         /// native content inset (the same as setting <c>SafeArea.ScrollInset</c> on that view).
-        /// Defaults to <see cref="SafeAreaEdges.None"/>.
+        /// Defaults to <see cref="PageEdges.None"/>.
         /// </summary>
-        public SafeAreaEdges ScrollInset { get; set; } = SafeAreaEdges.None;
+        public PageEdges ScrollInset { get; set; } = PageEdges.None;
     }
 
     /// <summary>
@@ -294,16 +294,16 @@ public sealed class SpineOptions
         /// <summary>
         /// Default edges on which Spine applies system-bar padding for tab root pages.
         /// Inside the tab host the bottom inset includes the native tab bar.
-        /// Defaults to <see cref="SafeAreaEdges.All"/>.
+        /// Defaults to <see cref="PageEdges.All"/>.
         /// </summary>
-        public SafeAreaEdges SafeAreaEdges { get; set; } = SafeAreaEdges.All;
+        public PageEdges SafeAreaEdges { get; set; } = PageEdges.All;
 
         /// <summary>
         /// Default edges on which a page's first scrolling view takes the safe-area inset as a
         /// native content inset (the same as setting <c>SafeArea.ScrollInset</c> on that view).
-        /// Defaults to <see cref="SafeAreaEdges.None"/>.
+        /// Defaults to <see cref="PageEdges.None"/>.
         /// </summary>
-        public SafeAreaEdges ScrollInset { get; set; } = SafeAreaEdges.None;
+        public PageEdges ScrollInset { get; set; } = PageEdges.None;
     }
 
     /// <summary>

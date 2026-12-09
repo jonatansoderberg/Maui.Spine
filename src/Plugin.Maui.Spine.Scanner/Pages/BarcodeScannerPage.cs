@@ -25,7 +25,7 @@ namespace Plugin.Maui.Spine.Scanner;
     HeaderBarBackground = HeaderBarBackground.Transparent,
     HeaderBarForeground = "#FFFFFF",
     HeaderBarGlass = HeaderBarGlass.Clear,
-    SafeAreaEdges = SafeAreaEdges.None)]
+    SafeAreaEdges = PageEdges.None)]
 public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
     INavigableWithParameter<BarcodeScanOptions>, INavigableWithResult<BarcodeScanResult>
 {

@@ -1,6 +1,5 @@
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Presentation;
-using SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges;
 
 namespace Plugin.Maui.Spine.Extensions;
 
@@ -247,22 +246,22 @@ public static class HeaderBar
             var wanted = viewModel.HeaderBarFloats && viewModel.HeaderBarMode == HeaderBarMode.Normal;
             var edges = SafeArea.GetScrollInset(source);
 
-            if (wanted && (edges & SafeAreaEdges.Top) == 0)
+            if (wanted && (edges & PageEdges.Top) == 0)
             {
                 _addedTop = true;
-                SafeArea.SetScrollInset(source, edges | SafeAreaEdges.Top);
+                SafeArea.SetScrollInset(source, edges | PageEdges.Top);
             }
             else if (!wanted && _addedTop)
             {
                 _addedTop = false;
-                SafeArea.SetScrollInset(source, edges & ~SafeAreaEdges.Top);
+                SafeArea.SetScrollInset(source, edges & ~PageEdges.Top);
             }
         }
 
         void Detach()
         {
             if (_addedTop && _source is not null)
-                SafeArea.SetScrollInset(_source, SafeArea.GetScrollInset(_source) & ~SafeAreaEdges.Top);
+                SafeArea.SetScrollInset(_source, SafeArea.GetScrollInset(_source) & ~PageEdges.Top);
 
             _addedTop = false;
 

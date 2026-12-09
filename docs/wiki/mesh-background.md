@@ -63,7 +63,7 @@ Behind a whole page, including the status bar and the header bar, give the page 
 
 ```csharp
 [NavigableRegion(Title = "Welcome", HeaderBar = HeaderBarMode.Overlay,
-    HeaderBarBackground = HeaderBarBackground.Transparent, SafeAreaEdges = SafeAreaEdges.None)]
+    HeaderBarBackground = HeaderBarBackground.Transparent, SafeAreaEdges = PageEdges.None)]
 public partial class WelcomePage { … }
 ```
 

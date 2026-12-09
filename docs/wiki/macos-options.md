@@ -165,7 +165,7 @@ EntryHandler.Mapper.AppendToMapping("GroupedRowField", (handler, _) =>
 
 ### Pages stop at the tab bar's top edge
 
-**Symptom:** in a tabbed app the pages end in a straight line where the floating tab bar starts, with the window's background under it, also on a page that excludes `SafeAreaEdges.Bottom` to scroll on behind the bar.
+**Symptom:** in a tabbed app the pages end in a straight line where the floating tab bar starts, with the window's background under it, also on a page that excludes `PageEdges.Bottom` to scroll on behind the bar.
 
 **Cause:** MAUI offsets the page by the tab page's safe area, which on Mac Catalyst includes the tab bar, and Spine counteracted that offset only on iOS.
 
