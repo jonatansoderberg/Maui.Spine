@@ -34,4 +34,7 @@ In the Google Cloud console, under APIs & Services → Credentials (with an OAut
 
 Credential Manager needs Android 6.0 and Google Play services. The emulator needs a Google Play image with a signed-in Google account.
 
-Docs: https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md#sign-in-with-google
+## Documentation
+
+- [Authentication: Sign in with Google](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md#sign-in-with-google)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

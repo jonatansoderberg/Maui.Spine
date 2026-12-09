@@ -68,7 +68,7 @@ Tapping a link goes through three steps:
 | Option | Default |
 |---|---|
 | `FontFamily`, `HeadingFontFamily` | The app's font |
-| `FontSize` | The platform's body size: 17 on Apple, 16 on Android, 14 on Windows |
+| `FontSize` | The platform's body size: 17 on iOS, 16 on Android, 14 on the Mac and on Windows |
 | `HeadingScales` | 1.6, 1.35, 1.2, 1.05, 1.0 and 0.9 times `FontSize` |
 | `HeadingFontAttributes` | Bold |
 | `CodeFontFamily`, `CodeScale` | Menlo on Apple, monospace on Android, Consolas on Windows; 0.88 |

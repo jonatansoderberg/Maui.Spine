@@ -66,6 +66,18 @@ after `UseSpine()` — every call configures the same options instance. An app w
 `UseSpinePushNotifications` itself. When the app also references `Plugin.Maui.Spine.Widgets`, Live Activity push
 tokens are turned on, whichever of the two registers first.
 
+| Option | Default | |
+|---|---|---|
+| `Backend` | none | The backend's push prefix, the one given to `MapSpinePushNotifications` on the server. The app registers at `{Backend}/installations/{id}` |
+| `AuthorizationHeader` | none | The `Authorization` header of the registration call, read on every call so a rotating token works. The server checks it in [`Authenticate`](push-notifications-server.md#setup). Unset, the signed-in session's header is sent when the app uses [Spine's sign-in](authentication.md) |
+| `Permission` | `WhenAsked` | When the user is asked, see [Permission, tags, registration](#permission-tags-registration) |
+| `Confirm` | 15 minutes | How long the app may go without confirming its registration when nothing changed |
+| `Expiry` | 90 days | How long a registration is good for before the server may prune it |
+| `AddChannel(id, name, importance, sound)` | | An Android channel. The first one is used when a message names none. `importance` is `Low` (silent, no banner), `Default` (a banner without a sound) or `High` (a banner with a sound) |
+| `AddCategory(id, actions…)` | | A set of buttons a notification can name, see [Buttons, pictures and sound](#buttons-pictures-and-sound) |
+| `UseHandler<T>()` | | The app's `IPushNotificationHandler`, see [The handler](#the-handler) |
+| `Windows.RemoteId` | none | What WNS needs, see [Windows](#windows) |
+
 ### One line on Apple platforms
 
 ```csharp
@@ -165,7 +177,7 @@ token, tags, versions, Live Activity tokens — plus once every `Confirm` (15 mi
 the server can see the device is alive. The installation id lives in secure storage and survives
 token changes and reinstalls of the same app.
 
-`RefreshAsync` and the three tag methods answer with a `PushRegistrationResult`, so an app can tell
+`RefreshAsync`, `SetTagsAsync`, `AddTagsAsync` and `RemoveTagsAsync` answer with a `PushRegistrationResult`, so an app can tell
 the cases apart instead of guessing at a `false`:
 
 | | |
@@ -184,6 +196,10 @@ fingerprint cannot see: a register that lost the row — a recreated container, 
 restarted dev server. Nothing on the wire tells a device it is no longer registered, so an app that
 offers the user a "register again" needs this; without it the button does nothing until the confirm
 window runs out.
+
+`UnregisterAsync` removes the registration from the backend, for a sign-out: the app stops receiving
+push. `OpenSettingsAsync` opens the system settings page where the user can turn notifications back
+on, for a `Status` of `Denied`.
 
 ---
 
@@ -248,11 +264,11 @@ gets the same thing twice. The framework cannot make that call — only the app 
 notifications the backend also sends — but `IPushNotificationService.IsRegistered` is the signal to make it with:
 
 ```csharp
-var plan = Planner.Plan(state);
+List<LocalNotification> plan = Planner.Plan(state);
 
 // Registered means the backend reaches this device, so leave out what it delivers. Not registered
 // makes local the fallback for everything.
-if (push.IsRegistered) plan = [.. plan.Where(n => !PushedKinds.Contains(n.Kind))];
+if (push.IsRegistered) plan = [.. plan.Where(n => !PushedChannels.Contains(n.Channel))];
 
 await local.SyncAsync(plan);
 ```
@@ -281,7 +297,7 @@ Problem = status.HasFailed
     ? $"Servern känner inte till den här telefonen. Senast lyckade: {status.SucceededAt:g}."
     : null;
 
-push.RegistrationChanged += status => MainThread.BeginInvokeOnMainThread(Show);
+push.RegistrationChanged += _ => Show();   // raised on the UI thread
 ```
 
 Spine also logs a warning naming the backend when a registration is refused. An app that shows the

@@ -11,7 +11,7 @@ major.yyMMdd.revision (build id)
 |---|---|---|
 | `major` | `VersionMajor`, the one part bumped by hand. `0` until the first real release; from `1` it says the app or the API changed so much that the number should say so. | You, in `Directory.Build.props` |
 | `yyMMdd` | The day of the build (local time for an app, UTC for a package release). The minor part, so the version always increases without anyone choosing a number. | The build |
-| `revision` | The commit count of `HEAD`, `git rev-list --count HEAD`. It names the commit a build came from: on `main` the count is unique and only grows. | The build, from git |
+| `revision` | The commit count of `HEAD`, `git rev-list --count HEAD`. It names the commit a build came from: on the default branch the count is unique and only grows. | The build, from git |
 | `build id` | Minutes since 1 January 2026 UTC. New for every build, so two builds of the same commit on the same day still differ, and it gives the build time back. | The build |
 
 On the platforms:
@@ -86,7 +86,7 @@ public string Version => $"{AppInfo.Current.VersionString} ({AppInfo.Current.Bui
 
 // Abbreviated months end in a dot in some languages (Swedish "okt."), left out.
 public string BuildDate => int.TryParse(AppInfo.Current.BuildString, out var minutes)
-    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", culture).Replace(".", "")
+    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture).Replace(".", "")
     : "";
 ```
 

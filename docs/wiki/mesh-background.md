@@ -53,7 +53,7 @@ The mesh fills the space it is given, so it goes first in a `Grid`, with the con
     <MeshBackground Preset="Aurora" Drift="Slow" />
 
     <Border Material.Kind="Glass" StrokeThickness="0" StrokeShape="RoundRectangle 24"
-            Padding="20" Margin="16" VerticalOptions="Center">
+            Padding="20" Margin="{x:Static HeaderBarConstants.PagePadding}" VerticalOptions="Center">
         <Label Text="Good evening" FontSize="22" FontAttributes="Bold" />
     </Border>
 </Grid>

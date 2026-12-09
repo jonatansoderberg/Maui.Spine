@@ -5,7 +5,7 @@ dotnet add package Plugin.Maui.Spine.Server
 ```
 
 `Plugin.Maui.Spine.Server` is the backend half of Spine.PushNotifications: the register of devices, the tag
-expressions that address them, the transports that reach APNs and FCM, and the endpoints the app
+expressions that address them, the transports that reach APNs, FCM and WNS, and the endpoints the app
 registers through. It is a plain `net10.0` library — no MAUI — so an ASP.NET Core service or an
 Azure Functions isolated worker can reference it directly.
 
@@ -16,7 +16,7 @@ The app half is [`Plugin.Maui.Spine.PushNotifications`](push-notifications.md). 
 
 ## Why the register is yours
 
-Spine sends straight to Apple and Google rather than through a hosted service. What such a service
+Spine sends straight to Apple, Google and Microsoft rather than through a hosted service. What such a service
 solves — storing tokens, fanning out, matching tags — is a table and a loop at this scale, and what
 it does not solve is exactly what Spine is for: Live Activities, widgets, and Windows. Everything
 sits behind `IPushTransport`, so a hub-backed transport can be added later without the app noticing.
@@ -63,10 +63,12 @@ name of what is missing, rather than failing on the first send.
 | `Android(...)` | The Firebase service account JSON |
 | `Windows(...)` | The Entra app registration WNS authenticates: tenant, client id, secret. See below |
 | `UseInMemoryStore()` | Keeps the register in the process. For tests and sample servers |
+| `UseAzureTableStore(connectionString, prefix)` | Keeps the register in Azure Table Storage. The tables' names start with `prefix`, `SpinePush` by default |
 | `UseStore(...)` | A register of your own — see [The register](#the-register) |
 | `AllowTags` | Narrows the tags a client may register. Runs on every registration |
 | `AllowTagsAsync` | Narrows them further with a check that waits, such as a purchase ledger (`IPurchaseLedger.IsActiveAsync` / `IsUnlockedAsync` with `CallerKeys.Installation(installation.Id)`). Runs after `AllowTags`, on what it kept |
 | `Authenticate` | Gates the registration endpoints. Unset accepts everything |
+| `UserId` | The signed-in user of the request. When set, its answer replaces the body's `UserId` and `user:` tags, so `PushTarget.User(id)` reaches only devices that signed in as that user: `o.UserId = request => request.GetSpineUserIdAsync();` with `Plugin.Maui.Spine.Server.Authentication` |
 
 ---
 
@@ -75,16 +77,20 @@ name of what is missing, rather than failing on the first send.
 ```csharp
 public interface IPushSender
 {
-    Task<PushResult> SendAsync(PushTarget target, PushNotification notification, CancellationToken ct = default);
-    Task<PushResult> SendSilentAsync(PushTarget target, IReadOnlyDictionary<string, string> data, CancellationToken ct = default);
-    Task<PushResult> StartLiveActivityAsync(PushTarget target, string kind, LiveActivityLayout layout, PushAlert alert, LiveActivityOptions? options = null, CancellationToken ct = default);
-    Task<PushResult> UpdateLiveActivityAsync(PushTarget target, string kind, LiveActivityLayout layout, LiveActivityEvent @event = LiveActivityEvent.Update, LiveActivityOptions? options = null, CancellationToken ct = default);
-    Task<PushResult> RefreshWidgetsAsync(PushTarget target, string? kind = null, CancellationToken ct = default);
+    Task<PushResult> SendAsync(PushTarget target, PushNotification notification, CancellationToken cancellationToken = default);
+    Task<PushResult> SendSilentAsync(PushTarget target, IReadOnlyDictionary<string, string> data, CancellationToken cancellationToken = default);
+    Task<PushResult> StartLiveActivityAsync(PushTarget target, string kind, LiveActivityLayout layout, PushAlert alert, LiveActivityOptions? options = null, CancellationToken cancellationToken = default);
+    Task<PushResult> StartLiveActivityAsync(PushTarget target, string kind, LiveActivityLayout layout, LiveActivityTemplateData template, PushAlert alert, LiveActivityOptions? options = null, CancellationToken cancellationToken = default);
+    Task<PushResult> UpdateLiveActivityAsync(PushTarget target, string kind, LiveActivityLayout layout, LiveActivityEvent @event = LiveActivityEvent.Update, LiveActivityOptions? options = null, CancellationToken cancellationToken = default);
+    Task<PushResult> UpdateLiveActivityAsync(PushTarget target, string kind, LiveActivityLayout layout, LiveActivityTemplateData template, LiveActivityEvent @event = LiveActivityEvent.Update, LiveActivityOptions? options = null, CancellationToken cancellationToken = default);
+    Task<PushResult> BroadcastLiveActivityAsync(string channel, string kind, LiveActivityLayout layout, LiveActivityEvent @event = LiveActivityEvent.Update, LiveActivityOptions? options = null, ApnsEnvironment? environment = null, CancellationToken cancellationToken = default);
+    Task<PushResult> RefreshWidgetsAsync(PushTarget target, string? kind = null, CancellationToken cancellationToken = default);
 }
 ```
 
 One call reaches every platform the target matched. Spine builds an `aps` alert for APNs and a
-data-only message for FCM, so the app's handler sees the same thing on both.
+data-only message for FCM, so the app's handler sees the same thing on both, and a toast for WNS
+(see [Windows](#windows)).
 
 ```csharp
 await push.SendAsync(
@@ -123,13 +129,19 @@ PushTagExpression.Parse("kind:pm-published && (competition:1 || competition:2) &
 
 | Property | Maps to |
 |---|---|
+| `Title`, `Body` | The notification's two lines. Both are required |
 | `Route` | `spine.route`; the page the app opens when tapped |
 | `Channel` | The Android channel, and the thread id iOS groups by |
 | `CollapseId` | `apns-collapse-id`, `collapse_key`, and WNS's `X-WNS-Tag` (hashed to 16 characters) |
 | `TimeToLive` | `apns-expiration` and FCM's `ttl` |
-| `Priority` | APNs 10 or 5, FCM high or normal |
-| `Interruption` | `interruption-level`: passive, active, time-sensitive |
-| `Apple` / `Android` | Hooks that adjust the built payload before it is sent |
+| `Priority` | APNs 10 or 5, FCM high or normal. `High` by default |
+| `Interruption` | `interruption-level`: passive, active, time-sensitive. `Active` by default |
+| `Badge` | The badge number in `aps`; unset leaves the badge alone |
+| `Sound` | `aps.sound`; `default` for the system sound. Apple only: on Android the channel decides the sound, see [Sound](push-notifications.md#sound) |
+| `Category` | `aps.category` and `spine.category`: the buttons to show, by the id the app declared with `AddCategory`, see [Buttons](push-notifications.md#buttons) |
+| `Image` | `spine.image`; a picture to show, `https` only, see [Pictures](push-notifications.md#pictures) |
+| `Data` | Extra values handed to the app's handler alongside the `spine.*` keys |
+| `Apple` / `Android` / `Windows` | Hooks that adjust the built payload before it is sent; `Windows` gets the toast's XML, see [Windows](#windows) |
 
 ### Live Activities
 
@@ -256,18 +268,19 @@ device, a 410 — is removed from the register on the way out, so the same devic
 ```csharp
 public interface IPushInstallationStore
 {
-    Task UpsertAsync(PushInstallation installation, CancellationToken ct = default);
-    Task<PushInstallation?> GetAsync(string id, CancellationToken ct = default);
-    Task DeleteAsync(string id, CancellationToken ct = default);
-    IAsyncEnumerable<PushInstallation> QueryAsync(PushTagExpression expression, IReadOnlyCollection<PushPlatform>? platforms = null, CancellationToken ct = default);
-    Task<int> PruneAsync(DateTimeOffset olderThan, CancellationToken ct = default);
-    Task<int> InvalidateAsync(string handle, CancellationToken ct = default);
+    Task UpsertAsync(PushInstallation installation, CancellationToken cancellationToken = default);
+    Task<PushInstallation?> GetAsync(string id, CancellationToken cancellationToken = default);
+    Task DeleteAsync(string id, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<PushInstallation> QueryAsync(PushTagExpression expression, IReadOnlyCollection<PushPlatform>? platforms = null, CancellationToken cancellationToken = default);
+    Task<int> PruneAsync(DateTimeOffset olderThan, CancellationToken cancellationToken = default);
+    Task<int> InvalidateAsync(string handle, CancellationToken cancellationToken = default);
 }
 ```
 
 `QueryAsync` skips expired registrations but does not remove them; removal is `PruneAsync`'s job, so
-a read never has a side effect. `InMemoryPushInstallationStore` is the shape to copy — an
-implementation over Cosmos DB, SQL or Table Storage is about a hundred lines.
+a read never has a side effect. `AzureTablePushInstallationStore` is the one for Azure Table Storage,
+behind `UseAzureTableStore`. `InMemoryPushInstallationStore` is the shape to copy — an
+implementation over Cosmos DB or SQL is about a hundred lines.
 
 ---
 
@@ -306,5 +319,4 @@ wrong clock must not look freshly registered, since that is what `PruneAsync` go
 | | Where it went |
 |---|---|
 | Windows end to end on a real machine | Client and server are written (#232, #233); verifying them together is #501 |
-| Azure Table Storage register | With Orientera's backend |
 | An Azure Notification Hubs transport | v3, if anyone wants one |

@@ -20,7 +20,7 @@ The `Release` workflow (`.github/workflows/release.yml`) then:
 2. Builds every package project and the tests on `windows-latest` with the newest .NET 10 SDK at or above the one in `global.json` (`rollForward: latestFeature`) and that SDK's newest workload set.
 3. Runs the server tests (`tests/Plugin.Maui.Spine.Server.Tests`).
 4. Packs with `-p:Version=<version>` into `artifacts/packages/`, symbols as `.snupkg`.
-5. Prints the `lib/`, `build/`, `buildTransitive/` and `native/` entries of every package, so the log shows that each one carries all four target frameworks and its build assets.
+5. Prints the `lib/`, `build/`, `buildTransitive/` and `native/` entries of every package, so the log shows that each MAUI package carries all four target frameworks and its build assets.
 6. Signs in to nuget.org with Trusted Publishing (the `NuGet/login` action trades the job's OpenID Connect token for a short-lived API key) and pushes every `.nupkg` (and its symbols) with `--skip-duplicate`, so a rerun does not fail on packages already published.
 7. Creates the GitHub release and its tag, `v<version>`, with auto-generated notes from the merged pull requests and the packages attached.
 

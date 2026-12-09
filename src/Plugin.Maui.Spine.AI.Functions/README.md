@@ -24,4 +24,10 @@ public static class Functions
 // The app:     UseSpineAI(o => o.Functions.Add(Functions.ShowTime));               shared with UseSpineVoice.
 ```
 
-Plugin.Maui.Spine.AI, .Voice and .Server.AI reference it. See the [AI server](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/ai-server.md#functions) and [AI client](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/ai-client.md#functions) pages.
+Plugin.Maui.Spine.AI, .Voice and .Server.AI reference it.
+
+## Documentation
+
+- [AI server: Functions](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/ai-server.md#functions)
+- [AI client: Functions](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/ai-client.md#functions)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

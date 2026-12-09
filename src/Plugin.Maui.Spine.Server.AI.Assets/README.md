@@ -28,4 +28,7 @@ app.MapSpineAIAssets();   // GET /ai/assets/{feature}/{key}: 200 ready, 202 pend
 
 `IGeneratedAssetPrompt<TKey>` says which keys exist and builds the request, and an optional `IGeneratedAssetCheck<TKey>` refuses images that are not right. Spine never sees the data behind a key.
 
-Documentation: [Generated assets](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/ai-assets.md).
+## Documentation
+
+- [Generated assets](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/ai-assets.md)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

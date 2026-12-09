@@ -9,7 +9,7 @@ The trees, the JSON and the platforms are those of [widgets.md](widgets.md); thi
 ```xml
 <!-- Layouts/Score.layout.xml -->
 <LiveActivity xmlns="https://schemas.cosmomedia.se/spine/layout"
-              Model="Puckkoll.ScoreModel"
+              Model="Hockeymatch.ScoreModel"
               Background="#000000"
               Link="{Link}">
     <VStack Spacing="6" Padding="16">
@@ -30,9 +30,9 @@ public sealed record ScoreModel(string Home, string Away, int HomeGoals, int Awa
 LiveActivityLayout layout = ScoreLayout.Build(model);   // written by the generator
 ```
 
-Any project that references `Plugin.Maui.Spine.Common` (directly or through another Spine package) compiles its `*.layout.xml`. The class is the file's name and `Layout`, in the model's namespace; `Class="Puckkoll.Layouts.Score"` names it yourself. `<SpineLayouts>false</SpineLayouts>` turns the files off. The package carries an XSD (`build/spine-layout.xsd`) for completion in editors that read one.
+Any project that references `Plugin.Maui.Spine.Common` (directly or through another Spine package) compiles its `*.layout.xml`. The class is the file's name and `Layout`, in the model's namespace; `Class="Hockeymatch.Layouts.Score"` names it yourself. `<SpineLayouts>false</SpineLayouts>` turns the files off. The package carries an XSD (`build/spine-layout.xsd`) for completion in editors that read one.
 
-A project that references Spine's projects instead of its packages adds the generator and the files itself, as `tests/Plugin.Maui.Spine.Layouts.Tests` does:
+A project that references Spine's projects instead of its packages adds the generator and the files itself (`tests/Plugin.Maui.Spine.Layouts.Tests` does the same, keeping the assembly reference because it also tests the generator):
 
 ```xml
 <ProjectReference Include="…\Plugin.Maui.Spine.Layouts.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
@@ -90,7 +90,7 @@ builder.UseSpineWidgets(options => options.Templates.Add(GlucoseActivityLayout.T
 await sender.UpdateLiveActivityAsync(target, kind, GlucoseActivityLayout.Build(model), GlucoseActivityLayout.Data(model));
 ```
 
-- `Template` (`LiveActivityTemplate`) is the layout with a placeholder where each bound value goes, and `$if` and `$each` where a condition or a list decides; its `Id` is the file's name and a hash of its content (`glucose-activity@1a2b3c4d`), so a changed layout is a new template. `Data(model)` (`LiveActivityTemplateData`) holds the values, already formatted and in the user's language, because the app's own code works them out: filling the template in only puts them in place. `Template.Render(data)` is the layout `Build(model)` writes, which the tests check case by case.
+- `Template` (`LiveActivityTemplate`) is the layout with a placeholder where each bound value goes, and `$if` and `$each` where a condition or a list decides; its `Id` is the class's name without `Layout`, in kebab case, and a hash of its content (`glucose-activity@1a2b3c4d`), so a changed layout is a new template. `Data(model)` (`LiveActivityTemplateData`) holds the values, already formatted and in the user's language, because the app's own code works them out: filling the template in only puts them in place. `Template.Render(data)` is the layout `Build(model)` writes, which the tests check case by case.
 - At start Spine writes the templates into the App Group, where the widget extension fills them in (`SpineLayoutTemplates.swift`), and draws their icons. On Android the app fills them in itself from the push. `ILiveActivityService.Templates` lists what is installed, and `LiveActivityTokens.Templates` carries it to the server.
 - A push of values is `{"t": "glucose-activity@1a2b3c4d", "d": {…}}` in APNs' `content-state`, and `spine.template` and `spine.data` in FCM. `PushPayloads.ApnsLiveActivity(kind, data, …)` and `FcmLiveActivity(kind, data, …)` build it; `IPushSender`'s `StartLiveActivityAsync` and `UpdateLiveActivityAsync` take both the layout and the data and send each device the one it can draw. A broadcast to a channel sends the layout.
 - Glukos's reading is 556 bytes of values against 2,984 of layout; the graph's values are most of them.
@@ -104,13 +104,13 @@ A `LiveActivity` holds one tree for the Lock Screen (and Android's notification 
 | Element | What it fills |
 |---|---|
 | `<LiveActivity.Shared>` | Nodes sent once and used by name in several regions, each with `Shared="Title"`; `<Use Shared="Title" Height="36" />` draws one. Names are written camel-cased in the payload (`title`). A shared node cannot use another. |
-| `<LiveActivity.Island>` | `Island.Leading`, `Island.Trailing`, `Island.Center`, `Island.Bottom`, `Island.CompactLeading`, `Island.CompactTrailing`, `Island.Minimal` |
+| `<LiveActivity.Island>` | `Island.Leading`, `Island.Trailing`, `Island.Center`, `Island.Bottom`, `Island.CompactLeading`, `Island.CompactTrailing`, `Island.Minimal` (`ExpandedLeading`, `ExpandedTrailing`, `ExpandedCenter`, `ExpandedBottom` in C#; the other three keep their names) |
 | `<LiveActivity.Small>` | CarPlay's Dashboard and the watch's Smart Stack |
-| `<LiveActivity.Notification Title Text Chip Icon Presentation />` | Android's Live Update in its own words (`LiveUpdateText`); without it Android derives them from the parts |
+| `<LiveActivity.Notification Title Text Chip Icon Presentation />` | Android's Live Update in its own words (`LiveUpdateText`; `Text` is its `Body`); without it Android derives them from the parts |
 
-Root attributes: `Model`, `Class`, `Background`, `SystemBackground`, `ActionColor`, `Link`, `Payload` (`Template`; see [Sending only the values](#sending-only-the-values)).
+Root attributes: `Model`, `Class`, `Background`, `SystemBackground`, `ActionColor`, `Link`, `Payload` (`Tree`, the default, or `Template`; see [Sending only the values](#sending-only-the-values)).
 
-A `Widget` holds one tree for every size, and a size its own with `<Widget.Small>`, `Widget.Medium`, `Widget.Large`, `Widget.ExtraLarge`, `Widget.LockRectangle`, `Widget.LockCircle` or `Widget.LockLine`. `Background` is a color or `{LinearGradient #1C222D, #0B0E13}` (`Direction=Horizontal`); `BackgroundImage` is a stored picture drawn over it (`BackgroundImage="{ThemeAsset}"`, the id given to `StoreAssetAsync`). A surface bound to the model is each entry's own and carries the background with the picture, since an entry's surface replaces the timeline's; a fixed one is set on the timeline once.
+A `Widget` holds one tree for every size, and a size its own with `<Widget.Small>`, `Widget.Medium`, `Widget.Large`, `Widget.ExtraLarge`, `Widget.LockRectangle`, `Widget.LockCircle` or `Widget.LockLine` (the families `AccessoryRectangular`, `AccessoryCircular` and `AccessoryInline`). `Background` is a color or `{LinearGradient #1C222D, #0B0E13}` (`Direction=Horizontal`); `BackgroundImage` is a stored picture drawn over it (`BackgroundImage="{ThemeAsset}"`, the id given to `StoreAssetAsync`). A surface bound to the model is each entry's own and carries the background with the picture, since an entry's surface replaces the timeline's; a fixed one is set on the timeline once.
 
 | Element | C# | Attributes |
 |---|---|---|
@@ -149,7 +149,7 @@ Colors are `Primary`, `Secondary`, `Accent`, `Surface`, `OnAccent`, `Green`, `Re
 | `{OnBool IsWin, True=Green, False=Red}` | One or the other; with one side only the attribute is set on that side alone |
 | `{OnPlatform iOS=Black, Default=Primary}`, `{OnSize Small=26, Default=40}` | The node changes where it is drawn, as `.On(…)`; `Default` is the value elsewhere |
 
-Inside a stack, `<On Platform="Android" Surface="Notification" FontSize="12" />` changes its parent there: the conditions are `Platform`, `Surface` (`HomeScreen`, `LockScreen`, `Island`, `Notification`, `StatusChip`, `CarPlay`, `Watch`), `Size` and `MinVersion` (a comma in `Platform` or `Surface` meaning either), and the rest are the parent's own attributes.
+Inside a stack, `<On Platform="Android" Surface="Notification" FontSize="12" />` changes its parent there: the conditions are `Platform` (`iOS`, `Android`), `Surface` (`HomeScreen`, `LockScreen`, `Island`, `Notification`, `StatusChip`, `CarPlay`, `Watch`), `Size` and `MinVersion` (a comma in `Platform` or `Surface` meaning either), and the rest are the parent's own attributes. A file cannot target the Windows board; use `.On(WidgetPlatform.Windows, …)` in C#.
 
 ## Structure
 
@@ -197,7 +197,7 @@ var layout = model.HasValue ? GlucoseActivityLayout.Build(model) : GlucoseNoValu
 | SPL013 | Warning | A graph, ring, progress bar or image a screen reader says nothing for |
 | SPL014 | Error | A resource, template or shared node defined twice |
 | SPL015 | Error | A file that is not well-formed XML |
-| SPL016 | Warning | A file with `Payload="Template"` whose layout a template cannot hold, and why; it is sent as a tree |
+| SPL016 | Warning | A file with `Payload="Template"` whose layout a template cannot hold, and why, or that has no `Model`; it is sent as a tree |
 
 ## Moving a widget from C# to a file
 

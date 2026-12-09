@@ -52,7 +52,7 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
 |---|---|
 | `Icon` | Short name of an embedded SVG, tinted with the accent (`SpineTheme.GetAccent`) |
 | `IconSource` | A picture in the icon's place, drawn as it is: no tint and no badge, at the icon's size (`IconSize`). For a club's crest, a person's photo or a service's logo. Wins over `Icon` while set; the row keeps its icon column, so its text and the separator above it line up with the rows around it |
-| `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS and the Mac, a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. A settings page's recommended style turns the badges off everywhere and draws grey icons ([Settings pages](settings-pages.md#icons-and-their-colours)) |
+| `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS (22 points with the Mac idiom), a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. A settings page's recommended style turns the badges off everywhere and draws grey icons ([Settings pages](settings-pages.md#icons-and-their-colours)) |
 | `Title`, `Detail` | Two lines; the detail is smaller and secondary |
 | `DetailMarquee` | Draws the detail with `AnimatedLabel`: text that does not fit scrolls instead of truncating |
 | `Value` | Secondary text: the current choice, or the value of a key/value row |
@@ -96,7 +96,7 @@ What a settings page needs beyond a plain row, so an app doesn't draw its own ma
 ```
 
 ```csharp
-public MenuItems AppearanceMenu { get; } =
+public MenuItems AppearanceMenu => field ??=
 [
     new MenuPicker(SetThemeCommand)
     {
@@ -186,7 +186,7 @@ A slider as a row, laid out the way each platform's own settings show brightness
 
 A group of rows with an optional header and footer, drawn the way the platform's Settings are:
 
-- **iOS and Mac Catalyst**: a filled group with 26-point corners (10 before iOS 26), no outline, separators from the row's text (after its icon) to 16 points before the group's edge (12 on the Mac), grey header and footer text. On iOS 26 the separators are 1 point thick and light (`#E8E8E8` on white), as UIKit's inset grouped lists and the Settings app draw them; before iOS 26 and on the Mac they are hairlines, one physical pixel.
+- **iOS and Mac Catalyst**: a filled group with 26-point corners (10 before iOS 26, 14 with the Mac idiom), no outline, separators from the row's text (after its icon) to 16 points before the group's edge (12 on the Mac), grey header and footer text. On iOS 26 the separators are 1 point thick and light (`#E8E8E8` on white), as UIKit's inset grouped lists and the Settings app draw them; before iOS 26 and on the Mac they are hairlines, one physical pixel.
 - **Android**: no group and no separators (Material 3 lists use spacing), a header in the accent colour.
 - **Windows**: each row a card of its own (`SeparateRows`), 4 points apart (`RowSpacing`), with 4-point corners and a 1-point stroke (`BorderColor`), under a bold header in the text colour lined up with the cards, as in Windows Settings.
 

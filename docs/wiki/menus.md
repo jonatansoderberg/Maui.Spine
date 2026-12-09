@@ -103,7 +103,7 @@ page's header action can share one instance.
 ```
 
 ```csharp
-public MenuItems RowMenu { get; } =
+public MenuItems RowMenu => field ??=
 [
     new MenuSection
     {
@@ -215,7 +215,7 @@ grow out of their source; the action sheet also has a title and a message.
 
 | Platform | Building block | Notes |
 |---|---|---|
-| iOS 14+, Mac Catalyst | `UIButton.Menu`, `ShowsMenuAsPrimaryAction` | Pickers use `SingleSelection` (15+), toggles `KeepsMenuPresented` (16+), pop-up buttons `ChangesSelectionAsPrimaryAction` (15+). Glass buttons morph on iOS 26. A section's title is not drawn in a button menu; the separator is. The pop-up chevron's width is added to the button's trailing padding once, so the title does not wrap. |
+| iOS, Mac Catalyst | `UIButton.Menu`, `ShowsMenuAsPrimaryAction` | Pickers use `SingleSelection`, toggles `KeepsMenuPresented` (16+), pop-up buttons `ChangesSelectionAsPrimaryAction`. Glass buttons morph on iOS 26. A section's title is not drawn in a button menu; the separator is. The pop-up chevron's width is added to the button's trailing padding once, so the title does not wrap. |
 | Android | `PopupMenu` anchored to the button | Icons shown on API 29+, group dividers on 28+. Sections are groups, pickers exclusive checkable groups, destructive rows red, icon included. The menu closes on every pick. |
 | Windows | `MenuFlyout` as the button's `Flyout` | `RadioMenuFlyoutItem` for pickers, `ToggleMenuFlyoutItem` for toggles, `MenuFlyoutSubItem`, separators between sections. |
 

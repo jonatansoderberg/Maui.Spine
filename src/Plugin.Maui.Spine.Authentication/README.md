@@ -31,4 +31,7 @@ public partial class OrdersPage { … }
 
 Sign in with Google comes from `Plugin.Maui.Spine.Authentication.Google`.
 
-Docs: https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md
+## Documentation
+
+- [Authentication](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/authentication.md)
+- [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)

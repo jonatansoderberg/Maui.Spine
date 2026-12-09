@@ -86,7 +86,7 @@ The home screen draws a shortcut's icon, not the app, so the icon has to be an i
 
 ## 4. Enable the tray icon on Windows and Mac (optional)
 
-Shortcuts are also projected as tray menu items when the tray icon is on and the shortcut has `ShowInTray = true` (the default). On Windows that is the notification-area icon; on Mac Catalyst it is a status item in the menu bar. Both take an SVG for the icon (`TrayIconSvg`, rendered to `.ico` / `.png` by `Plugin.Maui.Spine.Svg`) and can keep the app running when its window closes:
+Shortcuts are also projected as tray menu items when the tray icon is on and the shortcut has `ShowInTray = true` (the default). On Windows that is the notification-area icon; on Mac Catalyst it is a status item in the menu bar. Both take an SVG for the icon (`TrayIconSvg`, rendered to an `.ico` on Windows and a template PDF on the Mac by `Plugin.Maui.Spine.Svg`) and can keep the app running when its window closes:
 
 ```csharp
 builder.UseSpine(options =>
@@ -119,7 +119,7 @@ A shortcut declared with `showInTray: false` stays out of the menu but keeps its
 |---|---|---|---|
 | `id` | `string` | — | Stable identifier routed to `InvokeAsync` |
 | `title` | `string` | — | Human-readable label shown by the OS and in the tray menu |
-| `showInTray` | `bool` | `true` | Whether to include this shortcut in the Windows tray context menu |
+| `showInTray` | `bool` | `true` | Whether the shortcut is in the tray menu (Windows) and the menu-bar status item's menu (Mac) |
 | `icon` | `string?` | `null` | An SVG by name (`qrcode`, `figure.run`); declare it with `<SpineShortcutIcon>` |
 | `subtitle` | `string?` | `null` | A second line on iOS; the long label on Android |
 
@@ -138,6 +138,6 @@ A shortcut declared with `showInTray: false` stays out of the menu but keeps its
 
 ## Keeping `Configure` side-effect-free
 
-Because `Configure` is called before the DI container is ready, it must not access services or the database. Use only literal values for `id` and `title`.
+Because `Configure` is called before the DI container is ready, it must not access services or the database. Use only literal values: an id, and a title or the string key of one (see **Localized titles** above).
 
 Runtime navigation belongs in `InvokeAsync`, which is resolved from DI and has full access to injected services. Use `ShowAsync` rather than `NavigateToAsync` there: a shortcut used twice, or while its page is already open, then goes back to that page instead of stacking another copy (see [Showing a page from outside the app](regions.md#showing-a-page-from-outside-the-app)).

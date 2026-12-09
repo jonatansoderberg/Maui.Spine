@@ -9,7 +9,6 @@ dotnet add package Plugin.Maui.Spine.Svg.Icons
 ```xml
 <ImageButton
     SvgImageSource.Svg="Bell.svg"
-    SvgImageSource.EnableSvg="True"
     WidthRequest="48" HeightRequest="48" />
 ```
 

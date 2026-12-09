@@ -41,12 +41,40 @@ First pass, README, getting-started and the pages a–l:
   not call `UseSpine()`" where the package references the core.
 - `Plugin.Maui.Spine.Common/README.md`: what the package holds today.
 
+Second pass, the pages m–z and the package READMEs (55 files):
+
+- `regions.md`, `sheets.md`, `tab-host.md`: the last snippets and sentences that taught `ScrollInset="Bottom"` or a
+  literal side margin; the title placement, large-title sizes and defaults tables against the code.
+- `page-actions.md`: icons are embedded SVGs, eight missing `PageAction` rows, `Haptic`, `options.Apple.MorphHeaderActions`.
+- `svg.md`: "Icon files" rewritten to the real `ISvgIconService` / `SvgIcon` / `SvgIconOptions` API (it described
+  one that no longer exists); `EnableSvg` is no longer needed; the Mac output is an 18-point PDF.
+- `strings.md`: the real key list of the core, a package → key prefix table, the single-number plural pitfall.
+- `theming.md`: a "Style options" section that says how the app-wide options and a control's own combine.
+- `widgets.md`, `widget-layout-files.md`, `push-notifications.md`, `push-notifications-server.md`, `messaging.md`,
+  `purchases.md`, `purchases-stores.md`, `voice.md`, `speech.md`, `shortcuts.md`, `windows-options.md`,
+  `macos-options.md`, `versioning.md`, `navigation-results.md`, `navigation-parameters.md` and eight more: snippets
+  that did not compile, option and member tables, platforms and minimum versions.
+- 21 package READMEs: an install block and a `## Documentation` section where missing; `EnableSvg`; Mac Catalyst 17+
+  for widgets.
+
 ## Decisions
 
 - **No count of packages in prose.** It was wrong in three places; the tables are the list.
 - **Windows minimum is 1809 (17763)**, as `Directory.Build.props` says; 19041 is the target framework's version.
 
+- **The `SpineModule` row of `packages.md` is fixed in #934's branch**, not here: it sits next to the row #920
+  changes, and two branches editing neighbouring lines conflict.
+- **`CultureInfo.CurrentCulture` in the build-date snippets**, as the Showcase does, not `CurrentUICulture`.
+
 ## Found on the way, not changed here
+
+- XML comments that no longer match the code: `IPushNotificationService.RegistrationChanged` ("the thread the
+  registration ran on"; it is the main thread), `SvgImageSource.cs:10` (`EnableSvg="True"` is needed),
+  `SpineVoiceExtensions.cs:25` and `ai-client.md` (`auth.GetHeaderAsync`, which does not exist).
+- `SvgIcon` caches a render by the SVG's bytes only, so the same file with other `SvgIconOptions` is reused.
+- `images/tray-menu-mac.png` shows "Exit"; the code says "Quit".
+- `regions.md` and `sheets.md` still call `DisplayAlert` from a view model; they move to `ShowAlertAsync` when #929
+  is merged.
 
 - `SpineRowStyleOptions.IconLineWidthScale` is 1.25 on Windows; its XML comment says 1.5.
 - `HeaderBarTitle`: Spine sets the title's colour after the style, so `TextColor` in the style has no effect. The
