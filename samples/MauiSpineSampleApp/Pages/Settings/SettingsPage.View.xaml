@@ -7,31 +7,43 @@
     xmlns:settings="clr-namespace:MauiSpineSampleApp.Pages.Settings">
 
     <SpineForm>
-        <SpineSection Header="Display">
-            <SpineRow Icon="theme.svg" IconBackground="#007AFF" Title="Appearance" Menu="{Binding ThemeMenu}" />
-            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="Accent" Value="{Binding AccentName}" />
-            <!-- The accents as swatches, one tap to pick: a ring round the one in use. -->
-            <FlexLayout Padding="16,10,16,14" Direction="Row" JustifyContent="SpaceBetween" AlignItems="Center"
+        <SpineSection Header="{String Settings.Display}">
+            <SpineRow Icon="theme.svg" IconBackground="#007AFF" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
+        </SpineSection>
+
+        <SpineSection Header="{String Settings.Accent}">
+            <!-- Where the system has no colour picker, the accent's name stands over the swatches. -->
+            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}" Value="{Binding AccentName}"
+                      IsVisible="{Binding HasNoColorPicker}" />
+            <!-- One tap to pick, a ring round the one in use; lined up with the rows' titles. -->
+            <WrapLayout Padding="{Binding SwatchPadding}" HorizontalSpacing="4" VerticalSpacing="4"
                         BindableLayout.ItemsSource="{Binding Accents}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="settings:AccentSwatch">
-                        <Grid WidthRequest="30" HeightRequest="30"
+                        <Grid WidthRequest="44" HeightRequest="44"
                               Tap.Command="{PageCommand PickAccent}" Tap.CommandParameter="{Binding .}"
                               SemanticProperties.Description="{Binding Description}">
-                            <Ellipse Stroke="{Binding Fill}" StrokeThickness="2" IsVisible="{Binding IsSelected}" />
-                            <Ellipse Fill="{Binding Fill}" Margin="4" />
+                            <Ellipse WidthRequest="40" HeightRequest="40" Stroke="{Binding Fill}" StrokeThickness="2"
+                                     IsVisible="{Binding IsSelected}" />
+                            <Ellipse WidthRequest="30" HeightRequest="30" Fill="{Binding Fill}" />
                         </Grid>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
-            </FlexLayout>
+            </WrapLayout>
+            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.AnyColour}"
+                      Command="{Binding PickAnyColorCommand}" IsVisible="{Binding CanPickAnyColor}">
+                <SpineRow.Accessory>
+                    <ColorWell SelectedColor="{Binding AccentColor}" />
+                </SpineRow.Accessory>
+            </SpineRow>
         </SpineSection>
 
-        <SpineSection Header="About">
-            <SpineRow Icon="info.svg" IconBackground="#8E8E93" Title="About Spine Showcase"
+        <SpineSection Header="{String Settings.About}">
+            <SpineRow Icon="info.svg" IconBackground="#8E8E93" Title="{String Settings.AboutApp}"
                       Command="{Binding OpenAboutCommand}" />
-            <SpineRow Icon="externallink.svg" IconBackground="#5856D6" Title="Send feedback"
+            <SpineRow Icon="externallink.svg" IconBackground="#5856D6" Title="{String Settings.Feedback}"
                       Command="{Binding SendFeedbackCommand}" />
-            <SpineRow Icon="tag.svg" IconBackground="#8E8E93" Title="Version"
+            <SpineRow Icon="tag.svg" IconBackground="#8E8E93" Title="{String Settings.Version}"
                       Value="{Binding Version}" Detail="{Binding BuildDate}" DetailMarquee="True" />
         </SpineSection>
     </SpineForm>
