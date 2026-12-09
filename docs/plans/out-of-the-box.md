@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, D1, E8, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
+**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, D1, E8, E9, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -94,7 +94,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | Ready |
 | E7 | Platform support is visible | `Glass`, `Transition.Tag`, `Semantic.Merge`, `Reorder` on layouts and `ButtonExtensions.Compact` do nothing on some platforms without saying so | `IsSupported`, and a `[Spine]` console line when an attached property cannot act | Proposal |
 | E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | In review (#943: Calendar, Chat and Scanner; `AnimatedLabel`'s copy waits for F2) |
-| E9 | Theme tracking | Charts and `CodeField` subscribe to theme changes by hand and miss accent changes | `SpineTheme.Track` | Ready |
+| E9 | Theme tracking | Charts and `CodeField` subscribe to theme changes by hand and miss accent changes | `SpineTheme.Track` | In review (#945) |
 
 ### F. Packages
 
@@ -201,6 +201,7 @@ Still to verify:
 - Whether a `Compile Update` / `MauiXaml Update` glob from a package reaches an app that restores from NuGet (the
   Showcase uses project references, which import the same targets by hand).
 - #937 on iOS 18, Mac Catalyst and Android.
+- E9 (#945): a theme switch with a code field or a chart on a page further down the stack.
 - E8 (#943) with Reduce Motion on: the calendar's arrows and the chat's jump button. A7 (#941) from a NuGet package.
 - B1, B5 (#939) on a device where the page margin is 20 (Pro Max, iPad).
 
