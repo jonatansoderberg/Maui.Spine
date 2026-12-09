@@ -276,12 +276,30 @@ A choice of colour has a control of its own, [`ColorSwatches`](color-swatches.md
 | `ShowSeparators` | `true` (Android `false`) | Separators between the rows |
 | `SeparatorTrailingInset` | 16 (Mac 12) | Space between a separator's end and the group's trailing edge |
 | `SeparatorThickness` | `null`: 1 point on iOS 26, a hairline elsewhere | Thickness of the separators |
-| `TextInset` | 16 (Windows 1, Mac 12) | Space before the header and footer text, from the group's edge |
+| `TextInset` | 16 (Windows 1, Mac 12) | Space before the header and footer text, from the group's edge. `SpineSection.TextInset="True"` gives it to a view [between sections](#text-between-sections) |
 | `BackgroundColor` | The grouped-list fill, `Transparent` on Android | Fill of the group |
 | `BorderColor` | `null`, none (a faint stroke on Windows) | A 1-point stroke around the group or each card |
 | `SeparatorColor`, `HeaderColor`, `FooterColor` | The platform's separator and secondary label colours; the header in the accent on Android and in the text colour on Windows | Separators, header and footer |
 
 Not yet: hiding the separators next to a pressed row, as UIKit does.
+
+### Text between sections
+
+Text that stands between sections (a page's intro, an "empty" line, a note under a section) starts where the sections' header and footer text starts with `SpineSection.TextInset="True"`:
+
+```xml
+<SpineForm>
+    <Label Text="{String Sync.Intro}" SpineSection.TextInset="True" />
+    <SpineSection Header="{String Sync.Accounts}">
+        ...
+    </SpineSection>
+    <Label Text="{Binding LastSynced}" FontSize="13" TextColor="{DynamicResource SecondaryText}" SpineSection.TextInset="True" />
+</SpineForm>
+```
+
+It sets the view's left and right margin to the section's text inset: 16 points, 12 on the Mac and 1 on Windows, or the `TextInset` of an app-wide `DefaultSpineSectionStyleOptions`. A hand-written `Margin="16,0"` is the iPhone's number on every platform. The view keeps its own top and bottom margin (`Margin="0,8"` beside the property is fine), and its colour, size and font are its own: the property works on any view, a label with the app's own style included.
+
+In code the number is `SpineSection.DefaultTextInset`. A section that has `StyleOptions` of its own with another `TextInset` is not followed; give such a neighbour the margin by hand.
 
 ### Icons and badges
 
@@ -344,7 +362,7 @@ The page around the sections: a settings page, a detail page, a form. `SpineForm
 
 | Property | Default | Description |
 |---|---|---|
-| `Sections` | | The content property: the sections from the top, and any other view between them (a note, a button). |
+| `Sections` | | The content property: the sections from the top, and any other view between them (a note, a button). `SpineSection.TextInset="True"` lines a note up with the sections' [header text](#text-between-sections). |
 | `Spacing` | `28` | The space between sections. |
 | `MaximumContentWidth` | `640` | The widest the content gets; `Infinity` for no limit. |
 | `BackgroundColor` | the grouped background | Set it for a colour of your own. |

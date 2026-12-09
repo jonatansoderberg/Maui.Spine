@@ -87,6 +87,7 @@ The event is raised for every change of the value, and `IsUserInitiated` says wh
 - Lengths are `double` in device-independent units, with no unit in the name: `IconSize`, `Spacing`.
 - Times are `TimeSpan`, named `…Duration`, `…Delay` or `…Interval`: `WaveDuration`, `LongPressDuration`.
 - A margin that should line up with the page is `HeaderBarConstants.PageMargin`, never a number of the control's own.
+- Text that should line up with a section's header and footer is `SpineSection.TextInset="True"` on the view (`SpineSection.DefaultTextInset` in code), never `Margin="16,0"`: the inset is another number on the Mac and on Windows.
 - A size the platform decides (the body font, a row's height, a control's height, a section's or a card's corners) is the default from `SpineMetrics` ([Design tokens](design-tokens.md)), not a number per control.
 
 **Today:** `AnimatedLabel` counts in `…Ms` and `…Dp` (`FadeDurationMs`, `FadeEdgeWidthDp`).

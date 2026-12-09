@@ -10,8 +10,8 @@
          last section to come clear of the header bar, and not at all while everything fits (#911). -->
     <ScrollView>
         <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,12,0,24" Spacing="28">
-            <Label Text="{Binding Count}" FontSize="15" Margin="16,0" />
-            <Label FontSize="15" Margin="16,0" TextColor="Gray"
+            <Label Text="{Binding Count}" FontSize="15" SpineSection.TextInset="True" />
+            <Label FontSize="15" SpineSection.TextInset="True" TextColor="Gray"
                    Text="Add sections with the plus. Once the page is taller than the room under the header bar, scroll to the end: the last section shows in full." />
             <VerticalStackLayout Spacing="28" BindableLayout.ItemsSource="{Binding Sections}">
                 <BindableLayout.ItemTemplate>
