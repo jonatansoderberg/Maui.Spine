@@ -12,8 +12,21 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
+Nothing yet.
+
+## 0.261209.1836
+
 | Delete in the app | Spine does it |
 |---|---|
+| Code that sets a page's `Title` again after navigation (`MainThread.BeginInvokeOnMainThread(() => Title = …)`, a `PropertyChanged` handler that puts the localized title back) and an empty `Title = ""` in an attribute to keep Spine from overwriting it | An attribute's title, tab title and action text may be a key of the string store: `[NavigableRegion(Title = "Settings.Title")]`. It follows a change of language, and an empty attribute title no longer clears the view model's `Title` ([Strings](strings.md#titles-in-attributes)) |
+| The `MauiXaml` and `Compile` items per page in the project file, `<Compile Remove="**\*.ViewModel.cs" />`, and the `EmbeddedResource` item for `Resources\Strings\*.xml` | The build nests `*.View.xaml` and `*.ViewModel.cs` under the page's `.cs` file and embeds the strings documents ([Page pattern](page-pattern.md#project-file-entries)) |
+| `options.AddAssembly(typeof(MauiProgram).Assembly)` and an `AppTitle` that repeats the app's name | Spine scans the app's own assembly, and the title is the app's name ([Getting started](getting-started.md#2-register-spine-in-mauiprogramcs)). `AddAssembly` is for pages in another assembly |
+| `<EmbeddedResource Include="Resources\Svg\*.svg" />` | Files under `Resources\Svg` are embedded by the Svg package ([SVG](svg.md#adding-svg-assets)) |
+| The page wrapper of a settings or form page (a `ScrollView` with the page padding, a stack with the section spacing, a maximum width and the grouped background), and a `DefaultSpineRowStyleOptions` resource that turns the icon badges off and makes the icons grey | `SpineForm` round the sections ([Rows](rows.md#spineform)); grey icons without a badge are the default, and a row that names an `IconBackground` still gets its badge ([Settings pages](settings-pages.md)) |
+| `AlertAsync` / `ConfirmAsync` helpers of the app's own and `Application.Current.Windows[0].Page.DisplayAlert(…)` | `INavigationService.ShowAlertAsync`, `ShowConfirmAsync` and `ShowPromptAsync`, callable from any thread ([Menus](menus.md#alerts-confirmations-and-prompts)) |
+| A title style, alignment and font size set per platform to get the platform's own look; `MacOS.UnifiedTitleBar = true`, `Windows.PersistWindowPosition = true`, `Windows.IsMaximizable = true`; `HeaderBarGlass.Transient` set on the Mac's pages | These are the defaults ([Regions](regions.md), [macOS options](macos-options.md), [Windows options](windows-options.md)). An app's `HeaderBarTitle` style still wins |
+| A `WrapLayout` of hand-made colour discs with a selection ring | `ColorSwatches` ([Colour swatches](color-swatches.md)) |
+| A `SelectionChanged` handler beside a command only to tell the user's pick from a value set by code | Selection commands run on the user's pick only (`SelectionCommandTrigger` for the old behaviour); `Calendar.DayTapped` for a tap on the day that is already selected ([Control conventions](control-conventions.md)) |
 | A `Scrolled` handler that scales the photo at the top of a page while `ScrollY` is negative, or a plain colour put behind the list to hide the gap above the photo | `PullStretch.Mode` on the photo ([Regions](regions.md#overlay-header)) |
 | `NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(…)` followed by `if (scan is { IsSuccess: true, Value: { } code })`, at every place the app scans | `IBarcodeScanner.ScanAsync(options)` returns the code, or `null` when the sheet was closed ([Barcodes](barcodes.md#the-scan-sheet)) |
 | `Plugin.Maui.Spine.Core.SafeAreaEdges.Top` written out in full, or a `using SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges;` alias, to tell Spine's type from MAUI's | The type is `PageEdges`: `[NavigableRegion(SafeAreaEdges = PageEdges.Top)]` ([Regions](regions.md)). The properties keep their names. `SafeAreaEdges.Top` still compiles for one release, with a warning; a variable or property declared with the old type has to say `PageEdges` |
