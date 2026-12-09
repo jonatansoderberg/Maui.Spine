@@ -1,4 +1,5 @@
 using Plugin.Maui.Spine.Barcodes;
+using Plugin.Maui.Spine.Core;
 
 namespace Plugin.Maui.Spine.Scanner;
 
@@ -47,7 +48,7 @@ internal sealed class ScannerOverlay : GraphicsView, IDrawable
     public PointF? StraightenTo { get; set; }
 
     private static Color Accent =>
-        Application.Current?.Resources.TryGetValue("Accent", out var value) == true && value is Color color ? color : FallbackAccent;
+        SpineTheme.GetAccent(Application.Current?.RequestedTheme == AppTheme.Dark ? AppTheme.Dark : AppTheme.Light) ?? FallbackAccent;
 
     public void Draw(ICanvas canvas, RectF rect)
     {

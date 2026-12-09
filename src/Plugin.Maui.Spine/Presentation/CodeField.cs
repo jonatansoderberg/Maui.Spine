@@ -178,7 +178,7 @@ public sealed class CodeField : ContentView
         set => SetValue(CompletedCommandProperty, value);
     }
 
-    /// <summary>The caret, the cell it is at and the lit cells of an accepted code; the app's <c>Accent</c> resource by default.</summary>
+    /// <summary>The caret, the cell it is at and the lit cells of an accepted code; the app's accent (<see cref="SpineTheme.GetAccent"/>) by default.</summary>
     public Color? AccentColor
     {
         get => (Color?)GetValue(AccentColorProperty);
@@ -741,7 +741,7 @@ public sealed class CodeField : ContentView
         if (_row is null || _cells.Length == 0)
             return;
         var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
-        var accent = AccentColor ?? Resource("Accent") ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
+        var accent = AccentColor ?? SpineTheme.GetAccent(dark ? AppTheme.Dark : AppTheme.Light) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
         var onAccent = OnAccentColor ?? SpineAccent.TextOn(accent);
         var text = TextColor ?? (dark ? Colors.White : Colors.Black);
         var fill = CellColor ?? Color.FromArgb(dark ? "#1C1C1E" : "#F2F2F7");
@@ -785,7 +785,4 @@ public sealed class CodeField : ContentView
             ? string.Format(SpineStrings.Current["Spine.CodeField.Empty"], _cells.Length)
             : string.Format(SpineStrings.Current["Spine.CodeField.Value"], string.Join(' ', code.ToCharArray())));
     }
-
-    private static Color? Resource(string key) =>
-        Application.Current?.Resources.TryGetValue(key, out var value) == true ? value as Color : null;
 }

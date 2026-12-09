@@ -41,7 +41,7 @@
 ## Size and colours
 
 - **Size.** A cell is at most 48 points wide, so six digits do not stretch across a tablet, and narrower where there is less room. Its height is about its width, and the character about two thirds of that. The row is centred.
-- **Colours.** `AccentColor` comes from the app's `Accent` resource, or the system blue. `OnAccentColor` is black or white, whichever reads on the accent. `CellColor`, `TextColor` and `ErrorColor` have the system's grouped fill, label colour and red. `FontFamily` is the platform's bold by default. The control clears its own `BoxView` backgrounds, so an app's implicit `BoxView` style (the MAUI template has one) does not fill them.
+- **Colours.** `AccentColor` is the app's accent (`SpineTheme.GetAccent`: `Primary` and `PrimaryDark`, or the keys in `SpineThemeOptions`), or the system blue. `OnAccentColor` is black or white, whichever reads on the accent. `CellColor`, `TextColor` and `ErrorColor` have the system's grouped fill, label colour and red. `FontFamily` is the platform's bold by default. The control clears its own `BoxView` backgrounds, so an app's implicit `BoxView` style (the MAUI template has one) does not fill them.
 
 ## In Spine
 
