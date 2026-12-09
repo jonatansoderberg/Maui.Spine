@@ -1,6 +1,6 @@
 # Settings pages
 
-How a Spine app's settings page is laid out, so the settings of every app built on Spine read the same: the same order of sections, the same icon colours, the same marks for what works and what needs the user, and a page that opens at once. The pieces are [`SpineSection` and `SpineRow`](rows.md); this page is the convention for putting them together.
+How a Spine app's settings page is laid out, so the settings of every app built on Spine read the same: the same order of sections, the same grey icons, the same marks for what works and what needs the user, and a page that opens at once. The pieces are [`SpineSection` and `SpineRow`](rows.md); this page is the convention for putting them together.
 
 ## The page
 
@@ -86,51 +86,45 @@ A section has a header when it has more than one row or when its row doesn't say
 | shows something that works (a saved key, a linked account) | `Status="Ok"`, `Command` to manage it, no chevron |
 | shows something that needs the user (a missing key, an expired sign-in) | `Status="NeedsAttention"`, `Command` to fix it; `ShowChevron="True"` when the fix is a page |
 | leaves the app (a web page, another app, mail) | `Command`, the `ExternalLink.svg` icon, or `Mail.svg` for mail |
-| deletes, removes or signs out for good | `IsDestructive="True"`, the `Delete.svg` icon on red, a confirmation before it acts |
+| deletes, removes or signs out for good | `IsDestructive="True"`, the `Delete.svg` icon, a confirmation before it acts |
 | states a fact (the version) | `Title` and `Value`, and a short `Detail` at most |
 
 A long detail scrolls rather than truncating: set `DetailMarquee="True"` on every row with a `Detail`.
 
 ## Icons and their colours
 
-Every row of a settings page has an icon. The recommended style draws it as a plain grey glyph, without a badge: the
-page reads calmer, and the app's accent is left to its switches and selections. One `DefaultSpineRowStyleOptions` in
-the app's resources sets it for every row of every page:
+Every row of a settings page has an icon, drawn as a plain grey glyph without a badge: the page reads calmer, and the
+app's accent is left to its switches and selections. That is how a `SpineRow` draws an icon, so a settings page sets
+nothing for it and its rows name no colour:
 
 ```xml
-<!-- App.xaml: grey icons without badges, a size up and a little heavier, so they hold their own beside the
-     titles; the chevron in the same grey and a little heavier, the up-and-down chevron of a menu row a little lighter to match -->
-<SpineRowStyleOptions x:Key="DefaultSpineRowStyleOptions"
-                      ShowIconBadges="False" IconColor="#8E8E93" ChevronColor="#8E8E93" IconSize="32" IconLineWidthScale="1.5"
-                      GlyphLineWidthScale="2" MenuGlyphLineWidthScale="1.2" />
+<SpineRow Icon="Theme.svg" Title="{String Settings.Theme}" Menu="{Binding ThemeMenu}" />
 ```
 
-`#8E8E93` is the system grey, which reads on both the light and the dark grouped background. The chevron takes it
-too: its default is the fainter tertiary grey, which beside a menu row's up-and-down chevron (drawn in the value's
-colour) reads as a different colour. `IconSize` (28 points on
-iOS by default) and `IconLineWidthScale` (the glyph's own stroke by default) apply to an icon without a badge only.
-Hockeymatch was the first app with this style (2026-11-23).
+The glyph is the system grey (`#8E8E93`), which reads on both the light and the dark grouped background, a size above
+a badge's glyph (32 points on iOS) and half as heavy again as drawn, so it holds its own beside the title. The chevron
+has the same grey: the fainter tertiary grey beside a menu row's up-and-down chevron (drawn in the value's colour)
+read as a different colour. Windows draws the glyph and the chevron in the text colour, as its Settings.
+Hockeymatch was the first app with this style (2026-11-23); it is Spine's default since #959, and an app that set it
+itself with a `DefaultSpineRowStyleOptions` can take that resource out.
 
-Each row still names its kind with `IconBackground`, as below: the colour is not drawn while `ShowIconBadges` is off,
-but it keeps the rows' kinds in the markup, and an app that wants the badges back turns them on in one place. With
-badges on, the badge's colour says what kind of setting it is, the same on every row and in every app, so the colour
-is never decoration:
+**A colour is the exception.** A row that names one (`IconBackground`) gets its glyph in white on a badge of that
+colour. On a settings page that is for:
 
-| Colour | | For |
-|---|---|---|
-| Grey | `#8E8E93` | The app itself and the system: launch at login, sign out, version |
-| Blue | `#007AFF` | What the app shows and how: theme, language, units, clock, display options, show or hide |
-| Purple | `#AF52DE` | The things the app works with: a device, people, a place |
-| Pink | `#FF2D55` | Access and sign-in: the account, keys, tokens, sign-in methods, permissions, purchases |
-| Indigo | `#5856D6` | Leaving the app: web pages, other apps, feedback by mail |
-| Teal | `#30B0C7` | Fetching and syncing: fetch now, reconnect, sync status |
-| The service's own colour | | A named third-party service's own row (its logo or icon, its brand colour): Apple Health, a data source, an AI provider |
+- **A named third-party service's own row**, in the service's own colour, with its logo or icon: Apple Health, a
+  data source, an AI provider.
+- Nothing else. A colour is never decoration, and it does not say what kind of setting a row is: until #959 every
+  row named one of six colours by kind (grey, blue, purple, pink, indigo, teal), drawn only where an app had
+  badges on.
 
-Green, orange and red are never a kind of setting:
+Green, orange and red never mark a row's icon:
 
-- **Green** and **orange** are the [`Status`](rows.md#status-menus-and-destructive-rows) marks: green works, orange needs the user. A row that needs the user keeps its own icon colour and gets the orange mark.
-- **Red** (`#FF3B30`) is the badge of a row with `IsDestructive`, and only of those. Without badges the row's red
-  title says it.
+- **Green** and **orange** are the [`Status`](rows.md#status-menus-and-destructive-rows) marks: green works, orange needs the user.
+- **Red** is the title of a row with `IsDestructive`, and only of those.
+
+An app that wants badges on every row sets one colour for them, `IconBadgeColor`, on its
+`DefaultSpineRowStyleOptions`; an app that wants none at all, not even on a row with a colour, sets
+`ShowIconBadges="False"` there (see [Rows](rows.md#icons-and-badges)).
 
 Glyphs come from `Plugin.Maui.Spine.Svg.Icons`: `Delete.svg` for deleting and removing (never `Trashcan.svg`), `SignOut.svg` for signing out, `ExternalLink.svg` for a web page, `Mail.svg` for feedback, `Info.svg` for About, `Tag.svg` for the version, `Theme.svg` for the theme, `Globe.svg` for the language, `Key.svg` for a key, `User.svg` for an account, `Reload.svg` for fetching now (`Refresh.svg` is a sync symbol).
 
@@ -140,11 +134,11 @@ The last section but the delete section, with the header "About". It always has 
 
 ```xml
 <SpineSection Header="{String Settings.About}">
-    <SpineRow Icon="Info.svg" IconBackground="#8E8E93" Title="{String Settings.AboutApp}"
+    <SpineRow Icon="Info.svg" Title="{String Settings.AboutApp}"
               Command="{Binding OpenAboutCommand}" />
-    <SpineRow Icon="Mail.svg" IconBackground="#5856D6" Title="{String Settings.Feedback}"
+    <SpineRow Icon="Mail.svg" Title="{String Settings.Feedback}"
               Command="{Binding SendFeedbackCommand}" />
-    <SpineRow Icon="Tag.svg" IconBackground="#8E8E93" Title="{String Settings.Version}"
+    <SpineRow Icon="Tag.svg" Title="{String Settings.Version}"
               Value="{Binding Version}" Detail="{Binding BuildDate}" />
 </SpineSection>
 ```

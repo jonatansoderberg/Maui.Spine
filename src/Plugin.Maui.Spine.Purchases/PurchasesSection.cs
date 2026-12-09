@@ -16,9 +16,6 @@ namespace Plugin.Maui.Spine.Purchases;
 /// </example>
 public sealed class PurchasesSection : ContentView
 {
-    private static readonly Color Access = Color.FromArgb("#FF2D55");
-    private static readonly Color Leaving = Color.FromArgb("#5856D6");
-
     private readonly SpineSection _section = new() { Header = PurchasesStrings.Get("Spine.Purchases.Section.Header") };
     private AppPurchases? _purchases;
 
@@ -81,7 +78,6 @@ public sealed class PurchasesSection : ContentView
                 _section.Rows.Add(new SpineRow
                 {
                     Icon = IconFor(purchases, purchase.Value),
-                    IconBackground = Access,
                     Title = PurchasesStrings.PurchaseName(purchase.Value),
                     Detail = grace ? PurchasesStrings.Get("Spine.Purchases.Row.Grace", store) : Describe(catalog, purchase, state),
                     Status = grace ? SpineRowStatus.NeedsAttention : SpineRowStatus.Ok,
@@ -93,7 +89,6 @@ public sealed class PurchasesSection : ContentView
                 _section.Rows.Add(new SpineRow
                 {
                     Icon = IconFor(purchases, purchase.Value),
-                    IconBackground = Access,
                     Title = PurchasesStrings.PurchaseName(purchase.Value),
                     Detail = PurchasesStrings.Get("Spine.Purchases.Row.Given"),
                     Status = SpineRowStatus.Ok,
@@ -105,7 +100,6 @@ public sealed class PurchasesSection : ContentView
                 _section.Rows.Add(new SpineRow
                 {
                     Icon = IconFor(purchases, value),
-                    IconBackground = Access,
                     Title = PurchasesStrings.Get("Spine.Purchases.Row.Get", PurchasesStrings.PurchaseName(value)),
                     Command = new Command(() => purchases.OpenPaywallAsync(new PaywallRequest(value), CancellationToken.None).SafeFireAndForget()),
                     ShowChevron = true,
@@ -131,7 +125,6 @@ public sealed class PurchasesSection : ContentView
                     ? new SpineRow
                     {
                         Icon = IconFor(purchases, value),
-                        IconBackground = Access,
                         Title = PurchasesStrings.CreditRowName(value),
                         Detail = unlimitedBy is null ? null : PurchasesStrings.PurchaseName(unlimitedBy.Value),
                         Value = PurchasesStrings.Get("Spine.Purchases.Row.Unlimited"),
@@ -140,7 +133,6 @@ public sealed class PurchasesSection : ContentView
                     : new SpineRow
                     {
                         Icon = IconFor(purchases, value),
-                        IconBackground = Access,
                         Title = PurchasesStrings.CreditRowName(value),
                         Value = PurchasesStrings.Get("Spine.Purchases.Row.Left", credits.Balance(credit)),
                         Command = new Command(() => purchases.OpenPaywallAsync(new PaywallRequest(null) { Credit = value }, CancellationToken.None).SafeFireAndForget()),
@@ -157,7 +149,6 @@ public sealed class PurchasesSection : ContentView
             _section.Rows.Add(new SpineRow
             {
                 Icon = "purchases-manage.svg",
-                IconBackground = Leaving,
                 Title = PurchasesStrings.ProductName(overlap.Product),
                 Detail = PurchasesStrings.Get("Spine.Purchases.Row.Overlap", overlap.ExpiresAt is { } end ? PurchasesStrings.Date(end) : "", store),
                 Status = SpineRowStatus.NeedsAttention,
@@ -170,7 +161,6 @@ public sealed class PurchasesSection : ContentView
             _section.Rows.Add(new SpineRow
             {
                 Icon = "purchases-manage.svg",
-                IconBackground = Leaving,
                 Title = PurchasesStrings.Get("Spine.Purchases.Row.Manage"),
                 Command = new Command(() => purchases.ManageAsync().SafeFireAndForget()),
             });
@@ -179,7 +169,6 @@ public sealed class PurchasesSection : ContentView
         _section.Rows.Add(new SpineRow
         {
             Icon = "purchases-restore.svg",
-            IconBackground = Access,
             Title = PurchasesStrings.Get("Spine.Purchases.Row.Restore"),
             Command = new Command(async () => await RestoreAsync(purchases)),
         });

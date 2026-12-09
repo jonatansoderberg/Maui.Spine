@@ -10,10 +10,10 @@ No registration is needed.
 
 ```xml
 <SpineSection Header="General" Footer="Changes apply at once.">
-    <SpineRow Icon="lamp.svg" IconBackground="#5856D6" Title="Appearance" Value="{Binding Theme}"
+    <SpineRow Icon="lamp.svg" Title="Appearance" Value="{Binding Theme}"
               Command="{Binding PickThemeCommand}" />
 
-    <SpineRow Icon="bell.svg" IconBackground="#FF3B30" Title="Notifications">
+    <SpineRow Icon="bell.svg" Title="Notifications">
         <SpineRow.Accessory>
             <Switch IsToggled="{Binding Notify}" />
         </SpineRow.Accessory>

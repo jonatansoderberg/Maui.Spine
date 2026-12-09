@@ -13,7 +13,7 @@ Three pieces for picking a colour or a time the way the platform's own settings 
 A ring of every hue round a disc of the colour in use, as at the end of a colour row in iOS's settings. It shows a colour and takes no taps (`InputTransparent`): put it in a `SpineRow`'s accessory and let the row's command open the picker.
 
 ```xml
-<SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="Colour"
+<SpineRow Icon="palette.svg" Title="Colour"
           Command="{Binding PickColorCommand}" IsVisible="{Binding CanPickAnyColor}">
     <SpineRow.Accessory>
         <ColorWell SelectedColor="{Binding Colour}" />

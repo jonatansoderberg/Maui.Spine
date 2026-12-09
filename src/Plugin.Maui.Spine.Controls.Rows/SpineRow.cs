@@ -128,8 +128,9 @@ public class SpineRow : ContentView
     }
 
     /// <summary>
-    /// A fill behind the icon, which then turns white: the coloured rounded squares of iOS Settings,
-    /// the coloured circles of Android's. <see langword="null"/> = the tinted icon on its own.
+    /// A colour of the row's own: a fill behind the icon, which then turns white, the coloured rounded squares of
+    /// iOS Settings and the coloured circles of Android's. <see langword="null"/> (the default) = a grey glyph
+    /// without a badge, unless the app's options give every row one (<see cref="SpineRowStyleOptions.IconBadgeColor"/>).
     /// </summary>
     public Color? IconBackground
     {
@@ -677,7 +678,7 @@ public class SpineRow : ContentView
         {
             var style = RowStyle;
             var icon = _iconBadge is not { IsVisible: true } ? 0
-                : (IconBackground is null || !style.ShowIconBadges ? style.IconSize : style.IconBadgeSize) + style.IconSpacing;
+                : (BadgeColor(style) is null ? style.IconSize : Math.Max(style.IconSize, style.IconBadgeSize)) + style.IconSpacing;
             return style.Padding.Left + icon;
         }
     }
@@ -899,6 +900,10 @@ public class SpineRow : ContentView
         PaintStatus(style);
     }
 
+    /// <summary>The row's own colour, else the app's badge colour; none where badges are off or the icon is a picture.</summary>
+    Color? BadgeColor(SpineRowStyleOptions style) =>
+        style.ShowIconBadges && IconSource is null ? IconBackground ?? style.IconBadgeColor : null;
+
     void PaintIcon(SpineRowStyleOptions style)
     {
         if (_iconBadge is null || _icon is null)
@@ -912,8 +917,12 @@ public class SpineRow : ContentView
             _iconBadge.WidthRequest = _iconBadge.HeightRequest = style.IconSize;
             _sourceIcon.WidthRequest = _sourceIcon.HeightRequest = style.IconSize - 2 * (style.IconPadding ?? 0);
         }
-        else if (IconBackground is { } badge && style.ShowIconBadges)
+        else if (BadgeColor(style) is { } badge)
         {
+            // A badge smaller than a plain glyph's square sits in the middle of that square, so the titles of a
+            // section with both line up.
+            var inset = Math.Max(0, (style.IconSize - style.IconBadgeSize) / 2);
+            _iconBadge.Margin = new Thickness(inset, 0, style.IconSpacing + inset, 0);
             _iconBadge.BackgroundColor = badge;
             _iconBadge.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = style.IconBadgeCornerRadius };
             _iconBadge.WidthRequest = _iconBadge.HeightRequest = style.IconBadgeSize;

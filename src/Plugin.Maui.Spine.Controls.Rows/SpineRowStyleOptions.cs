@@ -9,10 +9,14 @@ namespace Plugin.Maui.Spine.Controls;
 /// </summary>
 /// <remarks>
 /// A colour left <see langword="null"/> follows the theme. Sizes default to each platform's own
-/// list rows: on iOS 26 the 52-point rows of Settings (44 before), 17-point text and a 30-point
-/// icon badge; on Android the Material 3 list item, 56 dp for one line and 72 dp for two, 16 and
-/// 14 sp text and a 24 dp icon; on Windows the settings card, 14 and 12 point text, a 20-point glyph in the
-/// text colour instead of a badge and the status as a dot before the detail.
+/// list rows: on iOS 26 the 52-point rows of Settings (44 before) and 17-point text; on Android the
+/// Material 3 list item, 56 dp for one line and 72 dp for two, 16 and 14 sp text; on Windows the settings card,
+/// 14 and 12 point text, a 20-point glyph in the text colour and the status as a dot before the detail.
+/// <para>
+/// A row's icon is a grey glyph without a badge. A row that names a colour of its own
+/// (<see cref="SpineRow.IconBackground"/>) gets the glyph in white on a badge of that colour, unless
+/// <see cref="ShowIconBadges"/> is off. <see cref="IconBadgeColor"/> gives every row a badge.
+/// </para>
 /// </remarks>
 public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
 {
@@ -21,6 +25,7 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     static readonly bool IsModernApple = OperatingSystem.IsIOSVersionAtLeast(26) || OperatingSystem.IsMacCatalystVersionAtLeast(26);
     // The Mac idiom draws 1:1, so the Mac gets the rows of its System Settings: 13- and 11-point text, a 22-point badge.
     static readonly bool IsMac = PlatformValue.IsMacIdiom;
+    static readonly Color SystemGrey = Color.FromArgb("#8E8E93");
 
     /// <summary>Font of the row's text. <see langword="null"/> = the app's default font.</summary>
     public string? FontFamily { get; set; }
@@ -30,8 +35,11 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     public double ValueFontSize { get; set; } = IsAndroid ? 16 : IsWindows ? 14 : IsMac ? 13 : 17;
     public FontAttributes TitleFontAttributes { get; set; }
 
-    /// <summary>Size of the icon when it has no <see cref="SpineRow.IconBackground"/>.</summary>
-    public double IconSize { get; set; } = IsAndroid ? 24 : IsWindows ? 26 : IsMac ? 22 : 28;
+    /// <summary>
+    /// Size of the icon when it has no <see cref="SpineRow.IconBackground"/>. A size above a badge's glyph, so a plain
+    /// glyph holds its own beside the title.
+    /// </summary>
+    public double IconSize { get; set; } = IsWindows ? 26 : IsMac ? 25 : 32;
 
     /// <summary>
     /// Margin of the SVG inside the icon's square when it has no badge. <see langword="null"/> = the canvas' own (5);
@@ -40,14 +48,16 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     public double? IconPadding { get; set; } = IsWindows ? 1 : null;
 
     /// <summary>
-    /// Stroke of the icon when it has no badge, relative to the glyph's own. <see langword="null"/> = as drawn; 1.5 on
-    /// Windows, whose Settings icons are drawn heavier, so they read white rather than grey.
+    /// Stroke of the icon when it has no badge, relative to the glyph's own. <see langword="null"/> = as drawn. Half
+    /// as heavy again by default, so a grey glyph reads beside the title; a quarter on Windows, whose larger glyph is
+    /// drawn in the text colour.
     /// </summary>
-    public double? IconLineWidthScale { get; set; } = IsWindows ? 1.25 : null;
+    public double? IconLineWidthScale { get; set; } = IsWindows ? 1.25 : 1.5;
 
     /// <summary>
-    /// Whether <see cref="SpineRow.IconBackground"/> draws a badge behind the icon. Off on Windows, whose settings draw
-    /// a plain glyph in the text colour (<see cref="IconColor"/>); the background colour is then not used.
+    /// Whether a row's own <see cref="SpineRow.IconBackground"/> draws a badge behind its icon. Off on Windows, whose
+    /// settings draw a plain glyph in the text colour (<see cref="IconColor"/>); the background colour is then not
+    /// used. A row without a colour has no badge either way.
     /// </summary>
     public bool ShowIconBadges { get; set; } = !IsWindows;
 
@@ -104,13 +114,14 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     /// Stroke of the chevron and the check mark, relative to the glyph's own. Heavier than an icon,
     /// like the system's <c>chevron.forward</c>.
     /// </summary>
-    public double GlyphLineWidthScale { get; set; } = IsWindows ? 2 : 1.6;
+    public double GlyphLineWidthScale { get; set; } = 2;
 
     /// <summary>
     /// Stroke of a <see cref="SpineRow.Menu"/> row's up-and-down chevron, relative to the glyph's own.
-    /// <see langword="null"/> = a quarter heavier than <see cref="GlyphLineWidthScale"/>: the glyph is drawn smaller.
+    /// <see langword="null"/> = a quarter heavier than <see cref="GlyphLineWidthScale"/>: the glyph is drawn smaller
+    /// (Windows). Elsewhere 1.2, which reads as heavy as the chevron beside it.
     /// </summary>
-    public double? MenuGlyphLineWidthScale { get; set; }
+    public double? MenuGlyphLineWidthScale { get; set; } = IsWindows ? null : 1.2;
 
     /// <summary>Opacity of a disabled row's content.</summary>
     public double DisabledOpacity { get; set; } = 0.4;
@@ -119,12 +130,23 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     public Color? DetailColor { get; set; }
     public Color? ValueColor { get; set; }
 
-    /// <summary>Tint of the icon. <see cref="Colors.Transparent"/> keeps the SVG's own colours.</summary>
+    /// <summary>
+    /// Tint of the icon without a badge: the system grey, the text colour on Windows.
+    /// <see cref="Colors.Transparent"/> keeps the SVG's own colours.
+    /// </summary>
     public Color? IconColor { get; set; }
+
+    /// <summary>
+    /// A badge colour for every row that has an icon and no <see cref="SpineRow.IconBackground"/> of its own.
+    /// <see langword="null"/> (the default) = no badge: a grey glyph. Set it on the app's
+    /// <c>DefaultSpineRowStyleOptions</c> to give every row a badge, Spine's own rows (the purchases section) too.
+    /// </summary>
+    public Color? IconBadgeColor { get; set; }
 
     /// <summary>Tint of the icon on its <see cref="SpineRow.IconBackground"/>.</summary>
     public Color? IconBadgeGlyphColor { get; set; }
 
+    /// <summary>Colour of the chevron: the grey of the icons, the text colour on Windows.</summary>
     public Color? ChevronColor { get; set; }
 
     /// <summary>Colour of the check mark of a selected row.</summary>
@@ -151,6 +173,7 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
         DetailColor ??= source.DetailColor;
         ValueColor ??= source.ValueColor;
         IconColor ??= source.IconColor;
+        IconBadgeColor ??= source.IconBadgeColor;
         IconBadgeGlyphColor ??= source.IconBadgeGlyphColor;
         ChevronColor ??= source.ChevronColor;
         CheckColor ??= source.CheckColor;
@@ -167,7 +190,9 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
         bool dark = theme == AppTheme.Dark;
         var accent = SpineTheme.GetAccent(theme) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
 
-        // The system label colours, opaque: secondary for detail and value, tertiary for the chevron.
+        // The system label colours, opaque: secondary for detail and value. Icons and the chevron share the system
+        // grey, which reads on the light and the dark grouped background: the fainter tertiary grey beside a menu
+        // row's up-and-down chevron (in the value's colour) read as a different colour.
         TitleColor ??= dark ? Colors.White : Colors.Black;
         if (IsWindows)
         {
@@ -181,8 +206,8 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
 
         DetailColor ??= Color.FromArgb(dark ? "#98989F" : "#8A8A8E");
         ValueColor ??= DetailColor;
-        ChevronColor ??= Color.FromArgb(dark ? "#5A5A5F" : "#C4C4C7");
-        IconColor ??= accent;
+        ChevronColor ??= SystemGrey;
+        IconColor ??= SystemGrey;
         IconBadgeGlyphColor ??= Colors.White;
         CheckColor ??= accent;
         DestructiveColor ??= Color.FromArgb(IsAndroid ? (dark ? "#F2B8B5" : "#B3261E") : (dark ? "#FF453A" : "#FF3B30"));

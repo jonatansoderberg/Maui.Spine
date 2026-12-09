@@ -35,7 +35,7 @@ public sealed class PaywallSheet : SpinePage<PaywallSheetViewModel>, INavigableW
         var featureRows = new VerticalStackLayout();
         BindableLayout.SetItemTemplate(featureRows, new DataTemplate(() =>
         {
-            var row = new SpineRow { IconBackground = accent };
+            var row = new SpineRow();
             row.SetBinding(SpineRow.IconProperty, static (PaywallFeatureItem f) => f.Icon);
             row.SetBinding(SpineRow.TitleProperty, static (PaywallFeatureItem f) => f.Title);
             row.SetBinding(SpineRow.DetailProperty, static (PaywallFeatureItem f) => f.Detail);

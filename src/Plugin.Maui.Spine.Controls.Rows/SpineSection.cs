@@ -41,8 +41,8 @@ namespace Plugin.Maui.Spine.Controls;
 /// <example>
 /// <code>
 /// &lt;SpineSection Header="Connections" Footer="Wi-Fi turns on again tomorrow."&gt;
-///     &lt;SpineRow Icon="wireless.svg" IconBackground="#007AFF" Title="Wi-Fi" Value="Home" Command="{Binding WiFiCommand}" /&gt;
-///     &lt;SpineRow Icon="bluetooth.svg" IconBackground="#007AFF" Title="Bluetooth" Value="On" Command="{Binding BluetoothCommand}" /&gt;
+///     &lt;SpineRow Icon="wireless.svg" Title="Wi-Fi" Value="Home" Command="{Binding WiFiCommand}" /&gt;
+///     &lt;SpineRow Icon="bluetooth.svg" Title="Bluetooth" Value="On" Command="{Binding BluetoothCommand}" /&gt;
 /// &lt;/SpineSection&gt;
 /// </code>
 /// </example>
