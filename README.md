@@ -98,7 +98,8 @@ One version for every package, all on [nuget.org](https://www.nuget.org/packages
 | Controls | `Plugin.Maui.Spine.Controls.Markdown` | `MarkdownView`: markdown on native views (lists, code with Copy, quotes, tables, images), themed; a streamed answer rebuilds only its last block |
 | Controls | `Plugin.Maui.Spine.Controls.Rows` | `SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list with `ItemsSource` |
 | Controls | `Plugin.Maui.Spine.Barcodes` | QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes such as 12 × 12 |
-| Controls | `Plugin.Maui.Spine.Scanner` | Camera barcode scanning: a scanner view and a scan sheet, including codes shown by a grid of lamps |
+| Controls | `Plugin.Maui.Spine.Scanner` | Camera barcode scanning in a Spine app: a scan sheet and `IBarcodeScanner`, including codes shown by a grid of lamps |
+| Controls | `Plugin.Maui.Spine.Scanner.Core` | The camera view behind it, `BarcodeScannerView`, without the core (a dependency of `.Scanner`) |
 | Controls | `Plugin.Maui.Spine.Images` | Remote images that keep a list light: memory and disk cache, decoding at the view's size off the main thread, prefetching, BlurHash placeholders |
 | Server | `Plugin.Maui.Spine.Common` | Contracts shared by app and server, and the string store; no MAUI |
 | Server | `Plugin.Maui.Spine.Server` | The push backend for ASP.NET Core and Azure Functions |

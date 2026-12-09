@@ -6,9 +6,10 @@ namespace Plugin.Maui.Spine.Scanner;
 public static class ScannerExtensions
 {
     /// <summary>
-    /// Registers <see cref="BarcodeScannerView"/>'s camera handlers and the ready-made <see cref="BarcodeScannerPage"/>.
-    /// <c>UseSpine()</c> calls it for an app that references this package; an app without Spine calls it itself
-    /// and can use the view but not the page. Calling it more than once is harmless.
+    /// Registers <see cref="BarcodeScannerView"/>'s camera handlers, the ready-made <see cref="BarcodeScannerPage"/>
+    /// and <see cref="IBarcodeScanner"/>. <c>UseSpine()</c> calls it for an app that references this package. An
+    /// app without Spine's core references <c>Plugin.Maui.Spine.Scanner.Core</c> and calls
+    /// <see cref="ScannerViewExtensions.UseSpineScannerView"/>. Calling it more than once is harmless.
     /// </summary>
     public static MauiAppBuilder UseSpineScanner(this MauiAppBuilder builder)
     {
@@ -16,9 +17,7 @@ public static class ScannerExtensions
             return builder;
         builder.Services.AddSingleton<Registered>();
 
-#if IOS || MACCATALYST || ANDROID
-        builder.ConfigureMauiHandlers(static handlers => handlers.AddHandler<BarcodeScannerView, BarcodeScannerViewHandler>());
-#endif
+        builder.UseSpineScannerView();
 
         // The page lives in this package: Spine has already scanned the app's assemblies by now, but its
         // navigation registry is built on first use, so adding the assembly here is still in time
@@ -29,10 +28,9 @@ public static class ScannerExtensions
             options.AddAssembly(assembly);
             builder.Services.AddTransient<BarcodeScannerPage>();
             builder.Services.AddTransient<BarcodeScannerPageViewModel>();
+            builder.Services.AddSingleton<IBarcodeScanner, BarcodeScanner>();
         }
         builder.UseEmbeddedSvgImages(assembly);
-
-        ScannerStrings.EnsureRegistered();
         return builder;
     }
 

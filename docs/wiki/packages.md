@@ -36,7 +36,8 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Controls | `Plugin.Maui.Spine.Controls.Highlight` | `Highlight.Kind` on any view (Edge, Pulse, Sheen, Trace, Breathe), `Highlight.Repeat` and `.Key`, `IHighlights` | `Plugin.Maui.Spine` |
 | Controls | `Plugin.Maui.Spine.Controls.Rows` | `SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list (`ItemsSource`, `ItemTemplate`, `ItemCommand`) | `Plugin.Maui.Spine`, `.AnimatedLabel` |
 | Controls | `Plugin.Maui.Spine.Barcodes` | QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes; `LightGridReader` for a code shown by lamps | ZXing.Net |
-| Controls | `Plugin.Maui.Spine.Scanner` | Camera scanning: `BarcodeScannerView` and the `BarcodeScannerPage` sheet; Vision on Apple, ML Kit on Android | `Plugin.Maui.Spine`, `.Barcodes`; on Android CameraX and ML Kit's barcode scanning |
+| Controls | `Plugin.Maui.Spine.Scanner` | Camera scanning in a Spine app: the `BarcodeScannerPage` sheet and `IBarcodeScanner`, which opens it and returns the code | `Plugin.Maui.Spine`, `.Scanner.Core`, `.Barcodes` |
+| Controls | `Plugin.Maui.Spine.Scanner.Core` | `BarcodeScannerView`, without the core; Vision on Apple, ML Kit on Android. `.Scanner` forwards its types | `.Barcodes`, `.Common`; on Android CameraX and ML Kit's barcode scanning |
 | Controls | `Plugin.Maui.Spine.Images` | Every `UriImageSource` through a memory and disk cache, decoded at the view's size; `IImageCache`; BlurHash placeholders. Its `net10.0` build holds only the disk cache | `.Common` |
 | Server | `Plugin.Maui.Spine.Common` | Contracts shared by app and server, the string store, `BlurHash` and the widget layout generator; no MAUI | — |
 | Server | `Plugin.Maui.Spine.Server` | The push backend for ASP.NET Core and Azure Functions | `.Common`, Azure.Data.Tables, FirebaseAdmin |
@@ -62,7 +63,8 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
              ├── DataGrid, Highlight
              ├── Rows ──► AnimatedLabel
              ├── Chat ──► Markdown, Shimmer, AI.Functions
-             └── Scanner ──► Barcodes (and ZXing.Net)
+             └── Scanner ──► Scanner.Core
+  Scanner.Core ──► Barcodes (and ZXing.Net), Common (not the core)
   Purchases.RevenueCat ──► Purchases, Common (and Plugin.RevenueCat)
   Spine ──► Base ──► Common
   Calendar, Charts, Markdown, Shimmer, MeshBackground ──► Base (not the core)
@@ -96,7 +98,7 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
 | Face ID, fingerprint or Windows Hello in an app without Spine's core | `Plugin.Maui.Spine.Biometrics.Core` (brings `.Common`; the core is not required) |
 | Subscriptions and one-time purchases, a paywall | `Plugin.Maui.Spine.Purchases` (brings the core, `.Common` and `.Controls.Rows`) |
 | QR codes and other barcodes on screen | `Plugin.Maui.Spine.Barcodes` (no camera, no permissions) |
-| Scanning codes with the camera | `Plugin.Maui.Spine.Scanner` (brings the core and `.Barcodes`) |
+| Scanning codes with the camera | `Plugin.Maui.Spine.Scanner` (brings the core, `.Scanner.Core` and `.Barcodes`); `Plugin.Maui.Spine.Scanner.Core` for the camera view alone, without the core |
 | Lists of remote photos, prefetching, BlurHash placeholders | `Plugin.Maui.Spine.Images` (brings `.Common`; the core is not required) |
 | A server that computes BlurHashes on upload | `Plugin.Maui.Spine.Common` (`BlurHash.Encode`) |
 | The push backend | `Plugin.Maui.Spine.Server` in the server project (brings `.Common`) |
@@ -149,7 +151,8 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
 | `Plugin.Maui.Spine.Controls.Avatar` | Registered; call `UseSpineAvatar(o => …)` only to change `SpineAvatarOptions` | `UseSpineAvatar()` |
 | `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseAnimatedLabel()` for `DetailMarquee` |
 | `Plugin.Maui.Spine.Barcodes` | Nothing | Nothing |
-| `Plugin.Maui.Spine.Scanner` | Registered: the camera handlers, the scan sheet and its strings | `UseSpineScanner()`; the view works, the scan sheet needs Spine |
+| `Plugin.Maui.Spine.Scanner` | Registered: the scan sheet and `IBarcodeScanner` | Needs Spine; reference `.Scanner.Core` instead |
+| `Plugin.Maui.Spine.Scanner.Core` | Registered: the camera handlers and the scanner's strings | `UseSpineScannerView()` |
 | `Plugin.Maui.Spine.Images` | Registered; call `UseSpineImages(o => …)` only to change `SpineImagesOptions` | `UseSpineImages()` |
 | `Plugin.Maui.Spine.Speech` | Registered | `UseSpineSpeech()` |
 | `Plugin.Maui.Spine.Voice` | Registered; call `UseSpineVoice(o => …)` to set the session endpoint or a pipeline | `UseSpineVoice(o => …)` |
@@ -206,7 +209,7 @@ A package uses these small public hooks instead of the core's internals. The exc
 
 | Package | Frameworks |
 |---|---|
-| MAUI packages (core, Base, Svg, Widgets, PushNotifications, BackgroundTasks, Biometrics, Biometrics.Core, Authentication.Google, Authentication.Microsoft, Authentication.Passkeys, Purchases, Purchases.RevenueCat, the controls but Avatar, Scanner) | `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0` |
+| MAUI packages (core, Base, Svg, Widgets, PushNotifications, BackgroundTasks, Biometrics, Biometrics.Core, Authentication.Google, Authentication.Microsoft, Authentication.Passkeys, Purchases, Purchases.RevenueCat, the controls but Avatar, Scanner, Scanner.Core) | `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0` |
 | `Plugin.Maui.Spine.Barcodes` | `net10.0` (encoding, `LightGridReader`) and the four MAUI frameworks (adding `BarcodeView`) |
 | `Plugin.Maui.Spine.Images` | `net10.0` (the disk cache only, for tests) and the four MAUI frameworks |
 | `Plugin.Maui.Spine.Speech` | `net10.0` (the utterance, the queue every engine shares and the choice of a voice, for tests) and the four MAUI frameworks (adding the engines and `UseSpineSpeech`) |
@@ -218,7 +221,7 @@ A package uses these small public hooks instead of the core's internals. The exc
 | `Plugin.Maui.Spine.Authentication` | `net10.0` (the server client, the session and the `HttpClient` handler, for tests) and the four MAUI frameworks (adding `o.AddAuthentication`, the sheet, `[RequiresSignIn]` and Apple) |
 | `Plugin.Maui.Spine.Svg.Icons`, `Plugin.Maui.Spine.Common`, `Plugin.Maui.Spine.AI.Functions`, `Plugin.Maui.Spine.Controls.Avatar.Core`, `Plugin.Maui.Spine.Server`, `Plugin.Maui.Spine.Server.AI`, `Plugin.Maui.Spine.Server.AI.Assets`, `Plugin.Maui.Spine.Server.Authentication`, `Plugin.Maui.Spine.Server.Purchases`, `Plugin.Maui.Spine.Server.Messaging` and its two transports | `net10.0` |
 
-Platform minimums: Android API 21 (API 23 with `Plugin.Maui.Spine.PushNotifications`, which Firebase requires and the package's build checks in the app, with `Plugin.Maui.Spine.Scanner`, which CameraX requires, with `Plugin.Maui.Spine.Biometrics.Core` and `.Biometrics`, which read whether a screen lock is set, and with `Plugin.Maui.Spine.Authentication.Google`, which Credential Manager requires), iOS 15, Mac Catalyst 15, Windows 10 17763.
+Platform minimums: Android API 21 (API 23 with `Plugin.Maui.Spine.PushNotifications`, which Firebase requires and the package's build checks in the app, with `Plugin.Maui.Spine.Scanner` and `.Scanner.Core`, which CameraX requires, with `Plugin.Maui.Spine.Biometrics.Core` and `.Biometrics`, which read whether a screen lock is set, and with `Plugin.Maui.Spine.Authentication.Google`, which Credential Manager requires), iOS 15, Mac Catalyst 15, Windows 10 17763.
 
 ## Feature availability
 
@@ -252,8 +255,8 @@ These packages carry MSBuild files that run in the consuming app's build, import
 | Package | What its build files do |
 |---|---|
 | `Plugin.Maui.Spine` | Writes `SpineModules.g.cs` into the app: a `[ModuleInitializer]` that hands each referenced package's registration to `UseSpine()` (from the `SpineModule` items below). Only in an app project; `SpineGenerateModuleRegistrations=false` turns it off. The same initializer names the app's assembly, where `UseSpine()` looks for pages. Writes `SpineXmlns.g.cs` into every project with XAML: one `XmlnsDefinition` per XAML namespace of the referenced Spine packages (from the `SpineXmlns` items below; `SpineGenerateXmlns=false` turns it off). Nests each page's `*.View.xaml` and `*.ViewModel.cs` under its code-behind in the IDE (`SpinePageNesting=false`), and embeds the string documents in `Resources/Strings/` (`SpineEmbedStrings=false`) |
-| `Plugin.Maui.Spine.Widgets`, `.PushNotifications`, `.BackgroundTasks`, `.Biometrics`, `.Biometrics.Core`, `.Controls.AnimatedLabel`, `.Controls.Avatar`, `.Controls.DataGrid`, `.Controls.Highlight`, `.Controls.MeshBackground`, `.Scanner`, `.Images`, `.AI`, `.Speech`, `.Voice`, `.Authentication`, `.Authentication.Microsoft` | Declare their `SpineModule` in `<PackageId>.props` |
-| Every package with types for XAML (the controls, `.Svg`, `.Images`, `.Barcodes`, `.Scanner`, `.Purchases`, `.Authentication`, `.Biometrics`, `.Speech`, `.AI`, `.Widgets`) | Declare their XAML namespace as a `SpineXmlns` item in `<PackageId>.props` |
+| `Plugin.Maui.Spine.Widgets`, `.PushNotifications`, `.BackgroundTasks`, `.Biometrics`, `.Biometrics.Core`, `.Controls.AnimatedLabel`, `.Controls.Avatar`, `.Controls.DataGrid`, `.Controls.Highlight`, `.Controls.MeshBackground`, `.Scanner`, `.Scanner.Core`, `.Images`, `.AI`, `.Speech`, `.Voice`, `.Authentication`, `.Authentication.Microsoft` | Declare their `SpineModule` in `<PackageId>.props` |
+| Every package with types for XAML (the controls, `.Svg`, `.Images`, `.Barcodes`, `.Scanner`, `.Scanner.Core`, `.Purchases`, `.Authentication`, `.Biometrics`, `.Speech`, `.AI`, `.Widgets`) | Declare their XAML namespace as a `SpineXmlns` item in `<PackageId>.props` |
 | `Plugin.Maui.Spine.Common` | Gives the layout generator the project's `*.layout.xml`, `*.resources.xml` and `Strings/strings*.xml` as additional files (`SpineLayouts=false` turns it off); writes the app's iOS entitlements file once from the `SpineEntitlement` items the other packages contribute, and one partial `Info.plist` with `UIBackgroundModes` and `BGTaskSchedulerPermittedIdentifiers` from the `SpineBackgroundMode` and `SpineBackgroundTaskIdentifier` items, merged with the app's own; and one partial `Info.plist` with `CFBundleURLTypes` from the `SpineUrlScheme` items, beside the app's own entries |
 | `Plugin.Maui.Spine.Widgets` | Compiles the WidgetKit extension and the bridge framework with `swiftc` on iOS; generates the manifest overlay and provider metadata on Android |
 | `Plugin.Maui.Spine.PushNotifications` | Contributes the `aps-environment` entitlement; compiles the Notification Service Extension on iOS when `SpinePushNotificationsImages` is on |

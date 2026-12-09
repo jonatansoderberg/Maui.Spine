@@ -12,7 +12,13 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
-Nothing yet.
+| Delete in the app | Spine does it |
+|---|---|
+| `NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(…)` followed by `if (scan is { IsSuccess: true, Value: { } code })`, at every place the app scans | `IBarcodeScanner.ScanAsync(options)` returns the code, or `null` when the sheet was closed ([Barcodes](barcodes.md#the-scan-sheet)) |
+
+Packages that changed shape. An app that references the package it already has needs no change:
+
+- **`Plugin.Maui.Spine.Scanner`** now brings `Plugin.Maui.Spine.Scanner.Core`, which holds `BarcodeScannerView` and the camera handlers without Spine's core. The types are forwarded and the namespace is the same. A hand-written XAML namespace for the view (`assembly=Plugin.Maui.Spine.Scanner`) names the assembly `Plugin.Maui.Spine.Scanner.Core` from now on; the namespace Spine's build writes for the app is already right.
 
 ## Already in Spine
 

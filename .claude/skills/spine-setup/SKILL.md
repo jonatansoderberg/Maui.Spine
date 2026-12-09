@@ -45,7 +45,8 @@ All Spine packages share one version. Reference every Spine package the app uses
 | `MarkdownView` (markdown on native views: help, release notes, chat answers) | `Plugin.Maui.Spine.Controls.Markdown` | `Plugin.Maui.Spine.Base` (not the core) and Markdig |
 | `ChatView` and `ChatComposer` (a conversation with any `IChatClient`) | `Plugin.Maui.Spine.Controls.Chat` | the core, `.Controls.Markdown`, `.Controls.Shimmer`, Microsoft.Extensions.AI.Abstractions |
 | QR codes and other barcodes on screen (`BarcodeView`, `Barcode.Encode`, SVG) | `Plugin.Maui.Spine.Barcodes` | — |
-| Scanning codes with the camera (`BarcodeScannerView`, the scan sheet) | `Plugin.Maui.Spine.Scanner` | the core and `Plugin.Maui.Spine.Barcodes` |
+| Scanning codes with the camera (`IBarcodeScanner` and the scan sheet, `BarcodeScannerView`) | `Plugin.Maui.Spine.Scanner` | the core, `Plugin.Maui.Spine.Scanner.Core` and `Plugin.Maui.Spine.Barcodes` |
+| `BarcodeScannerView` alone, in an app without the core | `Plugin.Maui.Spine.Scanner.Core` | `Plugin.Maui.Spine.Barcodes`, `Plugin.Maui.Spine.Common` (not the core) |
 | Remote images in lists: memory and disk cache, decoding at the view's size, prefetching, BlurHash placeholders | `Plugin.Maui.Spine.Images` | `Plugin.Maui.Spine.Common` (not the core) |
 | A domain or test project that builds widget trees without MAUI | `Plugin.Maui.Spine.Common` | — |
 | A server or test project that encodes barcodes or reads a light grid | `Plugin.Maui.Spine.Barcodes` (its `net10.0` build) | — |
@@ -91,7 +92,7 @@ builder
 return builder.Build();
 ```
 
-Without `UseSpine` (a control package on its own) nothing is registered automatically: call `UseAnimatedLabel()`, `UseSpinePushNotifications(…)`, `UseSpineScanner()`, `UseSpineImages()` or `UseEmbeddedSvgImages(…)` yourself (without Spine the scanner view works, the scan sheet does not). If a package seems unregistered under `UseSpine`, look for `obj/<config>/<tfm>/SpineModules.g.cs` in the app: it lists what the build found. Referencing Spine as projects instead of packages means importing `Plugin.Maui.Spine`'s `build/Plugin.Maui.Spine.targets` and the packages' `build/*.props` yourself (the repo's `samples/Directory.Build.targets` shows how).
+Without `UseSpine` (a control package on its own) nothing is registered automatically: call `UseAnimatedLabel()`, `UseSpinePushNotifications(…)`, `UseSpineScannerView()` (from `Plugin.Maui.Spine.Scanner.Core`; the scan sheet and `IBarcodeScanner` need Spine), `UseSpineImages()` or `UseEmbeddedSvgImages(…)` yourself. If a package seems unregistered under `UseSpine`, look for `obj/<config>/<tfm>/SpineModules.g.cs` in the app: it lists what the build found. Referencing Spine as projects instead of packages means importing `Plugin.Maui.Spine`'s `build/Plugin.Maui.Spine.targets` and the packages' `build/*.props` yourself (the repo's `samples/Directory.Build.targets` shows how).
 
 `options.AddAssembly` is where Spine scans for `[NavigableRegion]`, `[NavigableSheet]`, `[NavigableTab]`, `[Widget]` and `[Control]` classes and for embedded SVGs. Add every assembly that holds pages or widget providers.
 
@@ -164,7 +165,7 @@ Reference `Plugin.Maui.Spine.Svg.Icons` for a ready-made set instead; nothing el
 
 | | Value | Why |
 |---|---|---|
-| Android `SupportedOSPlatformVersion` | 21; **23 with `Plugin.Maui.Spine.PushNotifications` or `Plugin.Maui.Spine.Scanner`** | Firebase Messaging and CameraX 1.6 declare 23; the build says so if you forget |
+| Android `SupportedOSPlatformVersion` | 21; **23 with `Plugin.Maui.Spine.PushNotifications` or `Plugin.Maui.Spine.Scanner` (`.Scanner.Core`)** | Firebase Messaging and CameraX 1.6 declare 23; the build says so if you forget |
 | iOS / Mac Catalyst `SupportedOSPlatformVersion` | 15.0 (widgets need iOS 17 at runtime; the extension targets 17 by default) | |
 | Windows | 10.0.17763.0 minimum, `net10.0-windows10.0.19041.0` target | |
 
