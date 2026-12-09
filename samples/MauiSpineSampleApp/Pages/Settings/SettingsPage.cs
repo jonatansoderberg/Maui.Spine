@@ -1,4 +1,4 @@
 namespace MauiSpineSampleApp.Pages.Settings;
 
-[NavigableRegion(Title = "Settings")]
+[NavigableRegion(Title = "Settings.Title")]
 public partial class SettingsPage { public SettingsPage() => InitializeComponent(); }
