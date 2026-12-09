@@ -32,7 +32,7 @@
             <SpineRow Icon="externallink.svg" Title="{String Settings.Feedback}"
                       Command="{Binding SendFeedbackCommand}" />
             <SpineRow Icon="tag.svg" Title="{String Settings.Version}"
-                      Value="{Binding Version}" Detail="{Binding BuildDate}" DetailMarquee="True" />
+                      Value="{Binding Version}" Detail="{Binding BuildDate}" />
         </SpineSection>
     </SpineForm>
 

@@ -13,11 +13,7 @@ No registration is needed.
     <SpineRow Icon="lamp.svg" Title="Appearance" Value="{Binding Theme}"
               Command="{Binding PickThemeCommand}" />
 
-    <SpineRow Icon="bell.svg" Title="Notifications">
-        <SpineRow.Accessory>
-            <Switch IsToggled="{Binding Notify}" />
-        </SpineRow.Accessory>
-    </SpineRow>
+    <SpineRow Icon="bell.svg" Title="Notifications" IsToggled="{Binding Notify}" />
 </SpineSection>
 
 <SpineSection Header="Volume">

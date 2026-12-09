@@ -47,6 +47,7 @@ A control with two icons names them by place: `MinimumIcon`, `MaximumIcon`.
 | `IsBusy` | Work is going on and the content stays: a chat waiting for its answer |
 | `IsActive` | A mode or an effect is on: a highlight plays, a search field is open |
 | `IsEnabled`, `IsVisible` | MAUI's, with MAUI's meaning |
+| `IsToggled` | On or off, where the control is or holds a switch: MAUI's name from `Switch`. Two-way by default (`SpineRow.IsToggled`) |
 
 Other booleans:
 
@@ -54,6 +55,8 @@ Other booleans:
 - `Show<Part>` for a part that can be left out (`ShowChevron`, `ShowWeekNumbers`, `ShowAxes`).
 - `Can<Verb>` for what the user may do.
 - No `Enable…`, `Use…` or `Disable…`, and no negative names: a property that is `true` adds something.
+- A behaviour an app may want everywhere and one control may want otherwise has the same name in both places: a `bool` in the `…StyleOptions`, with the default, and a `bool?` on the control, where `null` means what the options say (`DetailMarquee` on `SpineRowStyleOptions` and `SpineRow`).
+- A default that depends on the control's other properties is not a second property. The app's value wins when there is one: `SpineEntryRow.IsSpellCheckEnabled` is off for an email keyboard until the app sets it.
 
 **Today:** `Skeleton.IsActive` means loading. `AnimatedLabel` has `EnableScrolling` and `EnableFadeOnTextChange`, and `HeroCollectionView` `EnableAdaptiveOverlay`. `MenuButton.ShowsSelection`, `HidesTabBar` and `PageAction.HideDisabled` are in the third person or negative.
 

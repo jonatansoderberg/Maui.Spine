@@ -10,7 +10,7 @@ A colour well, the system's colour picker and a time picker with its wheels in t
 
 ## Setup
 
-Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. The row's `DetailMarquee` draws with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
+Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. A detail that does not fit rolls, drawn with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
 
 XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (assembly `Plugin.Maui.Spine`), `SpineRow` in `Plugin.Maui.Spine.Controls` (assembly `Plugin.Maui.Spine.Controls.Rows`). Neither needs a prefix; the build declares both (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
@@ -24,11 +24,8 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
           Command="{Binding PickThemeCommand}" />
 
 <!-- A switch row: tapping anywhere on the row flips the switch -->
-<SpineRow Icon="bell.svg" Title="Notifications" Detail="Goals and match start">
-    <SpineRow.Accessory>
-        <Switch IsToggled="{Binding Notify}" />
-    </SpineRow.Accessory>
-</SpineRow>
+<SpineRow Icon="bell.svg" Title="Notifications" Detail="Goals and match start"
+          IsToggled="{Binding Notify}" />
 
 <!-- Key/value: a title and a value, nothing else -->
 <SpineRow Title="Version" Value="1.0 (1)" />
@@ -47,21 +44,60 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
 | `IconSource` | A picture in the icon's place, drawn as it is: no tint and no badge, at the icon's size (`IconSize`). For a club's crest, a person's photo or a service's logo. Wins over `Icon` while set; the row keeps its icon column, so its text and the separator above it line up with the rows around it |
 | `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS (22 points with the Mac idiom), a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. `null`, the default, is no badge: the row's icon is a grey glyph. A colour is for the few rows that have one of their own ([Settings pages](settings-pages.md#icons-and-their-colours)) |
 | `Title`, `Detail` | Two lines; the detail is smaller and secondary |
-| `DetailMarquee` | Draws the detail with `AnimatedLabel`: text that does not fit scrolls instead of truncating |
+| `DetailMarquee` | Whether a detail that does not fit rolls instead of being cut with an ellipsis. `null` (default) = what `DetailMarquee` in `SpineRowStyleOptions` says, which is to roll; `False` cuts this row's detail. See [Long details](#long-details) |
+| `IsToggled` | Makes the row a switch row: a `Switch` at its end, on when this is `true`, flipped by a tap anywhere on the row. Binds two-way. `null` (default) = not a switch row |
 | `Value` | Secondary text: the current choice, or the value of a key/value row |
 | `ValuePlacement` | `Auto` (default) = under the title on Android (a preference's summary), at the end elsewhere; `Trailing`, `Below` |
 | `IsSelected` | `null` (default) = not a choice; `true` shows a check mark in the accent colour, `false` leaves its place empty |
-| `Accessory` | Any view at the end: a `Switch`, a button, a badge |
+| `Accessory` | Any view at the end: a button, a badge, a colour well, or a `Switch` of the app's own (see [Switch rows](#switch-rows)) |
 | `Menu` | A `MenuItems` the row opens on a tap with the platform's pop-up menu; the row shows its picker's choice as the value and ends in an up-and-down chevron |
 | `Status` | `None` (default), `Ok` (a white check on green) or `NeedsAttention` (a white "!" on orange), at the end of the row. On the Mac and Windows a row with a `Detail` shows it as a dot before the detail instead ("● Connected"), and keeps its chevron |
 | `IsDestructive` | The title in red, no chevron: a row that deletes or removes |
-| `Accessory` on Windows | A `Switch` gets "On" or "Off" before it, as in Windows Settings (`ShowSwitchState` in `SpineRowStyleOptions`) |
+| `IsToggled` on Windows | The switch gets "On" or "Off" before it, as in Windows Settings (`ShowSwitchState` in `SpineRowStyleOptions`); so does a `Switch` accessory |
 | `Menu` on Windows | The choice shows in a combo box, as in Windows Settings (`MenuAsDropDown`) |
-| `ShowChevron` | `null` (default) = shown when the row has a `Command`, no `Accessory`, `IsSelected`, `Status` or `IsDestructive`; never on Android |
+| `ShowChevron` | `null` (default) = shown when the row has a `Command`, no switch or `Accessory`, `IsSelected`, `Status` or `IsDestructive`; never on Android |
 | `Command`, `CommandParameter` | Run on a tap anywhere on the row (through `Tap.Command`) |
 | `StyleOptions` | `SpineRowStyleOptions`: fonts, sizes, padding, colours |
 
-A row whose accessory is a `Switch` and that has no `Command` toggles the switch when tapped, which is also what a screen reader's activation does. `IsEnabled="False"` dims the row and takes away its press and command.
+`IsEnabled="False"` dims the row and takes away its press and command.
+
+### Switch rows
+
+`IsToggled` makes a row a switch row in one attribute. It binds two-way, so the view model's property follows the user's flip and the switch follows the property. A tap anywhere on the row flips the switch, which is also what a screen reader's activation does: the row reads as one toggle, "Notifications, on".
+
+```xml
+<SpineRow Icon="bell.svg" Title="Notifications" IsToggled="{Binding Notify}" />
+```
+
+A `Switch` as the row's `Accessory` is the same row the long way, and wins when both are set. Use it for a switch that needs more than its value: a colour of its own, `IsEnabled` apart from the row's, a `Toggled` handler in the view.
+
+```xml
+<SpineRow Icon="bell.svg" Title="Notifications">
+    <SpineRow.Accessory>
+        <Switch IsToggled="{Binding Notify}" OnColor="{DynamicResource Destructive}" />
+    </SpineRow.Accessory>
+</SpineRow>
+```
+
+A switch row with a `Command` of its own runs the command on a tap of the row and leaves the flip to the switch.
+
+### Long details
+
+A `Detail` that is wider than its room rolls: to its end, a pause, back, a pause. Nothing needs setting. A detail that fits is a plain label and stays one; the rolling label, a Skia canvas of its own, is made only for the rows whose text overflowed, when it does.
+
+```xml
+<!-- this row: cut with an ellipsis instead -->
+<SpineRow Title="Calendars" Detail="{Binding CalendarNames}" DetailMarquee="False" />
+
+<!-- every row of the app, in App.xaml -->
+<SpineRowStyleOptions x:Key="DefaultSpineRowStyleOptions" DetailMarquee="False" />
+```
+
+The three levels, first that speaks: the row's own `DetailMarquee`, `DetailMarquee` of the row's style options (its own `StyleOptions`, else the app's `DefaultSpineRowStyleOptions`), and rolling.
+
+- **Reduce Motion** (Remove animations on Android; `ReducedMotion.IsOn`) cuts every detail with an ellipsis, whatever the row or the options say, and they roll again when it goes off.
+- **Several at once.** Every long detail in view rolls at the same time: in step on iOS in the Showcase, not quite in step on Android. Three of them are the liveliest thing on a settings page. For a list where most details are long, `DetailMarquee="False"` in the options, or shorter details, is calmer.
+- **Windows.** Every rolling detail is a Skia canvas that redraws while it rolls. What that costs with many in view has not been measured (the default was chosen and looked at on iOS and Android); an app that sees it in a Windows list turns it off in the options.
 
 The chevron is the header bar's back glyph (`HeaderBarConstants.BackGlyph`) turned around, so both arrows in an app are the same shape, drawn with a heavier stroke like the system's `chevron.forward` (`GlyphLineWidthScale`); in a right-to-left layout it points left. A `Menu` row's up-and-down chevron is drawn a quarter heavier, as it is smaller, unless `MenuGlyphLineWidthScale` gives it a weight of its own, and an icon without a badge has `IconLineWidthScale`.
 
@@ -111,7 +147,6 @@ A text field as a row of a `SpineSection`, for a sign-in, an account or a name. 
 ```xml
 <SpineSection Header="Account">
     <SpineEntryRow Text="{Binding Email}" Placeholder="Email" Keyboard="Email"
-                   IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
                    ReturnType="Next" Completed="OnEmailCompleted" />
     <SpineEntryRow x:Name="PasswordRow" Text="{Binding Password}" Placeholder="Password"
                    IsPassword="True" ReturnType="Go" ReturnCommand="{Binding SignInCommand}" />
@@ -131,8 +166,8 @@ void OnEmailCompleted(object? sender, EventArgs e) => PasswordRow.FocusField();
 | `Keyboard` | `Default` | `Email`, `Numeric`, `Telephone`, … |
 | `IsPassword` | `false` | Hides what is typed, with an eye button that shows it |
 | `IsPasswordShown` | `false` | Whether the password is shown; the eye flips it |
-| `IsSpellCheckEnabled` | `true` | Marks misspelt words; turn it off for addresses, user names and codes |
-| `IsTextPredictionEnabled` | `true` | Suggestions and autocorrection; turn it off for addresses, user names and codes |
+| `IsSpellCheckEnabled` | `true`; `false` with the `Email` or `Url` keyboard and with `IsPassword` | Marks misspelt words. A value the app sets wins; turn it off for user names and codes |
+| `IsTextPredictionEnabled` | `true`; `false` with the `Email` or `Url` keyboard and with `IsPassword` | Suggestions and autocorrection. A value the app sets wins; turn it off for user names and codes |
 | `MaxLength` | `int.MaxValue` | The most characters the field takes |
 | `ReturnType` | `Default` | What the return key says: `Next`, `Go`, `Done`, … |
 | `ReturnCommand`, `ReturnCommandParameter` | `null` | Run by the return key |
@@ -189,11 +224,7 @@ A group of rows with an optional header and footer, drawn the way the platform's
         <SpineSection Header="Connections" Footer="Wi-Fi turns on again tomorrow.">
             <SpineRow Icon="wireless.svg" Title="Wi-Fi" Value="Home"
                       Command="{Binding WiFiCommand}" />
-            <SpineRow Icon="bell.svg" Title="Notifications">
-                <SpineRow.Accessory>
-                    <Switch IsToggled="{Binding Notify}" />
-                </SpineRow.Accessory>
-            </SpineRow>
+            <SpineRow Icon="bell.svg" Title="Notifications" IsToggled="{Binding Notify}" />
         </SpineSection>
     </SpineForm>
 </SpinePage>
@@ -435,7 +466,8 @@ A merged layout is one element: its children leave the accessibility tree and th
 | `IconBadgeSize`, `IconBadgeGlyphSize`, `IconBadgeCornerRadius` | 30, 34, 7 (Android 40, 32, 20; Mac 22, 25, 5) | The badge, the icon on it and the badge's corners |
 | `StatusSize` | 22 (Android 24, Mac 17) | Diameter of the `Status` mark |
 | `StatusAsDot`, `StatusDotSize` | `false`, 8 (Windows `true`, 7; Mac Catalyst `true`, 8) | The status as a small dot before the detail instead of a mark at the end |
-| `ShowSwitchState` | `false` (Windows `true`) | "On" or "Off" before a `Switch` accessory |
+| `ShowSwitchState` | `false` (Windows `true`) | "On" or "Off" before a row's switch |
+| `DetailMarquee` | `true` | A detail that does not fit rolls; `false` cuts every row's detail with an ellipsis. A row's own `DetailMarquee` wins |
 | `MenuAsDropDown` | `false` (Windows `true`) | A `Menu` row's choice in a combo box |
 | `GlyphLineWidthScale` | 1.6 (Windows 2) | Stroke of the chevron and the check mark |
 | `MenuGlyphLineWidthScale` | `null`, a quarter heavier than `GlyphLineWidthScale` | Stroke of a `Menu` row's up-and-down chevron |
@@ -458,4 +490,4 @@ A merged layout is one element: its children leave the accessibility tree and th
 
 ## Sample
 
-`samples/MauiSpineSampleApp/Pages/Rows` shows two `SpineSection`s of settings rows (badge icons, detail, value, switches, chevrons, a disabled row, a marquee detail) on the grouped background, menu rows, status marks and a destructive row, a pick-one list, a section made from a list (its options add, remove and move places), slider rows with icons and with words at the ends, colour swatches in a `WrapLayout` with a `ColorWell` row that opens the system's picker, a `WheelTimePicker`, key/value rows, an email and a password `SpineEntryRow`, a card with `Tap.Command` and a merged custom row. Its options switch the badges off, move the value, and turn the rows' `CanExecute` off. The sample's main list (`ContextItem`) is built on `Tap.Command` and `Semantic.Merge`.
+`samples/MauiSpineSampleApp/Pages/Rows` shows two `SpineSection`s of settings rows (badge icons, detail, value, a switch row and a `Switch` accessory, chevrons, a disabled row, a detail that rolls) on the grouped background, a section of long details (three that roll, one that fits, one cut), menu rows, status marks and a destructive row, a pick-one list, a section made from a list (its options add, remove and move places), slider rows with icons and with words at the ends, colour swatches in a `WrapLayout` with a `ColorWell` row that opens the system's picker, a `WheelTimePicker`, key/value rows, an email and a password `SpineEntryRow`, a card with `Tap.Command` and a merged custom row. Its options switch the badges off, move the value, and turn the rows' `CanExecute` off. The sample's main list (`ContextItem`) is built on `Tap.Command` and `Semantic.Merge`.

@@ -74,11 +74,8 @@ Motion.IsEnabled     // IsSupported, and the user has not asked the system for l
 `Motion.IsSupported` is `true` on iOS and iPadOS, and on Android when the device has a game rotation vector or rotation vector sensor (the same lookup the listener uses). It is `false` on Mac Catalyst, on Windows and for an iPhone app running on a Mac. Use it to hide a setting for the effect where it would do nothing:
 
 ```xml
-<SpineRow Title="Motion" IsVisible="{x:Static Motion.IsSupported}">
-    <SpineRow.Accessory>
-        <Switch IsToggled="{Binding UseMotion}" />
-    </SpineRow.Accessory>
-</SpineRow>
+<SpineRow Title="Motion" IsVisible="{x:Static Motion.IsSupported}"
+          IsToggled="{Binding UseMotion}" />
 ```
 
 Reduce Motion does not change `IsSupported`: the device can still do it, and the user can turn the setting off again. `Motion.IsEnabled` adds that setting, so an app can say why nothing moves. Read it when you need it, for example when the page appears, because the setting can change while the app runs. The iOS simulator reports `true` but has no tilt to feed the effect.

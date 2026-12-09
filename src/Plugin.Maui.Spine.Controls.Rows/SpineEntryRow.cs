@@ -13,12 +13,16 @@ namespace Plugin.Maui.Spine.Controls;
 /// <remarks>
 /// The field fills the row, so a tap anywhere on it focuses the field. Fonts and colours come from
 /// <see cref="SpineRowStyleOptions"/>: the text in the title's, the placeholder in the detail's.
+/// <para>
+/// A row with the <see cref="Keyboard.Email"/> or <see cref="Keyboard.Url"/> keyboard, or with
+/// <see cref="IsPassword"/>, checks no spelling and predicts no text, since no dictionary knows an address;
+/// <see cref="IsSpellCheckEnabled"/> and <see cref="IsTextPredictionEnabled"/> set by the app win.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
 /// &lt;SpineSection Header="Account"&gt;
-///     &lt;SpineEntryRow Text="{Binding Email}" Placeholder="Email" Keyboard="Email"
-///                    IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next" /&gt;
+///     &lt;SpineEntryRow Text="{Binding Email}" Placeholder="Email" Keyboard="Email" ReturnType="Next" /&gt;
 ///     &lt;SpineEntryRow Text="{Binding Password}" Placeholder="Password" IsPassword="True"
 ///                    ReturnType="Go" ReturnCommand="{Binding SignInCommand}" /&gt;
 /// &lt;/SpineSection&gt;
@@ -33,7 +37,8 @@ public class SpineEntryRow : ContentView
         nameof(Placeholder), typeof(string), typeof(SpineEntryRow), null);
 
     public static readonly BindableProperty KeyboardProperty = BindableProperty.Create(
-        nameof(Keyboard), typeof(Keyboard), typeof(SpineEntryRow), Keyboard.Default);
+        nameof(Keyboard), typeof(Keyboard), typeof(SpineEntryRow), Keyboard.Default,
+        propertyChanged: static (b, _, _) => ((SpineEntryRow)b).ApplyCorrection());
 
     public static readonly BindableProperty IsPasswordProperty = BindableProperty.Create(
         nameof(IsPassword), typeof(bool), typeof(SpineEntryRow), false,
@@ -44,10 +49,12 @@ public class SpineEntryRow : ContentView
         propertyChanged: static (b, _, _) => ((SpineEntryRow)b).ApplyPassword());
 
     public static readonly BindableProperty IsSpellCheckEnabledProperty = BindableProperty.Create(
-        nameof(IsSpellCheckEnabled), typeof(bool), typeof(SpineEntryRow), true);
+        nameof(IsSpellCheckEnabled), typeof(bool?), typeof(SpineEntryRow), null,
+        propertyChanged: static (b, _, _) => ((SpineEntryRow)b).ApplyCorrection());
 
     public static readonly BindableProperty IsTextPredictionEnabledProperty = BindableProperty.Create(
-        nameof(IsTextPredictionEnabled), typeof(bool), typeof(SpineEntryRow), true);
+        nameof(IsTextPredictionEnabled), typeof(bool?), typeof(SpineEntryRow), null,
+        propertyChanged: static (b, _, _) => ((SpineEntryRow)b).ApplyCorrection());
 
     public static readonly BindableProperty MaxLengthProperty = BindableProperty.Create(
         nameof(MaxLength), typeof(int), typeof(SpineEntryRow), int.MaxValue);
@@ -106,17 +113,23 @@ public class SpineEntryRow : ContentView
         set => SetValue(IsPasswordShownProperty, value);
     }
 
-    /// <summary>Whether misspelt words are marked. Turn it off for addresses, user names and codes.</summary>
+    /// <summary>
+    /// Whether misspelt words are marked. Not set = on, and off for an email or URL keyboard and a password.
+    /// Turn it off for user names and codes.
+    /// </summary>
     public bool IsSpellCheckEnabled
     {
-        get => (bool)GetValue(IsSpellCheckEnabledProperty);
+        get => Corrects(IsSpellCheckEnabledProperty);
         set => SetValue(IsSpellCheckEnabledProperty, value);
     }
 
-    /// <summary>Whether the keyboard suggests and corrects words. Turn it off for addresses, user names and codes.</summary>
+    /// <summary>
+    /// Whether the keyboard suggests and corrects words. Not set = on, and off for an email or URL keyboard and a
+    /// password. Turn it off for user names and codes.
+    /// </summary>
     public bool IsTextPredictionEnabled
     {
-        get => (bool)GetValue(IsTextPredictionEnabledProperty);
+        get => Corrects(IsTextPredictionEnabledProperty);
         set => SetValue(IsTextPredictionEnabledProperty, value);
     }
 
@@ -172,8 +185,6 @@ public class SpineEntryRow : ContentView
         _entry.SetBinding(Entry.TextProperty, new Binding(nameof(Text), BindingMode.TwoWay, source: this));
         _entry.SetBinding(Entry.PlaceholderProperty, new Binding(nameof(Placeholder), source: this));
         _entry.SetBinding(InputView.KeyboardProperty, new Binding(nameof(Keyboard), source: this));
-        _entry.SetBinding(InputView.IsSpellCheckEnabledProperty, new Binding(nameof(IsSpellCheckEnabled), source: this));
-        _entry.SetBinding(InputView.IsTextPredictionEnabledProperty, new Binding(nameof(IsTextPredictionEnabled), source: this));
         _entry.SetBinding(InputView.MaxLengthProperty, new Binding(nameof(MaxLength), source: this));
         _entry.SetBinding(Entry.ReturnTypeProperty, new Binding(nameof(ReturnType), source: this));
         _entry.SetBinding(Entry.ReturnCommandProperty, new Binding(nameof(ReturnCommand), source: this));
@@ -216,8 +227,22 @@ public class SpineEntryRow : ContentView
             _grid.Opacity = IsEnabled ? 1 : SpineRowStyleOptions.Resolve(StyleOptions).DisabledOpacity;
     }
 
+    // The app's own word, else by what the field holds. The stored value is null until the app sets one, which is
+    // how "True" on an email row is told from nothing at all.
+    bool Corrects(BindableProperty property) => SpineRowDefaults.Corrects(
+        (bool?)GetValue(property),
+        isAddress: Keyboard == Keyboard.Email || Keyboard == Keyboard.Url,
+        isPassword: IsPassword);
+
+    void ApplyCorrection()
+    {
+        _entry.IsSpellCheckEnabled = IsSpellCheckEnabled;
+        _entry.IsTextPredictionEnabled = IsTextPredictionEnabled;
+    }
+
     void ApplyPassword()
     {
+        ApplyCorrection();
         _entry.IsPassword = IsPassword && !IsPasswordShown;
         _eye.IsVisible = IsPassword;
         SvgImageSource.SetSvg(_eye, IsPasswordShown ? EyeOffIcon : EyeIcon);

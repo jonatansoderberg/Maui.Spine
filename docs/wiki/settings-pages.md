@@ -74,7 +74,7 @@ A section has a header when it has more than one row or when its row doesn't say
 | A row that … | Use |
 |---|---|
 | opens a page or a sheet | `Command`; the chevron shows by itself |
-| switches something on or off | a `Switch` as `Accessory`, no `Command`: a tap anywhere flips it |
+| switches something on or off | `IsToggled="{Binding …}"`, no `Command`: a tap anywhere flips it |
 | picks one of a few options (theme, unit, language) | `Menu` with a `MenuPicker`; the pick is the row's value |
 | picks one of many options, or options with explanations | `Command` to a page of `IsSelected` rows |
 | picks a colour (an accent) | a row that names the setting, then [`ColorSwatches`](color-swatches.md) under it: one tap to pick, a ring round the one in use. On iOS and the Mac the row has a [`ColorWell`](pickers.md) as its accessory and its command opens the system's picker for any colour (`ColorPicker.IsSupported`); a colour from the picker has no disc and no ring. Where there is no picker the row shows the colour's name as `Value`. A menu shows only names |
@@ -86,7 +86,7 @@ A section has a header when it has more than one row or when its row doesn't say
 | deletes, removes or signs out for good | `IsDestructive="True"`, the `Delete.svg` icon, a confirmation before it acts |
 | states a fact (the version) | `Title` and `Value`, and a short `Detail` at most |
 
-A long detail scrolls rather than truncating: set `DetailMarquee="True"` on every row with a `Detail`.
+A long detail rolls rather than being cut, with nothing set. Keep details short enough that few of them do.
 
 ## Icons and their colours
 

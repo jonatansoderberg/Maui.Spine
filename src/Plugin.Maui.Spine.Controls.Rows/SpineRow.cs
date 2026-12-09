@@ -58,8 +58,8 @@ public class SpineRow : ContentView
         propertyChanged: static (b, _, _) => ((SpineRow)b).ApplyContent());
 
     public static readonly BindableProperty DetailMarqueeProperty = BindableProperty.Create(
-        nameof(DetailMarquee), typeof(bool), typeof(SpineRow), false,
-        propertyChanged: static (b, _, _) => ((SpineRow)b).BuildDetail());
+        nameof(DetailMarquee), typeof(bool?), typeof(SpineRow), null,
+        propertyChanged: static (b, _, _) => ((SpineRow)b).ApplyDetailMarquee());
 
     public static readonly BindableProperty ValueProperty = BindableProperty.Create(
         nameof(Value), typeof(string), typeof(SpineRow), null,
@@ -72,6 +72,10 @@ public class SpineRow : ContentView
     public static readonly BindableProperty IsSelectedProperty = BindableProperty.Create(
         nameof(IsSelected), typeof(bool?), typeof(SpineRow), null,
         propertyChanged: static (b, _, _) => ((SpineRow)b).ApplyContent());
+
+    public static readonly BindableProperty IsToggledProperty = BindableProperty.Create(
+        nameof(IsToggled), typeof(bool?), typeof(SpineRow), null, BindingMode.TwoWay,
+        propertyChanged: static (b, _, _) => ((SpineRow)b).ApplyToggle());
 
     public static readonly BindableProperty AccessoryProperty = BindableProperty.Create(
         nameof(Accessory), typeof(View), typeof(SpineRow), null,
@@ -152,13 +156,15 @@ public class SpineRow : ContentView
     }
 
     /// <summary>
-    /// Draws the detail with <see cref="AnimatedLabel"/>, which scrolls text that does not fit instead
-    /// of truncating it. The detail is a plain label until its text is wider than its room, so rows whose text fits
-    /// cost no Skia canvas. Needs SkiaSharp: <c>UseSpine()</c> registers it, or <c>UseAnimatedLabel()</c> without Spine.
+    /// Whether a detail that does not fit rolls (<see cref="AnimatedLabel"/>) instead of being cut with an ellipsis.
+    /// <see langword="null"/> (the default) = what <see cref="SpineRowStyleOptions.DetailMarquee"/> says, which is
+    /// to roll. The detail is a plain label until its text is wider than its room, so rows whose text fits cost no
+    /// Skia canvas, and it is cut and still while Reduce Motion is on (<see cref="ReducedMotion"/>).
+    /// Needs SkiaSharp: <c>UseSpine()</c> registers it, or <c>UseAnimatedLabel()</c> without Spine.
     /// </summary>
-    public bool DetailMarquee
+    public bool? DetailMarquee
     {
-        get => (bool)GetValue(DetailMarqueeProperty);
+        get => (bool?)GetValue(DetailMarqueeProperty);
         set => SetValue(DetailMarqueeProperty, value);
     }
 
@@ -185,6 +191,18 @@ public class SpineRow : ContentView
     {
         get => (bool?)GetValue(IsSelectedProperty);
         set => SetValue(IsSelectedProperty, value);
+    }
+
+    /// <summary>
+    /// Makes the row a switch row: a <see cref="Switch"/> at its end that is on when this is <see langword="true"/>,
+    /// and that a tap anywhere on the row flips. Binds two-way by default. <see langword="null"/> (the default) =
+    /// not a switch row. The same row as one with a <see cref="Switch"/> as its <see cref="Accessory"/>, which
+    /// wins when both are set.
+    /// </summary>
+    public bool? IsToggled
+    {
+        get => (bool?)GetValue(IsToggledProperty);
+        set => SetValue(IsToggledProperty, value);
     }
 
     /// <summary>A view at the end of the row: a <see cref="Switch"/>, a button, a badge.</summary>
@@ -279,6 +297,8 @@ public class SpineRow : ContentView
     // "On" or "Off" before a switch accessory, as Windows Settings (SpineRowStyleOptions.ShowSwitchState).
     Label? _switchState;
     Switch? _watchedSwitch;
+    // The switch of a row with IsToggled, in the accessory's place.
+    Switch? _ownSwitch;
     // Under the title on Android: a preference's summary.
     Label? _valueBelow;
     ContentView? _accessory;
@@ -334,6 +354,7 @@ public class SpineRow : ContentView
         ApplyContent();
         Repaint();
         SpineTheme.Track(this, Repaint);
+        ReducedMotion.Changed += OnReducedMotionChanged;
     }
 
     SpineRowStyleOptions RowStyle => _style ??= SpineRowStyleOptions.Resolve(StyleOptions);
@@ -536,7 +557,7 @@ public class SpineRow : ContentView
         }
 
         // A marquee is a Skia canvas of its own, costly on Windows: the detail is a label until its text does not fit.
-        _detail = DetailMarquee && _detailOverflows
+        _detail = RollsDetail && _detailOverflows
             ? new AnimatedLabel()
             : new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
         if (_detail is Label)
@@ -551,12 +572,29 @@ public class SpineRow : ContentView
     // The detail's text was wider than its room: it scrolls (DetailMarquee) from then on.
     bool _detailOverflows;
 
+    // The row's own word, else the app's; never while Reduce Motion is on, when the detail is cut like any label.
+    bool RollsDetail => SpineRowDefaults.RollsDetail(DetailMarquee, RowStyle.DetailMarquee, ReducedMotion.IsOn);
+
+    void OnReducedMotionChanged(object? sender, EventArgs e) => ApplyDetailMarquee();
+
+    // The label and the rolling label are two views: a change of the answer swaps one for the other.
+    void ApplyDetailMarquee()
+    {
+        if (_detail is null)
+            return;
+
+        if (_detail is AnimatedLabel != (RollsDetail && _detailOverflows))
+            BuildDetail();
+        else
+            CheckDetailOverflow();
+    }
+
     void OnDetailSizeChanged(object? sender, EventArgs e) => CheckDetailOverflow();
 
     // After layout, when the label has its width: the text's own width against it.
     void CheckDetailOverflow()
     {
-        if (!DetailMarquee || _detailOverflows || _detail is not Label { Width: > 0, Handler: not null } label || string.IsNullOrEmpty(label.Text))
+        if (!RollsDetail || _detailOverflows || _detail is not Label { Width: > 0, Handler: not null } label || string.IsNullOrEmpty(label.Text))
             return;
 
         var needed = label.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
@@ -608,7 +646,7 @@ public class SpineRow : ContentView
                 label.Text = Detail;
                 label.IsVisible = hasDetail;
                 // A longer text in the same room may no longer fit.
-                if (changed && DetailMarquee && label.Width > 0)
+                if (changed && RollsDetail && label.Width > 0)
                     Dispatcher.Dispatch(CheckDetailOverflow);
                 break;
             case AnimatedLabel marquee:
@@ -654,7 +692,7 @@ public class SpineRow : ContentView
             _detailLine.IsVisible = hasDetail;
 
         Show(ref _chevron, Menu is null && (ShowChevron
-            ?? (Command is not null && Accessory is null && IsSelected is null && !mark && !IsDestructive && !IsAndroid)), MakeChevron);
+            ?? (Command is not null && EndView is null && IsSelected is null && !mark && !IsDestructive && !IsAndroid)), MakeChevron);
         Show(ref _menuGlyph, Menu is not null && !IsAndroid && !dropDown, MakeMenuGlyph);
 
         if (_menuButton is not null)
@@ -683,33 +721,61 @@ public class SpineRow : ContentView
         }
     }
 
+    // What sits at the end of the row: the app's accessory, else the switch of a row with IsToggled.
+    View? EndView => Accessory ?? _ownSwitch;
+
+    void ApplyToggle()
+    {
+        var had = _ownSwitch is not null;
+        if (IsToggled is { } on)
+        {
+            _ownSwitch ??= new Switch { VerticalOptions = LayoutOptions.Center };
+            _ownSwitch.IsToggled = on;
+        }
+        else
+        {
+            _ownSwitch = null;
+        }
+
+        // A change of the value alone reaches the row through the switch's own Toggled.
+        if (had != _ownSwitch is not null)
+            ApplyAccessory();
+    }
+
     void ApplyAccessory()
     {
         if (_watchedSwitch is not null)
             _watchedSwitch.Toggled -= OnSwitchToggled;
-        _watchedSwitch = Accessory as Switch;
+        _watchedSwitch = EndView as Switch;
         if (_watchedSwitch is not null)
             _watchedSwitch.Toggled += OnSwitchToggled;
 
-        if (Accessory is not null || _accessory is not null)
+        if (EndView is not null || _accessory is not null)
         {
             var view = MakeAccessory();
-            view.Content = Accessory;
-            view.IsVisible = Accessory is not null;
+            if (view.Content != EndView)
+                view.Content = EndView;
+            view.IsVisible = EndView is not null;
             // Only with an accessory: an empty one kept its margin in the grid on Windows, 12 points before the edge.
-            view.Margin = new Thickness(Accessory is null ? 0 : RowStyle.Spacing, 0, 0, 0);
+            view.Margin = new Thickness(EndView is null ? 0 : RowStyle.Spacing, 0, 0, 0);
         }
 
         ApplyCommand();
     }
 
-    void OnSwitchToggled(object? sender, ToggledEventArgs e) => ApplyContent();
+    void OnSwitchToggled(object? sender, ToggledEventArgs e)
+    {
+        // The row's own switch: the user's flip goes out through IsToggled, and its binding.
+        if (sender == _ownSwitch && IsToggled != e.Value)
+            IsToggled = e.Value;
+        ApplyContent();
+    }
 
     void ApplyCommand()
     {
         // A switch row without a command of its own toggles its switch, which is also what a
         // screen reader's activation does on the merged row.
-        if (Command is null && Accessory is Switch toggle)
+        if (Command is null && EndView is Switch toggle)
         {
             _toggle = new Command(() => toggle.IsToggled = !toggle.IsToggled, () => toggle.IsEnabled);
             Tap.SetCommand(this, _toggle);
@@ -867,7 +933,7 @@ public class SpineRow : ContentView
         _grid.ColumnSpacing = 0;
         if (_accessory is not null)
             // Only with an accessory: an empty one kept its margin in the grid on Windows, 12 points before the edge.
-            _accessory.Margin = new Thickness(Accessory is null ? 0 : style.Spacing, 0, 0, 0);
+            _accessory.Margin = new Thickness(EndView is null ? 0 : style.Spacing, 0, 0, 0);
         if (_menuButton is not null)
             _menuButton.Margin = new Thickness(-style.Padding.Left, -style.Padding.Top, -style.Padding.Right, -style.Padding.Bottom);
         _grid.Opacity = IsEnabled ? 1 : style.DisabledOpacity;
@@ -898,6 +964,12 @@ public class SpineRow : ContentView
         PaintGlyphs(style);
         PaintDropDown(style);
         PaintStatus(style);
+
+        // The options may have turned the rolling detail on or off.
+        if (_detail is AnimatedLabel != (RollsDetail && _detailOverflows))
+            Dispatcher.Dispatch(ApplyDetailMarquee);
+        else
+            CheckDetailOverflow();
     }
 
     /// <summary>The row's own colour, else the app's badge colour; none where badges are off or the icon is a picture.</summary>

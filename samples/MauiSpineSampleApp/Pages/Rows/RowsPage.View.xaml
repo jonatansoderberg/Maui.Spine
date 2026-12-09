@@ -13,12 +13,9 @@
                  OptionsCommand="{Binding ShowRowOptionsCommand}">
             <VerticalStackLayout Spacing="10">
                 <SpineSection Header="Connections" Footer="Tap a row or its switch. A screen reader reads each row as one element.">
-                    <SpineRow Icon="wireless.svg" Title="Wi-Fi"
-                              Value="{Binding WiFiState}" ValuePlacement="{Binding Placement}">
-                        <SpineRow.Accessory>
-                            <Switch IsToggled="{Binding WiFi}" />
-                        </SpineRow.Accessory>
-                    </SpineRow>
+                    <SpineRow Icon="wireless.svg" Title="Wi-Fi" IsToggled="{Binding WiFi}"
+                              Value="{Binding WiFiState}" ValuePlacement="{Binding Placement}" />
+                    <!-- The same row the long way: a Switch as the accessory, for a switch that needs more than its value. -->
                     <SpineRow Icon="bell.svg" Title="Notifications">
                         <SpineRow.Accessory>
                             <Switch IsToggled="{Binding Notifications}" />
@@ -31,7 +28,7 @@
                 <SpineSection Header="Account">
                     <SpineRow Icon="user.svg" Title="Account" Detail="Signed in"
                               Command="{Binding OpenCommand}" CommandParameter="Account" />
-                    <SpineRow Icon="lock.svg" Title="Privacy" DetailMarquee="True"
+                    <SpineRow Icon="lock.svg" Title="Privacy"
                               Detail="Location, camera, microphone, contacts, photos and every other permission the app asked for"
                               Command="{Binding OpenCommand}" CommandParameter="Privacy" />
                     <!-- The one badge of the page, on purpose: a service's own row in the service's own colour. -->
@@ -45,12 +42,10 @@
             <Example.Code>
                 &lt;SpineSection Header="Connections"
                               Footer="Wi-Fi turns on again tomorrow."&gt;
+                    &lt;!-- a switch row --&gt;
                     &lt;SpineRow Icon="wireless.svg"
-                              Title="Wi-Fi" Value="{Binding Network}"&gt;
-                        &lt;SpineRow.Accessory&gt;
-                            &lt;Switch IsToggled="{Binding WiFi}" /&gt;
-                        &lt;/SpineRow.Accessory&gt;
-                    &lt;/SpineRow&gt;
+                              Title="Wi-Fi" Value="{Binding Network}"
+                              IsToggled="{Binding WiFi}" /&gt;
                     &lt;SpineRow Icon="lamp.svg"
                               Title="Appearance" Value="{Binding Theme}"
                               Command="{Binding PickThemeCommand}" /&gt;
@@ -63,6 +58,38 @@
                 &lt;SpinePage BackgroundColor="{AppThemeBinding
                     Light={x:Static SpineSection.PageBackgroundLight},
                     Dark={x:Static SpineSection.PageBackgroundDark}}"&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Long details"
+                 Summary="A detail that does not fit rolls, with nothing set: back and forth, with a pause at each end. One that fits is a plain label and never moves. DetailMarquee=&quot;False&quot; cuts a row's detail with an ellipsis instead, and the same switch on DefaultSpineRowStyleOptions does it for every row of the app. Reduce Motion cuts them all.">
+            <SpineSection Header="Storage" Footer="Three details roll, one fits, one is cut.">
+                <SpineRow Icon="image.svg" Title="Photos"
+                          Detail="Every picture and video taken with this device, and the albums shared with the family"
+                          Command="{Binding OpenCommand}" CommandParameter="Photos" />
+                <SpineRow Icon="download.svg" Title="Downloads"
+                          Detail="Maps, music and documents kept on the device for when there is no network"
+                          Command="{Binding OpenCommand}" CommandParameter="Downloads" />
+                <SpineRow Icon="mail.svg" Title="Mail" Detail="2 accounts"
+                          Command="{Binding OpenCommand}" CommandParameter="Mail" />
+                <SpineRow Icon="cloud.svg" Title="Backup"
+                          Detail="Every night at three, to the account's own storage, while the device charges on Wi-Fi"
+                          Command="{Binding OpenCommand}" CommandParameter="Backup" />
+                <SpineRow Icon="calendar.svg" Title="Calendars" DetailMarquee="False"
+                          Detail="Work, home, the club's training times, school holidays and the birthdays of everyone in the contacts"
+                          Command="{Binding OpenCommand}" CommandParameter="Calendars" />
+            </SpineSection>
+            <Example.Code>
+                &lt;!-- rolls when it does not fit --&gt;
+                &lt;SpineRow Title="Photos" Detail="{Binding PhotosSummary}" /&gt;
+
+                &lt;!-- this row: cut with an ellipsis --&gt;
+                &lt;SpineRow Title="Calendars" Detail="{Binding CalendarNames}"
+                          DetailMarquee="False" /&gt;
+
+                &lt;!-- every row of the app, in App.xaml --&gt;
+                &lt;SpineRowStyleOptions x:Key="DefaultSpineRowStyleOptions"
+                                      DetailMarquee="False" /&gt;
             </Example.Code>
         </Example>
 
@@ -240,11 +267,10 @@
         </Example>
 
         <Example Title="Text fields"
-                 Summary="SpineEntryRow is a text field as a row: no frame of its own, the rows' insets, height and separators. IsPassword hides what is typed and adds an eye button that shows it.">
+                 Summary="SpineEntryRow is a text field as a row: no frame of its own, the rows' insets, height and separators. IsPassword hides what is typed and adds an eye button that shows it. An email, URL or password row checks no spelling and suggests no words.">
             <VerticalStackLayout Spacing="10">
                 <SpineSection Header="Account" Footer="Return on the email moves to the password; return on the password signs in.">
                     <SpineEntryRow Text="{Binding Email}" Placeholder="Email" Keyboard="Email"
-                                   IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
                                    ReturnType="Next" Completed="OnEmailCompleted" />
                     <SpineEntryRow x:Name="PasswordRow" Text="{Binding Password}" Placeholder="Password" IsPassword="True"
                                    ReturnType="Go" ReturnCommand="{Binding SignInCommand}" />
@@ -254,9 +280,7 @@
             <Example.Code>
                 &lt;SpineSection Header="Account"&gt;
                     &lt;SpineEntryRow Text="{Binding Email}" Placeholder="Email"
-                                   Keyboard="Email" ReturnType="Next"
-                                   IsSpellCheckEnabled="False"
-                                   IsTextPredictionEnabled="False" /&gt;
+                                   Keyboard="Email" ReturnType="Next" /&gt;
                     &lt;SpineEntryRow Text="{Binding Password}" Placeholder="Password"
                                    IsPassword="True" ReturnType="Go"
                                    ReturnCommand="{Binding SignInCommand}" /&gt;
