@@ -27,10 +27,18 @@ public interface ISpineStrings
     string Get(string key, int count);
 
     /// <summary>
-    /// The culture text is resolved in. Defaults to <see cref="CultureInfo.CurrentUICulture"/>;
-    /// setting it switches at runtime and raises <see cref="Changed"/>.
+    /// The culture text is resolved in: <see cref="Language"/> when the user chose one, otherwise the
+    /// system's (<see cref="CultureInfo.CurrentUICulture"/> at start). Setting it to another culture is
+    /// the same as setting <see cref="Language"/>.
     /// </summary>
     CultureInfo Culture { get; set; }
+
+    /// <summary>
+    /// The language the user chose, or <see langword="null"/> to follow the system. Setting it switches
+    /// <see cref="Culture"/> at runtime and raises <see cref="Changed"/>. Spine stores the choice and
+    /// applies it again at the next start; <see langword="null"/> removes the stored choice.
+    /// </summary>
+    CultureInfo? Language { get; set; }
 
     /// <summary>Raised after the culture changed or the providers were reloaded, so bound text re-resolves.</summary>
     event EventHandler? Changed;

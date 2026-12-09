@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985)
+**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985; D8's language memory in #987)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -75,7 +75,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | D5 | Hero header | Header buttons drawn by hand with per-platform numbers on the hero page (SC 150 lines, HO, OR 181, HM 45 per page) | `HeroCollectionView` shows the page's actions on the header-bar line; collapse helpers | Proposal |
 | D6 | Loading states for fetched lists | Own view-state views and skeleton rows (OR 800 lines, HM 5 view models with the same catch and label) | `TaskState` keeps the last value while refreshing; a refresh error line; an empty state with icon and action; list skeletons | Proposal |
 | D7 | App links | HM 240 lines in 5 files, HD, FM; Spine has three private copies of the wiring | A route table shared by links, push routes and widget links | Proposal |
-| D8 | Language handling | "Same as the system", pinning a language, syncing `CultureInfo`, picking the first system language with a document (HD, TV, OR, HO) | On `ISpineStrings` and `options.Strings` | Ready in part (decided 2026-12-09: the string store remembers the chosen language; a Language row in the Showcase and in the settings convention) |
+| D8 | Language handling | "Same as the system", pinning a language, syncing `CultureInfo`, picking the first system language with a document (HD, TV, OR, HO) | On `ISpineStrings` and `options.Strings` | Done for the decided part (#987: `ISpineStrings.Language`, the chosen language or `null` for the system's, stored and applied at start; a Language row in the Showcase and in the settings convention). Not decided: syncing `CultureInfo`, picking the first system language with a document |
 | D9 | Small helpers | `HasText` / `Not` converters (HO 18 uses, OR), `IsDesktop` (AD 25 uses, HD), minute clock (AL, HO), typed settings or JSON stores (TV 7 classes, OR 13 stores, FM) | Converters in the global namespace; public platform facts; a ticker; a settings type | Proposal |
 | D10 | TV and D-pad | Focus tiles, key routing and focus restore written twice (TV, HO: 140 `#if ANDROID` lines, 17 focus rings) | As `tv-apps.md` proposes | Proposal |
 | D11 | Sheets | Sheets that do not follow a theme change (FM), `OnDisappearingAsync` not called when a sheet closes on X (OR), closing a whole flow (GL) | Fixes and `CloseAllSheetsAsync` | Proposal |

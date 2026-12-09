@@ -8,6 +8,7 @@
     <SpineForm>
         <SpineSection Header="{String Settings.Display}">
             <SpineRow Icon="theme.svg" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
+            <SpineRow Icon="globe.svg" Title="{String Settings.Language}" Menu="{Binding LanguageMenu}" />
         </SpineSection>
 
         <SpineSection Header="{String Settings.Accent}">

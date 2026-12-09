@@ -5,7 +5,7 @@ using Plugin.Maui.Spine.Core;
 namespace Plugin.Maui.Spine.Services;
 
 /// <summary>
-/// Wires <see cref="SpineStrings.Current"/> to the app: its providers, the stored culture, and
+/// Wires <see cref="SpineStrings.Current"/> to the app: its providers, the stored language, and
 /// the repaint signal shared with the theme.
 /// </summary>
 internal static class StringsSetup
@@ -27,7 +27,7 @@ internal static class StringsSetup
     }
 
     /// <summary>
-    /// Applies the stored culture and follows the store from then on. Called from the
+    /// Applies the stored language and follows the store from then on. Called from the
     /// application's constructor, before the first page is built.
     /// </summary>
     public static void Initialize(SpineOptions options)
@@ -35,18 +35,22 @@ internal static class StringsSetup
         var strings = SpineStrings.Current;
 
         if (options.Strings.Persist && Preferences.Default.Get(PreferenceKey, "") is { Length: > 0 } stored)
-            strings.Culture = CultureInfo.GetCultureInfo(stored);
+            strings.Language = CultureInfo.GetCultureInfo(stored);
 
-        var persisted = strings.Culture.Name;
+        var persisted = strings.Language?.Name ?? "";
 
         strings.Changed += (_, _) =>
         {
-            // Changed is also raised by Reload; storing then would pin the app to whatever culture
-            // was in effect, including the system's, instead of the user's choice.
-            if (options.Strings.Persist && strings.Culture.Name != persisted)
+            // Changed is also raised by Reload; only the user's choice is stored, never the system's
+            // language while the app follows it.
+            if (options.Strings.Persist && (strings.Language?.Name ?? "") is var chosen && chosen != persisted)
             {
-                persisted = strings.Culture.Name;
-                Preferences.Default.Set(PreferenceKey, persisted);
+                persisted = chosen;
+
+                if (chosen.Length == 0)
+                    Preferences.Default.Remove(PreferenceKey);
+                else
+                    Preferences.Default.Set(PreferenceKey, chosen);
             }
 
             // Text lives in the same code-built views as colours do, so a culture switch repaints
