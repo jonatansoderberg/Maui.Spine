@@ -99,8 +99,11 @@ internal static class GlassAppearance
         });
     }
 
+    // Glass that is there only under the pointer is not the button's surface: counting it would make a button dissolve
+    // as glass while the pointer is over it and come back as a bare icon afterwards, its content left invisible.
     static IEnumerable<UIVisualEffectView> GlassViews(UIView root) =>
-        Descendants(root).OfType<UIVisualEffectView>();
+        Descendants(root).OfType<UIVisualEffectView>()
+            .Where(static glass => glass is not Extensions.SpineExtensions.StillGlassView { FollowsPointer: true });
 
     // A button's title and image; the glass view's own subviews are its material, not content.
     static IEnumerable<UIView> Content(UIView root) =>

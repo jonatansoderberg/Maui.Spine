@@ -2,6 +2,7 @@
 
 using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
+using CoreGraphics;
 using Foundation;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Platform;
@@ -48,6 +49,8 @@ public static partial class SpineExtensions
         {
             if (button.Configuration is not null)
                 RestorePlainButton(handler, button, view);
+            if (StillGlassViews.TryGetValue(button, out var surface))
+                surface.RemoveFromSuperview();
             return;
         }
 
@@ -80,12 +83,18 @@ public static partial class SpineExtensions
 
         // Transient glass follows the touch and the pointer themselves. The configuration update handler is not a
         // reliable place for it: UIKit does not always run it when the highlight ends.
-        var pressed = false;
+        if (OperatingSystem.IsMacCatalyst())
+        {
+            ApplyStillGlass(handler, button, view, style);
+            return;
+        }
+
+        var shown = false;
         if (style == GlassStyle.Transient)
         {
             var tracker = TransientTrackers.GetValue(button, static b => new TransientGlassTracker(b));
-            tracker.Apply = shown => UIView.Animate(0.2, () => button.Configuration = BuildConfiguration(handler, button, view, style, shown));
-            pressed = tracker.Shown;
+            tracker.Apply = () => UIView.Animate(0.2, () => button.Configuration = BuildConfiguration(handler, button, view, style, tracker.Shown));
+            shown = tracker.Shown;
         }
         // A tap can change the style (a grouped header action that turns prominent when selected): the touch
         // ends after that and would put the transient configuration back.
@@ -94,7 +103,7 @@ public static partial class SpineExtensions
             tracker.Apply = null;
         }
 
-        button.Configuration = BuildConfiguration(handler, button, view, style, pressed);
+        button.Configuration = BuildConfiguration(handler, button, view, style, shown);
     }
 
     static readonly ConditionalWeakTable<UIButton, TransientGlassTracker> TransientTrackers = new();
@@ -103,10 +112,12 @@ public static partial class SpineExtensions
     {
         bool _pressed, _hovered;
 
-        /// <summary>Whether the glass shows: the button is pressed, or a pointer is over it.</summary>
+        /// <summary>Whether transient glass shows: the button is pressed, or a pointer is over it.</summary>
         public bool Shown => _pressed || _hovered;
 
-        public Action<bool>? Apply { get; set; }
+        public bool Pressed => _pressed;
+
+        public Action? Apply { get; set; }
 
         public TransientGlassTracker(UIButton button)
         {
@@ -129,31 +140,31 @@ public static partial class SpineExtensions
             if (field == value)
                 return;
 
-            var shown = Shown;
+            var before = (Shown, Pressed);
             field = value;
-            if (Shown != shown)
-                Apply?.Invoke(Shown);
+            // Off the Mac a press on glass that already shows is UIKit's own to draw.
+            if (Shown != before.Shown || OperatingSystem.IsMacCatalyst() && Pressed != before.Pressed)
+                Apply?.Invoke();
         }
     }
 
     [SupportedOSPlatform("ios26.0")]
     [SupportedOSPlatform("maccatalyst26.0")]
-    static UIButtonConfiguration BuildConfiguration(IElementHandler handler, UIButton button, VisualElement view, GlassStyle style, bool pressed)
+    static UIButtonConfiguration BuildConfiguration(IElementHandler handler, UIButton button, VisualElement view, GlassStyle style, bool shown)
     {
+        // The Mac's glass is a view of Spine's own behind a plain button (see StillGlassView).
         var config = style switch
         {
+            _ when OperatingSystem.IsMacCatalyst() => UIButtonConfiguration.PlainButtonConfiguration,
             GlassStyle.Prominent => UIButtonConfiguration.ProminentGlassButtonConfiguration,
             GlassStyle.Clear => UIButtonConfiguration.ClearGlassButtonConfiguration,
             GlassStyle.ProminentClear => UIButtonConfiguration.ProminentClearGlassButtonConfiguration,
-            GlassStyle.Transient when !pressed => UIButtonConfiguration.PlainButtonConfiguration,
+            GlassStyle.Transient when !shown => UIButtonConfiguration.PlainButtonConfiguration,
             _ => UIButtonConfiguration.GlassButtonConfiguration,
         };
 
-        if (style is GlassStyle.Prominent or GlassStyle.ProminentClear
-            && (view.BackgroundColor ?? (view.Background as SolidColorBrush)?.Color) is { Alpha: > 0 } tint)
-        {
-            config.BaseBackgroundColor = tint.ToPlatform();
-        }
+        if (ProminentTint(view, style) is { } tint)
+            config.BaseBackgroundColor = tint;
 
         switch (view)
         {
@@ -171,6 +182,126 @@ public static partial class SpineExtensions
         config.Image = button.ImageForState(UIControlState.Normal);
 
         return config;
+    }
+
+    // The colour a prominent style is tinted with: the button's own fill, when it has one.
+    static UIColor? ProminentTint(VisualElement view, GlassStyle style) =>
+        style is GlassStyle.Prominent or GlassStyle.ProminentClear
+        && (view.BackgroundColor ?? (view.Background as SolidColorBrush)?.Color) is { Alpha: > 0 } fill
+            ? fill.ToPlatform()
+            : null;
+
+    /// <summary>The share of its own size a glass button on the Mac grows by while it is pressed.</summary>
+    const double MacPressGrowth = 0.12;
+
+    static readonly ConditionalWeakTable<UIButton, StillGlassView> StillGlassViews = new();
+
+    // UIKit's glass button swells by a fixed number of points while it is pressed, an amount made for a finger on a
+    // 44-point button: a toolbar's 25-point button became a 40-point one under the pointer and reached past the
+    // window's edge. The swell belongs to the glass button configurations and cannot be turned down, so on the Mac the
+    // button is a plain one with a glass view of Spine's own behind it, which grows by a share of the button's size.
+    [SupportedOSPlatform("ios26.0")]
+    [SupportedOSPlatform("maccatalyst26.0")]
+    static void ApplyStillGlass(IElementHandler handler, UIButton button, VisualElement view, GlassStyle style)
+    {
+        var tracker = TransientTrackers.GetValue(button, static b => new TransientGlassTracker(b));
+        var surface = StillGlassViews.GetValue(button, static _ => new StillGlassView());
+
+        var prominent = style is GlassStyle.Prominent or GlassStyle.ProminentClear;
+        var glass = style is GlassStyle.Clear or GlassStyle.ProminentClear ? UIGlassEffectStyle.Clear : UIGlassEffectStyle.Regular;
+        var tint = prominent ? ProminentTint(view, style) ?? button.TintColor : null;
+
+        surface.FollowsPointer = style == GlassStyle.Transient;
+
+        void Show(bool animated) =>
+            surface.Show(button, glass, tint, style != GlassStyle.Transient || tracker.Shown, tracker.Pressed, animated);
+
+        tracker.Apply = () => Show(animated: true);
+        button.Configuration = BuildConfiguration(handler, button, view, style, shown: false);
+        Show(animated: false);
+    }
+
+    /// <summary>Glass that keeps still under the pointer, at the back of a plain button.</summary>
+    internal sealed class StillGlassView : UIVisualEffectView
+    {
+        UIGlassEffectStyle _style;
+        UIColor? _tint;
+        bool _shown;
+
+        /// <summary>
+        /// Whether the glass is there only under the pointer and a press (transient glass). The header bar then shows
+        /// and hides the button as the bare icon it is at rest, and leaves this view to the pointer.
+        /// </summary>
+        public bool FollowsPointer { get; set; }
+
+        public StillGlassView() : base((UIVisualEffect?)null)
+        {
+            UserInteractionEnabled = false;
+            AutoresizingMask = UIViewAutoresizing.FlexibleWidth | UIViewAutoresizing.FlexibleHeight;
+        }
+
+        [SupportedOSPlatform("ios26.0")]
+        [SupportedOSPlatform("maccatalyst26.0")]
+        public void Show(UIButton button, UIGlassEffectStyle style, UIColor? tint, bool shown, bool pressed, bool animated)
+        {
+            // A new effect is a new piece of glass, which UIKit materialises: only when something about it changed.
+            var rebuild = shown && (Effect is null || style != _style || !Equals(tint, _tint));
+            (_style, _tint, _shown) = (style, tint, shown);
+
+            if (shown && Superview != button)
+            {
+                Transform = CGAffineTransform.MakeIdentity();
+                Frame = button.Bounds;
+                button.InsertSubview(this, 0);
+            }
+            else if (Superview == button)
+            {
+                button.SendSubviewToBack(this);
+            }
+
+            var scale = (nfloat)(shown && pressed ? 1 + MacPressGrowth : 1);
+            void Change()
+            {
+                if (rebuild)
+                {
+                    var glass = UIGlassEffect.Create(style);
+                    glass.TintColor = tint;
+                    Effect = glass;
+                }
+                else if (!shown)
+                {
+                    Effect = null;
+                }
+
+                Transform = CGAffineTransform.MakeScale(scale, scale);
+            }
+
+            if (!animated)
+            {
+                UIView.PerformWithoutAnimation(Change);
+                Leave();
+                return;
+            }
+
+            UIView.AnimateNotify(
+                0.2, 0,
+                UIViewAnimationOptions.BeginFromCurrentState | UIViewAnimationOptions.CurveEaseOut | UIViewAnimationOptions.AllowUserInteraction,
+                Change, _ => Leave());
+        }
+
+        void Leave()
+        {
+            if (!_shown)
+                RemoveFromSuperview();
+        }
+
+        public override void LayoutSubviews()
+        {
+            base.LayoutSubviews();
+            // Glass keeps its edge highlights only when UIKit shapes it.
+            if (OperatingSystem.IsIOSVersionAtLeast(26) || OperatingSystem.IsMacCatalystVersionAtLeast(26))
+                CornerConfiguration = UICornerConfiguration.CreateCapsule((nfloat)(Math.Min(Bounds.Width, Bounds.Height) / 2));
+        }
     }
 
     static void ApplyGlassButton(IElementHandler handler, UIButton platformButton, Button button, UIButtonConfiguration config)

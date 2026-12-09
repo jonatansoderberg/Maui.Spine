@@ -206,7 +206,10 @@ internal sealed class MaterialSurfaceView(VisualElement owner) : UIVisualEffectV
         {
             // UIKit morphs clear glass into regular glass, so the intensity between them is the morph paused.
             case MaterialKind.Glass when OperatingSystem.IsIOSVersionAtLeast(26) || OperatingSystem.IsMacCatalystVersionAtLeast(26):
-                var interactive = Material.GetInteractive(owner);
+                // Interactive glass swells under a touch by a fixed number of points, an amount made for a finger: on the
+                // Mac a 25-point circle became a 40-point one under the pointer. There the glass keeps still, and a
+                // glass button on it answers the press itself (see StillGlassView).
+                var interactive = Material.GetInteractive(owner) && !OperatingSystem.IsMacCatalyst();
                 UIGlassEffect Glass(UIGlassEffectStyle style)
                 {
                     var glass = UIGlassEffect.Create(style);
