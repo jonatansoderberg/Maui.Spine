@@ -15,8 +15,6 @@
   <s key="Settings.Theme.Light">Ljust</s>
   <s key="Settings.Theme.Dark">Mörkt</s>
   <s key="Settings.Accent">Accentfärg</s>
-  <s key="Settings.AnyColour">Valfri färg</s>
-  <s key="Settings.Accent.Selected">{0}, vald</s>
   <s key="Settings.Accent.Blue">Blå</s>
   <s key="Settings.Accent.Indigo">Indigo</s>
   <s key="Settings.Accent.Purple">Lila</s>

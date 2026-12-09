@@ -15,8 +15,6 @@
   <s key="Settings.Theme.Light">Light</s>
   <s key="Settings.Theme.Dark">Dark</s>
   <s key="Settings.Accent">Accent</s>
-  <s key="Settings.AnyColour">Any colour</s>
-  <s key="Settings.Accent.Selected">{0}, selected</s>
   <s key="Settings.Accent.Blue">Blue</s>
   <s key="Settings.Accent.Indigo">Indigo</s>
   <s key="Settings.Accent.Purple">Purple</s>

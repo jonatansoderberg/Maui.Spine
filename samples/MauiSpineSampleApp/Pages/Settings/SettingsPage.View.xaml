@@ -3,8 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="MauiSpineSampleApp.Pages.Settings.SettingsPage"
     x:TypeArguments="SettingsPageViewModel"
-    x:DataType="SettingsPageViewModel"
-    xmlns:settings="clr-namespace:MauiSpineSampleApp.Pages.Settings">
+    x:DataType="SettingsPageViewModel">
 
     <SpineForm>
         <SpineSection Header="{String Settings.Display}">
@@ -12,30 +11,18 @@
         </SpineSection>
 
         <SpineSection Header="{String Settings.Accent}">
-            <!-- Where the system has no colour picker, the accent's name stands over the swatches. -->
-            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}" Value="{Binding AccentName}"
-                      IsVisible="{Binding HasNoColorPicker}" />
-            <!-- One tap to pick, a ring round the one in use; lined up with the rows' titles. -->
-            <WrapLayout Padding="{Binding SwatchPadding}" HorizontalSpacing="4" VerticalSpacing="4"
-                        BindableLayout.ItemsSource="{Binding Accents}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="settings:AccentSwatch">
-                        <Grid WidthRequest="44" HeightRequest="44"
-                              Tap.Command="{PageCommand PickAccent}" Tap.CommandParameter="{Binding .}"
-                              SemanticProperties.Description="{Binding Description}">
-                            <Ellipse WidthRequest="40" HeightRequest="40" Stroke="{Binding Fill}" StrokeThickness="2"
-                                     IsVisible="{Binding IsSelected}" />
-                            <Ellipse WidthRequest="30" HeightRequest="30" Fill="{Binding Fill}" />
-                        </Grid>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </WrapLayout>
-            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.AnyColour}"
+            <!-- A colour well that opens the system's colour picker where there is one; elsewhere the accent's name. -->
+            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}"
                       Command="{Binding PickAnyColorCommand}" IsVisible="{Binding CanPickAnyColor}">
                 <SpineRow.Accessory>
                     <ColorWell SelectedColor="{Binding AccentColor}" />
                 </SpineRow.Accessory>
             </SpineRow>
+            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}" Value="{Binding AccentName}"
+                      IsVisible="{Binding HasNoColorPicker}" />
+            <!-- One tap to pick, a ring round the one in use; a colour from the picker has no disc and no ring. -->
+            <ColorSwatches ItemsSource="{Binding Accents}" SelectedColor="{Binding AccentColor, Mode=OneWay}"
+                           SelectionChangedCommand="{Binding PickAccentCommand}" />
         </SpineSection>
 
         <SpineSection Header="{String Settings.About}">

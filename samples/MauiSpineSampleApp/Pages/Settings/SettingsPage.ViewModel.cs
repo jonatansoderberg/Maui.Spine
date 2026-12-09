@@ -45,12 +45,12 @@ public partial class SettingsPageViewModel : ViewModelBase
 
     public MenuItems ThemeMenu { get; }
 
-    /// <summary>The accents as colour swatches, one tap to pick.</summary>
+    /// <summary>The accents as colour discs, one tap to pick.</summary>
     public IReadOnlyList<AccentSwatch> Accents { get; }
 
-    public string? AccentName => Accents.FirstOrDefault(a => a.IsSelected)?.Name;
+    public string? AccentName => Accents.FirstOrDefault(a => Equals(a.Accent.Accent, _theme.Accent))?.Name;
 
-    /// <summary>The accent in use in the current theme: what the colour well shows.</summary>
+    /// <summary>The accent in use in the current theme: what the colour well shows and the disc with the ring has.</summary>
     [ObservableProperty]
     public partial Color? AccentColor { get; private set; }
 
@@ -58,16 +58,6 @@ public partial class SettingsPageViewModel : ViewModelBase
     public bool CanPickAnyColor => ColorPicker.IsSupported;
 
     public bool HasNoColorPicker => !CanPickAnyColor;
-
-    // The swatches start where the rows' titles do: the row's inset, its icon and the space after it.
-    public Thickness SwatchPadding
-    {
-        get
-        {
-            var row = SpineRowStyleOptions.Resolve(null);
-            return new(row.Padding.Left + row.IconBadgeSize + row.Spacing - 2, 10, 12, 10);
-        }
-    }
 
     // major.yyMMdd.revision and the build id, minutes since 2026-01-01 UTC (Version.props).
     public string Version => $"{AppInfo.Current.VersionString} ({AppInfo.Current.BuildString})";
@@ -105,10 +95,12 @@ public partial class SettingsPageViewModel : ViewModelBase
 
         var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
         foreach (var swatch in Accents)
-            swatch.Update(Equals(swatch.Accent.Accent, _theme.Accent), dark, _strings);
-        AccentColor = _theme.Accent is { } accent
-            ? dark ? accent.Dark : accent.Light
-            : Accents.FirstOrDefault(a => a.IsSelected)?.Color;
+            swatch.Name = _strings[$"Settings.Accent.{swatch.Accent.Name}"];
+        // No accent set = the sample's own, which is the disc without one (Blue).
+        var current = _theme.Accent is { } accent
+            ? (accent.Light, accent.Dark)
+            : Accents.Where(a => a.Accent.Accent is null).Select(a => (a.Accent.Light, a.Accent.Dark)).FirstOrDefault();
+        AccentColor = dark ? current.Dark : current.Light;
         OnPropertyChanged(nameof(AccentName));
         OnPropertyChanged(nameof(BuildDate));
     }
@@ -122,35 +114,8 @@ public partial class SettingsPageViewModel : ViewModelBase
         Launcher.Default.OpenAsync($"{FeedbackUrl}?title={Uri.EscapeDataString($"{AppInfo.Current.Name} {Version}: ")}");
 }
 
-/// <summary>One accent on the settings page: its colour in the current theme, and whether it is the one in use.</summary>
-public sealed partial class AccentSwatch(SampleAccent accent) : ObservableObject
+/// <summary>One accent on the settings page: a disc with the accent's two colours and its name in the app's language.</summary>
+public sealed class AccentSwatch(SampleAccent accent) : ColorSwatch(accent.Light, accent.Name, accent.Dark)
 {
     public SampleAccent Accent { get; } = accent;
-
-    /// <summary>The accent's name in the app's language.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Description))]
-    public partial string Name { get; private set; } = accent.Name;
-
-    [ObservableProperty]
-    public partial Brush? Fill { get; private set; }
-
-    public Color? Color { get; private set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Description))]
-    public partial bool IsSelected { get; private set; }
-
-    /// <summary>What a screen reader says: the name, and that it is the one in use.</summary>
-    [ObservableProperty]
-    public partial string Description { get; private set; } = accent.Name;
-
-    public void Update(bool selected, bool dark, ISpineStrings strings)
-    {
-        Name = strings[$"Settings.Accent.{Accent.Name}"];
-        IsSelected = selected;
-        Color = dark ? Accent.Dark : Accent.Light;
-        Fill = new SolidColorBrush(Color);
-        Description = selected ? strings.Get("Settings.Accent.Selected", Name) : Name;
-    }
 }

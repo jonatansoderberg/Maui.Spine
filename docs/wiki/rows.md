@@ -243,24 +243,29 @@ private Task Join(Network network) => ...;
 Content that wraps onto lines (colour swatches, tags) goes in a `WrapLayout` (core, `Plugin.Maui.Spine.Layouts`), which can be one of a section's rows. Its children keep their own size, side by side, onto a new line when the next one does not fit, and the layout is as tall as its lines. A wrapping `FlexLayout` measures taller than its lines in a section (or any `VerticalStackLayout`) and leaves an empty band under them: 102 points for two lines of 48-point swatches on an iPhone, where `WrapLayout` is 96.
 
 ```xml
-<SpineSection Header="Accent">
-    <!-- Lined up with the rows' titles: the row's inset, its icon and the space after it -->
-    <WrapLayout BindableLayout.ItemsSource="{Binding Swatches}" Padding="58,10,12,10" HorizontalSpacing="4" VerticalSpacing="4">
+<SpineSection Header="Tags">
+    <WrapLayout BindableLayout.ItemsSource="{Binding Tags}" Padding="16,10" HorizontalSpacing="6" VerticalSpacing="6">
         <BindableLayout.ItemTemplate>
-            <DataTemplate x:DataType="Swatch">
-                <Grid WidthRequest="44" HeightRequest="44" Tap.Command="{Binding PickCommand}"
-                      SemanticProperties.Description="{Binding Name}">
-                    <Ellipse WidthRequest="40" HeightRequest="40" Stroke="Gray" StrokeThickness="2" IsVisible="{Binding IsSelected}" />
-                    <Ellipse WidthRequest="30" HeightRequest="30" Fill="{Binding Color}" />
-                </Grid>
+            <DataTemplate x:DataType="x:String">
+                <Border Padding="10,4" StrokeShape="RoundRectangle 12">
+                    <Label Text="{Binding .}" />
+                </Border>
             </DataTemplate>
         </BindableLayout.ItemTemplate>
     </WrapLayout>
-    <SpineRow Icon="palette.svg" Title="Any colour" Command="{Binding PickAnyColorCommand}">
+</SpineSection>
+```
+
+A choice of colour has a control of its own, [`ColorSwatches`](color-swatches.md): discs that wrap the same way, a ring round the one in use, starting where the rows' titles start.
+
+```xml
+<SpineSection Header="Accent">
+    <SpineRow Icon="palette.svg" Title="Colour" Command="{Binding PickAnyColorCommand}">
         <SpineRow.Accessory>
             <ColorWell SelectedColor="{Binding Accent}" />
         </SpineRow.Accessory>
     </SpineRow>
+    <ColorSwatches ItemsSource="{Binding Swatches}" SelectedColor="{Binding Accent}" />
 </SpineSection>
 ```
 

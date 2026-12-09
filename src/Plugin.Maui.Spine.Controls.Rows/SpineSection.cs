@@ -267,7 +267,11 @@ public class SpineSection : ContentView
     void OnRowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         foreach (var row in e.OldItems?.OfType<View>() ?? [])
+        {
             row.PropertyChanged -= OnRowPropertyChanged;
+            if (row is ColorSwatches swatches)
+                swatches.SectionInset = null;
+        }
 
         foreach (var row in e.NewItems?.OfType<View>() ?? [])
             row.PropertyChanged += OnRowPropertyChanged;
@@ -328,6 +332,12 @@ public class SpineSection : ContentView
 
     void UpdateSeparators()
     {
+        for (var i = 0; i < _rows.Count; i++)
+        {
+            if (_rows[i] is ColorSwatches swatches)
+                swatches.SectionInset = TextInsetAround(i);
+        }
+
         if (_separated)
         {
             for (var i = 0; i < _cards.Count; i++)
@@ -351,11 +361,40 @@ public class SpineSection : ContentView
             // BackgroundColor, which showed instead of the colour on an iPhone. A local value beats a style.
             separator.BackgroundColor = style.SeparatorColor;
 
-            var leading = row is SpineRow spineRow ? spineRow.TextInset : SpineRowStyleOptions.Resolve(null).Padding.Left;
+            var leading = row switch
+            {
+                SpineRow spineRow => spineRow.TextInset,
+                ColorSwatches { SectionInset: { } inset } => inset,
+                _ => SpineRowStyleOptions.Resolve(null).Padding.Left,
+            };
             separator.Margin = new Thickness(leading, 0, style.SeparatorTrailingInset, 0);
 
             anyVisibleAbove |= row.IsVisible;
         }
+    }
+
+    // Where the titles of the rows around a view that is not a row start: of the nearest visible row above it, else
+    // below it, else of a hidden one, so discs under a row line up with that row's title.
+    double TextInsetAround(int index)
+    {
+        SpineRow? Nearest(bool visible)
+        {
+            for (var i = index - 1; i >= 0; i--)
+            {
+                if (_rows[i] is SpineRow row && row.IsVisible == visible)
+                    return row;
+            }
+
+            for (var i = index + 1; i < _rows.Count; i++)
+            {
+                if (_rows[i] is SpineRow row && row.IsVisible == visible)
+                    return row;
+            }
+
+            return null;
+        }
+
+        return (Nearest(visible: true) ?? Nearest(visible: false))?.TextInset ?? SpineRowStyleOptions.Resolve(null).Padding.Left;
     }
 
     void ApplyText()
