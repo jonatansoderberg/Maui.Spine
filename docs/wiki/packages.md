@@ -5,7 +5,7 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Group | Package | What it is | Depends on |
 |---|---|---|---|
 | Core | `Plugin.Maui.Spine` | Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing, theme and string stores | `.Core`, `.Svg`, `.Common`, CommunityToolkit.Mvvm, AsyncAwaitBestPractices; on Windows WinUIEx and Microsoft.WindowsAppSDK |
-| Core | `Plugin.Maui.Spine.Core` | What the controls share, without navigation: theme tracking and the accent (`SpineTheme`, `SpineAccent`), `SpineStyleOptions`, `ReducedMotion`, `PlatformValue`. The main package forwards its types, so an app with the main package installs nothing extra and changes no `using` | `.Common` |
+| Core | `Plugin.Maui.Spine.Core` | What the controls share, without navigation: theme tracking and the accent (`SpineTheme`, `SpineAccent`), `SpineStyleOptions`, `ReducedMotion`, `PlatformValue`, and the [design tokens](design-tokens.md) (`SpineColors`, `SpineStyles`, `SpineMetrics`). The main package forwards its types, so an app with the main package installs nothing extra and changes no `using` | `.Common` |
 | Core | `Plugin.Maui.Spine.Svg` | Embedded SVG image sources, icon services, SVG-to-icon for tray and window icons | SkiaSharp.Views.Maui.Controls, Svg.Skia |
 | Core | `Plugin.Maui.Spine.Svg.Icons` | 261 ready-made SVG icons, resolved by file name once referenced | — (found by `.Svg` at startup) |
 | Core | `Plugin.Maui.Spine.Versioning` | [The app's version set by the build](versioning.md), `major.yyMMdd.revision` and a build id, and `SpineAppInfo.Version` / `BuildDate` to show it | — (no other Spine package) |

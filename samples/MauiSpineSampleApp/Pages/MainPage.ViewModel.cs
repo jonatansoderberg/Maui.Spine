@@ -187,6 +187,30 @@ public partial class MainPageViewModel : SampleViewModel
     [RelayCommand]
     private Task OpenSettings() => _navigation.NavigateToAsync<Settings.SettingsPage>();
 
+    // For checks from a script: SPINE_SHOWCASE_PAGE opens the sample with that title (or "Settings") when the app
+    // starts, and SPINE_SHOWCASE_THEME (Light, Dark, System) sets the theme first. On the simulator:
+    // SIMCTL_CHILD_SPINE_SHOWCASE_PAGE=Rows xcrun simctl launch booted se.cosmomedia.spineshowcase
+    private static string? _startPage = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_PAGE");
+
+    public override async Task OnAppearingAsync(NavigationDirection navigationDirection)
+    {
+        await base.OnAppearingAsync(navigationDirection);
+
+        if (Enum.TryParse<AppTheme>(Environment.GetEnvironmentVariable("SPINE_SHOWCASE_THEME"), ignoreCase: true, out var theme)
+            || string.Equals(Environment.GetEnvironmentVariable("SPINE_SHOWCASE_THEME"), "System", StringComparison.OrdinalIgnoreCase))
+        {
+            IPlatformApplication.Current!.Services.GetRequiredService<IThemeService>().Current = theme;
+        }
+
+        if (Interlocked.Exchange(ref _startPage, null) is not { Length: > 0 } title)
+            return;
+
+        if (title.Equals("Settings", StringComparison.OrdinalIgnoreCase))
+            await OpenSettings();
+        else if (_all.FirstOrDefault(i => i.Title.Equals(title, StringComparison.OrdinalIgnoreCase)) is { Open: { } open })
+            await open(_navigation);
+    }
+
     [RelayCommand]
     private async Task ItemTapped(Item item)
     {

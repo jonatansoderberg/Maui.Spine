@@ -17,7 +17,7 @@ public class ChatStyleOptions : SpineStyleOptions<ChatStyleOptions>
     /// <summary>Font of the user's messages and the composer. <see langword="null"/> = the app's default font.</summary>
     public string? FontFamily { get; set; }
 
-    public double FontSize { get; set; } = IsAndroid ? 16 : IsWindows ? 14 : 17;
+    public double FontSize { get; set; } = SpineMetrics.BodyFontSize;
 
     /// <summary>Space between messages.</summary>
     public double MessageSpacing { get; set; } = 18;
@@ -34,7 +34,7 @@ public class ChatStyleOptions : SpineStyleOptions<ChatStyleOptions>
     /// Height of the composer's field on one line, and the size of its round send button: the platform's standard
     /// control size (44 points on Apple, the 48 dp touch target on Android, 40 on Windows).
     /// </summary>
-    public double ControlHeight { get; set; } = IsAndroid ? 48 : IsWindows ? 40 : 44;
+    public double ControlHeight { get; set; } = SpineMetrics.ControlHeight;
 
     /// <summary>How many lines the composer grows to before it scrolls.</summary>
     public int ComposerMaxLines { get; set; } = 5;
@@ -79,13 +79,13 @@ public class ChatStyleOptions : SpineStyleOptions<ChatStyleOptions>
     protected override void ApplyThemeDefaults(AppTheme theme)
     {
         bool dark = theme == AppTheme.Dark;
-        var accent = SpineTheme.GetAccent(theme) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
+        var accent = SpineColors.Accent(theme);
 
         UserBubbleColor ??= accent;
         UserTextColor ??= Colors.White;
-        SecondaryTextColor ??= Color.FromArgb(dark ? "#98989F" : "#6C6C70");
+        SecondaryTextColor ??= SpineColors.SecondaryText(theme);
         ToolCardBackground ??= Color.FromArgb(dark ? "#2C2C2E" : "#F2F2F7");
-        ErrorColor ??= Color.FromArgb(dark ? "#FF6B6B" : "#C62828");
+        ErrorColor ??= SpineColors.Destructive(theme);
         ComposerFieldBackground ??= Color.FromArgb(dark ? "#2C2C2E" : "#F2F2F7");
         ComposerTextColor ??= dark ? Colors.White : Colors.Black;
         SendButtonColor ??= accent;

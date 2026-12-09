@@ -1,3 +1,5 @@
+using Plugin.Maui.Spine.Core;
+
 namespace Plugin.Maui.Spine.Controls;
 
 /// <summary>
@@ -353,7 +355,7 @@ public sealed class ColumnChart : ChartView, IScrollableChart
                 var strong = selected >= 0 ? i == selected : HighlightLast && i == count - 1;
                 canvas.Font = new Microsoft.Maui.Graphics.Font(FontFamily, strong ? FontWeights.Bold : FontWeights.Regular);
                 canvas.FontSize = 11;
-                canvas.FontColor = strong ? (dark ? Microsoft.Maui.Graphics.Colors.White : Microsoft.Maui.Graphics.Colors.Black) : dark ? Color.FromArgb("#8D8D93") : Color.FromArgb("#6D6D72");
+                canvas.FontColor = strong ? (dark ? Microsoft.Maui.Graphics.Colors.White : Microsoft.Maui.Graphics.Colors.Black) : SpineColors.SecondaryText(dark ? AppTheme.Dark : AppTheme.Light);
                 canvas.DrawString(names[i], slotLeft, top + height + 4, slotWidth, LabelHeight,
                     HorizontalAlignment.Center, VerticalAlignment.Center);
             }
@@ -366,7 +368,7 @@ public sealed class ColumnChart : ChartView, IScrollableChart
         {
             // Over the columns, as a target over the values; its label at the trailing end, beside the line.
             var y = top + height - height * (float)Math.Clamp(reference / max, 0, 1);
-            var muted = dark ? Color.FromArgb("#8D8D93") : Color.FromArgb("#86868B");
+            var muted = SpineColors.SecondaryText(dark ? AppTheme.Dark : AppTheme.Light);
             canvas.StrokeColor = muted;
             canvas.StrokeSize = 1;
             canvas.StrokeDashPattern = [3, 3];

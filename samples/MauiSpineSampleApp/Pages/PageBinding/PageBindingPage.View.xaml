@@ -19,7 +19,7 @@
                                 <Grid ColumnDefinitions="*,Auto">
                                     <VerticalStackLayout VerticalOptions="Center">
                                         <Label Text="{Binding Name}" FontAttributes="Bold" />
-                                        <Label Text="{Binding PricePerKg, StringFormat='{0:0} SEK/kg'}" FontSize="13" TextColor="Gray"
+                                        <Label Text="{Binding PricePerKg, StringFormat='{0:0} SEK/kg'}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}"
                                                IsVisible="{PageBinding ShowPrices}" />
                                     </VerticalStackLayout>
                                     <Button Grid.Column="1" Text="Pick" Command="{PageCommand Pick}" CommandParameter="{Binding .}" />

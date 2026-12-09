@@ -381,7 +381,7 @@ public sealed class LineChart : ChartView, IScrollableChart
         float Y(double value) => _plot.Bottom - (float)((value - min) / (max - min)) * _plot.Height;
 
         var dark = Application.Current?.RequestedTheme != AppTheme.Light;
-        var muted = dark ? Color.FromArgb("#8D8D93") : Color.FromArgb("#86868B");
+        var muted = SpineColors.SecondaryText(dark ? AppTheme.Dark : AppTheme.Light);
         var font = new Microsoft.Maui.Graphics.Font(FontFamily);
 
         if (axes)

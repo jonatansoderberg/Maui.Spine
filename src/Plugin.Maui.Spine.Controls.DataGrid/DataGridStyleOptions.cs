@@ -28,7 +28,7 @@ public class DataGridStyleOptions : SpineStyleOptions<DataGridStyleOptions>
     // also clears Apple's 44 pt touch target.
 
     /// <summary>Row height of a one-row layout without an explicit <see cref="DataGridLayout.ItemHeight"/>.</summary>
-    public double ItemHeight { get; set; } = 56;
+    public double ItemHeight { get; set; } = SpineMetrics.RowHeight;
 
     /// <summary>Added per extra sub-row: two rows are 72, three are 88.</summary>
     public double MultiRowItemExtraHeight { get; set; } = 16;
@@ -123,9 +123,9 @@ public class DataGridStyleOptions : SpineStyleOptions<DataGridStyleOptions>
         var dark = theme == AppTheme.Dark;
 
         // Neutral greys close to the platform's grouped-list surfaces, and the app's accent or the system blue.
-        var accent = SpineTheme.GetAccent(theme) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
+        var accent = SpineColors.Accent(theme);
         var text = dark ? Colors.White : Colors.Black;
-        var muted = dark ? Color.FromArgb("#98989F") : Color.FromArgb("#6C6C70");
+        var muted = SpineColors.SecondaryText(theme);
 
         HeaderBackgroundColor ??= dark ? Color.FromArgb("#2C2C2E") : Color.FromArgb("#E9E9EE");
         HeaderTextColor ??= text;

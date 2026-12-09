@@ -49,16 +49,14 @@ namespace Plugin.Maui.Spine.Controls;
 [ContentProperty(nameof(Rows))]
 public class SpineSection : ContentView
 {
-    static readonly bool IsApple = DeviceInfo.Platform == DevicePlatform.iOS || DeviceInfo.Platform == DevicePlatform.MacCatalyst;
-
     /// <summary>
     /// The page behind grouped sections in light mode: <c>systemGroupedBackground</c> on iOS and Mac
     /// Catalyst; transparent elsewhere, so the page keeps the background behind it.
     /// </summary>
-    public static Color PageBackgroundLight { get; } = IsApple ? Color.FromArgb("#F2F2F7") : Colors.Transparent;
+    public static Color PageBackgroundLight { get; } = SpineColors.GroupedBackground(AppTheme.Light);
 
     /// <summary>The page behind grouped sections in dark mode; see <see cref="PageBackgroundLight"/>.</summary>
-    public static Color PageBackgroundDark { get; } = IsApple ? Color.FromArgb("#000000") : Colors.Transparent;
+    public static Color PageBackgroundDark { get; } = SpineColors.GroupedBackground(AppTheme.Dark);
 
     public static readonly BindableProperty HeaderProperty = BindableProperty.Create(
         nameof(Header), typeof(string), typeof(SpineSection), null,

@@ -16,6 +16,9 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
     private SpineAccent? _ownAccent;
     private bool _merged;
 
+    // Spine's colour keys that the app does not define itself, in its resources or its token dictionaries.
+    private string[] _colorKeys = [];
+
     // Application.RequestedThemeChanged is a weak event: a handler held only by the event manager
     // is collected and silently stops running. The field roots it for the service's lifetime.
     private EventHandler<AppThemeChangedEventArgs>? _handler;
@@ -100,10 +103,12 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
         if (_app is not null && !_merged)
         {
             _ownAccent = ReadOwnAccent(_app.Resources);
+            AddSpineResources(_app.Resources);
             _app.Resources.MergedDictionaries.Add(_tokens);
             _merged = true;
         }
 
+        ApplyColors();
         ApplyAccent();
         ThemeTracker.Reset();
     }
@@ -118,6 +123,7 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
 
         ThemeTracker.BeginChange();
         CopyTokens();
+        ApplyColors();
         ApplyAccent();
         Changed?.Invoke(this, EventArgs.Empty);
         ThemeTracker.Notify();
@@ -131,6 +137,33 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
 
         foreach (var (key, value) in source())
             _tokens[key] = value;
+    }
+
+    // Spine's colours and styles by name (SpineColors, SpineStyles), under the app's own: a key the app already
+    // has, in its resources or in its token dictionaries, stays the app's. Called before the token dictionary
+    // is merged, so what is found is the app's.
+    private void AddSpineResources(ResourceDictionary resources)
+    {
+        var tokens = options.Theme.LightTokens?.Invoke();
+
+        bool IsFree(string key) => !resources.TryGetValue(key, out _) && tokens?.ContainsKey(key) != true;
+
+        _colorKeys = [.. SpineColors.Resources(Effective).Select(pair => pair.Key).Where(IsFree)];
+
+        foreach (var (key, style) in SpineStyles.Resources())
+        {
+            if (IsFree(key))
+                _tokens[key] = style;
+        }
+    }
+
+    private void ApplyColors()
+    {
+        foreach (var (key, color) in SpineColors.Resources(Effective))
+        {
+            if (Array.IndexOf(_colorKeys, key) >= 0)
+                Write(key, color);
+        }
     }
 
     private void ApplyAccent()

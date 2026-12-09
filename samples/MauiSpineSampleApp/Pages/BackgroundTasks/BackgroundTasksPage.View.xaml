@@ -11,7 +11,7 @@
                  Summary="A class with [BackgroundTask] is found at startup like a page or a widget. Spine books it with the platform's scheduler: BGTaskScheduler on iOS, JobScheduler on Android. After a run that completed, the widgets it names are built again, so the sample widget's Built time moves even while the app is closed.">
             <VerticalStackLayout Spacing="6">
                 <Label Text="{Binding SyncRuns, StringFormat='sample-sync has run {0} times on this device.'}" FontSize="15" />
-                <Label Text="{Binding Platform}" FontSize="13" TextColor="Gray" />
+                <Label Text="{Binding Platform}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
             </VerticalStackLayout>
             <Example.Code>
                 [BackgroundTask("standings", IntervalMinutes = 30, RequiresNetwork = true, Widgets = ["team"])]
@@ -33,7 +33,7 @@
                     <DataTemplate x:DataType="BackgroundTaskRow">
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12">
                             <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-                            <Label Grid.Row="1" Text="{Binding Schedule}" FontSize="13" TextColor="Gray" />
+                            <Label Grid.Row="1" Text="{Binding Schedule}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
                             <Label Grid.Row="2" Text="{Binding LastRun}" FontSize="13" Text.FontFeatures="TabularFigures" />
                             <Label Grid.Row="3" Text="{Binding Error}" FontSize="13" TextColor="#D32F2F" IsVisible="{Binding HasError}" />
                             <Button Grid.Column="1" Grid.RowSpan="4" VerticalOptions="Center" Text="Run now"

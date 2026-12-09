@@ -35,7 +35,7 @@ public class SpineSectionStyleOptions : SpineStyleOptions<SpineSectionStyleOptio
     public double FooterFontSize { get; set; } = IsAndroid ? 14 : IsWindows ? 12 : IsMac ? 11 : 13;
 
     /// <summary>Corner radius of the group, or of each row's card with <see cref="SeparateRows"/>.</summary>
-    public double CornerRadius { get; set; } = IsAndroid ? 0 : IsWindows ? 4 : IsMac ? 14 : IsModernApple ? 26 : 10;
+    public double CornerRadius { get; set; } = SpineMetrics.SectionCornerRadius;
 
     /// <summary>
     /// Draws each row as a card of its own, <see cref="RowSpacing"/> apart and without separators, as Windows'
@@ -104,13 +104,12 @@ public class SpineSectionStyleOptions : SpineStyleOptions<SpineSectionStyleOptio
         // (CardBackgroundFillColorDefault) is translucent, so the window's Mica shows through it as in Settings. Its
         // stroke (CardStrokeColorDefault, 10 % black) lies outside WinUI's fill but over MAUI's, where 10 % only
         // cancels the fill; 20 % and 9 % give the same dark edge on Mica.
-        BackgroundColor ??= IsAndroid ? Colors.Transparent
-            : IsWindows ? Color.FromArgb(dark ? "#0DFFFFFF" : "#B3FFFFFF")
-            : Color.FromArgb(dark ? "#1C1C1E" : "#FFFFFF");
+        // Material's lists are flat on the page; elsewhere a section is the platform's raised surface.
+        BackgroundColor ??= IsAndroid ? Colors.Transparent : SpineColors.RaisedSurface(theme);
         if (IsWindows)
             BorderColor ??= Color.FromArgb(dark ? "#33000000" : "#17000000");
         // iOS 26 draws its 1-point separators lighter than the old hairlines: #E8E8E8 on white, measured in Settings.
-        SeparatorColor ??= Color.FromArgb(dark ? "#38383A" : IsModernPhone ? "#E8E8E8" : "#C6C6C8");
+        SeparatorColor ??= SpineColors.Separator(theme);
         HeaderColor ??= IsAndroid ? SpineTheme.GetAccent(theme) ?? secondary
             : IsWindows ? (dark ? Colors.White : Colors.Black)
             : secondary;

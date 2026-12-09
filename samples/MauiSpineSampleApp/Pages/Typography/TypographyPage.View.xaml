@@ -7,14 +7,58 @@
 
     <SampleLayout Packages="Plugin.Maui.Spine">
 
+        <Example Title="The type scale"
+                 Summary="Six sizes by what the text is, each with the platform's size and weight: 17, 15, 13 and 12 on iOS, 13, 12, 11 and 10 on the Mac, Material's on Android. A style sets the size and the weight only, so the font and the ink stay the app's.">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Title" Style="{StaticResource TitleLabel}" />
+                <Label Text="Headline" Style="{StaticResource HeadlineLabel}" />
+                <Label Text="Body: what is read" Style="{StaticResource BodyLabel}" />
+                <Label Text="Subheadline: a second line" Style="{StaticResource SubheadlineLabel}" />
+                <Label Text="Footnote: a row's detail" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
+                <Label Text="Caption: a label under a figure" Style="{StaticResource CaptionLabel}" TextColor="{DynamicResource SecondaryText}" />
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;Label Text="Battery" Style="{StaticResource HeadlineLabel}" /&gt;
+                &lt;Label Text="Charged an hour ago"
+                       Style="{StaticResource FootnoteLabel}"
+                       TextColor="{DynamicResource SecondaryText}" /&gt;
+
+                // In code
+                label.FontSize = SpineMetrics.FontSize(SpineTextStyle.Footnote);
+            </Example.Code>
+        </Example>
+
+        <Example Title="Colours by name"
+                 Summary="The colours Spine's own controls use, as resources that follow the theme: secondary text, a separator, the destructive red, and the two backgrounds of a grouped page. Each is the platform's own value.">
+            <Border StrokeThickness="0" Padding="{x:Static HeaderBarConstants.PagePadding}" BackgroundColor="{DynamicResource GroupedBackground}" StrokeShape="RoundRectangle 14">
+                <Border StrokeThickness="0" Padding="16,12" BackgroundColor="{DynamicResource RaisedSurface}" StrokeShape="RoundRectangle 14">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="RaisedSurface on GroupedBackground" Style="{StaticResource BodyLabel}" />
+                        <Label Text="SecondaryText" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
+                        <BoxView HeightRequest="1" Color="{DynamicResource Separator}" />
+                        <Label Text="Destructive" Style="{StaticResource BodyLabel}" TextColor="{DynamicResource Destructive}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Border>
+            <Example.Code>
+                &lt;Border BackgroundColor="{DynamicResource RaisedSurface}"&gt;
+                    &lt;Label Text="Delete account"
+                           TextColor="{DynamicResource Destructive}" /&gt;
+                &lt;/Border&gt;
+
+                // In a control that paints itself
+                var grey = SpineColors.SecondaryText(theme);
+            </Example.Code>
+        </Example>
+
         <Example Title="Numbers that hold still"
                  Summary="In most fonts a 1 is narrower than an 8, so a ticking clock or a score shakes as it changes. Tabular figures give every digit the same width, in the font you already use.">
             <VerticalStackLayout Spacing="6">
-                <Label Text="Default" FontSize="13" TextColor="Gray" />
+                <Label Text="Default" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
                 <Border StrokeThickness="0" BackgroundColor="#22808080" Padding="12,8" StrokeShape="RoundRectangle 10">
                     <Label Text="{Binding Clock}" FontSize="34" FontFamily="BrandonGrotesqueLight" HorizontalOptions="Start" />
                 </Border>
-                <Label Text="TabularFigures" FontSize="13" TextColor="Gray" Margin="0,8,0,0" />
+                <Label Text="TabularFigures" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" Margin="0,8,0,0" />
                 <Border StrokeThickness="0" BackgroundColor="#22808080" Padding="12,8" StrokeShape="RoundRectangle 10">
                     <Label Text="{Binding Clock}" FontSize="34" FontFamily="BrandonGrotesqueLight" HorizontalOptions="Start" Text.FontFeatures="TabularFigures" />
                 </Border>

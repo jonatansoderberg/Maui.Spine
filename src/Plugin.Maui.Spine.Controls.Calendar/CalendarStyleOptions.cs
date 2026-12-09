@@ -89,7 +89,7 @@ public class CalendarStyleOptions : SpineStyleOptions<CalendarStyleOptions>
     {
         bool dark = theme == AppTheme.Dark;
 
-        var accent = AccentColor ??= SpineTheme.GetAccent(theme) ?? Color.FromArgb(dark ? "#0A84FF" : "#007AFF");
+        var accent = AccentColor ??= SpineColors.Accent(theme);
         var text = dark ? Colors.White : Colors.Black;
 
         HeaderTextColor ??= text;
@@ -97,7 +97,7 @@ public class CalendarStyleOptions : SpineStyleOptions<CalendarStyleOptions>
         TodayTextColor ??= accent;
         SelectedTextColor ??= SpineAccent.TextOn(accent);
         TrailingTextColor ??= Color.FromArgb(dark ? "#5A5A5E" : "#C7C7CC");
-        DayOfWeekTextColor ??= Color.FromArgb("#8E8E93");
+        DayOfWeekTextColor ??= SpineColors.SecondaryText(theme);
 
         // Opaque on purpose: a BoxView with an alpha colour paints over black on iOS.
         CurrentHighlightColor ??= Blend(accent, dark ? Colors.Black : Colors.White, dark ? 0.35 : 0.18);

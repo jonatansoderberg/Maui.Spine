@@ -86,6 +86,10 @@ recreate it and the window keeps the background it was inflated with. Spine pain
 the theme's background colour on every change, for the plain host and for the tab host, so an app
 no longer needs a `RequestedThemeChanged` handler that pushes a page background.
 
+## Spine's own tokens
+
+Spine adds its semantic colours (`SecondaryText`, `Separator`, `Destructive`, `GroupedBackground`, `RaisedSurface`) and its text styles to the same merged dictionary, and rewrites the colours on every theme change. A key the app defines itself, in its resources or in the token dictionaries below, stays the app's. See [Design tokens](design-tokens.md).
+
 ## Token dictionaries
 
 Declare the same keys in a light and a dark `ResourceDictionary` and register both:
