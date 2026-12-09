@@ -1,5 +1,4 @@
-﻿﻿using MauiBottomSheetPoc;
-using MauiSpineSampleApp.Resources.Styles;
+﻿using MauiSpineSampleApp.Resources.Styles;
 using Microsoft.Extensions.Logging;
 using Plugin.Maui.Spine.AI;
 using Plugin.Maui.Spine.Authentication;
@@ -66,9 +65,6 @@ public static class MauiProgram
 #endif
                     a.LinkPushNotifications = true;
                 });
-                // Pages run to the bottom of the screen; their scroll view keeps the last row clear of the home indicator.
-                options.RegionDefaults.SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges.Top | Plugin.Maui.Spine.Core.SafeAreaEdges.Left | Plugin.Maui.Spine.Core.SafeAreaEdges.Right;
-                options.RegionDefaults.ScrollInset = Plugin.Maui.Spine.Core.SafeAreaEdges.Bottom;
                 options.RegionDefaults.TitleAlignment = PlatformValue
                     .ForAndroid(TitleAlignment.Left)
                     .ForWindows(TitleAlignment.Left)
@@ -85,8 +81,6 @@ public static class MauiProgram
                 options.Windows.ShowInTaskbar = true;
                 options.Windows.CloseToBackground = true;
                 options.Windows.IsMaximizable = true;
-                //options.Windows.IsMinimizable = true;
-                //options.Windows.IsAlwaysOnTop = true;
                 options.MacOS.ShowTrayIcon = true;
                 options.MacOS.TrayIconSvg = "spinelogo.svg";
                 options.MacOS.CloseToBackground = true;
@@ -135,7 +129,6 @@ public static class MauiProgram
 
 
         // The Biometrics page's app lock, behind the page's own switch.
-        builder.UseHighlights();
         builder.UseSpineBiometrics(o => o.AppLock(a => a.IsEnabled = () => Preferences.Get(MauiSpineSampleApp.Pages.Biometrics.BiometricsPageViewModel.AppLockKey, false)));
 
         // The Purchases page: on RevenueCat when the build has its keys (-p:SpineRevenueCatAppleKey=…), on the test store
@@ -280,7 +273,8 @@ public static class MauiProgram
     // A value the build put in the assembly (-p:SpineGoogleServerClientId=…, -p:SpineMicrosoftClientId=…).
     private static string BuildSetting(string key) =>
         typeof(MauiProgram).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
-            .Cast<System.Reflection.AssemblyMetadataAttribute>().First(m => m.Key == key).Value!;
+            .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(m => m.Key == key)?.Value
+        ?? throw new InvalidOperationException($"The build did not set {key}; pass -p:{key}=… (see the project file).");
 
     // The Showcase server: on this computer by default (a simulator, or Android through adb reverse), or the one in
     // Azure with -p:SpineSampleServer=https://… (a phone; samples/MauiSpineSampleApp.Server/README.md).

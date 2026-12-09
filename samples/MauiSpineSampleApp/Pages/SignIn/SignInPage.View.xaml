@@ -53,7 +53,7 @@
                                 </VerticalStackLayout>
                                 <ImageButton Grid.Column="2" SvgImageSource.Svg="Unlink.svg" SvgImageSource.Padding="10"
                                              WidthRequest="44" HeightRequest="44" BackgroundColor="Transparent" VerticalOptions="Center"
-                                             Command="{Binding Source={RelativeSource AncestorType={x:Type SignInPageViewModel}}, Path=UnlinkCommand}"
+                                             Command="{PageCommand Unlink}"
                                              CommandParameter="{Binding .}"
                                              SemanticProperties.Description="{Binding Name, StringFormat='Unlink {0}'}" />
                             </Grid>
@@ -65,7 +65,7 @@
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="LinkRow">
                             <SignInButton Provider="{Binding Provider}" Text="{Binding Text}"
-                                          Command="{Binding Source={RelativeSource AncestorType={x:Type SignInPageViewModel}}, Path=LinkCommand}"
+                                          Command="{PageCommand Link}"
                                           CommandParameter="{Binding Provider}" />
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>

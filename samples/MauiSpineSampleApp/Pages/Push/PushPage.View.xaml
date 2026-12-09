@@ -11,11 +11,8 @@
                  Summary="One registration per installation with the Showcase server's /push register: APNs on Apple, Firebase on Android. Spine asks for permission when the app says so, keeps the token fresh and registers again only when something changed. Signed in on the Sign-in page, the device is registered as yours, and the server in Azure sends only to your own devices.">
             <VerticalStackLayout Spacing="10">
                 <Label Text="{Binding Status}" FontSize="15" FontAttributes="Bold" />
-                <Label Text="{Binding Installation}" FontSize="13" LineBreakMode="CharacterWrap" Text.FontFeatures="TabularFigures">
-                    <Label.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding CopyTokenCommand}" />
-                    </Label.GestureRecognizers>
-                </Label>
+                <Label Text="{Binding Installation}" FontSize="13" LineBreakMode="CharacterWrap" Text.FontFeatures="TabularFigures"
+                       Tap.Command="{Binding CopyTokenCommand}" />
                 <Label Text="{Binding Hint}" IsVisible="{Binding HasHint}" FontSize="14" Opacity="0.7" />
                 <Button Text="Ask for permission" Command="{Binding RequestPermissionCommand}" />
                 <Button Text="Register again" Command="{Binding RegisterCommand}" />

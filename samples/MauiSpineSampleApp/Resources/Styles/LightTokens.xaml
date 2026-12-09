@@ -8,5 +8,6 @@
     <Color x:Key="CardBackground">#FFFFFF</Color>
     <Color x:Key="CardOutline">#E4E4E0</Color>
     <Color x:Key="CardText">#1A1D21</Color>
+    <Color x:Key="SecondaryText">#6C6C70</Color>
 
 </ResourceDictionary>

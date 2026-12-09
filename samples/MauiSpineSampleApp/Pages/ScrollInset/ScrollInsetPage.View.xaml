@@ -5,8 +5,9 @@
     x:TypeArguments="ScrollInsetPageViewModel"
     x:DataType="ScrollInsetPageViewModel">
 
-    <!-- The list is the demo: it draws behind the home indicator / gesture bar, and its own
-         SafeArea.ScrollInset (bound, so the options can turn it off) wins over the app default. -->
+    <!-- The list is the demo: it draws behind the home indicator / gesture bar. A page gets that by
+         itself; this one sets the edges and its own SafeArea.ScrollInset (bound) so the options can
+         turn the inset off. -->
     <Grid>
         <CollectionView ItemsSource="{Binding Rows}" SafeArea.ScrollInset="{Binding Edges}" SafeArea.PageMargin="True">
             <CollectionView.Header>
@@ -20,22 +21,22 @@
                              Margin="0,12,0,0">
                         <Label Text="{Binding Status}" FontSize="15" />
                         <Example.Code>
-                            // Draw behind the home indicator, and let the
-                            // list scroll its last row clear of it
+                            // Nothing to set. A page whose list reaches
+                            // its bottom edge draws behind the home
+                            // indicator, and the last row scrolls clear
+                            [NavigableRegion(Title = "Inbox")]
+                            &lt;CollectionView ItemsSource="{Binding Rows}" /&gt;
+
+                            // Set the two yourself only to decide
+                            // differently; this page does, so that the
+                            // options can turn the inset off
                             [NavigableRegion(Title = "Inbox",
                                 SafeAreaEdges = SafeAreaEdges.Top
-                                    | SafeAreaEdges.Left | SafeAreaEdges.Right,
-                                ScrollInset = SafeAreaEdges.Bottom)]
+                                    | SafeAreaEdges.Left | SafeAreaEdges.Right)]
+                            &lt;CollectionView SafeArea.ScrollInset="{Binding Edges}" /&gt;
 
-                            // Or on the list itself; a ScrollView works too
-                            &lt;CollectionView SafeArea.ScrollInset="Bottom" /&gt;
-
-                            // Or for every page, in UseSpine
-                            options.RegionDefaults.SafeAreaEdges =
-                                SafeAreaEdges.Top | SafeAreaEdges.Left
-                                    | SafeAreaEdges.Right;
-                            options.RegionDefaults.ScrollInset =
-                                SafeAreaEdges.Bottom;
+                            // Or turn the default off for every page
+                            options.RegionDefaults.ScrollUnderBottomBar = false;
                         </Example.Code>
                     </Example>
                 </VerticalStackLayout>

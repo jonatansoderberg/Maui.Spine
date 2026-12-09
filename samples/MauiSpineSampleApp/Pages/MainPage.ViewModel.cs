@@ -105,8 +105,6 @@ public partial class MainPageViewModel : SampleViewModel
 
     public Thickness ListMargin => new(SystemBarInsets.Left, 0, SystemBarInsets.Right, 0);
 
-    public double FooterHeight => SystemBarInsets.Bottom;
-
     // Filled before the page appears, so the first frame already has the rows and their icons.
     public ObservableCollection<Item> Items { get; }
 
@@ -135,7 +133,6 @@ public partial class MainPageViewModel : SampleViewModel
             OnPropertyChanged(new PropertyChangedEventArgs(nameof(FilterSlide)));
             OnPropertyChanged(new PropertyChangedEventArgs(nameof(TitleMargin)));
             OnPropertyChanged(new PropertyChangedEventArgs(nameof(ListMargin)));
-            OnPropertyChanged(new PropertyChangedEventArgs(nameof(FooterHeight)));
         }
     }
 

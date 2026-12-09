@@ -4,7 +4,7 @@ using MauiSpineSampleApp.Pages.Shortcuts;
 using MauiSpineSampleApp.Pages.Theme;
 using MauiSpineSampleApp.Pages.Widgets;
 
-namespace MauiBottomSheetPoc;
+namespace MauiSpineSampleApp;
 
 /// <summary>
 /// The app's shortcuts: the long-press menu on the app icon (Android, iOS), the jump list (Windows) and

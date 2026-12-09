@@ -136,7 +136,7 @@ public partial class SignInPageViewModel : SampleViewModel
         // The "SampleApi" client in MauiProgram carries the access token and refreshes it.
         try
         {
-            var response = await _http.CreateClient("SampleApi").GetAsync("sample/me");
+            var response = await _http.CreateClient("SampleApi").GetAsync("sample/me", PageLifetime);
             Log = $"GET /sample/me: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}";
         }
         catch (HttpRequestException e)

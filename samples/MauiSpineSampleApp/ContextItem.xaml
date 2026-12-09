@@ -2,7 +2,7 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/maui/global"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:MauiSpineSampleApp.Controls"
-             x:Class="MauiBottomSheetPoc.ContextItem"
+             x:Class="MauiSpineSampleApp.ContextItem"
              x:Name="Root"
              Semantic.Merge="True">
 
