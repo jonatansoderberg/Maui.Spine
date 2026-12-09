@@ -62,5 +62,6 @@ Two files were left as they are on master, because #925, #953 and #936 change th
   the title has the platform's typography (17 pt bold on iOS, 22 sp regular on Android, 15 pt bold on the Mac,
   14 pt bold in a header bar on Windows). "The title's style" (added by #925) says the label has no font of its
   own; that sentence changes too.
-- `samples/MauiSpineSampleApp/MauiProgram.cs`: `RegionDefaults.TitleAlignment` (Android and Windows `Left`),
-  `Windows.PersistWindowPosition = true` and `Windows.IsMaximizable = true` repeat the defaults now and can go.
+- `samples/MauiSpineSampleApp/MauiProgram.cs`: the `RegionDefaults.TitleAlignment` block (Android and Windows
+  `Left`, else `Center`) has to go: it keeps the Showcase's title centred on the Mac, against the new default.
+  `Windows.PersistWindowPosition = true` and `Windows.IsMaximizable = true` repeat the defaults and can go too.
