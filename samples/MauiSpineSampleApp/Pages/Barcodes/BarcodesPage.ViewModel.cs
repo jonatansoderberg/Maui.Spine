@@ -3,7 +3,7 @@ using Plugin.Maui.Spine.Scanner;
 
 namespace MauiSpineSampleApp.Pages.Barcodes;
 
-public partial class BarcodesPageViewModel(INavigationService _navigation) : SampleViewModel, IReceivesNavigationParameter<OpenScanner>
+public partial class BarcodesPageViewModel(IBarcodeScanner _scanner) : SampleViewModel, IReceivesNavigationParameter<OpenScanner>
 {
     private bool _openScanner;
     private bool _showing;
@@ -79,7 +79,7 @@ public partial class BarcodesPageViewModel(INavigationService _navigation) : Sam
     [ObservableProperty]
     public partial string ScanResult { get; set; } = "Nothing scanned yet";
 
-    public bool IsScannerUnsupported => !BarcodeScannerView.IsSupported;
+    public bool IsScannerUnsupported => !_scanner.IsSupported;
 
     [ObservableProperty]
     public partial bool ShowScanDiagnostics { get; set; }
@@ -195,7 +195,7 @@ public partial class BarcodesPageViewModel(INavigationService _navigation) : Sam
     [RelayCommand]
     private async Task Scan()
     {
-        var result = await _navigation.NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(
+        var code = await _scanner.ScanAsync(
             new BarcodeScanOptions
             {
                 Formats = ReadFormats,
@@ -212,10 +212,10 @@ public partial class BarcodesPageViewModel(INavigationService _navigation) : Sam
                 // The sheet can always be pulled to full screen from where it opens
                 Detents = OpensAt == SheetDetent.FullScreen ? [SheetDetent.FullScreen] : [OpensAt, SheetDetent.FullScreen],
             });
-        ScanResult = result switch
+        ScanResult = code switch
         {
-            { IsSuccess: true, Value: { IsLightGrid: true } code } => $"Light grid: {code.Value}",
-            { IsSuccess: true, Value: { } code } => $"{code.Format}: {code.Value}",
+            { IsLightGrid: true } => $"Light grid: {code.Value}",
+            { } => $"{code.Format}: {code.Value}",
             _ => "Canceled",
         };
     }

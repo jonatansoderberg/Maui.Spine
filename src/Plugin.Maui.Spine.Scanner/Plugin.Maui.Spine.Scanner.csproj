@@ -8,16 +8,15 @@
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
 		<NoWarn>$(NoWarn);CS1591</NoWarn>
-		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
-	<!-- CameraX 1.6 needs Android 6.0; an app below that fails the manifest merge. -->
+	<!-- Plugin.Maui.Spine.Scanner.Core's Android minimum (CameraX 1.6, Android 6.0). -->
 	<PropertyGroup>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>Camera barcode scanning for .NET MAUI: a BarcodeScannerView and a ready-made scan sheet. Vision on iOS and ML Kit on Android read the standard codes; a light-grid reader reads a code shown by a grid of lamps, such as a word clock.</Description>
+		<Description>Camera barcode scanning for .NET MAUI apps on Spine: a ready-made scan sheet and IBarcodeScanner, which opens it and returns the code, over BarcodeScannerView (from Plugin.Maui.Spine.Scanner.Core). Vision on iOS and ML Kit on Android read the standard codes; a light-grid reader reads a code shown by a grid of lamps, such as a word clock.</Description>
 		<SpineIcon>scanner.png</SpineIcon>
 		<PackageTags>$(PackageTags);barcode;qr;scanner;camera;vision;mlkit;camerax</PackageTags>
 	</PropertyGroup>
@@ -26,26 +25,13 @@
 		<PackageReference Include="Microsoft.Maui.Controls" />
 	</ItemGroup>
 
-	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
-		<PackageReference Include="Xamarin.AndroidX.Camera.Camera2" />
-		<PackageReference Include="Xamarin.AndroidX.Camera.Lifecycle" />
-		<PackageReference Include="Xamarin.AndroidX.Camera.View" />
-		<PackageReference Include="Xamarin.Google.MLKit.BarcodeScanning" />
-		<!--
-			CameraX pulls AndroidX.Fragment 1.9.0 and Collection.Jvm 1.6.0.1 while MAUI's Ktx facades stay a
-			release behind (NU1608); lifting the facades lines them up, as for Plugin.Maui.Spine.PushNotifications.
-		-->
-		<PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" />
-		<PackageReference Include="Xamarin.AndroidX.Collection.Ktx" />
-	</ItemGroup>
-
 	<ItemGroup>
 		<ProjectReference Include="..\Plugin.Maui.Spine\Plugin.Maui.Spine.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Scanner.Core\Plugin.Maui.Spine.Scanner.Core.csproj" />
 		<ProjectReference Include="..\Plugin.Maui.Spine.Barcodes\Plugin.Maui.Spine.Barcodes.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<EmbeddedResource Include="Resources\Strings\*.xml" WithCulture="false" />
 		<EmbeddedResource Include="Resources\Svg\*.svg" />
 	</ItemGroup>
 

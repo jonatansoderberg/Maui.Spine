@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (every open question is decided; the Mac's pointer glass and press growth (#965), the colour discs (#963) and `DayTapped` in review; twenty-two PRs in review)
+**Last updated:** 2026-12-09 (the twenty-two PRs and the base package (F2, #967) are merged; the package steps follow: F1 done in #970)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -100,8 +100,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
-| F1 | Scanner without the core | Only the scan sheet, one overlay line and the registration use the core (about 430 of 2,725 lines); 5 apps repeat the same scan call at 7 sites | `Scanner.Core` (view, handlers, readers; Barcodes and Common only) and `Scanner` (the sheet), as Biometrics is split; an `IBarcodeScanner` service | Ready (decided 2026-12-09: split now, not after F9) |
-| F2 | A toolkit under the core | Calendar, Charts, Markdown, Shimmer and MeshBackground need only theme, style options, Reduce Motion and platform values, and get navigation and WinUIEx with them; several READMEs say "an app without Spine" for packages that reference the core | A base package with type forwards from the core | Ready (decided 2026-12-09: split now, not after F9) |
+| F1 | Scanner without the core | Only the scan sheet, one overlay line and the registration use the core (about 430 of 2,725 lines); 5 apps repeat the same scan call at 7 sites | `Scanner.Core` (view, handlers, readers; Barcodes and Common only) and `Scanner` (the sheet), as Biometrics is split; an `IBarcodeScanner` service | Done (#970: `Scanner.Core` holds the view, the handlers and the readers; `Scanner` the sheet and `IBarcodeScanner`) |
+| F2 | A toolkit under the core | Calendar, Charts, Markdown, Shimmer and MeshBackground need only theme, style options, Reduce Motion and platform values, and get navigation and WinUIEx with them; several READMEs say "an app without Spine" for packages that reference the core | A base package with type forwards from the core | Done (#967: `Plugin.Maui.Spine.Base`; Calendar, Charts, Markdown, Shimmer and MeshBackground reference it instead of the core) |
 | F3 | BackgroundTasks and Widgets without the core | They use `SpineOptions.Assemblies` and one `SetRootAsync` call | An assemblies contract in Common | Proposal |
 | F4 | Sign-in without the core | Authentication already compiles its core-less half separately; the three provider packages use no core symbol | `Authentication.Core` | Proposal |
 | F5 | Common is a grab bag | 57 % widget tree, with a Roslyn generator and a file glob that reach every consumer, servers included | Widget tree and generator to `Widgets.Core`, with type forwards | Proposal |

@@ -8,7 +8,7 @@ dotnet add package Plugin.Maui.Spine.Scanner    # read them with the camera
 Two packages, split so that an app that only shows codes needs no camera permission and no ML Kit:
 
 - **`Plugin.Maui.Spine.Barcodes`** encodes QR, Data Matrix, Aztec, PDF417 and the common linear codes to a `BarcodeMatrix`, an SVG or a `BarcodeView`. A symbol can be held to an exact size, such as a 12 × 12 Data Matrix for a 12 × 12 display. `LightGridReader` reads a code shown by a grid of lamps. The codec targets `net10.0` too, so a server or a test can use it.
-- **`Plugin.Maui.Spine.Scanner`** reads codes with the camera: a `BarcodeScannerView` and a ready-made scan sheet, `BarcodeScannerPage`. Vision reads the standard codes on iOS and Mac Catalyst, ML Kit on Android, and the light-grid reader runs next to them when asked.
+- **`Plugin.Maui.Spine.Scanner`** reads codes with the camera: a ready-made scan sheet that `IBarcodeScanner` opens, and a `BarcodeScannerView` for a page of the app's own. Vision reads the standard codes on iOS and Mac Catalyst, ML Kit on Android, and the light-grid reader runs next to them when asked. The view lives in `Plugin.Maui.Spine.Scanner.Core`, which the package brings; an app without Spine's core references that one alone ([The view without Spine](#the-view-without-spine)).
 
 Encoding is built on [ZXing.Net](https://github.com/micjahn/ZXing.Net) (Apache-2.0), behind Spine's own types. The Showcase app's Barcodes page has a generator, a 12 × 12 word clock that shows a pairing code, and the scan sheet.
 
@@ -24,7 +24,7 @@ Encoding is built on [ZXing.Net](https://github.com/micjahn/ZXing.Net) (Apache-2
 | Windows | ✅ | ❌ No handler yet |
 | `net10.0` (server, tests) | ✅ Encoding and `LightGridReader`; no `BarcodeView` | — |
 
-Neither package needs a registration call of its own: Barcodes has nothing to register, and `UseSpine()` registers the Scanner (see [Scanning](#scanning)).
+Neither package needs a registration call of its own in a Spine app: Barcodes has nothing to register, and `UseSpine()` registers the Scanner (see [Scanning](#scanning)).
 
 ---
 
@@ -154,7 +154,7 @@ Keep the background light and the quiet zone clear; a scanner needs light around
 
 ### Setup
 
-1. Reference `Plugin.Maui.Spine.Scanner`. `UseSpine()` registers it: the camera handlers, the scan sheet and its strings. Without `UseSpine()`, call `builder.UseSpineScanner()`; the view then works, the sheet does not (it is a Spine page). The package references `Plugin.Maui.Spine` either way.
+1. Reference `Plugin.Maui.Spine.Scanner`. `UseSpine()` registers it: the camera handlers, the scan sheet, `IBarcodeScanner` and the strings.
 2. **iOS and Mac Catalyst:** add `NSCameraUsageDescription` to `Platforms/iOS/Info.plist` and `Platforms/MacCatalyst/Info.plist`. iOS ends an app that asks for the camera without it; the view checks first, and instead reports `ScannerProblem.Failed` with *Add NSCameraUsageDescription to Info.plist to use the camera.* A sandboxed Mac Catalyst app also needs the `com.apple.security.device.camera` entitlement.
 
    ```xml
@@ -177,16 +177,31 @@ By default:
 
 For a light grid the dots are the code encoded again from its value and turned to match the lamps that were lit, so each dot lands on its lamp. For a 2D code from the platform reader the code is encoded again with default options, so the dots may differ in detail from the pattern on screen.
 
+`IBarcodeScanner` opens it and returns the code, or `null` when the user closed the sheet:
+
+```csharp
+public partial class PairViewModel(IBarcodeScanner scanner) : ViewModelBase
+{
+    [RelayCommand]
+    private async Task Scan()
+    {
+        var code = await scanner.ScanAsync(new BarcodeScanOptions
+        {
+            Formats = BarcodeFormat.QrCode,
+            LightGrid = new LightGridOptions(12, 12),
+        });
+
+        if (code is not null)
+            await PairAsync(code.Value);
+    }
+}
+```
+
+`ScanAsync()` without options reads every standard code. `IsSupported` is `BarcodeScannerView.IsSupported` ([Availability](#availability)). The service is one line over the navigation call, which still works and is what to use for the outcome in full (`NavigationResult<BarcodeScanResult>`):
+
 ```csharp
 var scan = await navigation.NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(
-    new BarcodeScanOptions
-    {
-        Formats = BarcodeFormat.QrCode,
-        LightGrid = new LightGridOptions(12, 12),
-    });
-
-if (scan is { IsSuccess: true, Value: { } code })
-    await PairAsync(code.Value);
+    new BarcodeScanOptions { Formats = BarcodeFormat.QrCode });
 ```
 
 | `BarcodeScanOptions` | Purpose |
@@ -246,6 +261,22 @@ The camera focuses continuously on the middle of the picture. A tap on the view 
 A code held in front of the camera is seen many times a second. `ConfirmationReads` first asks for the same value twice in a row: the platform readers check the check digit, but a partly seen linear code can still come out as another valid number, and the second read costs one frame. `RepeatInterval` then turns the stream of reads into one report: the same value is reported again only after the camera has not seen it for that long. A different value is reported once it is confirmed. To stop after the first hit, set `IsScanning` to false in the command, as the scan sheet does.
 
 On iOS the standard formats are tried first on each frame, then the light grid. On Android the light grid comes first, because ML Kit reads asynchronously and holds the frame until it is done.
+
+### The view without Spine
+
+`BarcodeScannerView`, its camera handlers and the readers are in `Plugin.Maui.Spine.Scanner.Core`, which depends on `Plugin.Maui.Spine.Barcodes` and `Plugin.Maui.Spine.Common` and not on Spine's core. An app that does not run Spine references that package and registers the handlers itself:
+
+```csharp
+builder.UseMauiApp<App>().UseSpineScannerView();
+```
+
+```xml
+<ContentPage xmlns:scanner="clr-namespace:Plugin.Maui.Spine.Scanner;assembly=Plugin.Maui.Spine.Scanner.Core">
+    <scanner:BarcodeScannerView Formats="QrCode" DetectedCommand="{Binding FoundCommand}" />
+</ContentPage>
+```
+
+The scan sheet and `IBarcodeScanner` are Spine pages and services, and stay in `Plugin.Maui.Spine.Scanner`. The namespace is `Plugin.Maui.Spine.Scanner` in both packages, and `Plugin.Maui.Spine.Scanner` forwards the types that moved, so an app that already references it only upgrades.
 
 ### Availability
 

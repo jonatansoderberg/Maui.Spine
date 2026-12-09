@@ -4,7 +4,7 @@ namespace Plugin.Maui.Spine.Scanner;
 
 /// <summary>
 /// Registers the package's default text (keys <c>Spine.Scanner.*</c>) the first time a scanner is used,
-/// so the text is there even for an app that does not call <see cref="ScannerExtensions.UseSpineScanner"/>.
+/// so the text is there even for an app that does not call <see cref="ScannerViewExtensions.UseSpineScannerView"/>.
 /// </summary>
 internal static class ScannerStrings
 {

@@ -39,6 +39,7 @@
       "src\\Plugin.Maui.Spine.Images\\Plugin.Maui.Spine.Images.csproj",
       "src\\Plugin.Maui.Spine.PushNotifications\\Plugin.Maui.Spine.PushNotifications.csproj",
       "src\\Plugin.Maui.Spine.Scanner\\Plugin.Maui.Spine.Scanner.csproj",
+      "src\\Plugin.Maui.Spine.Scanner.Core\\Plugin.Maui.Spine.Scanner.Core.csproj",
       "src\\Plugin.Maui.Spine.Server\\Plugin.Maui.Spine.Server.csproj",
       "src\\Plugin.Maui.Spine.Server.AI\\Plugin.Maui.Spine.Server.AI.csproj",
       "src\\Plugin.Maui.Spine.Server.AI.Assets\\Plugin.Maui.Spine.Server.AI.Assets.csproj",

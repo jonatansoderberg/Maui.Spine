@@ -228,7 +228,7 @@ Install it and every `UriImageSource` an `Image` shows goes through Spine's cach
 
 ## Barcodes (`Plugin.Maui.Spine.Barcodes`, `Plugin.Maui.Spine.Scanner`)
 
-Two packages: **Barcodes** draws codes (no camera, no permissions, nothing to register; also targets `net10.0` for a server or a test), **Scanner** reads them with the camera (`UseSpine()` registers it; `UseSpineScanner()` without Spine, then the view works but not the sheet). XAML namespaces `Plugin.Maui.Spine.Barcodes` and `Plugin.Maui.Spine.Scanner`, each in the assembly of the same name.
+Two packages: **Barcodes** draws codes (no camera, no permissions, nothing to register; also targets `net10.0` for a server or a test), **Scanner** reads them with the camera (`UseSpine()` registers it). The camera view itself lives in `Plugin.Maui.Spine.Scanner.Core`, which Scanner brings and an app without Spine's core can reference alone (`UseSpineScannerView()`; no sheet, no `IBarcodeScanner`). XAML namespaces `Plugin.Maui.Spine.Barcodes` (assembly of the same name) and `Plugin.Maui.Spine.Scanner` (`BarcodeScannerView` is in the assembly `Plugin.Maui.Spine.Scanner.Core`); the build writes both for an app on Spine.
 
 `Barcode.Encode(value, BarcodeFormat.QrCode)` or `Barcode.Encode(value, new QrCodeOptions { ErrorCorrection = QrErrorCorrection.High })` returns a `BarcodeMatrix` (`Width`, `Height`, `this[x, y]` true = dark module or lit lamp, `QuietZone`, `IsLinear`, `ToSvg()`). Options records: `QrCodeOptions` (`ErrorCorrection`, `Version`), `DataMatrixOptions` (`Shape`, `Size`), `AztecOptions`, `Pdf417Options`; the linear codes take a plain `BarcodeOptions(format)`. A value the format cannot carry throws `BarcodeEncodingException` naming the format, length and size.
 
@@ -240,9 +240,9 @@ Two packages: **Barcodes** draws codes (no camera, no permissions, nothing to re
 `BarcodeView` (a `GraphicsView`): `Value`, `Format`, `Options` (its format wins), `Matrix` (draw one built elsewhere), `ModuleColor`, `BackgroundColor` (white by default, the quiet zone), `IsInverted`, `ModuleShape` (`Square`, `Dot`), read-only `Error` (nothing is drawn while it is set).
 
 ```csharp
-var scan = await navigation.NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(
-    new BarcodeScanOptions { Formats = BarcodeFormat.QrCode, LightGrid = new LightGridOptions(12, 12) });
-if (scan is { IsSuccess: true, Value: { } code }) await PairAsync(code.Value);   // code.Format, code.IsLightGrid
+// IBarcodeScanner from the view model's constructor; null when the user closed the sheet
+var code = await scanner.ScanAsync(new() { Formats = BarcodeFormat.QrCode, LightGrid = new LightGridOptions(12, 12) });
+if (code is not null) await PairAsync(code.Value);   // code.Format, code.IsLightGrid
 ```
 
 `BarcodeScannerView` for a page of the app's own: `Formats` (flags, default `All`; `None` = light grid only), `LightGrid`, `IsScanning`, `IsTorchOn` (two-way; set back to false when scanning stops), `IsTorchSupported` (`IsTorchAvailable` is the obsolete old name), `RepeatInterval`, `ScanArea` (`Rect?`; a code counts when its centre is inside, the one nearest the area's centre wins; the scan sheet uses its aim corners plus a margin), `ConfirmationReads` (default 2 reads of the same value in a row before a standard code is reported; light grids at once), `Detected` / `DetectedCommand` (main thread), `Problem` / `ProblemChanged` (`PermissionDenied`, `NoCamera`, `Interrupted`, `NoFrames`, `Failed`, with a localised message; strings `Spine.Scanner.*`, en and sv). The camera runs only while the view is on screen and `IsScanning` is true. Leaving the window releases the session and reader, so an undisconnected handler leaks nothing. A tap focuses on that spot (built in); both platforms zoom in on cameras that cannot focus close (not with a light grid; the zoom shows in `Diagnostics`), and iOS keeps autofocus near for linear-only formats.
@@ -250,7 +250,7 @@ if (scan is { IsSuccess: true, Value: { } code }) await PairAsync(code.Value);  
 Pitfalls:
 - **iOS and Mac Catalyst need `NSCameraUsageDescription`** in each platform's Info.plist. Without it the view reports `Failed` with "Add NSCameraUsageDescription to Info.plist" instead of iOS ending the app. A sandboxed Mac Catalyst app also needs `com.apple.security.device.camera`.
 - **Android API 23+** for the Scanner (CameraX 1.6): set the app's Android `SupportedOSPlatformVersion` to 23.0 or the manifest merge fails. The package declares `android.permission.CAMERA` itself; do not add it again.
-- **Windows has no scanner handler, and a device may have no camera** (the iOS simulator has none). Hide the scan button where the static `BarcodeScannerView.IsSupported` is false; it asks for no permission. `BarcodeView` works everywhere.
+- **Windows has no scanner handler, and a device may have no camera** (the iOS simulator has none). Hide the scan button where `IBarcodeScanner.IsSupported` (the static `BarcodeScannerView.IsSupported`) is false; it asks for no permission. `BarcodeView` works everywhere.
 - **A fixed size** is `new DataMatrixOptions { Size = (12, 12) }`: exactly that size or an exception, never a larger symbol. 12 × 12 holds 10 digits or 6 upper-case letters and digits; for a code people type as 7 letters, carry a number below 26⁷ as its 10 digits.
 - **The light grid reads Data Matrix only**, square sizes 10–26 (even); `LightGridReader` throws `NotSupportedException` for anything else. Platform readers (Vision, ML Kit) cannot read a code made of lit letters; set `LightGrid` for that.
 - **Dedupe:** the camera sees a code many times a second. `RepeatInterval` (default 2 s) reports the same value again only after it has been out of sight that long; to stop at the first hit, set `IsScanning = false` in the command.

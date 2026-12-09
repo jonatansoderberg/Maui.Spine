@@ -1,0 +1,10 @@
+<Project>
+	<!-- UseSpine() calls UseSpineScannerView() for the app; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineModule Include="Plugin.Maui.Spine.Scanner.Core" Register="Plugin.Maui.Spine.Scanner.ScannerViewExtensions.UseSpineScannerView" />
+	</ItemGroup>
+	<!-- BarcodeScannerView's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineXmlns Include="Plugin.Maui.Spine.Scanner.Core" Namespace="Plugin.Maui.Spine.Scanner" />
+	</ItemGroup>
+</Project>
