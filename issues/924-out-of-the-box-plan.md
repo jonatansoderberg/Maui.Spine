@@ -20,6 +20,8 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
   questions more.
 - Later the same night: B1 and B5 (#939), A7 (#941), E8 (#943), E9 (#945), the first half of C8 (#947) and E5
   (#949) in review; open question 14.
+- The morning after: E6 (#951), E2 with G5 and G6 (#953) and H3 (#955) in review, so no step is left "Ready"; open
+  questions 15 to 17; the upgrading page takes over the "what the apps can delete" rows as steps merge.
 
 ## Decisions
 

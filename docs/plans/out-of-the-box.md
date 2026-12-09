@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E5, E8, E9, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
+**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E2, E5, E6, E8, E9, G1, G5, G6, H1 and H3 in review; seen together on the iOS simulator; #937 filed; no step is left "Ready")
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -87,11 +87,11 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
 | E1 | Style options cascade whole | `SpineStyleOptions.Resolve` merges colours only: a per-row `StyleOptions` drops the app-wide sizes and flags, so the example in `rows.md` brings badges back | Every property merges instance, then resource, then code | Proposal |
-| E2 | The conventions written down | A label is `Title`, `Text` or `Header`; an icon is `Svg`, `Icon`, `IconSvg`, `Glyph` or `SystemImage`; loading is `IsLoading` or `IsActive`; four ways to give a dark colour; options types end in `Options`, `Config` or `Style` | A "Control conventions" wiki page and a CLAUDE.md section; new API follows it | Ready |
+| E2 | The conventions written down | A label is `Title`, `Text` or `Header`; an icon is `Svg`, `Icon`, `IconSvg`, `Glyph` or `SystemImage`; loading is `IsLoading` or `IsActive`; four ways to give a dark colour; options types end in `Options`, `Config` or `Style` | A "Control conventions" wiki page and a CLAUDE.md section; new API follows it | In review (#953) |
 | E3 | Renames with obsolete aliases | `SafeAreaEdges` clashes with MAUI's type (written fully qualified in every app); `PageActionPlacement.Primary` means leading; `SafeArea.PageMargin` (bool) and `HeaderBarConstants.PageMargin` (double); `AnimatedLabel` `Enable*`, `*Ms`, `*Dp`; `Skeleton.IsActive`; `AvatarPresenter.Avatar` | Old names stay one release with `[Obsolete]` | Proposal |
 | E4 | Registration | Three shapes: inside `UseSpine`, an order-independent `UseSpineX`, and `UseSpinePurchases`, which must come after and throws on a second call; `UseSpineScanner()` before `UseSpine()` leaves the scan sheet unregistered; six calls without `Spine`; extension classes in `.Extensions` sub-namespaces; client and server options with the same name | `UseSpineX(o => …)` for every package, idempotent and order-independent; forwards for the old names | Proposal |
 | E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949) |
-| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | Ready |
+| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951; the host types stay public, see open question 16) |
 | E7 | Platform support is visible | `Glass`, `Transition.Tag`, `Semantic.Merge`, `Reorder` on layouts and `ButtonExtensions.Compact` do nothing on some platforms without saying so | `IsSupported`, and a `[Spine]` console line when an attached property cannot act | Proposal |
 | E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | In review (#943: Calendar, Chat and Scanner; `AnimatedLabel`'s copy waits for F2) |
 | E9 | Theme tracking | Charts and `CodeField` subscribe to theme changes by hand and miss accent changes | `SpineTheme.Track` | In review (#945) |
@@ -119,8 +119,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | G2 | One page shape | Two shapes coexist; section names drift (Setup / Registration, Limits in five wordings, See also / Related) | One template: Platforms, Setup, task sections, Reference, Limits, Sample, See also | Proposal |
 | G3 | Getting started that works as written | No xmlns step, a csproj step that is wrong | Rewritten on top of A2 to A5, when most steps disappear | In progress (#934 rewrites the setup steps; the project-file step follows #920) |
 | G4 | Package tables from the project files | `packages.md` and README disagree with the csproj files in 22 places | Generate the table and the graph in CI | Proposal |
-| G5 | Missing pages | `MasonryLayout`, `WrapLayout`, the `HeaderBarTitle` key, control conventions; `tv-apps.md` linked from nowhere | Add | Ready |
-| G6 | "What you can delete" | Apps keep workarounds two months after Spine replaced them (AL 4 shims, HD 3, GL 6) | A section per release in the release notes; prune `macos-options.md` as recipes become defaults | Ready |
+| G5 | Missing pages | `MasonryLayout`, `WrapLayout`, the `HeaderBarTitle` key, control conventions; `tv-apps.md` linked from nowhere | Add | In review (#953: Layouts page and control conventions; the `HeaderBarTitle` section and the TV link came with #925) |
+| G6 | "What you can delete" | Apps keep workarounds two months after Spine replaced them (AL 4 shims, HD 3, GL 6) | A section per release in the release notes; prune `macos-options.md` as recipes become defaults | In review (#953: `docs/wiki/upgrading.md`; nothing to prune in `macos-options.md` yet) |
 
 ### H. The Showcase
 
@@ -128,7 +128,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | H1 | The default bottom-bar path | `RegionDefaults.SafeAreaEdges` / `ScrollInset` app-wide, from before #657; four pages compensate | Remove the override and the compensations | In review (#936) |
 | H2 | Mechanical fixes | About 45: literal 20s, an undefined `SecondaryText` resource, `UseHighlights()`, two `async void`, loads started in a constructor, `Task.Delay` in a sheet's `OnAppearingAsync` | Fix | In progress (#936: first part in review) |
-| H3 | The Settings page follows the convention | `FlexLayout` swatches, literals, two sections | As `settings-pages.md` | Ready |
+| H3 | The Settings page follows the convention | `FlexLayout` swatches, literals, two sections | As `settings-pages.md` | In review (#955) |
 | H4 | Pages an app can copy | 71 of 89 pages sit inside the sample-only `SampleLayout`; no tab host and no custom transition sample | A few reference pages written as an app would (list, form, detail, settings, tabs) | Proposal |
 | H5 | The start page | Hand-built header buttons | After D5 | Proposal |
 | H6 | Template leftovers | `Styles.xaml` from the MAUI template, unused fonts, root namespace | After C5 and A9 | Proposal |
@@ -178,6 +178,13 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 14. **E5 (#949):** the selection commands run when the value changes, by a tap or from code, like the events beside
     them. Should they run on a tap only? And does the calendar need a `DayTapped` for a tap on the day already
     selected?
+15. **E2 (#953):** the conventions page makes `Icon` the name for an SVG file name on new API (five types have it)
+    and lists `Svg` on `[PageAction]`, `Segment` and `TopTab` as today's exception. `[PageAction(Svg = …)]` is the
+    most written of them all: should `Svg` be the rule instead?
+16. **E6 (#951):** `NavigationRegion`, `SpineHostPage` and `SpineTabbedHostPage` are public and their comments invite
+    apps to inspect them, but no app does. Make them internal?
+17. **H3 (#955):** should the Showcase's settings page have a Language row? The string store's culture is not saved
+    between launches, so it needs storage and a line at startup, or the store learns to remember it.
 
 ## Verification backlog
 
@@ -208,6 +215,13 @@ Still to verify:
 - E9 (#945): a theme switch with a code field or a chart on a page further down the stack.
 - E8 (#943) with Reduce Motion on: the calendar's arrows and the chat's jump button. A7 (#941) from a NuGet package.
 - B1, B5 (#939) on a device where the page margin is 20 (Pro Max, iPad).
+- E6 (#951) built for Windows: one constant went from the Windows branch of `HeaderBarConstants`.
+- H3 (#955): seen on the iOS simulator in English and in Swedish, with the system's colour picker. Left: the name row
+  over the swatches on Android and Windows, the Mac, light mode, VoiceOver on the swatches, a language change while
+  the app runs.
+
+All seventeen branches merged together build the Showcase for iOS with no errors and start on the simulator
+(2026-12-09, local branch `integration/out-of-the-box`); every pair of them merges without a conflict.
 
 ## What the apps can delete afterwards
 
@@ -221,6 +235,8 @@ Still to verify:
 | B2, C3 | The four-attribute page wrapper and `DefaultSpineRowStyleOptions` in `Styles.xaml` |
 | D1 | `AlertAsync` / `ConfirmAsync` helpers and the `Windows[0].Page` lookups |
 | D2, A6 | `AboutPage.*`, the version and build-date code, `Version.props` |
+
+As each step merges, its row moves to `docs/wiki/upgrading.md` (#953), under "Next release".
 
 Already possible today, and still carried by apps: `StateView` / `TaskState` instead of own loading views,
 `IThemeService`, `SpineEntryRow`, `Haptics`, `ShowActionsAsync`, `Tap.Command`, `CodeField`.
