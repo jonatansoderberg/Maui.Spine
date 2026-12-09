@@ -1,6 +1,6 @@
 # Buttons
 
-A `Button` style for each role a button has on a page, and `Tap.Command` for every other view that is tapped. The styles are in `Plugin.Maui.Spine.Core` beside the [design tokens](design-tokens.md) and are application resources in every app that calls `UseSpine()`. Nothing to register.
+A `Button` style for each role a button has on a page, an `ImageButton` style for a button that is only an icon, and `Tap.Command` for every other view that is tapped. The styles are in `Plugin.Maui.Spine.Core` beside the [design tokens](design-tokens.md) and are application resources in every app that calls `UseSpine()`. Nothing to register.
 
 ```xml
 <Button Text="Save"   Style="{StaticResource PrimaryButton}"     Command="{Binding SaveCommand}" />
@@ -44,9 +44,46 @@ A button is as wide as its text unless its layout stretches it: in a `VerticalSt
 
 A style of the app's own that is `BasedOn` one of these keeps the states.
 
+## Icon buttons
+
+An `ImageButton` that shows one SVG glyph has three styles, one per size. Each turns SVG on (`SvgImageSource.EnableSvg`), has a transparent background, draws the glyph in the text colour (`PrimaryText`, read as a dynamic resource, so it follows the theme) at the header bar's stroke weight, and has the states above.
+
+```xml
+<ImageButton Style="{StaticResource IconButton}" SvgImageSource.Svg="palette.svg"
+             Command="{Binding PickColourCommand}" SemanticProperties.Description="Colours" />
+
+<!-- inside a row -->
+<SpineRow Icon="lamp.svg" Title="Blind" Detail="{Binding Position}">
+    <SpineRow.Accessory>
+        <HorizontalStackLayout>
+            <ImageButton Style="{StaticResource RowIconButton}" SvgImageSource.Svg="arrowdown.svg"
+                         Command="{Binding DownCommand}" SemanticProperties.Description="Down" />
+            <ImageButton Style="{StaticResource RowIconButton}" SvgImageSource.Svg="arrowup.svg"
+                         Command="{Binding UpCommand}" SemanticProperties.Description="Up" />
+        </HorizontalStackLayout>
+    </SpineRow.Accessory>
+</SpineRow>
+```
+
+| Key | `SpineIconButtonSize` | Use it for | iOS | Mac | Android | Windows |
+|---|---|---|---|---|---|---|
+| `IconButton` | `Regular` | A button on its own: on a card, over a picture, in a bar the app draws. The header bar's button | 44, glyph 25 | 32, glyph 18 | 48, glyph 24 | 32, glyph 22 |
+| `CompactIconButton` | `Compact` | A bar where buttons sit close: the header bar's compact button, a toolbar item | 34, glyph 20 | 28, glyph 18 | 34, glyph 20 | 32, glyph 20 |
+| `RowIconButton` | `Row` | One or several buttons at the end of a row | 40, glyph 22 | 28, glyph 18 | 40, glyph 22 | 32, glyph 20 |
+
+The first number is the side of the button's square, which is what a finger hits; the glyph is centred in it. The regular and compact sizes are the header bar's own numbers (`HeaderBarConstants.Height` and `GlyphSize`, `CompactButtonHeight` and `CompactGlyphSize`), so a button beside the bar matches the bar's. In C#: `SpineIconButtonStyles.Size(SpineIconButtonSize.Row)`, `SpineIconButtonStyles.GlyphSize(…)`, and the whole style from `SpineIconButtonStyles.Style(…)`.
+
+- **The row size is under the phone's recommended touch target** (44 points on iOS, 48 dp on Android). 40 is the size the apps that drew such buttons themselves had arrived at and the size of Material's icon button without its margin: three fit beside a title on a phone, and a row with them is 56 points high, Android's row height and four points more than an iOS 26 row. Use it for the secondary buttons of a row. A button that is the only way to do something important is an `IconButton`.
+- **What differs goes on the button.** A property set on the button wins over the style: `SvgImageSource.TintColor="{DynamicResource Destructive}"` for another colour, `BackgroundColor` for a fill (with `CornerRadius` for its shape; Android's is a circle already), `WidthRequest` and `HeightRequest` with `SvgImageSource.Padding` for another size.
+- **Not `BasedOn`.** The styles are merged into the application resources when the first window is created, after `App.xaml` and `Styles.xaml` have been read, so a style there cannot be based on one of them. An app that wants its own icon button writes the whole style, with the sizes above from `SpineIconButtonStyles` or `HeaderBarConstants`.
+- **A name for the screen reader.** An icon says nothing to it: give every icon button a `SemanticProperties.Description`.
+- **Glass.** `Glass.Style` on an icon button makes it a round glass button of that size on iOS 26 ([Glass buttons](glass-buttons.md)).
+
+The styles are in the main package, `Plugin.Maui.Spine`, which has both the SVG attached properties and the theme service that merges them. The role styles above are in `Plugin.Maui.Spine.Core`, which does not know SVG.
+
 ## The app's own keys win
 
-A key the app defines itself, in its resources or its token dictionaries, is left alone: an app with a `PrimaryButton` of its own keeps it, and removes it to get Spine's. The same holds for the colour keys `ControlFill`, `PrimaryText` and `AccentSubtle`. An app that defines `AccentSubtle` and no `TonalButton` gets Spine's tonal button on its own tint.
+A key the app defines itself, in its resources or its token dictionaries, is left alone: an app with a `PrimaryButton` or an `IconButton` of its own keeps it, and removes it to get Spine's. The same holds for the colour keys `ControlFill`, `PrimaryText` and `AccentSubtle`. An app that defines `AccentSubtle` and no `TonalButton` gets Spine's tonal button on its own tint.
 
 An implicit `Button` style in the app (the MAUI template has one) still applies to a button with one of these styles, for the properties the role style does not set, such as `FontFamily`.
 
@@ -73,4 +110,4 @@ The details are in [Rows](rows.md#tapcommand).
 
 ## Sample
 
-`samples/MauiSpineSampleApp/Pages/Buttons` shows the five roles, buttons side by side, disabled buttons and a card with `Tap.Command`.
+`samples/MauiSpineSampleApp/Pages/Buttons` shows the five roles, buttons side by side, disabled buttons, the three icon button sizes (with their touch squares shaded, and in two rows) and a card with `Tap.Command`.

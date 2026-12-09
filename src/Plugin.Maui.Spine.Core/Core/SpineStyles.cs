@@ -123,8 +123,8 @@ public static class SpineStyles
     }
 
     // Android answers a press with its ripple; elsewhere the whole button dims. A disabled button is dimmed as a
-    // disabled row is. The setter clones the list for each button.
-    static VisualStateGroupList ButtonStates(bool dimPressed)
+    // disabled row is. The setter clones the list for each button. The main package's icon button styles use it too.
+    internal static VisualStateGroupList ButtonStates(bool dimPressed)
     {
         static VisualState State(string name, double? opacity)
         {

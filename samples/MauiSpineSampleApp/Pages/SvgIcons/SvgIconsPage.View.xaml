@@ -13,7 +13,7 @@
                 <Image SvgImageSource.Svg="fish.svg" WidthRequest="24" HeightRequest="24" VerticalOptions="Center" />
                 <Image Grid.Column="1" SvgImageSource.Svg="fish.svg" WidthRequest="48" HeightRequest="48" VerticalOptions="Center" />
                 <Image Grid.Column="2" SvgImageSource.Svg="fish.svg" WidthRequest="80" HeightRequest="80" VerticalOptions="Center" />
-                <ImageButton Grid.Column="3" Style="{StaticResource SvgImageButtonStyle}" SvgImageSource.Svg="fish.svg" SvgImageSource.Padding="10"
+                <ImageButton Grid.Column="3" SvgImageSource.EnableSvg="True" SvgImageSource.Svg="fish.svg" SvgImageSource.Padding="10"
                              WidthRequest="64" HeightRequest="64" CornerRadius="32" BackgroundColor="#22808080" VerticalOptions="Center" />
                 <Label Grid.Row="1" Text="24" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center" />
                 <Label Grid.Row="1" Grid.Column="1" Text="48" FontSize="12" TextColor="Gray" HorizontalTextAlignment="Center" />

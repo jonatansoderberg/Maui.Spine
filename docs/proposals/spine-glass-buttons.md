@@ -102,7 +102,7 @@ Slutsatsen: konfigurationen och MAUI:s mappare kan samexistera om Spine-mappning
 |---|---|---|---|
 | Markup | `<Button Glass.Style="Regular"/>` | Samma | Byt typ på varje knapp |
 | Implicita stilar | Gäller | Gäller | Gäller inte utan `ApplyToDerivedTypes` |
-| Kan sättas från en `Style` | Ja (som `SvgImageSource.EnableSvg` i `SvgImageButtonStyle`) | Ja | — |
+| Kan sättas från en `Style` | Ja (som `SvgImageSource.EnableSvg` i stilen `IconButton`) | Ja | — |
 | Registrering | Ingen: `UseSpine()` anropar redan `ConfigureHandlers` per plattform | Ett `Use…()` till | Handler-registrering |
 | Beroenden | Inga nya | Inga nya | — |
 | Header-bar-integration | Direkt (`PageActionView` bor här) | Cirkulärt beroende | — |

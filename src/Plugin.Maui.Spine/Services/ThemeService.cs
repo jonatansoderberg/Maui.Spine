@@ -142,7 +142,7 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
             _tokens[key] = value;
     }
 
-    // Spine's colours and styles by name (SpineColors, SpineStyles), under the app's own: a key the app already
+    // Spine's colours and styles by name (SpineColors, SpineStyles, SpineIconButtonStyles), under the app's own: a key the app already
     // has, in its resources or in its token dictionaries, stays the app's. Called before the token dictionary
     // is merged, so what is found is the app's.
     private void AddSpineResources(ResourceDictionary resources)
@@ -159,7 +159,7 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
                 _freeAccentKeys.Add(key);
         }
 
-        foreach (var (key, style) in SpineStyles.Resources())
+        foreach (var (key, style) in SpineStyles.Resources().Concat(SpineIconButtonStyles.Resources()))
         {
             if (IsFree(key))
                 _tokens[key] = style;

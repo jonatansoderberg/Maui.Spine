@@ -169,12 +169,6 @@
         </Setter>
     </Style>
 
-    <Style x:Key="SvgImageButtonStyle" TargetType="ImageButton">
-        <Setter Property="SvgImageSource.EnableSvg" Value="True" />
-        <Setter Property="SvgImageSource.LightTintColor" Value="Black" />
-        <Setter Property="SvgImageSource.DarkTintColor" Value="White" />
-    </Style>
-
     <Style TargetType="Label">
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="Transparent" />
