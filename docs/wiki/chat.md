@@ -61,7 +61,7 @@ Every call sends the whole conversation to `Client`, with `ChatOptions` when the
 **While an answer streams:**
 - The answer's row shows the text as it arrives. `MarkdownView` rebuilds only its last block.
 - While the user is at the bottom, the list follows the end.
-- Scrolling up stops the follow and shows a round button that jumps back down. Reaching the bottom again starts the follow again.
+- Scrolling up stops the follow and shows a round button that jumps back down, without the scroll animation under Reduce Motion. Reaching the bottom again starts the follow again.
 
 **Stop** cancels the call. The text that had arrived stays, with "Stopped" under it, and goes into `Messages` as the assistant's message.
 
