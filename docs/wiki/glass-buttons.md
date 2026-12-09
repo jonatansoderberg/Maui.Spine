@@ -23,13 +23,7 @@
 
 ## Registration
 
-None. `UseSpine()` registers the handler mapping. Add the namespace to the app's `GlobalXmlns.cs` so `Glass.Style` works without a prefix, like `SvgImageSource.Svg` does:
-
-```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Extensions", AssemblyName = "Plugin.Maui.Spine")]
-```
+None. `UseSpine()` registers the handler mapping, and `Glass.Style` needs no prefix in XAML, like `SvgImageSource.Svg` (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ---
 

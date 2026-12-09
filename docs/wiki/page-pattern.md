@@ -148,15 +148,13 @@ depends on and stops the build when that file is missing; give it its own file, 
 
 ## Global XAML namespaces
 
-Add a `GlobalXmlns.cs` file in your app project to make Spine types and your page namespaces available in XAML without explicit `xmlns:` declarations:
+Pages are written in MAUI's global XAML namespace (`xmlns="http://schemas.microsoft.com/dotnet/maui/global"`), so no type needs an `xmlns:` prefix. A type is found there when its CLR namespace is declared for it with an `XmlnsDefinition` attribute in the project.
+
+**Spine's namespaces are declared by the build.** Every Spine package with types for XAML names its namespace in its build files, and `Plugin.Maui.Spine.targets` writes one attribute per referenced package into `obj/…/SpineXmlns.g.cs`. Adding a package is enough to use its controls in XAML; removing it removes the line.
+
+**Your own namespaces go in a `GlobalXmlns.cs`** in the app project, one line per namespace with pages, view models or controls used from XAML:
 
 ```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Core", AssemblyName = "Plugin.Maui.Spine")]
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Presentation", AssemblyName = "Plugin.Maui.Spine")]
 [assembly: XmlnsDefinition(
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MyApp.Pages")]
@@ -164,6 +162,10 @@ Add a `GlobalXmlns.cs` file in your app project to make Spine types and your pag
     "http://schemas.microsoft.com/dotnet/maui/global",
     "MyApp.Pages.Settings")]
 ```
+
+- A Spine line an app still has in its `GlobalXmlns.cs` does no harm; it can be deleted.
+- Two Spine types with the same name in different namespaces cannot both be reached without a prefix. Turn the generated file off with `<SpineGenerateXmlns>false</SpineGenerateXmlns>` in the project file and list the namespaces you want yourself.
+- A project that references Spine's projects instead of its packages imports the packages' `build/*.props` itself, as `samples/Directory.Build.targets` does.
 
 ---
 

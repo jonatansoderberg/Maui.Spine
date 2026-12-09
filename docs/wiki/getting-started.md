@@ -24,7 +24,7 @@ dotnet add package Plugin.Maui.Spine
 
 ## 2. Register Spine in `MauiProgram.cs`
 
-Call `UseSpine` on the `MauiAppBuilder` and point it at your app assembly:
+Call `UseSpine` on the `MauiAppBuilder`:
 
 ```csharp
 using Plugin.Maui.Spine.Extensions;
@@ -36,18 +36,14 @@ public static class MauiProgram
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
-            .UseSpine(options =>
-            {
-                options.AddAssembly(typeof(MauiProgram).Assembly);
-                options.AppTitle = "My App";
-            });
+            .UseSpine();
 
         return builder.Build();
     }
 }
 ```
 
-> **Android note:** `Assembly.GetEntryAssembly()` returns `null` on Android. Always use `typeof(MauiProgram).Assembly` (or any type in your app assembly) instead.
+Spine finds the pages in the app's own assembly, and the title in the Windows title bar and in a tray icon's tooltip is the app's name (`ApplicationTitle` in the project file). Pass `options => …` to change a default: `options.AddAssembly(typeof(SomePage).Assembly)` adds a library with pages of its own, and `options.AppTitle` sets another title than the app's name.
 
 `UseSpine` also registers every other Spine package the app references — Widgets, PushNotifications, AnimatedLabel and the rest — so they need no call of their own. Call a package's `UseXxx(o => …)` only to change its options; before or after `UseSpine` both work. See [Packages → Registration](packages.md#registration).
 
@@ -95,6 +91,14 @@ Create a `GlobalUsings.cs` file in your app project:
 global using CommunityToolkit.Mvvm.ComponentModel;
 global using CommunityToolkit.Mvvm.Input;
 global using Plugin.Maui.Spine.Core;
+```
+
+And a `GlobalXmlns.cs` with the namespaces of your own pages, so XAML finds the page's view model without an `xmlns:` prefix. One line per namespace; Spine's own namespaces need none, the build declares them for every Spine package the app references:
+
+```csharp
+[assembly: XmlnsDefinition(
+    "http://schemas.microsoft.com/dotnet/maui/global",
+    "MyApp.Pages")]
 ```
 
 ---

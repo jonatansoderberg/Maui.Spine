@@ -3,4 +3,8 @@
 	<ItemGroup>
 		<SpineModule Include="Plugin.Maui.Spine.Widgets" Register="Plugin.Maui.Spine.Widgets.Extensions.SpineWidgetsExtensions.UseSpineWidgets" />
 	</ItemGroup>
+	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineXmlns Include="Plugin.Maui.Spine.Widgets" Namespace="Plugin.Maui.Spine.Widgets" />
+	</ItemGroup>
 </Project>

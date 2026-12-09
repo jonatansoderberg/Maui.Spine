@@ -12,14 +12,7 @@ A colour well, the system's colour picker and a time picker with its wheels in t
 
 Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. The row's `DetailMarquee` draws with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
 
-XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (assembly `Plugin.Maui.Spine`), `SpineRow` in `Plugin.Maui.Spine.Controls` (assembly `Plugin.Maui.Spine.Controls.Rows`):
-
-```csharp
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Extensions", AssemblyName = "Plugin.Maui.Spine")]
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.Rows")]
-```
+XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (assembly `Plugin.Maui.Spine`), `SpineRow` in `Plugin.Maui.Spine.Controls` (assembly `Plugin.Maui.Spine.Controls.Rows`). Neither needs a prefix; the build declares both (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ## SpineRow
 

@@ -34,4 +34,9 @@
 		<ProjectReference Include="..\Plugin.Maui.Spine.Controls.Shimmer\Plugin.Maui.Spine.Controls.Shimmer.csproj" />
 	</ItemGroup>
 
+	<!-- Declares the package's XAML namespace to the app; see Plugin.Maui.Spine's build\Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<None Include="build\**" Pack="true" PackagePath="build\;buildTransitive\" />
+	</ItemGroup>
+
 </Project>

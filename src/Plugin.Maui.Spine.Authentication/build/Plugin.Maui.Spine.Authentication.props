@@ -3,4 +3,8 @@
 	<ItemGroup>
 		<SpineModule Include="Plugin.Maui.Spine.Authentication" Register="Plugin.Maui.Spine.Authentication.SpineAuthenticationExtensions.UseSpineAuthentication" />
 	</ItemGroup>
+	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineXmlns Include="Plugin.Maui.Spine.Authentication" Namespace="Plugin.Maui.Spine.Authentication" />
+	</ItemGroup>
 </Project>

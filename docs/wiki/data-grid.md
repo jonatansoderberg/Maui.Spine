@@ -31,13 +31,7 @@ A `DataGridColumn` has no position. Each named `DataGridLayout` places columns w
 
 ## Registration
 
-`UseSpine()` registers the grid, through `UseDataGrid()`: on Android that adds the view that keeps a row's swipe out of a scroll (see [Swipe actions](#swipe-actions)). An app without `UseSpine()` calls `builder.UseDataGrid()` itself; without it the grid works, but Android rows swipe as MAUI's `SwipeView` does on its own. The grid's texts register themselves the first time a grid is created (see [Text](#text)), and it depends on `Plugin.Maui.Spine` only for the theme signal, the style-options chain and the string store. Add the namespace to the app's global XAML namespace:
-
-```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.DataGrid")]
-```
+`UseSpine()` registers the grid, through `UseDataGrid()`: on Android that adds the view that keeps a row's swipe out of a scroll (see [Swipe actions](#swipe-actions)). An app without `UseSpine()` calls `builder.UseDataGrid()` itself; without it the grid works, but Android rows swipe as MAUI's `SwipeView` does on its own. The grid's texts register themselves the first time a grid is created (see [Text](#text)), and it depends on `Plugin.Maui.Spine` only for the theme signal, the style-options chain and the string store. In XAML the grid needs no prefix; the build declares the namespace (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ---
 
