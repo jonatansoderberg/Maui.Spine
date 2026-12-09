@@ -1,0 +1,6 @@
+<Project>
+	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineXmlns Include="Plugin.Maui.Spine.Controls.Avatar.Voice" Namespace="Plugin.Maui.Spine.Controls" />
+	</ItemGroup>
+</Project>

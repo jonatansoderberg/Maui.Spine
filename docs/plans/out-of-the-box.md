@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs and the base package (F2, #967) are merged; the package steps follow: F1 done in #970)
+**Last updated:** 2026-12-09 (the twenty-two PRs and the base package (F2, #967) are merged; the package steps follow: F1 done in #970, F6 in #972)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -105,7 +105,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | F3 | BackgroundTasks and Widgets without the core | They use `SpineOptions.Assemblies` and one `SetRootAsync` call | An assemblies contract in Common | Proposal |
 | F4 | Sign-in without the core | Authentication already compiles its core-less half separately; the three provider packages use no core symbol | `Authentication.Core` | Proposal |
 | F5 | Common is a grab bag | 57 % widget tree, with a Roslyn generator and a file glob that reach every consumer, servers included | Widget tree and generator to `Widgets.Core`, with type forwards | Proposal |
-| F6 | Avatar without Voice | `Controls.Avatar` references Voice; HD strips the microphone entitlement by hand to show a drawn avatar | The voice driver in a package of its own (reverses #630) | Ready (decided 2026-12-09) |
+| F6 | Avatar without Voice | `Controls.Avatar` references Voice; HD strips the microphone entitlement by hand to show a drawn avatar | The voice driver in a package of its own (reverses #630) | Done (#972: `VoiceAvatarDriver` in `Plugin.Maui.Spine.Controls.Avatar.Voice`; an app that uses the driver adds that reference) |
 | F7 | Controls that live in the core | `CodeField`, `ColorPicker` / `ColorWell`, `WheelTimePicker` and `Reorder` use no core internal | Move to `Controls.*` packages | Proposal |
 | F8 | What does not belong | `Server.Messaging` has no tie to any other package; the light-grid reader has no user among the nine apps; `docs/plans/glucose-app*.md` describe an app; twelve packages have no consumer among the nine apps | Move out, or mark experimental | Ready (decided 2026-12-09: marked experimental, in the text and with `[Experimental]`; nothing moves out) |
 | F9 | Release weight | 62 releases of all 45 packages in five weeks; the 26 MB `Symbols.Tool` left one release half-published; CI runs 6 of 20 test projects and the release workflow 1 | Tools on their own train; run every test project | Proposal |

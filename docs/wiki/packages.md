@@ -29,7 +29,8 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Controls | `Plugin.Maui.Spine.Controls.MeshBackground` | `MeshBackground`: mesh gradients from the accent, a preset or your own colours, drifting slowly | `.Base`, SkiaSharp.Views.Maui.Controls |
 | Controls | `Plugin.Maui.Spine.Controls.Chat` | [`ChatView` and `ChatComposer`](chat.md): a conversation with any `IChatClient` | `Plugin.Maui.Spine`, `.AI.Functions`, `.Controls.Markdown`, `.Controls.Shimmer`, Microsoft.Extensions.AI.Abstractions |
 | Controls | `Plugin.Maui.Spine.Controls.Markdown` | [`MarkdownView`](markdown.md): markdown on native views, rebuilt block by block while it streams | `.Base`, Markdig |
-| Controls | `Plugin.Maui.Spine.Controls.Avatar` | [`AvatarView`](avatars.md): animated characters and ambient visuals from `.spineavatar` files, drawn with SkiaSharp and SceneKit, driven by the app, by text or by a driver | `Plugin.Maui.Spine`, `.Controls.Avatar.Core`, `.Speech`, `.Voice`, SkiaSharp |
+| Controls | `Plugin.Maui.Spine.Controls.Avatar` | [`AvatarView`](avatars.md): animated characters and ambient visuals from `.spineavatar` files, drawn with SkiaSharp and SceneKit, driven by the app, by text or by a driver | `Plugin.Maui.Spine`, `.Controls.Avatar.Core`, `.Speech`, SkiaSharp |
+| Controls | `Plugin.Maui.Spine.Controls.Avatar.Voice` | `VoiceAvatarDriver`: an [`AvatarView`](avatars.md#with-a-voice-conversation) that follows a realtime [voice](voice.md) conversation | `.Controls.Avatar`, `.Voice` |
 | Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool for [`.spineavatar` files](avatars.md#making-a-package): inspect, validate (with the shipping profile), pack with rendered posters, strip `source/`, render sheets, report | `.Controls.Avatar.Core`, `.Controls.Avatar` (its Skia renderers), SkiaSharp |
 | Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: writes an app's own SVGs into an asset catalog as custom symbols, for the icon of a [Control Center control](widgets.md#controls) on iOS | SkiaSharp, Svg.Skia |
 | Controls | `Plugin.Maui.Spine.Controls.Avatar.Core` | The core of [avatars](avatars.md) with no MAUI: the `.spineavatar` format 1.0 (safe reader, schemas, defaults, validation), the scheduler, the driver contract with a text driver, the canonical visemes, a glTF reader and rig | — |
@@ -71,7 +72,8 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
   PushNotifications ──► Common
   Images ──► Common
   Voice ──► Common, Speech, AI.Functions
-  Controls.Avatar ──► Controls.Avatar.Core, Speech, Voice, Spine (and SkiaSharp)
+  Controls.Avatar ──► Controls.Avatar.Core, Speech, Spine (and SkiaSharp)
+  Controls.Avatar.Voice ──► Controls.Avatar, Voice
   Speech (no Spine dependency)
   Avatar.Tool ──► Controls.Avatar (net10.0), Controls.Avatar.Core (a .NET tool, not a library)
   Symbols.Tool (a .NET tool, SkiaSharp and Svg.Skia only)
@@ -106,13 +108,13 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
 | A chat with a model, on any `IChatClient` | `Plugin.Maui.Spine.Controls.Chat` (brings the core, Markdown, Shimmer and `.AI.Functions`); with `Plugin.Maui.Spine.AI` for features on the app's server |
 | Markdown text: help, release notes, chat answers | `Plugin.Maui.Spine.Controls.Markdown` (brings `.Base` and Markdig; the core is not required) |
 | A spoken conversation with a realtime model on the app's server, or the microphone and speaker at once with echo cancellation | `Plugin.Maui.Spine.Voice` (brings `.Common`, `.AI.Functions` and `.Speech`), plus `NSMicrophoneUsageDescription` |
-| That conversation drawn: bars, a ring or a character | `Plugin.Maui.Spine.Controls.Avatar` with `VoiceAvatarDriver` (brings the core, `.Voice` and `.Speech`) |
-| An animated character or ambient visual from a `.spineavatar`: for an assistant, a guide, text mouthed or read aloud | `Plugin.Maui.Spine.Controls.Avatar` (brings the core, `.Controls.Avatar.Core`, `.Speech` and `.Voice`) |
+| That conversation drawn: bars, a ring or a character | `Plugin.Maui.Spine.Controls.Avatar.Voice` with `VoiceAvatarDriver` (brings `.Controls.Avatar` and `.Voice`) |
+| An animated character or ambient visual from a `.spineavatar`: for an assistant, a guide, text mouthed or read aloud | `Plugin.Maui.Spine.Controls.Avatar` (brings the core, `.Controls.Avatar.Core` and `.Speech`; no microphone, no voice package) |
 | Text read aloud with the best installed voice, word by word | `Plugin.Maui.Spine.Speech` |
 | Text read aloud by a voice on the app's server, with mouth shapes for an avatar | `ServerSpeech` in `Plugin.Maui.Spine.Voice`, and a `Kind: Speech` feature in `Plugin.Maui.Spine.Server.AI` |
 | A `.spineavatar` checked, packed with posters and stripped for shipping | The `spine-avatar` tool, `Plugin.Maui.Spine.Avatar.Tool` |
 | An app's own SVG as the icon of a Control Center control on iOS | The `spine-symbols` tool, `Plugin.Maui.Spine.Symbols.Tool` (Spine's own icons are built in) |
-| A voice assistant with a face: an avatar following a realtime conversation | `Plugin.Maui.Spine.Controls.Avatar` (brings the voice packages) |
+| A voice assistant with a face: an avatar following a realtime conversation | `Plugin.Maui.Spine.Controls.Avatar.Voice` (brings the avatar and the voice packages) |
 | Language models in the app, on the device or through the app's server | `Plugin.Maui.Spine.AI` (brings `.Common`; the core is not required), plus the app's own on-device client such as Microsoft.Maui.Essentials.AI |
 | Language or image models from the server, with costs and budgets | `Plugin.Maui.Spine.Server.AI` in the server project, plus the vendor's Microsoft.Extensions.AI adapter |
 | Sign-in against the app's own server: Apple, Google, Microsoft, OpenID Connect, email and password | `Plugin.Maui.Spine.Server.Authentication` in the server project |
@@ -149,6 +151,7 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
 | `Plugin.Maui.Spine.Controls.MeshBackground` | Registered | `UseMeshBackground()` |
 | `Plugin.Maui.Spine.Controls.Highlight` | Registered (`IHighlights`); the attached properties need nothing | `UseHighlights()` for `IHighlights` |
 | `Plugin.Maui.Spine.Controls.Avatar` | Registered; call `UseSpineAvatar(o => …)` only to change `SpineAvatarOptions` | `UseSpineAvatar()` |
+| `Plugin.Maui.Spine.Controls.Avatar.Voice` | Nothing to register: `.Controls.Avatar` and `.Voice` register themselves | `UseSpineAvatar()` and `UseSpineVoice(o => …)` |
 | `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseAnimatedLabel()` for `DetailMarquee` |
 | `Plugin.Maui.Spine.Barcodes` | Nothing | Nothing |
 | `Plugin.Maui.Spine.Scanner` | Registered: the scan sheet and `IBarcodeScanner` | Needs Spine; reference `.Scanner.Core` instead |
@@ -214,6 +217,7 @@ A package uses these small public hooks instead of the core's internals. The exc
 | `Plugin.Maui.Spine.Images` | `net10.0` (the disk cache only, for tests) and the four MAUI frameworks |
 | `Plugin.Maui.Spine.Speech` | `net10.0` (the utterance, the queue every engine shares and the choice of a voice, for tests) and the four MAUI frameworks (adding the engines and `UseSpineSpeech`) |
 | `Plugin.Maui.Spine.Controls.Avatar` | `net10.0` (the Skia renderer and the drivers, for tests and the `spine-avatar` tool) and the four MAUI frameworks (adding `AvatarView` and `UseSpineAvatar`) |
+| `Plugin.Maui.Spine.Controls.Avatar.Voice` | `net10.0` (the driver, for tests) and the four MAUI frameworks |
 | `Plugin.Maui.Spine.Avatar.Tool` | `net10.0`, as a .NET tool (`dotnet tool install -g Plugin.Maui.Spine.Avatar.Tool`, command `spine-avatar`) |
 | `Plugin.Maui.Spine.Symbols.Tool` | `net10.0`, as a .NET tool (`dotnet tool install -g Plugin.Maui.Spine.Symbols.Tool`, command `spine-symbols`) |
 | `Plugin.Maui.Spine.Voice` | `net10.0` (the meter, the queue, the resampler and the shared engine, for tests) and the four MAUI frameworks (adding the platform engines and `UseSpineVoice`) |

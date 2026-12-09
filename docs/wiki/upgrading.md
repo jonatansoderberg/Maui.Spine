@@ -20,6 +20,10 @@ Packages that changed shape. An app that references the package it already has n
 
 - **`Plugin.Maui.Spine.Scanner`** now brings `Plugin.Maui.Spine.Scanner.Core`, which holds `BarcodeScannerView` and the camera handlers without Spine's core. The types are forwarded and the namespace is the same. A hand-written XAML namespace for the view (`assembly=Plugin.Maui.Spine.Scanner`) names the assembly `Plugin.Maui.Spine.Scanner.Core` from now on; the namespace Spine's build writes for the app is already right.
 
+Packages that need a change in the app:
+
+- **`Plugin.Maui.Spine.Controls.Avatar` no longer brings `Plugin.Maui.Spine.Voice`**, and `VoiceAvatarDriver` moved to a package of its own, `Plugin.Maui.Spine.Controls.Avatar.Voice` (same namespace, `Plugin.Maui.Spine.Controls`). An app that uses `VoiceAvatarDriver` adds one reference, `<PackageReference Include="Plugin.Maui.Spine.Controls.Avatar.Voice" />`; it brings the avatar and the voice package. Until then the build fails with "type not found" and the warning `SPINEAVATAR002` names the package. An app that only draws avatars but used `IVoiceSession`, `IVoiceAudio` or `ServerSpeech` through the avatar package references `Plugin.Maui.Spine.Voice` itself. An app that draws an avatar and never used a voice can delete what it added to keep the microphone out: the avatar package no longer brings the sandbox's audio-input entitlement on Mac Catalyst.
+
 ## Already in Spine
 
 In the released packages for some time, and still written by hand in apps built before them.

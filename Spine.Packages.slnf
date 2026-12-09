@@ -7,6 +7,7 @@
       "src\\Plugin.Maui.Spine.Voice\\Plugin.Maui.Spine.Voice.csproj",
       "src\\Plugin.Maui.Spine.Controls.Avatar.Core\\Plugin.Maui.Spine.Controls.Avatar.Core.csproj",
       "src\\Plugin.Maui.Spine.Controls.Avatar\\Plugin.Maui.Spine.Controls.Avatar.csproj",
+      "src\\Plugin.Maui.Spine.Controls.Avatar.Voice\\Plugin.Maui.Spine.Controls.Avatar.Voice.csproj",
       "src\\Plugin.Maui.Spine.Speech\\Plugin.Maui.Spine.Speech.csproj",
       "src\\Plugin.Maui.Spine.Avatar.Tool\\Plugin.Maui.Spine.Avatar.Tool.csproj",
       "src\\Plugin.Maui.Spine.Symbols.Tool\\Plugin.Maui.Spine.Symbols.Tool.csproj",
