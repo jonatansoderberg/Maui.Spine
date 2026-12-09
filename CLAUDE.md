@@ -10,6 +10,7 @@
 - Match the style and conventions of the existing codebase before introducing new patterns.
 - No unnecessary abstractions — solve the problem at hand, not hypothetical future ones.
 - Write no comments unless the *why* is non-obvious (hidden constraint, subtle invariant, specific bug workaround).
+- **New controls and new members on old ones follow `docs/wiki/control-conventions.md`**: the names for text, icons, colours, state, selection and commands, and what every control does unasked (`SpineTheme.Track`, `ReducedMotion.IsOn`, `IsSupported`, the platform's look with no property set). The exceptions listed there under "Today" are not precedents. Update that page when a convention changes.
 
 ## Page and Sample Guidelines
 - **Every page has the same side margin: `HeaderBarConstants.PageMargin`** (16, or 20 on wide iPhones and iPad), the line the header bar's outermost buttons sit on. Give it with `HeaderBarConstants.PagePadding` / `PageMargin`, never a hard-coded number, so every page lines up with the header bar and with every other page.
