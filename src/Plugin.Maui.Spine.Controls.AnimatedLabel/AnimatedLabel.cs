@@ -458,7 +458,11 @@ public sealed class AnimatedLabel : SKCanvasView
         _scale = density > 0.01f ? density : MinScale;
 
         UpdateHeightRequest();
+        ReducedMotion.Changed += OnReducedMotionChanged;
     }
+
+    // A marquee stands still while Reduce Motion is on, and rolls again when it goes off.
+    private void OnReducedMotionChanged(object? sender, EventArgs e) => UpdateAnimationRegistration();
 
     // -------------------------------------------------------------------------
     // Lifecycle
@@ -1295,7 +1299,8 @@ public sealed class AnimatedLabel : SKCanvasView
                IsVisible &&
                Handler is not null &&
                Width > 0 &&
-               _cachedOverflowDp > (float)ScrollThresholdDp;
+               _cachedOverflowDp > (float)ScrollThresholdDp &&
+               !ReducedMotion.IsOn;
     }
 
     private double GetScrollCycleDurationMs()

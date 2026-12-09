@@ -72,6 +72,14 @@ public class SpineRowStyleOptions : SpineStyleOptions<SpineRowStyleOptions>
     public bool StatusAsDot { get; set; } = IsWindows || DeviceInfo.Platform == DevicePlatform.MacCatalyst;
 
     /// <summary>
+    /// Whether a <see cref="SpineRow.Detail"/> that does not fit rolls instead of being cut with an ellipsis. On by
+    /// default; a row's own <see cref="SpineRow.DetailMarquee"/> wins. Each rolling detail is a Skia canvas of its
+    /// own, so an app with many long details in view at once, on Windows above all, may want it off: set it to
+    /// <see langword="false"/> on the app's <c>DefaultSpineRowStyleOptions</c>.
+    /// </summary>
+    public bool DetailMarquee { get; set; } = true;
+
+    /// <summary>
     /// Writes "On" or "Off" (<c>Spine.Row.On</c> / <c>Spine.Row.Off</c>) before a <see cref="Switch"/> accessory, in the
     /// title's font, as Windows Settings does. On by default on Windows; a row with a <see cref="SpineRow.Value"/> keeps it.
     /// </summary>

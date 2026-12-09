@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09, after B4 (#1015). Every step that was decided is merged; the issue or issues are in each row. **Done (42):** A1 to A9, A11, B1 to B6, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (25), each needing a decision on its shape before it can be built:** C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
+**Last updated:** 2026-12-09, after C4 (#1017). Every step that was decided is merged; the issue or issues are in each row. **Done (43):** A1 to A9, A11, B1 to B6, C1 to C4, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (24), each needing a decision on its shape before it can be built:** C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -56,7 +56,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | C1 | The header title has a platform default | The title label is unstyled unless the app defines `HeaderBarTitle`; 8 apps define the same style; the key is mentioned once in the wiki | Platform typography by default; the key stays as the override and is documented | Done (#961: the platform's typography when the app has no `HeaderBarTitle` style) |
 | C2 | Platform defaults that every app flips | Android title `Left` (SC, OR), Windows header bar in the caption row (4 apps), Mac `UnifiedTitleBar` (3 apps), Windows `IsMaximizable` and `PersistWindowPosition`, transient glass on desktops (AD and HD verbatim) | Change the defaults; the old behaviour stays one option away | Done (#961: Mac one row with a leading title, Android leading title, Windows maximizable and remembered; the Windows title bar stays, see "Decisions"). `regions.md` and the Showcase's `MauiProgram.cs` followed in #981. Transient glass on the Mac done (#965: it follows the pointer, is the default for pages, and a pressed glass button grows 12 % instead of UIKit's fixed swell) |
 | C3 | The recommended row style | `DefaultSpineRowStyleOptions` with seven values pasted in HD, GL, OR, HM, AL (OR's copy has drifted); SC shows the other look | The default on Apple platforms, or a named preset | Done (#959: grey glyph by default, a badge for a row that names a colour, `IconBadgeColor` for a whole app). The Showcase Settings page, three places in `rows.md` and the line in `CLAUDE.md` followed in #981 |
-| C4 | Row conveniences | `DetailMarquee="True"` on nearly every row (AD 48, HD 18 of 20); a `Switch` in `Accessory` (AD 26, GL 3, SC); prediction and spell check off on every entry row (HD) | `DetailMarquee` as a style option; a switch row in one attribute; entry rows for passwords, URLs and mail switch prediction off | Proposal |
+| C4 | Row conveniences | `DetailMarquee="True"` on nearly every row (AD 48, HD 18 of 20); a `Switch` in `Accessory` (AD 26, GL 3, SC); prediction and spell check off on every entry row (HD) | `DetailMarquee` as a style option; a switch row in one attribute; entry rows for passwords, URLs and mail switch prediction off | Done (#1017: a detail that does not fit rolls by default, `DetailMarquee="False"` on a row or in `DefaultSpineRowStyleOptions` cuts it; `SpineRow.IsToggled`; email, URL and password entry rows turn spell check and prediction off unless the app set them). Seen on iOS and Android; the cost of many rolling details on Windows is not measured |
 | C5 | Styles Spine merges under the app's | Template purple shows through (Android `colorPrimary`, `Switch`, `RefreshView`, `ActivityIndicator`); implicit `Label` ink in all apps; `ContentPage` background fights the Mac title bar; the Showcase strips `ThumbColor` setters at run time | A small default dictionary: page background, label ink, controls on `Accent`; no MAUI template styles needed | Proposal |
 | C6 | Semantic colours and text styles | GL 62 × `#86868B` and 54 × `FontSize="15"`; AL 28 per-platform font sizes and 18 opacities for secondary text; OR 30 label styles; SC 323 font-size and 141 colour literals and a `SecondaryText` resource that does not exist | Tokens (`SecondaryText`, `Separator`, `Destructive`, grouped background, raised surface) and a small type scale that knows the Mac idiom | Done (#991: `SpineColors`, the `…Label` styles and `SpineTextStyle` in `Plugin.Maui.Spine.Core`, published as resources by the theme service; a key the app defines stays the app's) |
 | C7 | Shared metrics | Body font on Mac is 13 in Rows, 14 in Markdown, 17 in Chat; a DataGrid row is 56 everywhere while a row is 52/44/38/56 by platform; six secondary greys, five destructive reds, three accent fallbacks, no card radius | One public metrics type used by every options class | Done (#991: `SpineMetrics`; Rows, Section, Markdown, Chat, DataGrid, Calendar and Charts take their shared sizes and colours from it. Visible changes listed in `upgrading.md`. Left: the section header grey, the fill greys and Windows' DataGrid row, see the changelog) |
@@ -142,7 +142,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 - **Nesting only when the page file exists.** MAUI names a XAML resource after the file it depends on, so a view
   without a code-behind file of the same name keeps its explicit entry.
 - **No default that changes how an existing app looks is released without being seen on a device.** C1 to C3 are
-  decided (below); C4 and C5 are proposals.
+  decided (below), and so is C4, whose default was looked at on iOS and Android before it was merged; C5 is a
+  proposal.
 - **The apps were read, not changed.** Each clean-up follows the Spine release that makes it possible.
 - **XAML namespaces are declared per package, in its build props** (`SpineXmlns` items), and written into one
   generated file in the app. The app's own namespaces stay in its `GlobalXmlns.cs`.
@@ -228,6 +229,16 @@ Decided by the owner on 2026-12-09, one question at a time:
   style in the Showcase left its sheets on their own surface, so nothing has to tell a style's background from the
   page's own; a `BackgroundColor` on the sheet page is the page's, whatever set it. Windows opens a `FitContent`
   sheet at `Medium`: the popup's resizing could not be built or run here. Grabber and corner radius were left out.
+
+- **C4: a rolling detail is the default** (2026-12-09). The proposal was a style option an app turns on; the owner
+  asked whether anything spoke against having it on, and chose on. Built in #1017 with three levels: the row's own
+  `DetailMarquee` (`bool?`, `null` when the row says nothing), `DetailMarquee` in `SpineRowStyleOptions` (on by
+  default, one line turns it off for an app), and Reduce Motion, which cuts every detail whatever the two say. The
+  switch row is `SpineRow.IsToggled`, MAUI's name from `Switch` as the conventions ask, two-way and `null` for a
+  row that is no switch row; it got no event or command of its own, since the binding carries the change and the
+  conventions have a changed event only for selections. An entry row's `IsSpellCheckEnabled` and
+  `IsTextPredictionEnabled` keep their names and are off for an email or URL keyboard and a password until the app
+  sets them. Windows, where every rolling detail is a Skia canvas, was not measured.
 
 ## Open questions
 

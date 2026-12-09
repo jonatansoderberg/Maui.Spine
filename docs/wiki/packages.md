@@ -177,7 +177,7 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 | `Plugin.Maui.Spine.Controls.Highlight` | Registered (`IHighlights`); the attached properties need nothing | `UseHighlights()` for `IHighlights` |
 | `Plugin.Maui.Spine.Controls.Avatar` | Registered; call `UseSpineAvatar(o => …)` only to change `SpineAvatarOptions` | `UseSpineAvatar()` |
 | `Plugin.Maui.Spine.Controls.Avatar.Voice` | Nothing to register: `.Controls.Avatar` and `.Voice` register themselves | `UseSpineAvatar()` and `UseSpineVoice(o => …)` |
-| `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseAnimatedLabel()` for `DetailMarquee` |
+| `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseAnimatedLabel()` for details that roll (the default) |
 | `Plugin.Maui.Spine.Barcodes` | Nothing | Nothing |
 | `Plugin.Maui.Spine.Scanner` | Registered: the scan sheet and `IBarcodeScanner` | Needs Spine; reference `.Scanner.Core` instead |
 | `Plugin.Maui.Spine.Scanner.Core` | Registered: the camera handlers and the scanner's strings | `UseSpineScannerView()` |

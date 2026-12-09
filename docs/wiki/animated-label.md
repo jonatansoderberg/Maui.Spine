@@ -61,6 +61,7 @@ builder
 2. If the text overflows by more than `ScrollThresholdDp`, a marquee animation starts automatically — the text scrolls from end to start and back, pausing at each end for `PauseAtEndsMs`.
 3. When `EnableFadeOnTextChange` is `true`, the control cross-fades between the old and new text over `FadeDurationMs`.
 4. Fade edges on the left and right mask text that is about to scroll in or out of view. The width of these edges is controlled by `FadeEdgeWidthDp`.
+5. With Reduce Motion (Remove animations on Android) turned on, the text stands still at its start, clipped where the label ends, and scrolls again when the setting goes off.
 
 ---
 
