@@ -189,8 +189,8 @@ Decided by the owner on 2026-12-09, one question at a time:
   change, and the event (raised on every change) says whether a tap caused it. **The calendar gets `DayTapped` and
   `DayTappedCommand`,** run for every tap on a day, selected or not.
 - **C2, the Mac's title bar buttons (asked 2026-12-09):** transient glass shows under the pointer, not only on the
-  click, and a pressed button grows relative to its own size. Making `Transient` the Mac's default for pages, the
-  12 % and keeping glass at rest on sheets are the implementer's calls (#965).
+  click, and a pressed button grows relative to its own size. The owner confirmed 12 % on the Mac. Making `Transient` the Mac's
+  default for pages and keeping glass at rest on sheets are the implementer's calls (#965).
 - **D2: the colour discs of HD are the standard way to pick a colour** (said by the owner on seeing the Showcase's
   accent row): a row with the colour well, then discs that start where the rows' titles do, with a neutral ring
   round the one in use. Spine gets a control for it and the settings convention uses it.
