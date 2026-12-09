@@ -10,8 +10,8 @@ public enum HeaderBarGlass
     Clear,
 
     /// <summary>
-    /// No glass at rest; regular glass while a button is pressed, like a toolbar's icons. A prominent action keeps
-    /// its tinted glass.
+    /// No glass at rest; regular glass while a button is pressed or a pointer is over it, like a toolbar's icons.
+    /// A prominent action keeps its tinted glass. The default of region and tab pages on the Mac.
     /// </summary>
     Transient
 }

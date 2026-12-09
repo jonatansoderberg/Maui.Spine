@@ -64,6 +64,8 @@ A Mac window has one row at its top: Spine's header bar lies in the title bar ro
 - The window's own title is hidden in the bar.
 - A floating page's content starts where the row ends, so the space above the title equals the space below it. It stays for Mission Control and the Window menu.
 - Sheets, and pages without a header bar, are unchanged.
+- The buttons are plain icons at rest and show their glass circle while the pointer is over one or it is pressed: `HeaderBarGlass.Transient`, the default of region and tab pages on the Mac. A prominent action (a `Confirm`) keeps its tinted glass. `options.RegionDefaults.HeaderBarGlass = HeaderBarGlass.Regular` gives every button its circle at rest, as a sheet's buttons have.
+- A pressed glass button grows by 12 % of its own size. UIKit's glass swells by a fixed number of points, made for a finger on a 44-point button, which took a 25-point toolbar button to 40 points and past the window's edge. So on the Mac a `Glass.Style` button is a plain button with a still glass view of Spine's behind it, and `Material.Interactive` glass keeps still too.
 
 The title starts at the leading edge, as a Mac toolbar's does: `TitleAlignment.Left` is the default on the Mac. A page that asks for a centred title gets it centred in the window.
 
@@ -136,7 +138,7 @@ With `Backdrop` set, Spine clears it.
 
 **Symptom:** with a home-made AppKit backdrop, the header bar's glass circles turn dark grey in light mode.
 
-**Fix:** use `options.MacOS.Backdrop`, which tints UIKit's root view for the glass to read. Don't turn glass off: without it the buttons become bare glyphs against the window edge.
+**Fix:** use `options.MacOS.Backdrop`, which tints UIKit's root view for the glass to read. Don't turn glass off (`options.Apple.GlassHeaderActions = false`): the buttons would lose the glass they show under the pointer and while pressed.
 
 ### Text fields in grouped rows get a double frame
 

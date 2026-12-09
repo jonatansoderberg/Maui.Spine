@@ -24,6 +24,11 @@ public abstract class NavigableDefaults
     private protected static TitleAlignment PlatformTitleAlignment() =>
         IsDesktop() || OperatingSystem.IsAndroid() || OperatingSystem.IsMacCatalyst() ? TitleAlignment.Left : TitleAlignment.Center;
 
+    // The header bar's buttons on the Mac lie in the title bar row, where a toolbar's icons have no surface until the
+    // pointer is over them. A phone's navigation bar has glass buttons.
+    private protected static HeaderBarGlass PlatformHeaderBarGlass() =>
+        OperatingSystem.IsMacCatalyst() ? HeaderBarGlass.Transient : HeaderBarGlass.Regular;
+
     /// <summary>Default <see cref="TitlePlacement"/> applied when the attribute does not override it.</summary>
     public TitlePlacement TitlePlacement { get; set; }
 
@@ -51,7 +56,10 @@ public abstract class NavigableDefaults
     /// </summary>
     public string? HeaderBarForeground { get; set; }
 
-    /// <summary>Default <see cref="Core.HeaderBarGlass"/>: <see cref="HeaderBarGlass.Regular"/>.</summary>
+    /// <summary>
+    /// Default <see cref="Core.HeaderBarGlass"/>: <see cref="HeaderBarGlass.Regular"/>, and on the Mac
+    /// <see cref="HeaderBarGlass.Transient"/> for region and tab pages.
+    /// </summary>
     public HeaderBarGlass HeaderBarGlass { get; set; } = HeaderBarGlass.Regular;
 
     /// <summary>Default <see cref="StatusBarStyle"/>: <see cref="StatusBarStyle.Auto"/>.</summary>
@@ -195,6 +203,7 @@ public sealed class SpineOptions
             IsBackButtonVisible = true;
             TitlePlacement = isDesktop ? TitlePlacement.TitleBar : TitlePlacement.HeaderBar;
             TitleAlignment = PlatformTitleAlignment();
+            HeaderBarGlass = PlatformHeaderBarGlass();
         }
 
         /// <summary>Default visibility of the native window title bar (desktop only).</summary>
@@ -276,6 +285,7 @@ public sealed class SpineOptions
             IsBackButtonVisible = true;
             TitlePlacement = isDesktop ? TitlePlacement.TitleBar : TitlePlacement.HeaderBar;
             TitleAlignment = PlatformTitleAlignment();
+            HeaderBarGlass = PlatformHeaderBarGlass();
         }
 
         /// <summary>Default visibility of the native window title bar (desktop only).</summary>
