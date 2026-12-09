@@ -233,7 +233,7 @@ private Task Join(Network network) => ...;
 
 ### Swatches and chips in a section
 
-Content that wraps onto lines (colour swatches, tags) goes in a `WrapLayout` (core, `Plugin.Maui.Spine.Layouts`), which can be one of a section's rows. Its children keep their own size, side by side, onto a new line when the next one does not fit, and the layout is as tall as its lines. A wrapping `FlexLayout` measures taller than its lines in a section (or any `VerticalStackLayout`) and leaves an empty band under them: 102 points for two lines of 48-point swatches on an iPhone, where `WrapLayout` is 96.
+Content that wraps onto lines (colour swatches, tags) goes in a [`WrapLayout`](layouts.md#wraplayout) (core, `Plugin.Maui.Spine.Layouts`), which can be one of a section's rows. Its children keep their own size, side by side, onto a new line when the next one does not fit, and the layout is as tall as its lines. A wrapping `FlexLayout` measures taller than its lines in a section (or any `VerticalStackLayout`) and leaves an empty band under them: 102 points for two lines of 48-point swatches on an iPhone, where `WrapLayout` is 96.
 
 ```xml
 <SpineSection Header="Tags">
