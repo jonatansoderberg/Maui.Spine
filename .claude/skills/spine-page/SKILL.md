@@ -56,7 +56,7 @@ public partial class SettingsPageViewModel(INavigationService _navigation) : Vie
 
 No csproj entries: the three files are compiled as they are, and Spine's package nests the view and the view model under the code-behind in the IDE.
 
-Naming: `XxxPage` / `XxxPageViewModel` / `XxxPage.View.xaml`; a subfolder gets its own namespace (`MyApp.Pages.Settings`) and its own `XmlnsDefinition` line in `GlobalXmlns.cs`.
+Naming: `XxxPage` / `XxxPageViewModel` / `XxxPage.View.xaml`; a subfolder gets its own namespace (`MyApp.Pages.Settings`), which the build declares for XAML from the folder (no `GlobalXmlns.cs`).
 
 ## Which attribute
 

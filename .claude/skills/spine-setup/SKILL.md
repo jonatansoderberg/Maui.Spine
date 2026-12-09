@@ -136,17 +136,7 @@ global using CommunityToolkit.Mvvm.Input;
 global using Plugin.Maui.Spine.Core;
 ```
 
-`GlobalXmlns.cs` puts Spine's types and the app's page namespaces on MAUI's global xmlns, so XAML needs no prefixes:
-
-```csharp
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Plugin.Maui.Spine.Core", AssemblyName = "Plugin.Maui.Spine")]
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Plugin.Maui.Spine.Presentation", AssemblyName = "Plugin.Maui.Spine")]
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Plugin.Maui.Spine.Extensions", AssemblyName = "Plugin.Maui.Spine")]   // Glass.Style
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "Plugin.Maui.Spine.Svg", AssemblyName = "Plugin.Maui.Spine.Svg")]       // SvgImageSource.*
-[assembly: XmlnsDefinition("http://schemas.microsoft.com/dotnet/maui/global", "MyApp.Pages")]
-```
-
-Add one line per page namespace (`MyApp.Pages.Settings`, …) and, when used, `"Plugin.Maui.Spine.Controls", AssemblyName = "Plugin.Maui.Spine.Controls.HeroCollectionView"` / `"…AnimatedLabel"`, `"Plugin.Maui.Spine.Barcodes", AssemblyName = "Plugin.Maui.Spine.Barcodes"` (`BarcodeView`) and `"Plugin.Maui.Spine.Scanner", AssemblyName = "Plugin.Maui.Spine.Scanner"` (`BarcodeScannerView`).
+No `GlobalXmlns.cs`: the build writes the `XmlnsDefinition` lines into `obj/…/SpineXmlns.g.cs`, so XAML needs no prefixes. It declares the XAML namespaces of every Spine package the app references, the app's `RootNamespace`, and `RootNamespace` plus the folder for every folder that holds a XAML file (`Pages/Settings` gives `MyApp.Pages.Settings`). Add a namespace that no folder with XAML gives (controls written in C#) with `<SpineAppXmlns Include="MyApp.Controls" />` in the project file. `SpineGenerateAppXmlns=false` turns the app's lines off, `SpineGenerateXmlns=false` all of them. An older app's `GlobalXmlns.cs` can be deleted.
 
 ## 5. Project-file entries for pages
 

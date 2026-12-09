@@ -50,7 +50,7 @@ After adding, the icon is immediately available by short name (e.g. `"myicon.svg
 
 ## XAML usage
 
-`Plugin.Maui.Spine.Svg` is mapped to the global MAUI xmlns via `GlobalXmlns.cs` in the consuming app. **Do not** add an explicit `xmlns:svg` alias.
+`Plugin.Maui.Spine.Svg` is mapped to the global MAUI xmlns by the build of the consuming app (`SpineXmlns.g.cs`). **Do not** add an explicit `xmlns:svg` alias.
 
 ### Standard pattern — `ImageButton` with style
 

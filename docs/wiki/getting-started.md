@@ -95,13 +95,7 @@ global using Plugin.Maui.Spine.Core;
 global using Plugin.Maui.Spine.Presentation;
 ```
 
-And a `GlobalXmlns.cs` with the namespaces of your own pages, so XAML finds the page's view model without an `xmlns:` prefix. One line per namespace; Spine's own namespaces need none, the build declares them for every Spine package the app references:
-
-```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "MyApp.Pages")]
-```
+XAML needs no `xmlns:` prefixes and no file that lists namespaces: the build declares Spine's namespaces for every Spine package the app references, and the app's own from its `RootNamespace` and the folders that hold its XAML files ([Page pattern](page-pattern.md)).
 
 ---
 

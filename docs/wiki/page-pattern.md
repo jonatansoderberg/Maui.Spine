@@ -152,19 +152,20 @@ Pages are written in MAUI's global XAML namespace (`xmlns="http://schemas.micros
 
 **Spine's namespaces are declared by the build.** Every Spine package with types for XAML names its namespace in its build files, and `Plugin.Maui.Spine.targets` writes one attribute per referenced package into `obj/…/SpineXmlns.g.cs`. Adding a package is enough to use its controls in XAML; removing it removes the line.
 
-**Your own namespaces go in a `GlobalXmlns.cs`** in the app project, one line per namespace with pages, view models or controls used from XAML:
+**Your own namespaces are declared by the build too.** The same file gets a line for the project's `RootNamespace` and one for every folder that holds a XAML file: `Pages/Settings/SettingsPage.View.xaml` in `MyApp` declares `MyApp.Pages.Settings`, where the page and its view model are. A page in a new folder needs nothing added. Folders under `Platforms` and `Resources` are left out.
 
-```csharp
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "MyApp.Pages")]
-[assembly: XmlnsDefinition(
-    "http://schemas.microsoft.com/dotnet/maui/global",
-    "MyApp.Pages.Settings")]
+A namespace that no folder with XAML gives is added in the project file: a folder of controls written in C#, or a namespace that is not named after its folder.
+
+```xml
+<ItemGroup>
+	<SpineAppXmlns Include="MyApp.Controls" />
+</ItemGroup>
 ```
 
-- A Spine line an app still has in its `GlobalXmlns.cs` does no harm; it can be deleted.
-- Two Spine types with the same name in different namespaces cannot both be reached without a prefix. Turn the generated file off with `<SpineGenerateXmlns>false</SpineGenerateXmlns>` in the project file and list the namespaces you want yourself.
+- An app that still has a `GlobalXmlns.cs` can delete it; a line there that the build also writes does no harm.
+- `<SpineGenerateAppXmlns>false</SpineGenerateAppXmlns>` in the project file leaves the project's own namespaces to a file of your own. Use it when two of your types have the same name in different folders and XAML must reach one of them without a prefix.
+- Two Spine types with the same name in different namespaces cannot both be reached without a prefix. Turn Spine's lines off with `<SpineGenerateXmlns>false</SpineGenerateXmlns>` in the project file and list the namespaces you want yourself; that turns the project's own lines off as well.
+- A class library with XAML that references `Plugin.Maui.Spine` gets its own lines the same way, for its own assembly.
 - A project that references Spine's projects instead of its packages imports the packages' `build/*.props` itself, as `samples/Directory.Build.targets` does.
 
 ---
