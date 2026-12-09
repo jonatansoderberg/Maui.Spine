@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>$(SpineMauiTargetFrameworks)</TargetFrameworks>
+		<AssemblyName>Plugin.Maui.Spine.Versioning</AssemblyName>
+		<RootNamespace>Plugin.Maui.Spine.Versioning</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<!-- No resources of its own. -->
+		<AndroidGenerateResourceDesigner>false</AndroidGenerateResourceDesigner>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Description>The version of a .NET MAUI app, set by the build: major.yyMMdd.revision with a build id (the day, git's commit count, minutes since 2026). A package reference replaces a copied Version.props; SpineAppInfo gives the version and the day of the build at run time. Needs no other Spine package.</Description>
+		<PackageTags>$(PackageTags);version;versioning;build-number</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" />
+	</ItemGroup>
+
+	<!-- The version scheme itself: evaluated in the app that references the package, and only there (no
+	     buildTransitive), so a library that references the app's packages keeps its own version. -->
+	<ItemGroup>
+		<None Include="build\**" Pack="true" PackagePath="build\" />
+	</ItemGroup>
+
+</Project>

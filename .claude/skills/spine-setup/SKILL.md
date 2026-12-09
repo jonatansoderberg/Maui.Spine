@@ -17,6 +17,7 @@ All Spine packages share one version. Reference every Spine package the app uses
 |---|---|---|
 | Navigation: regions, sheets, tabs, header bar, glass buttons, shortcuts, Windows windowing | `Plugin.Maui.Spine` | `Plugin.Maui.Spine.Svg` |
 | The built-in icon set (261 SVG glyphs, resolved by file name) | `Plugin.Maui.Spine.Svg.Icons` | — |
+| The version set by the build (`major.yyMMdd.revision` and a build id) and `SpineAppInfo.Version` / `BuildDateText()` for the settings page; replaces a copied `Version.props` | `Plugin.Maui.Spine.Versioning` | — (take `ApplicationDisplayVersion` / `ApplicationVersion` out of the csproj; `VersionMajor` sets the major) |
 | Home-screen widgets, Live Activities, Control Center controls and Quick Settings tiles from C# | `Plugin.Maui.Spine.Widgets` | the main package and `Plugin.Maui.Spine.Common` |
 | Push and local notifications | `Plugin.Maui.Spine.PushNotifications` | `Plugin.Maui.Spine.Common` (not the main package) |
 | Background work while the app is closed (`[BackgroundTask]`), widgets kept fresh by a sync | `Plugin.Maui.Spine.BackgroundTasks` | the main package and `Plugin.Maui.Spine.Common` |
@@ -54,6 +55,7 @@ All Spine packages share one version. Reference every Spine package the app uses
 
 ```bash
 dotnet add package Plugin.Maui.Spine
+dotnet add package Plugin.Maui.Spine.Versioning         # the version from the date and git, SpineAppInfo
 dotnet add package Plugin.Maui.Spine.Widgets            # if widgets
 dotnet add package Plugin.Maui.Spine.PushNotifications  # if notifications
 dotnet add package Plugin.Maui.Spine.BackgroundTasks    # if background tasks

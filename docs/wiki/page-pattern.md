@@ -166,7 +166,7 @@ A namespace that no folder with XAML gives is added in the project file: a folde
 - `<SpineGenerateAppXmlns>false</SpineGenerateAppXmlns>` in the project file leaves the project's own namespaces to a file of your own. Use it when two of your types have the same name in different folders and XAML must reach one of them without a prefix.
 - Two Spine types with the same name in different namespaces cannot both be reached without a prefix. Turn Spine's lines off with `<SpineGenerateXmlns>false</SpineGenerateXmlns>` in the project file and list the namespaces you want yourself; that turns the project's own lines off as well.
 - A class library with XAML that references `Plugin.Maui.Spine` gets its own lines the same way, for its own assembly.
-- A project that references Spine's projects instead of its packages imports the packages' `build/*.props` itself, as `samples/Directory.Build.targets` does.
+- A project that references Spine's projects instead of its packages imports the packages' `build/*.props` itself, as `samples/Directory.Build.props` does.
 
 ---
 

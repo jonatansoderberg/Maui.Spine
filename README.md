@@ -69,6 +69,7 @@ One version for every package, all on [nuget.org](https://www.nuget.org/packages
 | Core | `Plugin.Maui.Spine.Svg` | Embedded SVG image sources and icon services (a dependency of the main package) |
 | Core | `Plugin.Maui.Spine.Core` | What the controls share, without navigation: theme tracking, the accent, style options, Reduce Motion (a dependency of the main package; all that Calendar, Charts, Markdown, Shimmer, MeshBackground and AnimatedLabel need) |
 | Core | `Plugin.Maui.Spine.Svg.Icons` | 261 ready-made SVG icons, resolved by file name once referenced |
+| Core | `Plugin.Maui.Spine.Versioning` | The app's version set by the build, `major.yyMMdd.revision` and a build id, and `SpineAppInfo` to show it; needs no other Spine package |
 | Outside the window | `Plugin.Maui.Spine.Widgets` | Home-screen widgets and Live Activities from C# |
 | Outside the window | `Plugin.Maui.Spine.PushNotifications` | Push and local notifications |
 | Outside the window | `Plugin.Maui.Spine.BackgroundTasks` | `[BackgroundTask]` classes run by BGTaskScheduler and JobScheduler while the app is closed |

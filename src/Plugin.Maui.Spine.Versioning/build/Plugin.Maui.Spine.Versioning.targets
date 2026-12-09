@@ -1,0 +1,22 @@
+<Project>
+
+	<!--
+		Plugin.Maui.Spine.Versioning.props composed the version before the project file was read, with the
+		VersionMajor it knew then (Directory.Build.props, or 0). A project that sets VersionMajor in its own
+		file gets the versions composed again here, after the file. A version the project set itself is left alone.
+	-->
+	<PropertyGroup Condition="'$(_SpineVersionMajorUsed)' != '' And '$(VersionMajor)' != '$(_SpineVersionMajorUsed)'">
+		<_SpineOldVersion>$(_SpineVersion)</_SpineOldVersion>
+		<_SpineOldFileVersion>$(_SpineFileVersion)</_SpineOldFileVersion>
+		<_SpineVersion>$(VersionMajor).$(VersionDate).$(VersionRevision)</_SpineVersion>
+		<_SpineFileVersion>$(VersionMajor).$(VersionDate.Substring(0, 2)).$([System.Int32]::Parse($(VersionDate.Substring(2)))).$(VersionRevision)</_SpineFileVersion>
+		<ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == '$(_SpineOldVersion)'">$(_SpineVersion)</ApplicationDisplayVersion>
+		<PackageVersion Condition="'$(PackageVersion)' == '$(_SpineOldVersion)'">$(_SpineVersion)</PackageVersion>
+		<Version Condition="'$(Version)' == '$(_SpineOldVersion)'">$(_SpineVersion)</Version>
+		<AssemblyVersion Condition="'$(AssemblyVersion)' == '$(_SpineVersionMajorUsed).0.0.0'">$(VersionMajor).0.0.0</AssemblyVersion>
+		<FileVersion Condition="'$(FileVersion)' == '$(_SpineOldFileVersion)'">$(_SpineFileVersion)</FileVersion>
+		<InformationalVersion Condition="'$(InformationalVersion)' == '$(_SpineOldVersion)'">$(_SpineVersion)</InformationalVersion>
+		<_SpineVersionMajorUsed>$(VersionMajor)</_SpineVersionMajorUsed>
+	</PropertyGroup>
+
+</Project>

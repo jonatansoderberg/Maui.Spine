@@ -1,6 +1,7 @@
 using System.Globalization;
 using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Controls;
+using Plugin.Maui.Spine.Versioning;
 
 namespace MauiSpineSampleApp.Pages.Settings;
 
@@ -72,13 +73,11 @@ public partial class SettingsPageViewModel : ViewModelBase
 
     public bool HasNoColorPicker => !CanPickAnyColor;
 
-    // major.yyMMdd.revision and the build id, minutes since 2026-01-01 UTC (Version.props).
-    public string Version => $"{AppInfo.Current.VersionString} ({AppInfo.Current.BuildString})";
+    // major.yyMMdd.revision and the build id, set by the build (Plugin.Maui.Spine.Versioning).
+    public string Version => SpineAppInfo.Version;
 
-    // The day only: a time does not fit beside the version. Abbreviated months end in a dot in some languages.
-    public string BuildDate => int.TryParse(AppInfo.Current.BuildString, out var minutes)
-        ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", _strings.Culture).Replace(".", "")
-        : "";
+    // The day only, in the app's language: a time does not fit beside the version.
+    public string BuildDate => SpineAppInfo.BuildDateText(_strings.Culture);
 
     [RelayCommand]
     private void PickTheme(AppTheme theme) => _theme.Current = theme;

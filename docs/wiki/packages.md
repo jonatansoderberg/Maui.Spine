@@ -8,6 +8,7 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Core | `Plugin.Maui.Spine.Core` | What the controls share, without navigation: theme tracking and the accent (`SpineTheme`, `SpineAccent`), `SpineStyleOptions`, `ReducedMotion`, `PlatformValue`. The main package forwards its types, so an app with the main package installs nothing extra and changes no `using` | `.Common` |
 | Core | `Plugin.Maui.Spine.Svg` | Embedded SVG image sources, icon services, SVG-to-icon for tray and window icons | SkiaSharp.Views.Maui.Controls, Svg.Skia |
 | Core | `Plugin.Maui.Spine.Svg.Icons` | 261 ready-made SVG icons, resolved by file name once referenced | — (found by `.Svg` at startup) |
+| Core | `Plugin.Maui.Spine.Versioning` | [The app's version set by the build](versioning.md), `major.yyMMdd.revision` and a build id, and `SpineAppInfo.Version` / `BuildDate` to show it | — (no other Spine package) |
 | Outside the window | `Plugin.Maui.Spine.Widgets` | Home-screen widgets and Live Activities from C# | `Plugin.Maui.Spine`, `.Common` |
 | Outside the window | `Plugin.Maui.Spine.PushNotifications` | Push and local notifications | `.Common`; on Android Xamarin.Firebase.Messaging |
 | Security | `Plugin.Maui.Spine.Authentication` | [Sign-in in the app](authentication.md): `ISpineAuth`, Sign in with Apple's sheet, email and password, `[RequiresSignIn]`, the `HttpClient` handler | `Plugin.Maui.Spine`, `.Common`, Microsoft.Extensions.Http |
@@ -152,6 +153,7 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 |---|---|---|
 | `Plugin.Maui.Spine.Svg` | Set up by `UseSpine`; call `UseSvgIcon(o => …)` only to change `SvgIconOptions` | `UseEmbeddedSvgImages(...)`, `UseSvgIcon()` |
 | `Plugin.Maui.Spine.Svg.Icons` | Nothing | Nothing (found by `.Svg`) |
+| `Plugin.Maui.Spine.Versioning` | Nothing | Nothing (build files and a static class) |
 | `Plugin.Maui.Spine.Widgets` | Registered; call `UseSpineWidgets(o => …)` only to configure | Needs the main package, so always with `UseSpine` |
 | `Plugin.Maui.Spine.PushNotifications` | Registered; call `UseSpinePushNotifications(o => …)` to set the backend, channels, handler | `UseSpinePushNotifications(o => …)` |
 | `Plugin.Maui.Spine.BackgroundTasks` | Registered; call `UseSpineBackgroundTasks(o => …)` only to change intervals or the catch-up run | Needs the main package, so always with `UseSpine` |
@@ -212,7 +214,7 @@ A package with types for XAML also declares their namespace in the same props fi
 </ItemGroup>
 ```
 
-The samples reference the projects, not the packages; `samples/Directory.Build.targets` imports every `src/*/build/*.props` and the main package's generator, so a new module is picked up there without further changes.
+The samples reference the projects, not the packages; `samples/Directory.Build.props` imports every `src/*/build/*.props` and `samples/Directory.Build.targets` the main package's generator, so a new module is picked up there without further changes.
 
 ### Hooks in the main package for packages
 
@@ -232,7 +234,7 @@ A package uses these small public hooks instead of the main package's internals.
 
 | Package | Frameworks |
 |---|---|
-| MAUI packages (the main package, Core, Svg, Widgets, PushNotifications, BackgroundTasks, Biometrics, Biometrics.Core, Authentication.Google, Authentication.Microsoft, Authentication.Passkeys, Purchases, Purchases.RevenueCat, the controls but Avatar, Scanner, Scanner.Core) | `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0` |
+| MAUI packages (the main package, Core, Svg, Versioning, Widgets, PushNotifications, BackgroundTasks, Biometrics, Biometrics.Core, Authentication.Google, Authentication.Microsoft, Authentication.Passkeys, Purchases, Purchases.RevenueCat, the controls but Avatar, Scanner, Scanner.Core) | `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0` |
 | `Plugin.Maui.Spine.Barcodes` | `net10.0` (encoding, `LightGridReader`) and the four MAUI frameworks (adding `BarcodeView`) |
 | `Plugin.Maui.Spine.Images` | `net10.0` (the disk cache only, for tests) and the four MAUI frameworks |
 | `Plugin.Maui.Spine.Speech` | `net10.0` (the utterance, the queue every engine shares and the choice of a voice, for tests) and the four MAUI frameworks (adding the engines and `UseSpineSpeech`) |
@@ -285,6 +287,7 @@ These packages carry MSBuild files that run in the consuming app's build, import
 | `Plugin.Maui.Spine.Widgets` | Compiles the WidgetKit extension and the bridge framework with `swiftc` on iOS; generates the manifest overlay and provider metadata on Android |
 | `Plugin.Maui.Spine.PushNotifications` | Contributes the `aps-environment` entitlement; compiles the Notification Service Extension on iOS when `SpinePushNotificationsImages` is on |
 | `Plugin.Maui.Spine.Svg` | Embeds the SVG files under `Resources\Svg` in the app (`SpineEmbedSvg=false` turns it off), and writes `SpineAppIcons.g.cs` into the app: an `AppIcons` class with a constant for each SVG the app embeds or ships as a `MauiImage` (`SpineAppIcons=false` turns it off) |
+| `Plugin.Maui.Spine.Versioning` | Sets the app's versions before the project file is read: `ApplicationDisplayVersion`, `ApplicationVersion`, `Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`, each only when the project does not set it ([Versioning](versioning.md)). Reads the commit count from git before the manifests and the assembly attributes are written, and on Windows refreshes the app manifest's version. In `build` only, so it versions the project that references it |
 | `Plugin.Maui.Spine.Svg.Icons` | Keeps the assembly in a trimmed build (`.Svg` finds it by name), and gives the set's SVGs to the main package's build for `SpineShortcutIcon` |
 | `Plugin.Maui.Spine.Authentication` | Adds the `com.apple.developer.applesignin` entitlement when the app sets `SpineSignInWithApple=true`; on Android, writes the manifest overlay for the browser sign-in's callback from `SpineAuthenticationCallbackScheme` |
 | `Plugin.Maui.Spine.Authentication.Microsoft` | Stops an iOS app build whose Info.plist lacks MSAL's `msauthv2` and `msauthv3` query schemes or the `msauth.<ApplicationId>` URL scheme (`SpineMicrosoftCheckInfoPlist=false` skips the check); on Android, writes the manifest overlay for MSAL's callback activity and the brokers |

@@ -37,6 +37,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- The text and date maths of Plugin.Maui.Spine.Versioning's SpineAppInfo. -->
+		<Compile Include="..\..\src\Plugin.Maui.Spine.Versioning\VersionText.cs" Link="VersionText.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!-- PullStretch's modes and the transform for a pull, likewise without MAUI types. -->
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Extensions\PullStretchMode.cs" Link="PullStretchMode.cs" />
 	</ItemGroup>
