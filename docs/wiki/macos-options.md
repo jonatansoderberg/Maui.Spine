@@ -60,7 +60,7 @@ A Mac window has one row at its top: Spine's header bar lies in the title bar ro
 
 - Spine gives the window an empty `NSToolbar` in the `UnifiedCompact` style, so the title bar row is a toolbar's height with the close, minimise and zoom buttons centred in it.
 - A region page's header bar is laid over that row. Its leading action (a back button or a `Primary` action) and the title start after the zoom button; the trailing actions keep their place at the right.
-- The bar's buttons are a toolbar's: compact, 34-point glass circles with a 20-point glyph (`HeaderBarConstants.CompactButtonHeight`, `CompactGlyphSize`). They and the title are centred on the window buttons. The page's content starts below the row.
+- The bar's buttons are a toolbar's: plain icons that show a compact, 34-point glass circle while the pointer is over one or it is pressed, with a 20-point glyph (`HeaderBarConstants.CompactButtonHeight`, `CompactGlyphSize`). That is `HeaderBarGlass.Transient`, the default of region and tab pages on the Mac; a prominent action (a `Confirm`) keeps its tinted glass, and `options.RegionDefaults.HeaderBarGlass = HeaderBarGlass.Regular` gives every button its circle at rest. Sheets have `Regular`. They and the title are centred on the window buttons. The page's content starts below the row.
 - The window's own title is hidden in the bar.
 - A floating page's content starts where the row ends, so the space above the title equals the space below it. It stays for Mission Control and the Window menu.
 - Sheets, and pages without a header bar, are unchanged.
@@ -136,7 +136,7 @@ With `Backdrop` set, Spine clears it.
 
 **Symptom:** with a home-made AppKit backdrop, the header bar's glass circles turn dark grey in light mode.
 
-**Fix:** use `options.MacOS.Backdrop`, which tints UIKit's root view for the glass to read. Don't turn glass off: without it the buttons become bare glyphs against the window edge.
+**Fix:** use `options.MacOS.Backdrop`, which tints UIKit's root view for the glass to read. Don't turn glass off (`options.Apple.GlassHeaderActions = false`): the buttons would lose the glass they show under the pointer and while pressed.
 
 ### Text fields in grouped rows get a double frame
 

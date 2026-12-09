@@ -78,14 +78,14 @@ public static partial class SpineExtensions
             btn.Configuration = current;
         };
 
-        // Transient glass follows the touch itself. The configuration update handler is not a
+        // Transient glass follows the touch and the pointer themselves. The configuration update handler is not a
         // reliable place for it: UIKit does not always run it when the highlight ends.
         var pressed = false;
         if (style == GlassStyle.Transient)
         {
             var tracker = TransientTrackers.GetValue(button, static b => new TransientGlassTracker(b));
-            tracker.Apply = isPressed => UIView.Animate(0.2, () => button.Configuration = BuildConfiguration(handler, button, view, style, isPressed));
-            pressed = tracker.Pressed;
+            tracker.Apply = shown => UIView.Animate(0.2, () => button.Configuration = BuildConfiguration(handler, button, view, style, shown));
+            pressed = tracker.Shown;
         }
         // A tap can change the style (a grouped header action that turns prominent when selected): the touch
         // ends after that and would put the transient configuration back.
@@ -101,27 +101,38 @@ public static partial class SpineExtensions
 
     sealed class TransientGlassTracker
     {
-        public bool Pressed { get; private set; }
+        bool _pressed, _hovered;
+
+        /// <summary>Whether the glass shows: the button is pressed, or a pointer is over it.</summary>
+        public bool Shown => _pressed || _hovered;
 
         public Action<bool>? Apply { get; set; }
 
         public TransientGlassTracker(UIButton button)
         {
-            button.TouchDown += (_, _) => Set(true);
-            button.TouchDragEnter += (_, _) => Set(true);
-            button.TouchDragExit += (_, _) => Set(false);
-            button.TouchUpInside += (_, _) => Set(false);
-            button.TouchUpOutside += (_, _) => Set(false);
-            button.TouchCancel += (_, _) => Set(false);
+            button.TouchDown += (_, _) => Set(ref _pressed, true);
+            button.TouchDragEnter += (_, _) => Set(ref _pressed, true);
+            button.TouchDragExit += (_, _) => Set(ref _pressed, false);
+            button.TouchUpInside += (_, _) => Set(ref _pressed, false);
+            button.TouchUpOutside += (_, _) => Set(ref _pressed, false);
+            button.TouchCancel += (_, _) => Set(ref _pressed, false);
+
+            // A pointer over the button (the Mac, an iPad with a trackpad) shows the glass as a press does, the way a
+            // toolbar's icon lights up under the pointer. A disabled button stays bare.
+            button.AddGestureRecognizer(new UIHoverGestureRecognizer(hover => Set(ref _hovered,
+                hover.State is UIGestureRecognizerState.Began or UIGestureRecognizerState.Changed
+                && hover.View is UIButton { Enabled: true })));
         }
 
-        void Set(bool pressed)
+        void Set(ref bool field, bool value)
         {
-            if (Pressed == pressed)
+            if (field == value)
                 return;
 
-            Pressed = pressed;
-            Apply?.Invoke(pressed);
+            var shown = Shown;
+            field = value;
+            if (Shown != shown)
+                Apply?.Invoke(Shown);
         }
     }
 

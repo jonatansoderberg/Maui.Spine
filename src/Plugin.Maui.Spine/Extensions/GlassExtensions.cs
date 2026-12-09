@@ -19,8 +19,8 @@ public enum GlassStyle
     ProminentClear,
 
     /// <summary>
-    /// No surface at rest; regular glass while the button is pressed. For an icon that floats on
-    /// rich content and should not read as a control until it is touched.
+    /// No surface at rest; regular glass while the button is pressed or a pointer is over it. For a toolbar's icon,
+    /// or one that floats on rich content and should not read as a control until it is touched.
     /// </summary>
     Transient,
 }
