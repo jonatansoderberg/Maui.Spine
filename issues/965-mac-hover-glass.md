@@ -43,8 +43,8 @@ and the Showcase's back button, which has glass at rest, should behave the same 
   too; whether that should be the default is the owner's call.
 - **The hover applies wherever there is a pointer,** so an iPad with a trackpad gets it too, also for the icons of a
   shared glass capsule (they are transient inside the group).
-- **Hover and press show the same glass; the press is 12 % larger.** The number is mine; `MacPressGrowth` in
-  `GlassExtensions.Apple.cs` is the one place to change it.
+- **Hover and press show the same glass; the press is 12 % larger.** The number was mine and the owner confirmed it
+  on the Mac on 2026-12-09; `MacPressGrowth` in `GlassExtensions.Apple.cs` is the one place to change it.
 - **Two things were tried first and dropped.** A copy of the glass button configuration's effect with `Interactive`
   off: the configuration has no effect of its own to change. A plain configuration with a glass effect as its
   background: UIKit drew a square stand-in each time the configuration was rebuilt for a press.
