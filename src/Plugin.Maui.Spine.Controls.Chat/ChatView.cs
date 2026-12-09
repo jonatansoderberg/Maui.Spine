@@ -575,7 +575,7 @@ public class ChatView : ContentView
         {
             _follow = true;
             UpdateJump();
-            _ = ScrollToEndAsync(animated: true);
+            _ = ScrollToEndAsync(animated: !ReducedMotion.IsOn);
         }));
         return jump;
     }

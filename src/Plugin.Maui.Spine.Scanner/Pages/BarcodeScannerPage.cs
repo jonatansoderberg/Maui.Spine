@@ -195,7 +195,7 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
     {
         if (this.AnimationIsRunning(PulseAnimation))
             return;
-        if (ReduceMotion.IsEnabled)
+        if (ReducedMotion.IsOn)
         {
             _overlay.Pulse = 0;
             _overlay.Invalidate();
@@ -230,7 +230,7 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
         _overlay.ShowHit(result);
         await AnimateAsync("SpineScannerHitIn", v => _overlay.HitProgress = v, 0, 1, 120);
 
-        if (result.Corners is not { Count: 4 } corners || ReduceMotion.IsEnabled || _overlay.Width <= 0 || _overlay.Height <= 0)
+        if (result.Corners is not { Count: 4 } corners || ReducedMotion.IsOn || _overlay.Width <= 0 || _overlay.Height <= 0)
         {
             await Task.WhenAll(
                 AnimateAsync("SpineScannerHitOut", v => _overlay.HitProgress = v, 1, 0, 250),

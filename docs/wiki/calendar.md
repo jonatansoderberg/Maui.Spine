@@ -251,7 +251,9 @@ picker months with their year.
   gesture. On iOS and Mac Catalyst the native pan refuses to begin unless the drag is more horizontal
   than vertical, because once it begins the scroll view around it never gets the touch.
 - **Swipes follow the finger** with the neighbouring month beside the page, commit past a third of
-  the width or on a fling, and a fling back cancels. The arrows play the same slide.
+  the width or on a fling, and a fling back cancels. The arrows play the same slide. Under Reduce
+  Motion (Remove animations on Android) the month changes without the slide; a drag still follows
+  the finger.
 - **Cheap re-rendering.** Each view has two pages, the one on screen and its neighbour; a committed
   slide swaps them. The 42 day cells of a month page are built once. The year and decade pages are
   built the first time their view opens.

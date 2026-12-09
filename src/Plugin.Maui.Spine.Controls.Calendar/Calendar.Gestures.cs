@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Plugin.Maui.Spine.Core;
 #if IOS || MACCATALYST
 using UIKit;
 #endif
@@ -309,9 +310,10 @@ public partial class Calendar
         _slideCommits = commit;
         int generation = ++_slideGeneration;
 
-        // The remaining distance sets the time, so a page released near its end does not crawl.
+        // The remaining distance sets the time, so a page released near its end does not crawl. Under Reduce
+        // Motion the month changes on the next frame, through the same path.
         var share = width > 0 ? Math.Abs(to - from) / width : 1;
-        var length = (uint)Math.Clamp(share * SlideDurationMs, 1, SlideDurationMs);
+        var length = ReducedMotion.IsOn ? 1u : (uint)Math.Clamp(share * SlideDurationMs, 1, SlideDurationMs);
 
         new Animation(offset => SetSlideOffset(offset, delta), from, to).Commit(
             this,
