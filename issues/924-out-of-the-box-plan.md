@@ -22,6 +22,8 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
   (#949) in review; open question 14.
 - The morning after: E6 (#951), E2 with G5 and G6 (#953) and H3 (#955) in review, so no step is left "Ready"; open
   questions 15 to 17; the upgrading page takes over the "what the apps can delete" rows as steps merge.
+- Decided the same morning: `Icon` is the name for an SVG file name on new API. The question left the open list
+  (sixteen remain) and the renames of `Svg` joined E3.
 
 ## Decisions
 

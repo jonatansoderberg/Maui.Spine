@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E2, E5, E6, E8, E9, G1, G5, G6, H1 and H3 in review; seen together on the iOS simulator; #937 filed; no step is left "Ready")
+**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E2, E5, E6, E8, E9, G1, G5, G6, H1 and H3 in review; seen together on the iOS simulator; #937 filed; no step is left "Ready"; `Icon` decided as the name for an icon)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -88,10 +88,10 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | E1 | Style options cascade whole | `SpineStyleOptions.Resolve` merges colours only: a per-row `StyleOptions` drops the app-wide sizes and flags, so the example in `rows.md` brings badges back | Every property merges instance, then resource, then code | Proposal |
 | E2 | The conventions written down | A label is `Title`, `Text` or `Header`; an icon is `Svg`, `Icon`, `IconSvg`, `Glyph` or `SystemImage`; loading is `IsLoading` or `IsActive`; four ways to give a dark colour; options types end in `Options`, `Config` or `Style` | A "Control conventions" wiki page and a CLAUDE.md section; new API follows it | In review (#953) |
-| E3 | Renames with obsolete aliases | `SafeAreaEdges` clashes with MAUI's type (written fully qualified in every app); `PageActionPlacement.Primary` means leading; `SafeArea.PageMargin` (bool) and `HeaderBarConstants.PageMargin` (double); `AnimatedLabel` `Enable*`, `*Ms`, `*Dp`; `Skeleton.IsActive`; `AvatarPresenter.Avatar` | Old names stay one release with `[Obsolete]` | Proposal |
+| E3 | Renames with obsolete aliases | `SafeAreaEdges` clashes with MAUI's type (written fully qualified in every app); `PageActionPlacement.Primary` means leading; `SafeArea.PageMargin` (bool) and `HeaderBarConstants.PageMargin` (double); `AnimatedLabel` `Enable*`, `*Ms`, `*Dp`; `Skeleton.IsActive`; `AvatarPresenter.Avatar`; `Svg` on `[PageAction]`, `PageAction`, `MenuAction`, `Segment` and `TopTab`, and `IconSvg` on `DataGridSwipeAction`, where the convention says `Icon` | Old names stay one release with `[Obsolete]` | Proposal |
 | E4 | Registration | Three shapes: inside `UseSpine`, an order-independent `UseSpineX`, and `UseSpinePurchases`, which must come after and throws on a second call; `UseSpineScanner()` before `UseSpine()` leaves the scan sheet unregistered; six calls without `Spine`; extension classes in `.Extensions` sub-namespaces; client and server options with the same name | `UseSpineX(o => …)` for every package, idempotent and order-independent; forwards for the old names | Proposal |
 | E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949) |
-| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951; the host types stay public, see open question 16) |
+| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951; the host types stay public, see open question 15) |
 | E7 | Platform support is visible | `Glass`, `Transition.Tag`, `Semantic.Merge`, `Reorder` on layouts and `ButtonExtensions.Compact` do nothing on some platforms without saying so | `IsSupported`, and a `[Spine]` console line when an attached property cannot act | Proposal |
 | E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | In review (#943: Calendar, Chat and Scanner; `AnimatedLabel`'s copy waits for F2) |
 | E9 | Theme tracking | Charts and `CodeField` subscribe to theme changes by hand and miss accent changes | `SpineTheme.Track` | In review (#945) |
@@ -150,6 +150,9 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
   `ShowActionSheetAsync`, so the presenter is always the top-most page or sheet.
 - **A page of the Showcase is not converted to a property that does not work yet.** The Icon set page keeps its grid
   as it was until #937 is fixed.
+- **An icon given as an SVG file name is `Icon`** on new API (decided 2026-12-09), as on `SpineRow`, `AnimatedLabel`
+  and `[NavigableRegion]`. `Svg` on `[PageAction]`, `Segment` and `TopTab`, and `IconSvg` on `DataGridSwipeAction`,
+  are the exceptions; renaming them belongs to E3.
 
 ## Open questions
 
@@ -178,12 +181,9 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 14. **E5 (#949):** the selection commands run when the value changes, by a tap or from code, like the events beside
     them. Should they run on a tap only? And does the calendar need a `DayTapped` for a tap on the day already
     selected?
-15. **E2 (#953):** the conventions page makes `Icon` the name for an SVG file name on new API (five types have it)
-    and lists `Svg` on `[PageAction]`, `Segment` and `TopTab` as today's exception. `[PageAction(Svg = …)]` is the
-    most written of them all: should `Svg` be the rule instead?
-16. **E6 (#951):** `NavigationRegion`, `SpineHostPage` and `SpineTabbedHostPage` are public and their comments invite
+15. **E6 (#951):** `NavigationRegion`, `SpineHostPage` and `SpineTabbedHostPage` are public and their comments invite
     apps to inspect them, but no app does. Make them internal?
-17. **H3 (#955):** should the Showcase's settings page have a Language row? The string store's culture is not saved
+16. **H3 (#955):** should the Showcase's settings page have a Language row? The string store's culture is not saved
     between launches, so it needs storage and a line at startup, or the store learns to remember it.
 
 ## Verification backlog
