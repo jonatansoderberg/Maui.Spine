@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (audit written up; A1, A2 and G1 in review)
+**Last updated:** 2026-12-09 (A1 to A5, B2, D1, G1 and H1 in review; seen together on the iOS simulator; #937 found)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -27,9 +27,9 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | A1 | Attribute titles are string keys | A localized title set by the view model is overwritten by the attribute's: AD 5 guards, HD 7 handlers for 14 pages, GL 14 re-sets, HO 13 pages, HM 2, FM 4, OR; the workaround is printed in `macos-options.md` | `[Navigable*(Title)]`, `TabTitle` and `[PageAction]` text resolve through the string store and follow a language change; an empty attribute title no longer clears the view model's | In review (#918) |
 | A2 | Page files and strings need no project entries | Two csproj items per page: HO 140 lines, GL 119, HM 77, AD 58, AL 56, SC 176; `WithCulture="false"` for strings in every app | The core package's targets nest `X.View.xaml` and `X.ViewModel.cs` under `X.cs` and embed `Resources/Strings/*.xml` | In review (#920) |
-| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the core's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | Ready |
-| A4 | The app's assembly is found | `options.AddAssembly(typeof(MauiProgram).Assembly)` in 9 of 9 apps, with a comment about Android; the fallback resolves to Spine's own assembly | The generated module initializer hands the app assembly to the core; `AddAssembly` stays for extra assemblies | Ready |
-| A5 | `AppTitle` and tray tooltip default to the app's name | `AppTitle` repeats `<ApplicationTitle>` in every app; the tooltip repeats `AppTitle` | Default from `AppInfo.Name`; tooltip defaults to `AppTitle` | Ready |
+| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the core's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | In review (#934) |
+| A4 | The app's assembly is found | `options.AddAssembly(typeof(MauiProgram).Assembly)` in 9 of 9 apps, with a comment about Android; the fallback resolves to Spine's own assembly | The generated module initializer hands the app assembly to the core; `AddAssembly` stays for extra assemblies | In review (#934) |
+| A5 | `AppTitle` and tray tooltip default to the app's name | `AppTitle` repeats `<ApplicationTitle>` in every app; the tooltip repeats `AppTitle` | Default from `AppInfo.Name`; tooltip defaults to `AppTitle` | In review (#934) |
 | A6 | The version scheme ships with Spine | `Version.props` copied into each repo and drifting: HO and HM 37 lines behind, HD 16, GL lacks the targets, FM still on `0.1`; the build-date maths with a hard-coded epoch is pasted from the wiki | The props and targets as build assets of a small package; `SpineAppInfo.Version` / `BuildDate` at run time | Proposal |
 | A7 | SVG files and `EnableSvg` | An embed glob per app; `SvgImageSource.EnableSvg="True"` beside `Svg` (OR 26 uses, HO 10, AL 5) although the code attaches by itself; `svg.md` says it is required | Embed `Resources/**/*.svg` by default (opt-out); fix the doc | Ready |
 | A8 | Push installs itself | `SpinePushNotifications.Install()` in each app's `Program.cs`; Release builds signed for development fail every push until `SpinePushNotificationsEnvironment` is set (GL) | Install from the module initializer; default the environment from the signing entitlement | Proposal |
@@ -42,11 +42,12 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
 | B1 | A page padding that takes top and bottom | `PagePadding` is sides only, so pages fall back to numbers: OR 93 literal 16s against 4 uses of the constant, AL 11 × 20, GL 9 pages, HM 7 stacks, SC 2 pages and 3 doc snippets | `{PagePadding Top=12, Bottom=24}` markup extension (sides from `PageMargin`), constants for the standard top and bottom content inset and the readable width; `SafeArea.PageMargin` documented in the wiki, not only in CLAUDE.md | Ready |
-| B2 | The grouped page as one element | Background binding, `PagePadding`, `Margin="0,12,0,24"`, `Spacing="28"`, `MaximumWidthRequest="640"` pasted from `settings-pages.md`: HD 10 pages, HO 9, GL, OR 4, AD (4 margin variants), AL, HM, SC 13 backgrounds | A `SpineForm` scroll container: grouped background, page padding, section spacing, readable width | Ready |
+| B2 | The grouped page as one element | Background binding, `PagePadding`, `Margin="0,12,0,24"`, `Spacing="28"`, `MaximumWidthRequest="640"` pasted from `settings-pages.md`: HD 10 pages, HO 9, GL, OR 4, AD (4 margin variants), AL, HM, SC 13 backgrounds | A `SpineForm` scroll container: grouped background, page padding, section spacing, readable width | In review (#930) |
 | B3 | Bottom clearance without settings | Tabbed apps and apps that set `SafeAreaEdges` lose scroll-under-bottom-bar and add spacers: OR 13 sites and 4 view-model properties, AL, HM bottom paddings 8 to 40; SC itself sets `RegionDefaults.SafeAreaEdges` app-wide | Keep the default on when only the bottom edge is removed; a public bottom-bar inset; a standard space under the last row | Proposal |
 | B4 | Sheet content | 13 different content paddings and the default overlay repeated on 17 of 20 sheets (OR); `"75%"` and `"45%"` literals; `SheetPage` style on 5 to 8 sheets (AD, HD) | `SheetDefaults`: detents, grabber, corner radius; a sheet content padding constant; named detents; transparent sheet pages by default | Proposal |
 | B5 | Spine's own controls use the page margin | `TopTabs.BarMargin` and Chat's padding are a literal 16 | Default to `HeaderBarConstants.PageMargin` | Ready |
 | B6 | Text aligned with a section | `Margin="16,0"` for notes under a section: HD 15, SC 6, HO 10 (`4,0`) and 13 warning labels with three negative margins | A public row inset and a section note / error line (see D4) | Proposal |
+| B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets. Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Proposal |
 
 ### C. Default look
 
@@ -67,7 +68,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
-| D1 | Alert, confirm and prompt | `Application.Current.Windows[0].Page.DisplayAlert…`: HD 9, GL 8 (two copies of a helper), HO 12, OR 6, AD 4, and 3 inside Spine; the wrong presenter when a sheet is up (HD) | `IDialogService` (alert, confirm with a destructive role, prompt) with Spine's strings | Ready |
+| D1 | Alert, confirm and prompt | `Application.Current.Windows[0].Page.DisplayAlert…`: HD 9, GL 8 (two copies of a helper), HO 12, OR 6, AD 4, and 3 inside Spine; the wrong presenter when a sheet is up (HD) | `IDialogService` (alert, confirm with a destructive role, prompt) with Spine's strings | In review (#929) |
 | D2 | Settings and About kit | The About sheet (markdown from `about[.culture].md`) is near-identical in 7 apps; About rows, version text, build date, feedback mail, theme and language rows are pasted from the wiki | `AboutSheet`, `AboutSection`, theme and language rows (with "same as the system"), a notifications row in the push package, an account section in the sign-in package | Proposal |
 | D3 | Buttons and tap targets | Primary and secondary buttons styled per app (HM 6, HD 12, OR 4 styles); OR 58 `TapGestureRecognizer` and no `Tap.Command`; pill buttons at 36 pt | Button styles by role on `Accent`; `Tap.Command` as the documented way, with a pressed state | Proposal |
 | D4 | Card, chip, badge, notice | Cards: GL 15, OR, SC 10 with eight radii; chips: OR 4 controls, SC 3 files; status badges: AD 6, OR 6 styles; warning lines: HO 13; toast: TV, FM | A card, a chip row / group, a badge, a section note and a notice | Proposal |
@@ -114,9 +115,9 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change | Status |
 |---|---|---|---|---|
-| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925) |
+| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925, three passes: a to l, m to z, package READMEs) |
 | G2 | One page shape | Two shapes coexist; section names drift (Setup / Registration, Limits in five wordings, See also / Related) | One template: Platforms, Setup, task sections, Reference, Limits, Sample, See also | Proposal |
-| G3 | Getting started that works as written | No xmlns step, a csproj step that is wrong | Rewritten on top of A2 to A5, when most steps disappear | Ready |
+| G3 | Getting started that works as written | No xmlns step, a csproj step that is wrong | Rewritten on top of A2 to A5, when most steps disappear | In progress (#934 rewrites the setup steps; the project-file step follows #920) |
 | G4 | Package tables from the project files | `packages.md` and README disagree with the csproj files in 22 places | Generate the table and the graph in CI | Proposal |
 | G5 | Missing pages | `MasonryLayout`, `WrapLayout`, the `HeaderBarTitle` key, control conventions; `tv-apps.md` linked from nowhere | Add | Ready |
 | G6 | "What you can delete" | Apps keep workarounds two months after Spine replaced them (AL 4 shims, HD 3, GL 6) | A section per release in the release notes; prune `macos-options.md` as recipes become defaults | Ready |
@@ -125,8 +126,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change | Status |
 |---|---|---|---|---|
-| H1 | The default bottom-bar path | `RegionDefaults.SafeAreaEdges` / `ScrollInset` app-wide, from before #657; four pages compensate | Remove the override and the compensations | Ready |
-| H2 | Mechanical fixes | About 45: literal 20s, an undefined `SecondaryText` resource, `UseHighlights()`, two `async void`, loads started in a constructor, `Task.Delay` in a sheet's `OnAppearingAsync` | Fix | Ready |
+| H1 | The default bottom-bar path | `RegionDefaults.SafeAreaEdges` / `ScrollInset` app-wide, from before #657; four pages compensate | Remove the override and the compensations | In review (#936) |
+| H2 | Mechanical fixes | About 45: literal 20s, an undefined `SecondaryText` resource, `UseHighlights()`, two `async void`, loads started in a constructor, `Task.Delay` in a sheet's `OnAppearingAsync` | Fix | In progress (#936: first part in review) |
 | H3 | The Settings page follows the convention | `FlexLayout` swatches, literals, two sections | As `settings-pages.md` | Ready |
 | H4 | Pages an app can copy | 71 of 89 pages sit inside the sample-only `SampleLayout`; no tab host and no custom transition sample | A few reference pages written as an app would (list, form, detail, settings, tabs) | Proposal |
 | H5 | The start page | Hand-built header buttons | After D5 | Proposal |
@@ -143,6 +144,12 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 - **No default that changes how an existing app looks goes in without being seen on a device.** C1 to C5 are
   proposals until then.
 - **The apps were read, not changed.** Each clean-up follows the Spine release that makes it possible.
+- **XAML namespaces are declared per package, in its build props** (`SpineXmlns` items), and written into one
+  generated file in the app. The app's own namespaces stay in its `GlobalXmlns.cs`.
+- **Dialogs go through `INavigationService`** (`ShowAlertAsync`, `ShowConfirmAsync`, `ShowPromptAsync`), next to
+  `ShowActionSheetAsync`, so the presenter is always the top-most page or sheet.
+- **A page of the Showcase is not converted to a property that does not work yet.** The Icon set page keeps its grid
+  as it was until #937 is fixed.
 
 ## Open questions
 
@@ -162,13 +169,36 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 9. **C6, D3, D4:** how much of a design system belongs in Spine (type scale, card, chip, buttons), and in which
    package?
 10. **H4:** reference pages in the Showcase, or make the sample scaffold a Spine control?
+11. **B7 (#937):** which way to give a grid its page margin on iOS 26: Spine's own grid layout (exact, but repeats
+    MAUI's private layout class and replaces its handler), a request to MAUI, or a per-cell margin and translation
+    (wrong during reorder and insert animations)?
+12. **A3:** should Spine also derive the app's own XAML namespaces (from the folders of its XAML files, or from
+    `RootNamespace`), so `GlobalXmlns.cs` disappears altogether? The Showcase still lists 62.
+13. **G1:** public docs use a real app's name in the widget layout examples; use `MyApp` instead?
 
 ## Verification backlog
 
-- A1 and A2 are built for iOS and Android and covered by unit tests where the logic is plain .NET; neither has been
-  run on a device.
+Seen on the iPhone 17 Pro simulator (iOS 26.4, dark mode), in one Showcase build with #918, #920, #925, #929, #930,
+#934 and #936 merged together:
+
+- A3, A4: the app builds and runs without the Spine lines in `GlobalXmlns.cs` and without `AddAssembly`; the start
+  page lists every page.
+- D1: a prompt with a prefilled text and a destructive confirmation, from the Action sheets and alerts page.
+- B2: the Settings page built on `SpineForm` (grouped background, sections, margins).
+- H1: Hero and Header bar scroll their last row clear of the home indicator without explicit edges and inset; Top
+  tabs' rows line up with the header bar's buttons.
+
+Still to verify:
+
+- Everything above on Android, Mac Catalyst and Windows, and in light mode. Typing into the prompt (the simulator
+  tool could not type).
+- A1 and A2 are built for iOS and Android and covered by unit tests where the logic is plain .NET; A1's localized
+  titles have not been seen changing language on a device.
+- A3 with the XamlC and runtime inflators (the Showcase uses the source generator), and from a NuGet package instead
+  of a project reference.
 - Whether a `Compile Update` / `MauiXaml Update` glob from a package reaches an app that restores from NuGet (the
   Showcase uses project references, which import the same targets by hand).
+- #937 on iOS 18, Mac Catalyst and Android.
 
 ## What the apps can delete afterwards
 

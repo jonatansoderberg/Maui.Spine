@@ -15,6 +15,9 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
 - `docs/plans/out-of-the-box.md`: the plan, with evidence per app, the proposed change in Spine, a status per step,
   decisions, open questions, the verification backlog and what the apps can delete afterwards.
 - `CLAUDE.md`: the plan listed under Active Plans.
+- Statuses after the first night: A3 to A5 (#934), B2 (#930), D1 (#929), H1 and part of H2 (#936) in review; step B7
+  added for #937; what was seen on the iOS simulator and what is left to verify; three decisions and three open
+  questions more.
 
 ## Decisions
 
