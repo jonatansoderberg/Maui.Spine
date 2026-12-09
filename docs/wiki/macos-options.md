@@ -13,7 +13,6 @@ builder.UseSpine(options =>
     options.AppTitle = "My App";
 
     options.MacOS.Backdrop = WindowBackdrop.Acrylic;   // translucent window
-    options.MacOS.UnifiedTitleBar = true;              // header bar in the title bar row
     options.MacOS.ShowTrayIcon = true;                 // menu-bar icon
     options.MacOS.TrayIconSvg = "app_tray.svg";
     options.MacOS.CloseToBackground = true;            // closing hides the window; quit from the menu
@@ -23,7 +22,7 @@ builder.UseSpine(options =>
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `Backdrop` | `WindowBackdrop?` | `null` | The window's material: `None` (opaque), `Acrylic` (the desktop blurred behind the window, clearly translucent, like System Settings' sidebar) or `Mica` (AppKit's subtler under-window material). `null` takes `options.Desktop.Backdrop`, and without that `None`. See [A translucent window](#a-translucent-window) |
-| `UnifiedTitleBar` | `bool` | `false` | Puts a region page's header bar in the title bar row, after the window buttons. See [One row: the header bar in the title bar](#one-row-the-header-bar-in-the-title-bar) |
+| `UnifiedTitleBar` | `bool` | `true` | Puts a region page's header bar in the title bar row, after the window buttons. `false` gives the window its title bar with the header bar under it. See [One row: the header bar in the title bar](#one-row-the-header-bar-in-the-title-bar) |
 | `FitWindowToContent` | `bool` | `false` | Once at launch, when the first page's content does not fit, the window takes the size the page suggests for its width. See [Window sizes from the content](#window-sizes-from-the-content) |
 | (page) `SuggestWindowSizes` | `ViewModelBase` override | none | Window sizes offered when the header bar is right-clicked. See [Window sizes from the content](#window-sizes-from-the-content) |
 | `ShowTrayIcon` | `bool` | `false` | Shows an icon in the menu bar, with the app's [shortcuts](shortcuts.md) as its menu |
@@ -55,7 +54,7 @@ A page that should stay solid, such as a sheet with a form, sets its own `Backgr
 
 ## One row: the header bar in the title bar
 
-By default a Mac window has its title bar and Spine's header bar below it: two rows. `options.MacOS.UnifiedTitleBar = true` makes them one, the way a unified toolbar does on the Mac and the way the header bar already sits beside the caption buttons on Windows:
+A Mac window has one row at its top: Spine's header bar lies in the title bar row, the way a unified toolbar does on the Mac and the way the title bar holds the page's actions on Windows. `options.MacOS.UnifiedTitleBar = false` gives the window its title bar with the header bar below it, two rows.
 
 ![The header bar in the title bar row](images/unified-titlebar-mac.png)
 
@@ -66,7 +65,7 @@ By default a Mac window has its title bar and Spine's header bar below it: two r
 - A floating page's content starts where the row ends, so the space above the title equals the space below it. It stays for Mission Control and the Window menu.
 - Sheets, and pages without a header bar, are unchanged.
 
-`TitleAlignment.Left` reads like a Mac toolbar's title. A centred title stays centred in the window.
+The title starts at the leading edge, as a Mac toolbar's does: `TitleAlignment.Left` is the default on the Mac. A page that asks for a centred title gets it centred in the window.
 
 A page without a header bar that leaves `Top` out of its `SafeAreaEdges` (`None`, or `Left | Right` to keep a phone's sides clear in landscape) draws its own top. On the Mac it reaches up behind the title bar, with or without this option, and the window's title is hidden over it.
 

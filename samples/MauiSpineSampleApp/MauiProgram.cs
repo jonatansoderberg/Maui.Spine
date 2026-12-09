@@ -71,13 +71,8 @@ public static class MauiProgram
                 // Pages run to the bottom of the screen; their scroll view keeps the last row clear of the home indicator.
                 options.RegionDefaults.SafeAreaEdges = Plugin.Maui.Spine.Core.SafeAreaEdges.Top | Plugin.Maui.Spine.Core.SafeAreaEdges.Left | Plugin.Maui.Spine.Core.SafeAreaEdges.Right;
                 options.RegionDefaults.ScrollInset = Plugin.Maui.Spine.Core.SafeAreaEdges.Bottom;
-                options.RegionDefaults.TitleAlignment = PlatformValue
-                    .ForAndroid(TitleAlignment.Left)
-                    .ForWindows(TitleAlignment.Left)
-                    .Fallback(TitleAlignment.Center);
                 options.Windows.Backdrop = WindowBackdrop.Mica;
                 options.Windows.BottomSheetBackdrop = WindowBackdrop.Acrylic;
-                options.Windows.PersistWindowPosition = true;
                 options.Windows.InitialWidth = 500;
                 options.Windows.InitialHeight = 800;
                 options.Windows.MinWidth = 400;
@@ -86,7 +81,6 @@ public static class MauiProgram
                 options.Windows.TrayIconSvg = "spinelogo.svg";
                 options.Windows.ShowInTaskbar = true;
                 options.Windows.CloseToBackground = true;
-                options.Windows.IsMaximizable = true;
                 //options.Windows.IsMinimizable = true;
                 //options.Windows.IsAlwaysOnTop = true;
                 options.MacOS.ShowTrayIcon = true;
