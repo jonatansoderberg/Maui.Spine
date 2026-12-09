@@ -35,7 +35,7 @@
 | `SelectedIndex` | The picked segment, two-way; `-1` for none. Default `0`. |
 | `SelectedSegmentColor` | The fill of the picked segment, with black or white text to read on it. See [Colour](#colour). |
 | `SelectionChanged` | Raised with the old and new index, by a tap or from code. |
-| `SelectionChangedCommand` | Run at the same time, with the new index as its parameter. |
+| `SelectionChangedCommand` | Run at the same time, with the new index as its parameter. `TopTabs` has the same command. |
 
 A `Segment` has `Title`, `Svg` (an SVG resource name, as everywhere in Spine) and `IsEnabled`. Segments are logical children of the control, so they bind against its binding context:
 
@@ -123,7 +123,7 @@ partial void OnRangeIndexChanged(int value) =>
 - **Lazy:** a tab's content is added to the page the first time the tab is picked, so its handlers and native views are not created before then. With `ContentTemplate` the view itself is not built until then either; use it for heavy tabs.
 - **Kept:** a tab once shown stays in the page, hidden while another is picked, so a list keeps its scroll position and a form its input.
 - **Header bar:** unless the page sets `HeaderBar.ScrollSource` itself, `TopTabs` points it at the first `ScrollView` or `CollectionView` of the tab showing, so a large title or a scroll edge follows the visible list. A tab's list built after the page was set up gets the page's `ScrollInset`, as the page's first list does.
-- `SelectedSegmentColor` and `BarMargin` (default 16 at the sides, 8 above and below) style the bar; `SelectionChanged` is raised and `SelectionChangedCommand` run like the control's.
+- `SelectedSegmentColor` and `BarMargin` (default 16 at the sides, 8 above and below) style the bar; `SelectionChanged` is raised like the control's.
 
 `TopTabs` is a plain composition of a `SegmentedControl` and the tab contents. Switching is instant, as it is between segments on iOS; there is no swipe between tabs yet.
 
