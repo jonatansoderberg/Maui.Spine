@@ -6,11 +6,10 @@ namespace Plugin.Maui.Spine.Presentation;
 /// <summary>
 /// The root host page for a Spine application without tabs. It is a singleton
 /// <see cref="ContentPage"/> that contains the <see cref="RootNavigationRegion"/> and manages
-/// bottom-sheet presentation. Created and managed by <c>UseSpine</c> — you do not need to
-/// instantiate or register it manually. When <see cref="NavigableTabAttribute"/> pages are
+/// bottom-sheet presentation. Created by <c>UseSpine</c>. When <see cref="NavigableTabAttribute"/> pages are
 /// discovered, <see cref="SpineTabbedHostPage"/> is used as the window root instead.
 /// </summary>
-public partial class SpineHostPage : ContentPage, ISpineHost, IDisposable
+internal partial class SpineHostPage : ContentPage, ISpineHost, IDisposable
 {
     /// <summary>Application title forwarded to the Windows title bar subtitle.</summary>
     public string? AppTitle { get; internal set; }

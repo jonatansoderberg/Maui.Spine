@@ -6,7 +6,7 @@ using UIKit;
 
 namespace Plugin.Maui.Spine.Presentation;
 
-public partial class SpineTabbedHostPage
+internal partial class SpineTabbedHostPage
 {
     private bool _appleAttached;
 

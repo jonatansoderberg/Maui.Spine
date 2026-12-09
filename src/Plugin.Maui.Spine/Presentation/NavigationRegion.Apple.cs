@@ -4,7 +4,7 @@ using UIKit;
 
 namespace Plugin.Maui.Spine.Presentation;
 
-public sealed partial class NavigationRegion
+internal sealed partial class NavigationRegion
 {
     partial void RestrictBackSwipeOnPlatform()
     {

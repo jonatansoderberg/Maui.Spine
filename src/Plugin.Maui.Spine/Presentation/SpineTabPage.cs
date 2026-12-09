@@ -5,7 +5,7 @@ namespace Plugin.Maui.Spine.Presentation;
 /// Exists only because the native tab host requires a <see cref="Page"/> per tab — all
 /// navigation, header-bar, and safe-area behavior lives in the region it hosts.
 /// </summary>
-public sealed partial class SpineTabPage : ContentPage
+internal sealed partial class SpineTabPage : ContentPage
 {
     /// <summary>The navigation region owning this tab's stack.</summary>
     internal NavigationRegion Region { get; }
