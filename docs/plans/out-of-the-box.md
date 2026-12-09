@@ -175,6 +175,9 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 12. **A3:** should Spine also derive the app's own XAML namespaces (from the folders of its XAML files, or from
     `RootNamespace`), so `GlobalXmlns.cs` disappears altogether? The Showcase still lists 62.
 13. **G1:** public docs use a real app's name in the widget layout examples; use `MyApp` instead?
+14. **E5 (#949):** the selection commands run when the value changes, by a tap or from code, like the events beside
+    them. Should they run on a tap only? And does the calendar need a `DayTapped` for a tap on the day already
+    selected?
 
 ## Verification backlog
 

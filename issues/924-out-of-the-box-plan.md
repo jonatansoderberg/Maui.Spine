@@ -18,6 +18,8 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
 - Statuses after the first night: A3 to A5 (#934), B2 (#930), D1 (#929), H1 and part of H2 (#936) in review; step B7
   added for #937; what was seen on the iOS simulator and what is left to verify; three decisions and three open
   questions more.
+- Later the same night: B1 and B5 (#939), A7 (#941), E8 (#943), E9 (#945), the first half of C8 (#947) and E5
+  (#949) in review; open question 14.
 
 ## Decisions
 
