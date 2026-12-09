@@ -1,6 +1,6 @@
 # Getting Started with Plugin.Maui.Spine
 
-This guide walks you through setting up a new .NET MAUI app with Spine from scratch.
+A new app comes from the template. An app that already exists gets Spine [by hand](#by-hand-in-an-app-that-exists), in six steps.
 
 ---
 
@@ -14,6 +14,60 @@ This guide walks you through setting up a new .NET MAUI app with Spine from scra
 > **Mac Catalyst** is supported through the same code as iOS and is exercised less; **Windows** needs Windows 10 1809 (17763) or later, and the target framework is `net10.0-windows10.0.19041.0`.
 
 ---
+
+## A new app
+
+Install the templates once:
+
+```bash
+dotnet new install Plugin.Maui.Spine.Templates
+```
+
+Then create the app and run it:
+
+```bash
+dotnet new spine-app -n MyApp
+```
+
+```bash
+dotnet build MyApp -t:Run -f net10.0-ios
+```
+
+The app is a small notes app in four pages, each written the way an app writes them: a list fetched when the page appears, a detail page, a form in a sheet and a settings page with the appearance, the language and the version. [The reference app](reference-app.md) goes through every file. Change the pages into the app's own, or delete them and add new ones.
+
+| Option | |
+|---|---|
+| `--tabs` | The list and the settings page as two tabs in the platform's tab bar ([Tab host](tab-host.md)) |
+| `--framework net11.0` | .NET 11 in place of .NET 10 |
+| `--applicationId com.example.notes` | The bundle id and Android package name; `com.companyname.<name>` when left out |
+
+What the app has and what it leaves out:
+
+- It references `Plugin.Maui.Spine`, `Plugin.Maui.Spine.Controls.Rows`, `Plugin.Maui.Spine.Svg.Icons` and `Plugin.Maui.Spine.Versioning`, all at the version of the template package. Its version is `major.yyMMdd.revision` from the build ([Versioning](versioning.md)).
+- No `Styles.xaml` or `Colors.xaml` from the MAUI template, no fonts and no images: Spine brings the colours, the text styles and the button styles ([Design tokens](design-tokens.md), [Typography](typography.md), [Buttons](buttons.md)). `App.xaml` says where the app's accent goes.
+- No entry in the project file per page, no `GlobalXmlns.cs`, no registration of pages.
+- Of the platform files it keeps what an app needs: the scene delegate and scene manifest on iOS and the Mac, the privacy manifest (with the entry for preferences, where Spine keeps the theme and the language), the status bar key that lets Spine style it per page, and on Android the accent in `colors.xml` for the parts the theme colours.
+
+### A new page
+
+In the folder where the page goes:
+
+```bash
+dotnet new spine-page -n OrdersPage
+```
+
+This writes `OrdersPage.cs`, `OrdersPage.View.xaml` and `OrdersPage.ViewModel.cs` ([Page pattern](page-pattern.md)). Nothing else changes: open it with `NavigateToAsync<OrdersPage>()`.
+
+| Option | |
+|---|---|
+| `--kind sheet` or `tab` | A bottom sheet or the root page of a tab, in place of a page in the stack |
+| `--namespace MyApp.Pages.Orders` | The page's namespace; the project's root namespace and `.Pages` when left out. The root namespace is read from the project, which must have been restored or built once; before that the files say `MyApp.Pages` |
+
+---
+
+## By hand, in an app that exists
+
+The same setup step by step, for an app made from the MAUI template or one that is being moved to Spine.
 
 ## 1. Install the NuGet package
 

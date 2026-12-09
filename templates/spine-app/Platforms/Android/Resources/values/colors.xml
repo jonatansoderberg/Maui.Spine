@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The accent on the parts Android colours from its theme and not from MAUI (the text cursor, a radio button's
+         circle). Keep it the same as the app's accent; the default is the system blue. -->
+    <color name="colorPrimary">#007AFF</color>
+    <color name="colorPrimaryDark">#0040DD</color>
+    <color name="colorAccent">#007AFF</color>
+</resources>

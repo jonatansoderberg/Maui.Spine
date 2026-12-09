@@ -3,8 +3,9 @@
 Four pages and a tab choice written the way an app writes them: a fetched list, a detail page, a form in a sheet and a
 settings page. Nothing in them belongs to the Showcase. Copy a page, rename it, and change what it shows.
 
-The files live in [`templates/spine-app`](../../templates/spine-app). The Showcase compiles them as they are and shows
-them under **Reference app** on its start page, and every listing on this page is taken from those files (see
+The files live in [`templates/spine-app`](../../templates/spine-app), and they are three things at once: the app that
+`dotnet new spine-app -n MyApp` creates ([Getting started](getting-started.md)), pages the Showcase compiles as they
+are and shows under **Reference app** on its start page, and every listing on this page (see
 [How this page stays right](#how-this-page-stays-right)).
 
 | Page | Shows |
@@ -582,6 +583,61 @@ Both are embedded by the build with no entry in the project file.
 ```
 <!-- /file -->
 
+## The app around the pages
+
+Two files start the app. `App.xaml` names the first page and holds no styles: the colours, the text styles and the
+button styles the pages use come from Spine.
+
+<!-- file: templates/spine-app/App.xaml -->
+```xml
+<SpineApplication
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:TypeArguments="NotesPage"
+    x:Class="MyApp.App">
+    <SpineApplication.Resources>
+        <!-- Spine brings the colours (GroupedBackground, SecondaryText, …), the text styles (TitleLabel, BodyLabel, …)
+             and the button styles (PrimaryButton, …). The accent is the system blue until the app gives its own:
+             <Color x:Key="Primary">#34C759</Color> for light and <Color x:Key="PrimaryDark">#30D158</Color> for dark.
+             Styles of the app's own go here too. -->
+        <ResourceDictionary />
+    </SpineApplication.Resources>
+</SpineApplication>
+```
+<!-- /file -->
+
+`MauiProgram.cs` registers Spine and the one service. The pages, their view models and the strings are found by
+`UseSpine`.
+
+<!-- file: templates/spine-app/MauiProgram.cs -->
+```csharp
+using MyApp.Services;
+using Plugin.Maui.Spine.Extensions;
+
+namespace MyApp;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder();
+
+        // UseSpine finds the pages by their attributes and registers every Spine package the app references.
+        builder
+            .UseMauiApp<App>()
+            .UseSpine();
+
+        builder.Services.AddSingleton<NoteStore>();
+
+        return builder.Build();
+    }
+}
+```
+<!-- /file -->
+
+The project file, the platform folders and the icon are in [`templates/spine-app`](../../templates/spine-app);
+[Getting started](getting-started.md#a-new-app) says what they hold and what they leave out.
+
 ## Tabs
 
 An app has tabs or it has none: one page with `[NavigableTab]` puts the whole app in the
@@ -607,8 +663,9 @@ public partial class SettingsPage { public SettingsPage() => InitializeComponent
 ```
 <!-- /file -->
 
-The Showcase cannot show this beside its catalogue, which has no tabs. The files in `templates/spine-app` hold both
-forms between `#if (Tabs)` and `#else`; the listings above show one form at a time.
+`dotnet new spine-app -n MyApp --tabs` creates the app in this form. The Showcase cannot show it beside its catalogue,
+which has no tabs. The files in `templates/spine-app` hold both forms between `#if (Tabs)` and `#else`, which the
+template engine resolves; the listings above show one form at a time.
 
 ## A custom transition
 
@@ -658,7 +715,9 @@ file under `templates/spine-app/Pages` is missing from the page. After changing 
 SPINE_UPDATE_DOCS=1 dotnet test tests/Plugin.Maui.Spine.Core.Tests --filter ReferenceAppDocsTests
 ```
 
-The files themselves cannot be wrong without the Showcase failing to build, since it compiles them.
+The pages and the data cannot be wrong without the Showcase failing to build, since it compiles them. `App.xaml`,
+`MauiProgram.cs`, the project file and the platform folders are not part of the Showcase: they are built when the
+template is tried before a release ([Releasing](releasing.md#trying-the-templates)).
 
 ## See also
 

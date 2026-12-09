@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		The dotnet new templates: spine-app and spine-page, from the folders under templates/ at the repository root.
+		templates/spine-app is also the reference app the Showcase compiles (docs/wiki/reference-app.md), so the
+		template is what was built and looked at. The package holds content only, no assembly.
+	-->
+	<PropertyGroup>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<PackageId>Plugin.Maui.Spine.Templates</PackageId>
+		<PackageType>Template</PackageType>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<IncludeSymbols>false</IncludeSymbols>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<EnableDefaultItems>false</EnableDefaultItems>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<!-- .template.config and .gitignore start with a dot, which pack leaves out by default. -->
+		<NoDefaultExcludes>true</NoDefaultExcludes>
+		<SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+		<!-- NU5128: no lib folder, as a template package has none. -->
+		<NoWarn>$(NoWarn);NU5128</NoWarn>
+		<SpineTemplatesFolder>$(MSBuildThisFileDirectory)..\..\templates\</SpineTemplatesFolder>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Description>dotnet new templates for Plugin.Maui.Spine. spine-app: a .NET MAUI app with a fetched list, a detail page, a form in a sheet and a settings page, with or without tabs. spine-page: the three files of a page, as a region, a sheet or a tab.</Description>
+		<PackageTags>$(PackageTags);template;templates;dotnet-new</PackageTags>
+	</PropertyGroup>
+
+	<!-- Everything under templates/ as it is, except the app's project file (below) and build output left by a local build. -->
+	<ItemGroup>
+		<None Include="$(SpineTemplatesFolder)**\*"
+		      Exclude="$(SpineTemplatesFolder)**\bin\**;$(SpineTemplatesFolder)**\obj\**;$(SpineTemplatesFolder)**\*.user;$(SpineTemplatesFolder)**\.DS_Store;$(SpineTemplatesFolder)spine-app\MyApp.csproj"
+		      Pack="true" PackagePath="content" Visible="false" />
+	</ItemGroup>
+
+	<!-- The app references Spine at the version this package is packed with, and .NET MAUI at the version Spine is
+	     built against (Directory.Packages.props): SPINE_VERSION and MAUI_VERSION in the project file become those
+	     in a copy, and the copy is what is packed. Escaped, or the task would break the text into lines at every
+	     semicolon. -->
+	<Target Name="SpineStampTemplateVersion" BeforeTargets="_GetPackageFiles">
+		<PropertyGroup>
+			<_SpineAppProject>$(SpineTemplatesFolder)spine-app\MyApp.csproj</_SpineAppProject>
+			<_SpineStampedProject>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)template\MyApp.csproj</_SpineStampedProject>
+		</PropertyGroup>
+		<ItemGroup>
+			<_SpineMauiVersion Include="@(PackageVersion)" Condition="'%(Identity)' == 'Microsoft.Maui.Controls'" />
+		</ItemGroup>
+		<PropertyGroup>
+			<_SpineMauiVersion>@(_SpineMauiVersion->'%(Version)')</_SpineMauiVersion>
+			<_SpineStampedText>$([System.IO.File]::ReadAllText('$(_SpineAppProject)').Replace('SPINE_VERSION', '$(PackageVersion)').Replace('MAUI_VERSION', '$(_SpineMauiVersion)'))</_SpineStampedText>
+		</PropertyGroup>
+		<Error Condition="'$(_SpineMauiVersion)' == ''" Text="Directory.Packages.props has no version for Microsoft.Maui.Controls, which the spine-app template pins." />
+		<WriteLinesToFile File="$(_SpineStampedProject)" Lines="$([MSBuild]::Escape($(_SpineStampedText)))" Overwrite="true" />
+		<ItemGroup>
+			<None Include="$(_SpineStampedProject)" Pack="true" PackagePath="content\spine-app\MyApp.csproj" Visible="false" />
+		</ItemGroup>
+	</Target>
+
+</Project>

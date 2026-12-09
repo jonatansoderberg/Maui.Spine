@@ -1,6 +1,6 @@
 # Packages
 
-Spine ships as a set of NuGet packages built from this repository, one per project under `src/`: the libraries below and two .NET tools. The layout source generator (`Plugin.Maui.Spine.Layouts.Generator`) is the one project that is not a package of its own; it ships inside `.Common`. The packages share one version number and are released together; pick the ones the app needs.
+Spine ships as a set of NuGet packages built from this repository, one per project under `src/`: the libraries below, two .NET tools and the `dotnet new` templates. The layout source generator (`Plugin.Maui.Spine.Layouts.Generator`) is the one project that is not a package of its own; it ships inside `.Common`. The packages share one version number and are released together; pick the ones the app needs.
 
 | Group | Package | What it is | Depends on |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Controls | `Plugin.Maui.Spine.Controls.Avatar.Voice` | Experimental. `VoiceAvatarDriver`: an [`AvatarView`](avatars.md#with-a-voice-conversation) that follows a realtime [voice](voice.md) conversation | `.Controls.Avatar`, `.Voice` |
 | Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool for [`.spineavatar` files](avatars.md#making-a-package): inspect, validate (with the shipping profile), pack with rendered posters, strip `source/`, render sheets, report | `.Controls.Avatar.Core`, `.Controls.Avatar` (its Skia renderers), SkiaSharp |
 | Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: writes an app's own SVGs into an asset catalog as custom symbols, for the icon of a [Control Center control](widgets.md#controls) on iOS | SkiaSharp, Svg.Skia |
+| Tool | `Plugin.Maui.Spine.Templates` | The `dotnet new` templates: `spine-app`, a small app from [the reference app](reference-app.md), and `spine-page`, the three files of a page ([Getting started](getting-started.md)) | — (content only; the app it creates references Spine at the package's own version) |
 | Controls | `Plugin.Maui.Spine.Controls.Avatar.Core` | The core of [avatars](avatars.md) with no MAUI: the `.spineavatar` format 1.0 (safe reader, schemas, defaults, validation), the scheduler, the driver contract with a text driver, the canonical visemes, a glTF reader and rig | — |
 | Controls | `Plugin.Maui.Spine.Controls.Highlight` | `Highlight.Kind` on any view (Edge, Pulse, Sheen, Trace, Breathe), `Highlight.Repeat` and `.Key`, `IHighlights` | `Plugin.Maui.Spine` |
 | Controls | `Plugin.Maui.Spine.Controls.Rows` | `SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list (`ItemsSource`, `ItemTemplate`, `ItemCommand`) | `Plugin.Maui.Spine`, `.AnimatedLabel` |
@@ -78,6 +79,7 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
   Speech (no Spine dependency)
   Avatar.Tool ──► Controls.Avatar (net10.0), Controls.Avatar.Core (a .NET tool, not a library)
   Symbols.Tool (a .NET tool, SkiaSharp and Svg.Skia only)
+  Templates (dotnet new templates, no assembly and no dependency)
   AI ──► Common ◄── Server.AI (and Microsoft.Extensions.AI; Server.AI also Azure.Data.Tables)
   AI, Voice, Server.AI ──► AI.Functions ──► Common (and Microsoft.Extensions.AI.Abstractions)
   Common ◄── Server (and Azure.Data.Tables, FirebaseAdmin)
@@ -135,6 +137,7 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 | Text read aloud by a voice on the app's server, with mouth shapes for an avatar | `ServerSpeech` in `Plugin.Maui.Spine.Voice`, and a `Kind: Speech` feature in `Plugin.Maui.Spine.Server.AI` |
 | A `.spineavatar` checked, packed with posters and stripped for shipping | The `spine-avatar` tool, `Plugin.Maui.Spine.Avatar.Tool` |
 | An app's own SVG as the icon of a Control Center control on iOS | The `spine-symbols` tool, `Plugin.Maui.Spine.Symbols.Tool` (Spine's own icons are built in) |
+| A new app, or a new page in one | `dotnet new install Plugin.Maui.Spine.Templates`, then `dotnet new spine-app -n MyApp` or `dotnet new spine-page -n OrdersPage` |
 | A voice assistant with a face: an avatar following a realtime conversation | `Plugin.Maui.Spine.Controls.Avatar.Voice` (brings the avatar and the voice packages) |
 | Language models in the app, on the device or through the app's server | `Plugin.Maui.Spine.AI` (brings `.Common`; the main package is not required), plus the app's own on-device client such as Microsoft.Maui.Essentials.AI |
 | Language or image models from the server, with costs and budgets | `Plugin.Maui.Spine.Server.AI` in the server project, plus the vendor's Microsoft.Extensions.AI adapter |
@@ -242,6 +245,7 @@ A package uses these small public hooks instead of the main package's internals.
 | `Plugin.Maui.Spine.Controls.Avatar.Voice` | `net10.0` (the driver, for tests) and the four MAUI frameworks |
 | `Plugin.Maui.Spine.Avatar.Tool` | `net10.0`, as a .NET tool (`dotnet tool install -g Plugin.Maui.Spine.Avatar.Tool`, command `spine-avatar`) |
 | `Plugin.Maui.Spine.Symbols.Tool` | `net10.0`, as a .NET tool (`dotnet tool install -g Plugin.Maui.Spine.Symbols.Tool`, command `spine-symbols`) |
+| `Plugin.Maui.Spine.Templates` | None: a template package (`dotnet new install Plugin.Maui.Spine.Templates`). The app it creates targets .NET 10, or .NET 11 with `--framework net11.0` |
 | `Plugin.Maui.Spine.Voice` | `net10.0` (the meter, the queue, the resampler and the shared engine, for tests) and the four MAUI frameworks (adding the platform engines and `UseSpineVoice`) |
 | `Plugin.Maui.Spine.AI` | `net10.0` (the server client, the fallback chain and the meter, for tests and non-MAUI clients) and the four MAUI frameworks (adding `UseSpineAI`) |
 | `Plugin.Maui.Spine.Authentication` | `net10.0` (the server client, the session and the `HttpClient` handler, for tests) and the four MAUI frameworks (adding `o.AddAuthentication`, the sheet, `[RequiresSignIn]` and Apple) |

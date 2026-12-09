@@ -5,6 +5,8 @@ description: Set up Plugin.Maui.Spine in a .NET MAUI app from NuGet — which pa
 
 You are adding or configuring **Plugin.Maui.Spine** (a code-first navigation framework for .NET MAUI: regions, bottom sheets, tab host, header bar, widgets, push notifications) in the app the user is working on. The packages come from nuget.org; the source and the full documentation are at https://github.com/jonatansoderberg/Maui.Spine.
 
+**A new app** starts from the template instead of these steps: `dotnet new install Plugin.Maui.Spine.Templates`, then `dotnet new spine-app -n MyApp` (`--tabs` for a tab bar, `--framework net11.0` for .NET 11, `--applicationId com.example.myapp`). It has a list, a detail page, a form in a sheet and a settings page, references Spine at the template's version, and carries no MAUI template styles. The steps below are for an app that already exists.
+
 Work through the steps below in order, skipping the ones the app already has. Read the existing `MauiProgram.cs`, `App.xaml`, the csproj and `Platforms/` before changing anything.
 
 ---

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The Mac App Store takes sandboxed apps only. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Outgoing network connections from inside the sandbox. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

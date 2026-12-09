@@ -114,10 +114,25 @@ One version for every package, all on [nuget.org](https://www.nuget.org/packages
 | Server | `Plugin.Maui.Spine.Server.Purchases` | The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, and `IPurchaseLedger` for the app's endpoints; in memory or Azure Tables |
 | Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool: inspect, validate and pack `.spineavatar` files |
 | Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: an app's own SVG as the icon of a Control Center control on iOS |
+| Tool | `Plugin.Maui.Spine.Templates` | `dotnet new spine-app` and `dotnet new spine-page`: a small app and the three files of a page |
 
 ---
 
 ## Quick start
+
+A new app from the template, with a list, a detail page, a form in a sheet and a settings page to start from:
+
+```bash
+dotnet new install Plugin.Maui.Spine.Templates
+```
+
+```bash
+dotnet new spine-app -n MyApp
+```
+
+`--tabs` puts the list and the settings in the tab bar; `dotnet new spine-page -n OrdersPage` adds a page to an app. The pages are described file by file in [The reference app](docs/wiki/reference-app.md).
+
+To add Spine to an app that already exists:
 
 ### 1. Install
 
