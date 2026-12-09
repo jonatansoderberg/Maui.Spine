@@ -21,6 +21,8 @@ none, named after the event beside it.
   from a binding or from code too.
 - `IsUserInitiated` on `SegmentSelectedEventArgs` (the two-argument constructor stays and means "not the user") and
   on the calendar's new `DateSelectedEventArgs`, which replaces MAUI's `DateChangedEventArgs` on `DateSelected`.
+- `Calendar.DayTapped` (event, `DayTappedEventArgs` with `Date`) and `Calendar.DayTappedCommand` (the date as the
+  parameter): raised and run for every tap on a day that can be selected, the selected day too.
 
 ## Decisions
 
@@ -42,8 +44,17 @@ none, named after the event beside it.
   MAUI's own `DateChangedEventArgs`. `DateTime.MinValue` stays the calendar's "no selection" in both.
 - **The parameter is the new value**, not the event args, so `[RelayCommand] void RangePicked(int index)` binds
   without a converter.
-- **No tap on the day that is already selected.** `SelectedDate` does not change, so nothing is raised. An app that
-  opens a day on every tap needs a `DayTapped`; none of the apps does today.
+- **`DayTapped` for every tap, `DateSelected` for a changed value** (decided by the owner, 2026-12-09; the first
+  version had no `DayTapped`). A tap on the day already selected does not change `SelectedDate`, so `DateSelected`
+  stays silent and `DayTapped` is what an app that opens a day on every tap listens to.
+- **`DayTapped` comes after the selection.** The tap writes `SelectedDate` first (so `DateSelected` and its command
+  come first when the day is new), then raises `DayTapped`: a handler that reads `SelectedDate` finds the tapped
+  day. A day that cannot be selected (outside `MinimumDate`/`MaximumDate`, or a trailing day when they are
+  hidden) raises neither, so `DayTapped` never names a day the calendar would not select.
+- **One way to pick a day today, the tap.** The calendar has one tap recognizer on its grid and no keyboard or
+  D-pad handling; an assistive technology's activation arrives as that same tap. `OnDayTapped` is the one place,
+  so a future key handler that calls it raises `DayTapped` too.
+- **`DayTappedCommand` has no trigger setting:** only a person taps, so `SelectionCommandTrigger` does not apply.
 
 ## Verification
 
@@ -55,5 +66,6 @@ none, named after the event beside it.
     the same value: a tap in the first ran its command and, through the binding, the command of the second, which
     was set to `AnyChange`; a tap in the second did not run the first's.
   - Top tabs: a tap on a tab raised the event with `IsUserInitiated` true and ran the command.
+- `DayTapped` and its command: Calendar built for iOS and Android; not run on a device or simulator.
 - **No unit tests:** the test projects compile single source files without MAUI, and these controls are MAUI
   views. Android, Windows and the Mac were built (Android) or not run at all.

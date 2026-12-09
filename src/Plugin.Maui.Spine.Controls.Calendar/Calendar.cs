@@ -32,6 +32,10 @@ public partial class Calendar : ContentView
     public static readonly BindableProperty DateSelectedCommandProperty = BindableProperty.Create(
         nameof(DateSelectedCommand), typeof(ICommand), typeof(Calendar));
 
+    /// <summary>Identifies the <see cref="DayTappedCommand"/> bindable property.</summary>
+    public static readonly BindableProperty DayTappedCommandProperty = BindableProperty.Create(
+        nameof(DayTappedCommand), typeof(ICommand), typeof(Calendar));
+
     public static readonly BindableProperty SelectionCommandTriggerProperty = BindableProperty.Create(
         nameof(SelectionCommandTrigger), typeof(SelectionCommandTrigger), typeof(Calendar), SelectionCommandTrigger.UserOnly);
 
@@ -129,6 +133,23 @@ public partial class Calendar : ContentView
     /// <see cref="DateSelectedEventArgs.IsUserInitiated"/> tells which.
     /// </summary>
     public event EventHandler<DateSelectedEventArgs>? DateSelected;
+
+    /// <summary>
+    /// Run each time the user taps a day that can be selected, the day already selected too, with the date as its
+    /// parameter and after <see cref="SelectedDate"/> has it. For what a tap on a day opens, such as that day's
+    /// events: <see cref="DateSelectedCommand"/> does not run for a second tap on the same day.
+    /// </summary>
+    public ICommand? DayTappedCommand
+    {
+        get => (ICommand?)GetValue(DayTappedCommandProperty);
+        set => SetValue(DayTappedCommandProperty, value);
+    }
+
+    /// <summary>
+    /// Raised each time the user taps a day that can be selected, the day already selected too, after
+    /// <see cref="SelectedDate"/> has it. Never raised by a binding or by code.
+    /// </summary>
+    public event EventHandler<DayTappedEventArgs>? DayTapped;
 
     /// <summary>
     /// Any day of the month on screen. Navigation writes the 1st of the new month, so a host can load
