@@ -1,5 +1,7 @@
 # Plugin.Maui.Spine.Controls.Avatar.Voice
 
+> **Experimental.** The API is still settling and may change between releases. The compiler does not mark this package; see [Experimental](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/packages.md#experimental).
+
 `VoiceAvatarDriver`: an [`AvatarView`](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/avatars.md) that follows a realtime voice conversation from [Plugin.Maui.Spine.Voice](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/voice.md). The package brings `Plugin.Maui.Spine.Controls.Avatar` and `Plugin.Maui.Spine.Voice`, so it is the one reference for an assistant with a face. An app that only draws avatars references `Plugin.Maui.Spine.Controls.Avatar` alone and gets no voice package and no microphone entitlement.
 
 ## What it does

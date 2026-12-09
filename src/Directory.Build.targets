@@ -1,6 +1,6 @@
 <Project>
 
-	<!-- Each package names its icon in assets/icons/ with SpineIcon; the core's is the default.
+	<!-- Each package names its icon in assets/icons/ with SpineIcon; the main package's is the default.
 	     Resolved here, after the project body, so a project's own value wins. -->
 	<PropertyGroup>
 		<SpineIcon Condition="'$(SpineIcon)' == ''">spine.png</SpineIcon>

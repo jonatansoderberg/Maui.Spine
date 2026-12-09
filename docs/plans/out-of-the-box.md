@@ -1,11 +1,11 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs and the base package (F2, #967) are merged; the package steps follow: F1 done in #970, F6 in #972, F8 in part in #974, the rest of E8 in #976)
+**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
-Spine.FileManager. Each was read for what it overrides, works around or copies, and the core API, the control packages,
+Spine.FileManager. Each was read for what it overrides, works around or copies, and the main package API, the control packages,
 the service packages, the wiki and the Showcase were read for uniformity. The same things turn up in most apps. This
 plan moves them into Spine, so that a new app looks and behaves right on each platform without hand adjustment, and
 the existing apps can delete what they carry today.
@@ -26,9 +26,9 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
 | A1 | Attribute titles are string keys | A localized title set by the view model is overwritten by the attribute's: AD 5 guards, HD 7 handlers for 14 pages, GL 14 re-sets, HO 13 pages, HM 2, FM 4, OR; the workaround is printed in `macos-options.md` | `[Navigable*(Title)]`, `TabTitle` and `[PageAction]` text resolve through the string store and follow a language change; an empty attribute title no longer clears the view model's | In review (#918) |
-| A2 | Page files and strings need no project entries | Two csproj items per page: HO 140 lines, GL 119, HM 77, AD 58, AL 56, SC 176; `WithCulture="false"` for strings in every app | The core package's targets nest `X.View.xaml` and `X.ViewModel.cs` under `X.cs` and embed `Resources/Strings/*.xml` | In review (#920) |
-| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the core's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | In review (#934). Next, decided 2026-12-09: the app's own namespaces come from the folders that hold its XAML files, so `GlobalXmlns.cs` goes |
-| A4 | The app's assembly is found | `options.AddAssembly(typeof(MauiProgram).Assembly)` in 9 of 9 apps, with a comment about Android; the fallback resolves to Spine's own assembly | The generated module initializer hands the app assembly to the core; `AddAssembly` stays for extra assemblies | In review (#934) |
+| A2 | Page files and strings need no project entries | Two csproj items per page: HO 140 lines, GL 119, HM 77, AD 58, AL 56, SC 176; `WithCulture="false"` for strings in every app | The main package's targets nest `X.View.xaml` and `X.ViewModel.cs` under `X.cs` and embed `Resources/Strings/*.xml` | In review (#920) |
+| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the main package's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | In review (#934). Next, decided 2026-12-09: the app's own namespaces come from the folders that hold its XAML files, so `GlobalXmlns.cs` goes |
+| A4 | The app's assembly is found | `options.AddAssembly(typeof(MauiProgram).Assembly)` in 9 of 9 apps, with a comment about Android; the fallback resolves to Spine's own assembly | The generated module initializer hands the app assembly to the main package; `AddAssembly` stays for extra assemblies | In review (#934) |
 | A5 | `AppTitle` and tray tooltip default to the app's name | `AppTitle` repeats `<ApplicationTitle>` in every app; the tooltip repeats `AppTitle` | Default from `AppInfo.Name`; tooltip defaults to `AppTitle` | In review (#934) |
 | A6 | The version scheme ships with Spine | `Version.props` copied into each repo and drifting: HO and HM 37 lines behind, HD 16, GL lacks the targets, FM still on `0.1`; the build-date maths with a hard-coded epoch is pasted from the wiki | The props and targets as build assets of a small package; `SpineAppInfo.Version` / `BuildDate` at run time | Ready (decided 2026-12-09: a version package) |
 | A7 | SVG files and `EnableSvg` | An embed glob per app; `SvgImageSource.EnableSvg="True"` beside `Svg` (OR 26 uses, HO 10, AL 5) although the code attaches by itself; `svg.md` says it is required | Embed `Resources/**/*.svg` by default (opt-out); fix the doc | In review (#941: `Resources\Svg` only; the `EnableSvg` docs are in #925) |
@@ -93,23 +93,23 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949: commands run on the user's pick only unless `SelectionCommandTrigger` is `AnyChange`; the events carry `IsUserInitiated`; `Calendar.DayTapped` and `DayTappedCommand` for every tap on a day) |
 | E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951: the host types and `SpineTabPage` are internal) |
 | E7 | Platform support is visible | `Glass`, `Transition.Tag`, `Semantic.Merge`, `Reorder` on layouts and `ButtonExtensions.Compact` do nothing on some platforms without saying so | `IsSupported`, and a `[Spine]` console line when an attached property cannot act | Proposal |
-| E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | Done (#943: Calendar, Chat and Scanner; #976: `AnimatedLabel` uses the base package's `ReducedMotion`, its own copy is gone) |
+| E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | Done (#943: Calendar, Chat and Scanner; #976: `AnimatedLabel` uses `ReducedMotion` from `Plugin.Maui.Spine.Core`, its own copy is gone) |
 | E9 | Theme tracking | Charts and `CodeField` subscribe to theme changes by hand and miss accent changes | `SpineTheme.Track` | In review (#945) |
 
 ### F. Packages
 
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
-| F1 | Scanner without the core | Only the scan sheet, one overlay line and the registration use the core (about 430 of 2,725 lines); 5 apps repeat the same scan call at 7 sites | `Scanner.Core` (view, handlers, readers; Barcodes and Common only) and `Scanner` (the sheet), as Biometrics is split; an `IBarcodeScanner` service | Done (#970: `Scanner.Core` holds the view, the handlers and the readers; `Scanner` the sheet and `IBarcodeScanner`) |
-| F2 | A toolkit under the core | Calendar, Charts, Markdown, Shimmer and MeshBackground need only theme, style options, Reduce Motion and platform values, and get navigation and WinUIEx with them; several READMEs say "an app without Spine" for packages that reference the core | A base package with type forwards from the core | Done (#967: `Plugin.Maui.Spine.Base`; Calendar, Charts, Markdown, Shimmer and MeshBackground reference it instead of the core) |
-| F3 | BackgroundTasks and Widgets without the core | They use `SpineOptions.Assemblies` and one `SetRootAsync` call | An assemblies contract in Common | Proposal |
-| F4 | Sign-in without the core | Authentication already compiles its core-less half separately; the three provider packages use no core symbol | `Authentication.Core` | Proposal |
+| F1 | Scanner without the main package | Only the scan sheet, one overlay line and the registration use the main package (about 430 of 2,725 lines); 5 apps repeat the same scan call at 7 sites | `Scanner.Core` (view, handlers, readers; Barcodes and Common only) and `Scanner` (the sheet), as Biometrics is split; an `IBarcodeScanner` service | Done (#970: `Scanner.Core` holds the view, the handlers and the readers; `Scanner` the sheet and `IBarcodeScanner`) |
+| F2 | A toolkit under the main package | Calendar, Charts, Markdown, Shimmer and MeshBackground need only theme, style options, Reduce Motion and platform values, and get navigation and WinUIEx with them; several READMEs say "an app without Spine" for packages that reference the main package | A package under it with type forwards from the main package | Done (#967: `Plugin.Maui.Spine.Core`; Calendar, Charts, Markdown, Shimmer and MeshBackground reference it instead of the main package) |
+| F3 | BackgroundTasks and Widgets without the main package | They use `SpineOptions.Assemblies` and one `SetRootAsync` call | An assemblies contract in Common | Proposal |
+| F4 | Sign-in without the main package | Authentication already compiles the half that needs no main package separately; the three provider packages use no symbol of the main package | `Authentication.Core` | Proposal |
 | F5 | Common is a grab bag | 57 % widget tree, with a Roslyn generator and a file glob that reach every consumer, servers included | Widget tree and generator to `Widgets.Core`, with type forwards | Proposal |
 | F6 | Avatar without Voice | `Controls.Avatar` references Voice; HD strips the microphone entitlement by hand to show a drawn avatar | The voice driver in a package of its own (reverses #630) | Done (#972: `VoiceAvatarDriver` in `Plugin.Maui.Spine.Controls.Avatar.Voice`; an app that uses the driver adds that reference) |
-| F7 | Controls that live in the core | `CodeField`, `ColorPicker` / `ColorWell`, `WheelTimePicker` and `Reorder` use no core internal | Move to `Controls.*` packages | Proposal |
-| F8 | What does not belong | `Server.Messaging` has no tie to any other package; the light-grid reader has no user among the nine apps; `docs/plans/glucose-app*.md` describe an app; twelve packages have no consumer among the nine apps | Move out, or mark experimental | Done in part (#974: `Server.Messaging`, its two transports, `Server.AI.Assets` on top of it and the light-grid reader are marked in the text and with `[Experimental]`, `SPINEMESSAGING001` and `SPINELIGHTGRID001`; nothing moves out or leaves the release. AI, Chat and Voice are not marked yet: every app that uses them would stop building until it adds a `NoWarn`, so that part waits for the owner) |
+| F7 | Controls that live in the main package | `CodeField`, `ColorPicker` / `ColorWell`, `WheelTimePicker` and `Reorder` use no internal of the main package | Move to `Controls.*` packages | Proposal |
+| F8 | What does not belong | `Server.Messaging` has no tie to any other package; the light-grid reader has no user among the nine apps; `docs/plans/glucose-app*.md` describe an app; twelve packages have no consumer among the nine apps | Move out, or mark experimental | Done (#974: `Server.Messaging`, its two transports, `Server.AI.Assets` on top of it and the light-grid reader are marked in the text and with `[Experimental]`, `SPINEMESSAGING001` and `SPINELIGHTGRID001`; nothing moves out or leaves the release. #979: AI, Chat and Voice (`.AI`, `.AI.Functions`, `.Server.AI`, `.Controls.Chat`, `.Voice`, `.Controls.Avatar.Voice`) say Experimental in their READMEs, package descriptions and `packages.md`. No `[Experimental]` on those six: the owner decided the text is enough) |
 | F9 | Release weight | 62 releases of all 45 packages in five weeks; the 26 MB `Symbols.Tool` left one release half-published; CI runs 6 of 20 test projects and the release workflow 1 | Tools on their own train; run every test project | Proposal |
-| F10 | Asked for by apps, not for the core | Location (AL), self-update feed (TV, AD), secret store and synced preferences (AD, HD), log and crash capture (HD) | Packages of their own if at all | Parked |
+| F10 | Asked for by apps, not for the main package | Location (AL), self-update feed (TV, AD), secret store and synced preferences (AD, HD), log and crash capture (HD) | Packages of their own if at all | Parked |
 
 ### G. Documentation
 
@@ -137,7 +137,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 - **String keys in the existing `Title`, no `TitleKey`.** A title that is a key in the string store is looked up, any
   other text is shown as written. Shortcuts already work this way, and no attribute gets a second property.
-- **Build conveniences live in the core package's targets, each with an opt-out property** (`SpinePageNesting`,
+- **Build conveniences live in the main package's targets, each with an opt-out property** (`SpinePageNesting`,
   `SpineEmbedStrings`). An explicit entry in the app's project file still wins.
 - **Nesting only when the page file exists.** MAUI names a XAML resource after the file it depends on, so a view
   without a code-behind file of the same name keeps its explicit entry.
@@ -165,16 +165,19 @@ Decided by the owner on 2026-12-09, one question at a time:
   into the caption row keep doing so with three options.
 - **C1: the default title is the platform's own typography.** The uppercase brand title that eight apps share is an
   app style (`HeaderBarTitle`), not a Spine preset.
-- **F1, F2: both splits are made now,** not after the release has trains: `Scanner.Core` under `Scanner`, and a base
-  package under the core with type forwards.
+- **F1, F2: both splits are made now,** not after the release has trains: `Scanner.Core` under `Scanner`, and a
+  package under the main package with type forwards. It is named `Plugin.Maui.Spine.Core` (the owner's choice,
+  #979; it was merged as `.Base` in #967 and renamed before any release).
 - **F6: the voice driver gets a package of its own;** `Controls.Avatar` only draws (reverses #630).
 - **F8: nothing moves out of the repository.** `Server.Messaging` (with its two transports) and the light-grid reader
-  are marked experimental and leave the ordinary release once it has trains. AI, Chat, Voice and `Server.AI.Assets`
-  are marked experimental in their READMEs and package descriptions and with `[Experimental]`.
+  are marked experimental and leave the ordinary release once it has trains. `Server.AI.Assets` is marked the same way.
+  AI, Chat and Voice are marked experimental in their READMEs and package descriptions only: the owner decided on
+  2026-12-09 that the text is enough and that they get no `[Experimental]` attribute, which would stop every app
+  that uses them from building until it adds a `NoWarn` (#979).
 - **E3: Spine's `SafeAreaEdges` type becomes `PageEdges`.** The properties that take it keep their names.
 - **A6, A9, A10: all three ship from Spine:** a version package, `dotnet new spine-app` / `spine-page`, and release
   tooling. No sync script.
-- **C6, C7, D3: tokens, a type scale, shared metrics and button styles by role.** They live in the base package of F2
+- **C6, C7, D3: tokens, a type scale, shared metrics and button styles by role.** They live in `Plugin.Maui.Spine.Core`, the package of F2
   (the package was not asked about; it follows from F2). D4 (card, chip, badge, notice) is not built now.
 - **H4: reference pages in the Showcase** (list, form, detail, settings, tabs, a custom transition), written as an
   app would write them. The catalogue pages keep `SampleLayout`. The reference pages are the template's skeleton.

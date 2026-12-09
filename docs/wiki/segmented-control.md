@@ -1,6 +1,6 @@
 # Segmented control and top tabs
 
-`SegmentedControl` is a row of mutually exclusive choices, drawn by the platform. `TopTabs` puts one over the content of the picked tab, for in-page sections such as Class / Club / Me. Both are in the core package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`), and are registered by `UseSpine()`.
+`SegmentedControl` is a row of mutually exclusive choices, drawn by the platform. `TopTabs` puts one over the content of the picked tab, for in-page sections such as Class / Club / Me. Both are in the main package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`), and are registered by `UseSpine()`.
 
 | Platform | Building block |
 |---|---|

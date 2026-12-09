@@ -18,7 +18,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>Camera barcode scanning for .NET MAUI, without Spine's core: BarcodeScannerView. Vision on iOS and ML Kit on Android read the standard codes; an experimental light-grid reader (SPINELIGHTGRID001) reads a code shown by a grid of lamps, such as a word clock.</Description>
+		<Description>Camera barcode scanning for .NET MAUI, without the main package: BarcodeScannerView. Vision on iOS and ML Kit on Android read the standard codes; an experimental light-grid reader (SPINELIGHTGRID001) reads a code shown by a grid of lamps, such as a word clock.</Description>
 		<SpineIcon>scanner.png</SpineIcon>
 		<PackageTags>$(PackageTags);barcode;qr;scanner;camera;vision;mlkit;camerax</PackageTags>
 	</PropertyGroup>

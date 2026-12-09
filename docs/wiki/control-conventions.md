@@ -112,4 +112,4 @@ The event is raised for every change of the value, and `IsUserInitiated` says wh
 - A page under `docs/wiki/` with the same parts in the same order: what it is, setup, a first example, a table of properties, platform notes, where it is in the Showcase. A row in the README's documentation table.
 - A page in the Showcase (`samples/MauiSpineSampleApp/Pages/<Name>`) that shows it by design, with options for what a reader would want to try.
 - XML comments on every public member.
-- Its own package when it brings a dependency the core does not have ([Packages](packages.md)).
+- Its own package when it brings a dependency the main package does not have ([Packages](packages.md)).

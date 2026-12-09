@@ -8,7 +8,7 @@ dotnet add package Plugin.Maui.Spine.Scanner    # read them with the camera
 Two packages, split so that an app that only shows codes needs no camera permission and no ML Kit:
 
 - **`Plugin.Maui.Spine.Barcodes`** encodes QR, Data Matrix, Aztec, PDF417 and the common linear codes to a `BarcodeMatrix`, an SVG or a `BarcodeView`. A symbol can be held to an exact size, such as a 12 × 12 Data Matrix for a 12 × 12 display. `LightGridReader` reads a code shown by a grid of lamps. The codec targets `net10.0` too, so a server or a test can use it.
-- **`Plugin.Maui.Spine.Scanner`** reads codes with the camera: a ready-made scan sheet that `IBarcodeScanner` opens, and a `BarcodeScannerView` for a page of the app's own. Vision reads the standard codes on iOS and Mac Catalyst, ML Kit on Android, and the light-grid reader runs next to them when asked. The view lives in `Plugin.Maui.Spine.Scanner.Core`, which the package brings; an app without Spine's core references that one alone ([The view without Spine](#the-view-without-spine)).
+- **`Plugin.Maui.Spine.Scanner`** reads codes with the camera: a ready-made scan sheet that `IBarcodeScanner` opens, and a `BarcodeScannerView` for a page of the app's own. Vision reads the standard codes on iOS and Mac Catalyst, ML Kit on Android, and the light-grid reader runs next to them when asked. The view lives in `Plugin.Maui.Spine.Scanner.Core`, which the package brings; an app without the main package references that one alone ([The view without Spine](#the-view-without-spine)).
 
 Encoding is built on [ZXing.Net](https://github.com/micjahn/ZXing.Net) (Apache-2.0), behind Spine's own types. The Showcase app's Barcodes page has a generator, a 12 × 12 word clock that shows a pairing code, and the scan sheet.
 
@@ -264,7 +264,7 @@ On iOS the standard formats are tried first on each frame, then the light grid. 
 
 ### The view without Spine
 
-`BarcodeScannerView`, its camera handlers and the readers are in `Plugin.Maui.Spine.Scanner.Core`, which depends on `Plugin.Maui.Spine.Barcodes` and `Plugin.Maui.Spine.Common` and not on Spine's core. An app that does not run Spine references that package and registers the handlers itself:
+`BarcodeScannerView`, its camera handlers and the readers are in `Plugin.Maui.Spine.Scanner.Core`, which depends on `Plugin.Maui.Spine.Barcodes` and `Plugin.Maui.Spine.Common` and not on the main package. An app that does not run Spine references that package and registers the handlers itself:
 
 ```csharp
 builder.UseMauiApp<App>().UseSpineScannerView();
@@ -417,7 +417,7 @@ Crockford Base32 reads `I` and `L` as `1` and `O` as `0` when a person types it 
 - **Light grids are Data Matrix only**, in the square sizes 10 × 10 to 26 × 26 (even sizes). `LightGridReader` throws `NotSupportedException` for any other grid; a custom code for other grid sizes may come later.
 - **No Micro QR.** ZXing cannot encode it, and a 12 × 12 Data Matrix fits a small grid better.
 - **No scanning on Windows yet.** `BarcodeScannerView` has no Windows handler; `BarcodeView` and encoding work there.
-- **Android 6.0 (API 23) for the Scanner.** The Barcodes package stays at the core's minimum.
+- **Android 6.0 (API 23) for the Scanner.** The Barcodes package stays at the main package's minimum.
 - **The back camera.** The scanner uses the back camera; without one it falls back to another camera on the device. There is no camera switch.
 - **Light on dark.** Most phone cameras read an `IsInverted` code; not every scanner does.
 

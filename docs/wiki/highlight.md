@@ -109,13 +109,13 @@ var result = await highlights.TourAsync("onboarding",
 - One tour runs at a time; a second waits for the first.
 - Screen readers hear "Step 2 of 3. Filter by calendar"; the card takes focus, since the target under the dim cannot.
 
-`SpineTargets.TryGetFrame(target, out frame)` in the core gives any of these targets' frames in window coordinates, for a package of your own that points at things.
+`SpineTargets.TryGetFrame(target, out frame)` in the main package gives any of these targets' frames in window coordinates, for a package of your own that points at things.
 
 The text of the card's buttons and counter comes from the strings `Spine.Highlight.Next`, `.Skip`, `.Done` and `.Step` ("Step {0} of {1}"), in English and Swedish; override them in the app's strings (see [Strings](strings.md)).
 
 ### A guide in the card
 
-`TourStep.Presenter` puts a view beside the tip in the tour card, and `Highlight.Presenter` does the same for a one-step `Spotlight`. A view that implements `ITipPresenter` (from the core) is told each step as it opens (the tip, the title, the target's frame in window coordinates, `TourStep.Gesture`) and when the tour ends. `AvatarPresenter` in `Plugin.Maui.Spine.Controls.Avatar` is one: the avatar says the tip, looks at the spotlighted element and nods or leans; see [Avatars](avatars.md#presenters-and-scripts).
+`TourStep.Presenter` puts a view beside the tip in the tour card, and `Highlight.Presenter` does the same for a one-step `Spotlight`. A view that implements `ITipPresenter` (from the main package) is told each step as it opens (the tip, the title, the target's frame in window coordinates, `TourStep.Gesture`) and when the tour ends. `AvatarPresenter` in `Plugin.Maui.Spine.Controls.Avatar` is one: the avatar says the tip, looks at the spotlighted element and nods or leans; see [Avatars](avatars.md#presenters-and-scripts).
 
 ```csharp
 var guide = new AvatarPresenter { Avatar = nova, ShowsCaption = false, Speak = true };

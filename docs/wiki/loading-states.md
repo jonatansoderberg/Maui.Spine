@@ -1,6 +1,6 @@
 # Loading states: TaskState and StateView
 
-Part of the core package, `Plugin.Maui.Spine`.
+Part of the main package, `Plugin.Maui.Spine`.
 
 Almost every page loads something, and each one needs the same four states: loading, the content, an error with a way to retry, and "nothing here". `TaskState<T>` is one async load and where it is. `StateView` shows the page's content, or one of the other states in its place.
 
@@ -167,7 +167,7 @@ People = Load(ct => api.GetPeopleAsync(ct),
 </StateView>
 ```
 
-`StateView` does not set `Skeleton.IsActive` itself. The skeleton is in `Plugin.Maui.Spine.Controls.Shimmer`, which depends on the core and not the other way round. `IsLoading` is false while `Refreshing`, so a refresh keeps the real content on screen.
+`StateView` does not set `Skeleton.IsActive` itself. The skeleton is in `Plugin.Maui.Spine.Controls.Shimmer`, which depends on the main package and not the other way round. `IsLoading` is false while `Refreshing`, so a refresh keeps the real content on screen.
 
 ## Pull to refresh
 

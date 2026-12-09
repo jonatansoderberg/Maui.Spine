@@ -8,7 +8,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>Functions the model calls, declared once for a Spine app and its server: where each one runs (the device, the server or both, in an order), the caller's context hidden from the model, and the log of every call. Used by Plugin.Maui.Spine.AI, .Voice and .Server.AI. No MAUI or ASP.NET Core dependency.</Description>
+		<Description>Experimental (the API may change between releases). Functions the model calls, declared once for a Spine app and its server: where each one runs (the device, the server or both, in an order), the caller's context hidden from the model, and the log of every call. Used by Plugin.Maui.Spine.AI, .Voice and .Server.AI. No MAUI or ASP.NET Core dependency.</Description>
 		<SpineIcon>ai.png</SpineIcon>
 		<PackageTags>$(PackageTags);ai;llm;microsoft-extensions-ai;tools;function-calling</PackageTags>
 	</PropertyGroup>

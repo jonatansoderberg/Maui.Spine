@@ -47,7 +47,7 @@ public static class SpineTheme
     }
 
     /// <summary>
-    /// The resource keys of the light and the dark accent. Set by the core's theme service from
+    /// The resource keys of the light and the dark accent. Set by the main package's theme service from
     /// <c>SpineThemeOptions</c>; unset, an app without <c>UseSpine</c> is read by the MAUI template's keys.
     /// </summary>
     internal static Func<(string? Light, string? Dark)>? AccentKeys { get; set; }

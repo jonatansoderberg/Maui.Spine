@@ -3,6 +3,7 @@
 **GitHub:** https://github.com/jonatansoderberg/Maui.Spine/issues/976
 **Branch:** issue/976-animatedlabel-reduced-motion
 **Status:** Completed
+**Renamed:** "the base package" below is `Plugin.Maui.Spine.Core` since #979.
 
 The rest of step E8 of the out-of-the-box plan (#924, `docs/plans/out-of-the-box.md`).
 

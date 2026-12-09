@@ -21,7 +21,7 @@
 </p>
 <p align="center"><sub>The sample's Motion page on iOS: at rest, and as a tilt to the right and down moves the layers (each by its depth; the simulator has no motion, so the tilt is simulated)</sub></p>
 
-It is an attached property in `Plugin.Maui.Spine.Extensions`, in the core package. `UseSpine()` sets it up, so there is nothing else to register.
+It is an attached property in `Plugin.Maui.Spine.Extensions`, in the main package. `UseSpine()` sets it up, so there is nothing else to register.
 
 ## How far and which way
 

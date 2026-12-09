@@ -3,16 +3,17 @@
 	<PropertyGroup>
 		<TargetFrameworks>$(SpineMauiTargetFrameworks)</TargetFrameworks>
 
-		<AssemblyName>Plugin.Maui.Spine.Base</AssemblyName>
-		<!-- Not the core's: Android's generated Resource class would then exist twice as Plugin.Maui.Spine.Resource. -->
-		<RootNamespace>Plugin.Maui.Spine.Base</RootNamespace>
+		<AssemblyName>Plugin.Maui.Spine.Core</AssemblyName>
+		<RootNamespace>Plugin.Maui.Spine.Core</RootNamespace>
+		<!-- No resources of its own, and a generated Plugin.Maui.Spine.Core.Resource would sit in the namespace every Spine app imports. -->
+		<AndroidGenerateResourceDesigner>false</AndroidGenerateResourceDesigner>
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
 
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>What Spine's controls share, without navigation: theme tracking and the app's accent (SpineTheme), style options that resolve instance, resource and theme defaults (SpineStyleOptions), the system's Reduce Motion setting (ReducedMotion) and values per platform (PlatformValue). The core package forwards these types; install this one only to build on them without the core.</Description>
+		<Description>What Spine's controls share, without navigation: theme tracking and the app's accent (SpineTheme), style options that resolve instance, resource and theme defaults (SpineStyleOptions), the system's Reduce Motion setting (ReducedMotion) and values per platform (PlatformValue). Plugin.Maui.Spine forwards these types; install this one only to build on them without navigation.</Description>
 		<PackageTags>$(PackageTags);theme;accent;reduce-motion;controls</PackageTags>
 	</PropertyGroup>
 
@@ -25,7 +26,7 @@
 		<ProjectReference Include="..\Plugin.Maui.Spine.Common\Plugin.Maui.Spine.Common.csproj" />
 	</ItemGroup>
 
-	<!-- ThemeTracker, SpineTheme's hooks and the accent's stored form, for the core's theme service and strings setup. -->
+	<!-- ThemeTracker, SpineTheme's hooks and the accent's stored form, for the main package's theme service and strings setup. -->
 	<ItemGroup>
 		<InternalsVisibleTo Include="Plugin.Maui.Spine" />
 	</ItemGroup>

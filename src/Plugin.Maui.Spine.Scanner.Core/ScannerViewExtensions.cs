@@ -5,7 +5,7 @@ public static class ScannerViewExtensions
 {
     /// <summary>
     /// Registers <see cref="BarcodeScannerView"/>'s camera handlers. <c>UseSpine()</c> and
-    /// <c>UseSpineScanner()</c> call it; call it yourself in an app without Spine's core.
+    /// <c>UseSpineScanner()</c> call it; call it yourself in an app without the main package.
     /// Calling it more than once is harmless.
     /// </summary>
     /// <example>

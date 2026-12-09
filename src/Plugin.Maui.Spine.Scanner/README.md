@@ -30,7 +30,7 @@ public partial class PairViewModel(IBarcodeScanner scanner) : ViewModelBase
 
 The app declares the camera on Apple platforms: `NSCameraUsageDescription` in Info.plist. The view says so if it is missing. On Android the package declares `android.permission.CAMERA` itself, and needs API 23 or later.
 
-The view, its camera handlers and the readers are in `Plugin.Maui.Spine.Scanner.Core`, which this package brings and forwards its types to. An app without Spine's core references that package alone.
+The view, its camera handlers and the readers are in `Plugin.Maui.Spine.Scanner.Core`, which this package brings and forwards its types to. An app without the main package references that package alone.
 
 Platforms: iOS, Mac Catalyst and Android (API 23+). Windows is not supported yet.
 

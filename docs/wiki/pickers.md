@@ -1,6 +1,6 @@
 # Colour and time pickers
 
-Three pieces for picking a colour or a time the way the platform's own settings do. All are in the core package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`); `UseSpine()` registers what needs registering. The rows in the examples are from `Plugin.Maui.Spine.Controls.Rows` ([Rows](rows.md)).
+Three pieces for picking a colour or a time the way the platform's own settings do. All are in the main package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`); `UseSpine()` registers what needs registering. The rows in the examples are from `Plugin.Maui.Spine.Controls.Rows` ([Rows](rows.md)).
 
 | | iOS, Mac Catalyst | Android, Windows |
 |---|---|---|

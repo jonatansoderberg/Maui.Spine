@@ -1,6 +1,6 @@
 # Code field
 
-`CodeField` takes a short code typed by hand: one cell per character, in groups with a dash between them, as the code is printed or sent. A one-time `482913`, an emailed `KMZG-HR4T`, a gift card's `HM7K-Q2X9-PD4M`. It is part of the core package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`).
+`CodeField` takes a short code typed by hand: one cell per character, in groups with a dash between them, as the code is printed or sent. A one-time `482913`, an emailed `KMZG-HR4T`, a gift card's `HM7K-Q2X9-PD4M`. It is part of the main package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`).
 
 <p align="center">
   <img src="images/code-field.png" width="300" alt="Two code fields in the Showcase: six empty digit cells, and a twelve-character code in groups of four, accepted, every cell lit in the accent">

@@ -1,5 +1,7 @@
 # Plugin.Maui.Spine.AI
 
+> **Experimental.** The API is still settling and may change between releases. The compiler does not mark this package; see [Experimental](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/packages.md#experimental).
+
 AI in a Spine app without keys in the app. Each named feature is one `IChatClient`:
 - It streams from the app's [Spine.Server.AI](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/ai-server.md) backend.
 - It can try a model on the device first, such as Apple Intelligence.

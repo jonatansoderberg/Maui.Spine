@@ -19,7 +19,7 @@
 dotnet add package Plugin.Maui.Spine.Images
 ```
 
-`UseSpine()` registers it. To change the options, or in an app without Spine's core, call `UseSpineImages` in `MauiProgram`, anywhere in the chain (before or after `UseSpine()` and `UseMauiApp`):
+`UseSpine()` registers it. To change the options, or in an app without the main package, call `UseSpineImages` in `MauiProgram`, anywhere in the chain (before or after `UseSpine()` and `UseMauiApp`):
 
 ```csharp
 builder.UseSpineImages(options =>

@@ -7,7 +7,7 @@ You are using Spine's controls in an app built on **Plugin.Maui.Spine**. Each co
 
 ---
 
-## SVG icons (`Plugin.Maui.Spine.Svg`, comes with the core)
+## SVG icons (`Plugin.Maui.Spine.Svg`, comes with the main package)
 
 Embed the app's icons and pass the assembly to `UseSpine` (`options.AddAssembly`) — that registers them. Reference **`Plugin.Maui.Spine.Svg.Icons`** for 261 ready-made glyphs (chevrons, close, settings, search, filter, share, menu, check, info, warning, edit, delete, rooms, appliances, media, weather); nothing to register, `SpineIcons.Bell` is `"Bell.svg"`. Delete and remove actions always use `Delete.svg` (`SpineIcons.Delete`), never `Trashcan.svg`.
 
@@ -228,7 +228,7 @@ Install it and every `UriImageSource` an `Image` shows goes through Spine's cach
 
 ## Barcodes (`Plugin.Maui.Spine.Barcodes`, `Plugin.Maui.Spine.Scanner`)
 
-Two packages: **Barcodes** draws codes (no camera, no permissions, nothing to register; also targets `net10.0` for a server or a test), **Scanner** reads them with the camera (`UseSpine()` registers it). The camera view itself lives in `Plugin.Maui.Spine.Scanner.Core`, which Scanner brings and an app without Spine's core can reference alone (`UseSpineScannerView()`; no sheet, no `IBarcodeScanner`). XAML namespaces `Plugin.Maui.Spine.Barcodes` (assembly of the same name) and `Plugin.Maui.Spine.Scanner` (`BarcodeScannerView` is in the assembly `Plugin.Maui.Spine.Scanner.Core`); the build writes both for an app on Spine.
+Two packages: **Barcodes** draws codes (no camera, no permissions, nothing to register; also targets `net10.0` for a server or a test), **Scanner** reads them with the camera (`UseSpine()` registers it). The camera view itself lives in `Plugin.Maui.Spine.Scanner.Core`, which Scanner brings and an app without the main package can reference alone (`UseSpineScannerView()`; no sheet, no `IBarcodeScanner`). XAML namespaces `Plugin.Maui.Spine.Barcodes` (assembly of the same name) and `Plugin.Maui.Spine.Scanner` (`BarcodeScannerView` is in the assembly `Plugin.Maui.Spine.Scanner.Core`); the build writes both for an app on Spine.
 
 `Barcode.Encode(value, BarcodeFormat.QrCode)` or `Barcode.Encode(value, new QrCodeOptions { ErrorCorrection = QrErrorCorrection.High })` returns a `BarcodeMatrix` (`Width`, `Height`, `this[x, y]` true = dark module or lit lamp, `QuietZone`, `IsLinear`, `ToSvg()`). Options records: `QrCodeOptions` (`ErrorCorrection`, `Version`), `DataMatrixOptions` (`Shape`, `Size`), `AztecOptions`, `Pdf417Options`; the linear codes take a plain `BarcodeOptions(format)`. A value the format cannot carry throws `BarcodeEncodingException` naming the format, length and size.
 

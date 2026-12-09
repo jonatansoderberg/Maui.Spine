@@ -67,7 +67,7 @@ builder
 
 `UseSpine` registers the package: `IWidgetService`, `ILiveActivityService` and `IControlService`, the `[Widget]` and `[Control]` providers in the assemblies `UseSpine` was given, and the route from the widget's open URL back into the app. Call `UseSpineWidgets(o => …)` only to change the options (`OpenWith<TPage>()`, `UseBackgroundRefresh<T>()`, …); before or after `UseSpine` both work, and every call configures the same options instance.
 
-Spine's icons (`W.Icon(SpineIcons.Bell)`) are in `Plugin.Maui.Spine.Svg.Icons`. Neither this package nor the core references it, so an app that uses them adds that package too.
+Spine's icons (`W.Icon(SpineIcons.Bell)`) are in `Plugin.Maui.Spine.Svg.Icons`. Neither this package nor the main package references it, so an app that uses them adds that package too.
 
 ### 2. Declare each widget to the build
 
