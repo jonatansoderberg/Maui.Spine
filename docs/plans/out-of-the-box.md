@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E8, E9, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
+**Last updated:** 2026-12-09 (A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E5, E8, E9, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -90,7 +90,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | E2 | The conventions written down | A label is `Title`, `Text` or `Header`; an icon is `Svg`, `Icon`, `IconSvg`, `Glyph` or `SystemImage`; loading is `IsLoading` or `IsActive`; four ways to give a dark colour; options types end in `Options`, `Config` or `Style` | A "Control conventions" wiki page and a CLAUDE.md section; new API follows it | Ready |
 | E3 | Renames with obsolete aliases | `SafeAreaEdges` clashes with MAUI's type (written fully qualified in every app); `PageActionPlacement.Primary` means leading; `SafeArea.PageMargin` (bool) and `HeaderBarConstants.PageMargin` (double); `AnimatedLabel` `Enable*`, `*Ms`, `*Dp`; `Skeleton.IsActive`; `AvatarPresenter.Avatar` | Old names stay one release with `[Obsolete]` | Proposal |
 | E4 | Registration | Three shapes: inside `UseSpine`, an order-independent `UseSpineX`, and `UseSpinePurchases`, which must come after and throws on a second call; `UseSpineScanner()` before `UseSpine()` leaves the scan sheet unregistered; six calls without `Spine`; extension classes in `.Extensions` sub-namespaces; client and server options with the same name | `UseSpineX(o => …)` for every package, idempotent and order-independent; forwards for the old names | Proposal |
-| E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | Ready |
+| E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949) |
 | E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | Ready |
 | E7 | Platform support is visible | `Glass`, `Transition.Tag`, `Semantic.Merge`, `Reorder` on layouts and `ButtonExtensions.Compact` do nothing on some platforms without saying so | `IsSupported`, and a `[Spine]` console line when an attached property cannot act | Proposal |
 | E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | In review (#943: Calendar, Chat and Scanner; `AnimatedLabel`'s copy waits for F2) |
@@ -201,6 +201,7 @@ Still to verify:
 - Whether a `Compile Update` / `MauiXaml Update` glob from a package reaches an app that restores from NuGet (the
   Showcase uses project references, which import the same targets by hand).
 - #937 on iOS 18, Mac Catalyst and Android.
+- E5 (#949): the commands run from a page; no Showcase page binds them yet.
 - E9 (#945): a theme switch with a code field or a chart on a page further down the stack.
 - E8 (#943) with Reduce Motion on: the calendar's arrows and the chat's jump button. A7 (#941) from a NuGet package.
 - B1, B5 (#939) on a device where the page margin is 20 (Pro Max, iPad).
