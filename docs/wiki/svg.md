@@ -56,12 +56,14 @@ With Spine, call `UseSvgIcon(o => …)` only to change the options — before or
 
 ## Adding SVG assets
 
-Embed the app's own SVG files and pass the assembly to `UseEmbeddedSvgImages` (or to `UseSpine`'s `AddAssembly`, which does the same):
+Put the app's own SVG files in `Resources\Svg` (or a folder under it): the package embeds them when the app is built. A file the project embeds itself is left as the project has it, and `<SpineEmbedSvg>false</SpineEmbedSvg>` turns the default off. SVG files anywhere else need an entry of their own:
 
 ```xml
 <!-- MyApp.csproj -->
-<EmbeddedResource Include="Resources\Svg\*.svg" />
+<EmbeddedResource Include="Assets\Logos\*.svg" />
 ```
+
+Pass the assembly to `UseEmbeddedSvgImages` (or to `UseSpine`'s `AddAssembly`, which does the same).
 
 After that an icon is available by short name (e.g. `"myicon.svg"`) — no other registration is needed, and both the image source and the icon service can find it. The name is matched against the end of the manifest resource name, so the folder it sits in does not matter.
 
