@@ -8,7 +8,8 @@
     HeaderBar.ScrollSource="{x:Reference TileGrid}">
 
     <!-- The list reaches the page's sides, so the header bar's scroll edge covers the bar;
-         SafeArea.PageMargin lays the intro and the tiles out inside the page margin. -->
+         SafeArea.PageMargin lays the intro and the tiles out inside the page margin. Where it has no
+         effect on a grid (iOS 26, #937), GridPageMargin gives the intro and each tile the margin. -->
     <CollectionView
         x:Name="TileGrid"
         ItemsSource="{Binding Tiles}"
@@ -19,7 +20,7 @@
         </CollectionView.ItemsLayout>
 
         <CollectionView.Header>
-            <VerticalStackLayout Padding="0,16,0,16" Spacing="12">
+            <VerticalStackLayout Padding="0,16,0,16" Spacing="12" GridPageMargin.Edge="True">
                 <ExampleCodeSwitch />
                 <PackageChips Packages="Plugin.Maui.Spine" />
 
@@ -47,6 +48,7 @@
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="TransitionTile">
                 <Border HeightRequest="120" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                        GridPageMargin.Cell="True"
                         BackgroundColor="{Binding Color}"
                         Transition.Tag="{Binding Key}"
                         Tap.Command="{PageCommand Open}"

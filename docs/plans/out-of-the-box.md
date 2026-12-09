@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985; D8's language memory in #987; A6 the version package in #989; C6 and C7, the tokens, type scale and metrics, in #991; D3, button styles by role, in #993; the rest of G1, `MyApp` in the examples, in #995)
+**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985; D8's language memory in #987; A6 the version package in #989; C6 and C7, the tokens, type scale and metrics, in #991; D3, button styles by role, in #993; the rest of G1, `MyApp` in the examples, in #995; B7's Showcase grids and the drafted report in #937)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -47,7 +47,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | B4 | Sheet content | 13 different content paddings and the default overlay repeated on 17 of 20 sheets (OR); `"75%"` and `"45%"` literals; `SheetPage` style on 5 to 8 sheets (AD, HD) | `SheetDefaults`: detents, grabber, corner radius; a sheet content padding constant; named detents; transparent sheet pages by default | Proposal |
 | B5 | Spine's own controls use the page margin | `TopTabs.BarMargin` and Chat's padding are a literal 16 | Default to `HeaderBarConstants.PageMargin` | In review (#939) |
 | B6 | Text aligned with a section | `Margin="16,0"` for notes under a section: HD 15, SC 6, HO 10 (`4,0`) and 13 warning labels with three negative margins | A public row inset and a section note / error line (see D4) | Proposal |
-| B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets (known since #842 and noted in `regions.md`). Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Ready (decided 2026-12-09: a report to MAUI, read by the owner before it is posted; a margin per cell in the Showcase grids without reorder meanwhile) |
+| B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets (known since #842 and noted in `regions.md`). Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Showcase done (#937: `GridPageMargin` gives the four grids without reorder, their headers and a footer the margin on iOS 26 and macOS 26; the Reorder grid is left). The report to MAUI is drafted in `issues/937-maui-report-draft.md` and not posted: the owner reads it first |
 
 ### C. Default look
 

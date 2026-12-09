@@ -17,7 +17,7 @@
         </CollectionView.ItemsLayout>
 
         <CollectionView.Header>
-            <VerticalStackLayout Padding="0,16,0,16" Spacing="12">
+            <VerticalStackLayout Padding="0,16,0,16" Spacing="12" GridPageMargin.Edge="True">
                 <ExampleCodeSwitch />
                 <PackageChips Packages="Plugin.Maui.Spine.Images, Plugin.Maui.Spine.Common" />
 
@@ -73,6 +73,7 @@
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="RemotePhoto">
                 <Image Source="{Binding Url}"
+                       GridPageMargin.Cell="True"
                        ImageOptions.BlurHash="{Binding Hash}"
                        Aspect="AspectFill" HeightRequest="118"
                        SemanticProperties.Description="{Binding Caption}" />
