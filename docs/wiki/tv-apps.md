@@ -1,7 +1,7 @@
 # Spine on a television
 
 What a Spine app learns the hard way on Android TV (a Chromecast with Google TV, 1080p, a D-pad remote and nothing
-else), written down from TV:Dash, a home screen and voice assistant built on Spine in October and November 2026. Most
+else), written down from one of the apps, a home screen and voice assistant built on Spine in October and November 2026. Most
 of it is layout and navigation; the last section says what of it should move into Spine itself.
 
 ## The frame
@@ -25,7 +25,7 @@ of it is layout and navigation; the last section says what of it should move int
 
 ## Navigation
 
-- **Everything the remote can land on is a focusable view.** MAUI's `Border` is not focusable on Android; TV:Dash
+- **Everything the remote can land on is a focusable view.** MAUI's `Border` is not focusable on Android; the app
   maps its handler (`BorderHandler` with `Focusable = true`) into `FocusTile`, a Border that takes focus, raises
   `TileFocusChanged`, runs a `Command` on OK and a `LongPressCommand` on a held OK, and draws its own focus: a white
   ring, a scale of a few percent for pills, a blue glow that pulses (a `Shadow` set at construction with opacity 0 and
@@ -33,7 +33,7 @@ of it is layout and navigation; the last section says what of it should move int
 - **Put the remote somewhere at once.** A page gets its first focus in `Loaded` when its rows exist already, or in
   the list's `ChildAdded` when they arrive later; without it the first key press goes nowhere.
 - **Give the focus back after navigation.** Back from a sub-page or a system page must land on the tile the remote
-  left; TV:Dash keeps the last focused tile per page and restores it 150 ms after the view model's `OnAppearing`
+  left; the app keeps the last focused tile per page and restores it 150 ms after the view model's `OnAppearing`
   (`FocusTile.RestoreOn`), which is after Android has settled its own focus.
 - **Rebuilding a list drops the focus.** `BindableLayout.Move` recreates rows; a reorder swaps the rows' contents
   instead, so the focused row stays the focused row.
@@ -104,8 +104,8 @@ of it is layout and navigation; the last section says what of it should move int
 
 An Android TV screensaver is a *dream*: a `DreamService` declared with `BIND_DREAM_SERVICE` and an `xml/dream.xml`. The
 system starts it after the idle time in its screensaver settings and ends it at any key. It runs in the app's own
-process, so the app's pictures, fonts, weather and settings are at hand. TV:Dash's (`Platforms/Android/DreamService.cs`
-and `docs/screensaver.md` in that repository) is a background picture with a slow zoom, depth layers drifting against
+process, so the app's pictures, fonts, weather and settings are at hand. The app's (`Platforms/Android/DreamService.cs`
+in its own repository) is a background picture with a slow zoom, depth layers drifting against
 each other, a breathing moon glow, blinking stars, fog, a deer that breathes and lifts its head, and the clock. Its
 lessons:
 
@@ -133,21 +133,21 @@ lessons:
   - soft edges that carry the colour behind them as a halo;
   - a sky mended with polygons.
 
-  TV:Dash's `tools/screensaver-layers.py` repairs that. It gives each layer the picture's colours where it is on top,
+  A script of the app's own repairs that. It gives each layer the picture's colours where it is on top,
   rebuilds what is hidden with a Laplace fill, and unmixes soft edges from picture = a·layer + (1 − a)·behind. Look at
   each layer alone over magenta and at the stack shifted ±40 px, not only at the composite: that is where the faults
   show.
 
 ## What should move into Spine
 
-Looked at after TV:Dash's first month, from the code the app had to write itself:
+Looked at after the app's first month, from the code it had to write itself:
 
-| In TV:Dash | Spine's part | What to do |
+| In the app | Spine's part | What to do |
 |---|---|---|
 | `FocusTile`: a focusable Border with ring, glow, pulse, OK and long-press commands, focus restore | nothing for the D-pad yet | A `FocusTile` (or `Tile`) control in `Plugin.Maui.Spine`, with the handler mapping, `TileFocusChanged`, the restore helper and the three focus looks as properties. The most reused piece: every page has it. |
 | `KeyRouter` + the `DispatchKeyEvent` override | nothing | A `SpinePage.OnKey` hook (Android TV, also Mac Catalyst keyboards) offered before the focus search, so a page or an overlay takes keys without the app touching `MainActivity`. |
 | Section-wise scrolling (`KeepSectionInView`) | regions scroll under bars ([Regions](regions.md#scrolling-under-a-bar)) | A `ScrollView` helper that keeps a focused view's section in view, minimally, a moment after Android's own scroll. |
-| `GlassPill` (Skia liquid glass) | `Materials` (blur, Liquid Glass on iOS 26) and `glass-buttons` | Give Materials a Skia-drawn glass for Android and the television, with the pill's parameters; TV:Dash's pill is the reference look. |
+| `GlassPill` (Skia liquid glass) | `Materials` (blur, Liquid Glass on iOS 26) and `glass-buttons` | Give Materials a Skia-drawn glass for Android and the television, with the pill's parameters; the app's pill is the reference look. |
 | `SettingsRow` + its templates (badge, title, line, value, toggle, chevron) | `settings-pages.md`'s `Menu` / `Status` rows | A television variant of the settings rows: focusable, 52 points, the badge colours by kind, OK steps a value; the convention page gets a "television" section. |
 | The 960 by 540 frame, no safe area, margins inside the scroll content | `regions.md` (page margin, scrolling under a bar) | A "television" section in the page pattern, with the rules above. |
 | The Android audio engine | done: Spine.Voice #562 | — |

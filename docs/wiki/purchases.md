@@ -168,7 +168,7 @@ if (await purchases.RequireAsync(AppPurchase.Pro)) …
 
 - `.Accent(color)` sets the picked product's frame, the marks and the primary button. Text on the accent is black or white, whichever reads better. The default is pink.
 - `.Describe(product, text)` puts the app's own line under a product's price, instead of the trial, the price per month or what a consumable adds.
-- **Spine's own words** come from the app's strings when the app has the key. Hockeymatch writes every price as "79 kr · engångsköp" with `Spine.Purchases.Paywall.Once` = `{0} · engångsköp`.
+- **Spine's own words** come from the app's strings when the app has the key. One of the apps writes every price as "79 kr · engångsköp" with `Spine.Purchases.Paywall.Once` = `{0} · engångsköp`.
 
 The cards are a step lighter than the sheet in the dark theme. The primary button has its own colours, so an app's `Button` style does not turn it into plain text.
 

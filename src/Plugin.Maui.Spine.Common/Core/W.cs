@@ -4,7 +4,7 @@ namespace Plugin.Maui.Spine.Common;
 /// The builder for widget trees. Every method returns a node, so trees read the way they render:
 /// <code>
 /// W.VStack(spacing: 6,
-///     W.HStack(W.Icon("figure.run", WidgetColor.Green), W.Text("Orientera").Headline().Bold(), W.Spacer()),
+///     W.HStack(W.Icon("figure.run", WidgetColor.Green), W.Text("MyApp").Headline().Bold(), W.Spacer()),
 ///     W.Timer(until: start).Title().Bold())
 /// </code>
 /// </summary>

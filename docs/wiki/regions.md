@@ -129,8 +129,8 @@ public partial class SettingsPage { public SettingsPage() => InitializeComponent
 A page leaves the window while another is shown over it, and comes back when that page goes back. Most views draw again at once. A GL view does not: SkiaSharp's `SKGLView` on Android gets a new GL context and surface, and the first frames after the page is back are blank, so the page blinks as it slides in. `KeepLoaded` keeps the page in the window, hidden, while the next page is over it:
 
 ```csharp
-[NavigableRegion(Title = "Almanacka", KeepLoaded = true)]
-public partial class AlmanacPage { public AlmanacPage() => InitializeComponent(); }
+[NavigableRegion(Title = "Calendar", KeepLoaded = true)]
+public partial class CalendarPage { public CalendarPage() => InitializeComponent(); }
 ```
 
 - Only the page right under the front one is kept; one further down leaves the window as before.

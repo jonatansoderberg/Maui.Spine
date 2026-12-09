@@ -308,7 +308,7 @@ public class SpineRow : ContentView
     public SpineRow()
     {
         // LineHeight set here and not left to the app: an app's implicit Label style with a taller line
-        // height (1.35 in Orientera) opened a gap between the title and the detail the platform's rows do not have.
+        // height (1.35 in one of the apps) opened a gap between the title and the detail the platform's rows do not have.
         _title = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
         _text = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Spacing = 1, Children = { _title } };
 

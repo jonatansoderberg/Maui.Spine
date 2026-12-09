@@ -194,7 +194,7 @@ Without either, macOS blocks the container ("Data Access Blocked") and the widge
 
 ## Building a widget
 
-The trees below are written with `W.*` in C#. The same tree can be written as an XML file bound to a model, which a source generator turns into these calls at build time: see [widget-layout-files.md](widget-layout-files.md), the better choice for a tree that is more than a picture or two. Its section "Moving a widget from C# to a file" is how Glukos and Almanacka replaced their C# trees without changing the JSON.
+The trees below are written with `W.*` in C#. The same tree can be written as an XML file bound to a model, which a source generator turns into these calls at build time: see [widget-layout-files.md](widget-layout-files.md), the better choice for a tree that is more than a picture or two. Its section "Moving a widget from C# to a file" is how two of the apps replaced their C# trees without changing the JSON.
 
 ### Previewing in the app
 
@@ -1211,7 +1211,7 @@ Android forbids custom views in a promoted notification ("custom notifications m
 
 In `Layout`, the expanded notification is the system's header (app icon, name, the age) over the tree, drawn straight on the notification: a card of `Background` inside the notification's own would be a notification in a notification, so `Background` and `SystemBackground` stay iOS only. The notification already insets its content to line up with the header's app name, so the tree's own padding (`padding` and `insets` on its root) is dropped, and the `W.Relative` or `W.Timer` the header counts is not drawn a second time in the tree. The notification is light or dark with the system, so give the tree semantic colors (`WidgetColor.Primary`, `Secondary`) rather than white: on iOS they resolve as in dark mode on a dark Lock Screen (Spine's translucent black, or a dark `Background`), so the same tree is white on black there. The rounded font, `.SingleLine` shrinking and a `W.Relative` written out ("för 2 minuter sedan") are iOS's: Android draws the default font and the age as a chronometer (`02:14`), which keeps counting while the app is not running.
 
-The same Glukos layout in each, on Android 17 (API 37) and 16.0:
+The same layout of one of the apps in each, on Android 17 (API 37) and 16.0:
 
 | `Template`, promoted (Android 17) | `Automatic` on Android 16.0: `Layout`, expanded |
 |---|---|

@@ -1,6 +1,6 @@
 # Selling through the stores
 
-[Purchases](purchases.md) describes the code. This page is the rest: App Store Connect, Google Play, RevenueCat and App Review, from an empty account to an approved version. It comes from Hockeymatch (one-time purchases and credits, both stores) and Glukos (a subscription, iOS only), both set up in November 2026. Most of what took time was here, not in the app.
+[Purchases](purchases.md) describes the code. This page is the rest: App Store Connect, Google Play, RevenueCat and App Review, from an empty account to an approved version. It comes from two of the apps, one with one-time purchases and credits in both stores and one with a subscription on iOS only, both set up in November 2026. Most of what took time was here, not in the app.
 
 The order that works:
 
@@ -23,7 +23,7 @@ The order that works:
 
 - a payments profile (individual or organisation), with a **bank account verified by a micro-deposit**: Google sends a small amount, under 0.35 of the currency, within a few days, and its exact amount is entered under *Payments profile → Verify*. Until then the profile says "Your bank account hasn't been verified";
 - the US tax info.
-- Health apps need an **organisation** account on Play. Glukos was rejected twice on a personal account and sells on iOS only.
+- Health apps need an **organisation** account on Play. One of the apps was rejected twice on a personal account and sells on iOS only.
 
 **The Small Business Program** (Apple's 15 % instead of 30 %) is applied for separately. When it is approved, switch it on in each RevenueCat App Store app (*Apple Small Business Program*), so RevenueCat's revenue figures use 15 %.
 
@@ -37,7 +37,7 @@ The ids are the ones on `[StoreProduct]`, and every product needs a name, a pric
 - **A review screenshot** of the paywall is required for each product; a review note on what it unlocks and where helps the reviewer. Without the screenshot a product stays *Missing Metadata* and cannot be submitted. Upload it with `inAppPurchaseAppStoreReviewScreenshots` (or `subscriptionAppStoreReviewScreenshots`): reserve, `PUT` the parts to the upload operations, then `PATCH` with `uploaded: true` and the MD5.
 - **Take the screenshot on a phone** signed in to a sandbox account of the right storefront. The simulator's sandbox storefront is the US one, so its paywall shows dollars. `xcrun devicectl device capture screenshot --device <udid> --destination paywall.png` captures a phone over Wi-Fi.
 - **The product's state** goes *Missing Metadata* → *Ready to Submit* once the screenshot, the localisation and the price are there.
-- **The app's own price** (free, base country) and **availability** must also be set before a version can be submitted: `appPriceSchedules` and `/v2/appAvailabilities`. Hockeymatch had neither until the submission asked for them.
+- **The app's own price** (free, base country) and **availability** must also be set before a version can be submitted: `appPriceSchedules` and `/v2/appAvailabilities`. One of the apps had neither until the submission asked for them.
 
 **Play Console** (the app → *Monetize with Play*):
 
@@ -68,8 +68,8 @@ One RevenueCat **project per app**, with an **App Store app** and a **Play Store
 
 ## The app
 
-- **The keys** in the build: `r.AppleApiKey` / `r.GoogleApiKey`. Hockeymatch reads them from `appsettings.json`, Glukos from MSBuild properties. Without them an app can fall back to the test store, which charges nothing; only `AllowTestStoreInRelease` lets that through in a Release build.
-- **Terms and privacy must be public pages.** A link into a private repository is a rejection. Apple's standard licence (`https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`) is the terms on iOS when the app has no terms of its own; App Store Connect's *License Agreement* then stays Apple's standard one. Apple's licence does not fit a Play build, so give each store its own link; Hockeymatch links Google Play's terms of service on Android:
+- **The keys** in the build: `r.AppleApiKey` / `r.GoogleApiKey`. One of the apps reads them from `appsettings.json`, another from MSBuild properties. Without them an app can fall back to the test store, which charges nothing; only `AllowTestStoreInRelease` lets that through in a Release build.
+- **Terms and privacy must be public pages.** A link into a private repository is a rejection. Apple's standard licence (`https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`) is the terms on iOS when the app has no terms of its own; App Store Connect's *License Agreement* then stays Apple's standard one. Apple's licence does not fit a Play build, so give each store its own link; one of the apps links Google Play's terms of service on Android:
 
   ```csharp
   .Terms(apple: PaywallTerms.AppleStandardEula, google: new Uri("https://play.google.com/about/play-terms/"))
@@ -108,7 +108,7 @@ The API refuses this: `inAppPurchaseSubmissions` answers `STATE_ERROR.FIRST_CONS
 - **Age rating**, including the questions added in 2026 (`sharedLocation`, `datingAndRelationships`: booleans in `ageRatingDeclarations`).
 - **Content rights** (`contentRightsDeclaration` on the app) when the app shows other people's content.
 - **China mainland** asks new apps for a security assessment and an AIGC declaration; leave it out of availability unless the app is meant for it.
-- **The review notes** say what each purchase unlocks, where it is in the app, and how to try it without paying (Glukos: "Plus can be bought and restored in the sandbox with any sandbox account").
+- **The review notes** say what each purchase unlocks, where it is in the app, and how to try it without paying (one of the apps: "Plus can be bought and restored in the sandbox with any sandbox account").
 
 **Play:** a closed test with testers for 14 days, then production access; each closed release is reviewed. Products need no review of their own.
 

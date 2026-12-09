@@ -656,7 +656,7 @@ cat > alert.json <<'JSON'
 }
 JSON
 
-xcrun simctl push booted se.cosmomedia.orientera alert.json
+xcrun simctl push booted com.example.myapp alert.json
 ```
 
 What the simulator will not do is deliver silent (`content-available`) pushes — a normally declared
