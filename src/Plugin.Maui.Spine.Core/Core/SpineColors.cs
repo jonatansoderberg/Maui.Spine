@@ -34,6 +34,15 @@ public static class SpineColors
 
         /// <summary>The key of <see cref="SpineColors.RaisedSurface"/>.</summary>
         public const string RaisedSurface = nameof(RaisedSurface);
+
+        /// <summary>The key of <see cref="SpineColors.PrimaryText"/>.</summary>
+        public const string PrimaryText = nameof(PrimaryText);
+
+        /// <summary>The key of <see cref="SpineColors.ControlFill"/>.</summary>
+        public const string ControlFill = nameof(ControlFill);
+
+        /// <summary>The key of <see cref="SpineColors.AccentSubtle"/>.</summary>
+        public const string AccentSubtle = nameof(AccentSubtle);
     }
 
     /// <summary>
@@ -42,6 +51,21 @@ public static class SpineColors
     /// </summary>
     public static Color Accent(AppTheme theme) =>
         SpineTheme.GetAccent(theme) ?? Color.FromArgb(theme == AppTheme.Dark ? "#0A84FF" : "#007AFF");
+
+    /// <summary>
+    /// The accent as a background that carries text in the accent itself: a tonal button, a selected chip.
+    /// The accent at 15 % in light mode and 24 % in dark, over whatever is behind it.
+    /// </summary>
+    public static Color AccentSubtle(AppTheme theme) => Accent(theme).WithAlpha(theme == AppTheme.Dark ? 0.24f : 0.15f);
+
+    /// <summary>The main text: black in light mode, white in dark.</summary>
+    public static Color PrimaryText(AppTheme theme) => theme == AppTheme.Dark ? Colors.White : Colors.Black;
+
+    /// <summary>
+    /// The neutral fill of a control that is not the main one: a secondary button, a chip, a field. A
+    /// translucent grey (Apple's tertiary fill), so it reads on the page and on a raised surface alike.
+    /// </summary>
+    public static Color ControlFill(AppTheme theme) => Color.FromArgb(theme == AppTheme.Dark ? "#3D767680" : "#1F767680");
 
     /// <summary>
     /// Text that explains or accompanies the main text: a row's detail and value, a caption, an axis label.
@@ -92,5 +116,8 @@ public static class SpineColors
         new(Keys.Destructive, Destructive(theme)),
         new(Keys.GroupedBackground, GroupedBackground(theme)),
         new(Keys.RaisedSurface, RaisedSurface(theme)),
+        new(Keys.PrimaryText, PrimaryText(theme)),
+        new(Keys.ControlFill, ControlFill(theme)),
+        new(Keys.AccentSubtle, AccentSubtle(theme)),
     ];
 }

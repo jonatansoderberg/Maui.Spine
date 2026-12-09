@@ -24,6 +24,9 @@ They live in `Plugin.Maui.Spine.Core`, which the main package brings. In XAML th
 | `Destructive` | `SpineColors.Destructive(theme)` | What deletes or cannot be undone, and an error | `#FF3B30`, `#FF453A` | `#B3261E`, `#F2B8B5` | as iOS |
 | `GroupedBackground` | `SpineColors.GroupedBackground(theme)` | The page behind sections or cards | `#F2F2F7`, `#000000` | transparent: the page's own | transparent |
 | `RaisedSurface` | `SpineColors.RaisedSurface(theme)` | A card, a section, a panel on the page | `#FFFFFF`, `#1C1C1E` | `#F4F4F4`, `#1F1F1F` | `#B3FFFFFF`, `#0DFFFFFF` |
+| `PrimaryText` | `SpineColors.PrimaryText(theme)` | The main text | black, white | the same | the same |
+| `ControlFill` | `SpineColors.ControlFill(theme)` | The neutral fill of a control that is not the main one: a secondary button, a chip, a field | `#767680` at 12 %, at 24 % | the same | the same |
+| `AccentSubtle` | `SpineColors.AccentSubtle(theme)` | The accent as a background under text in the accent: a tonal button, a selected chip | the accent at 15 %, at 24 % | the same | the same |
 
 The accent has its own keys, `Accent` and `OnAccent` ([Theming](theming.md#the-accent)). In C# `SpineColors.Accent(theme)` is the app's accent, or the system blue when the app declares none.
 
@@ -68,6 +71,8 @@ Use the styles from pages and views. They are merged into the application resour
 | `SectionCornerRadius` | The corners of a section of rows | 26 (10 before iOS 26) | 14 | 0 | 4 |
 | `CardCornerRadius` | The corners of a card | as the section | as the section | 12 | 4 |
 | `ControlCornerRadius` | The corners of a small block: a code block, a field, a thumbnail | 10 | 10 | 10 | 10 |
+| `ButtonCornerRadius` | The corners of a button ([Buttons](buttons.md)) | 22, a capsule (12 before iOS 26) | 16, a capsule (6 before macOS 26) | 24, a capsule | 4 |
+| `ButtonFontSize` | The size of a button's text | 17 | 13 | 14 | 14 |
 | `Spacing` | The gap between the parts of a row and between neighbours in a line | 12 | 9 | 16 | 12 |
 
 The page's side margin is not among them, since it depends on the window's width: `HeaderBarConstants.PageMargin` and `{PagePadding}` in the main package ([Regions](regions.md)).

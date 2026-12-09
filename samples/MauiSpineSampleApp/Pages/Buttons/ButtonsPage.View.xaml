@@ -1,0 +1,69 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Buttons.ButtonsPage"
+    x:TypeArguments="ButtonsPageViewModel"
+    x:DataType="ButtonsPageViewModel">
+
+    <SampleLayout Packages="Plugin.Maui.Spine">
+
+        <Example Title="A style for each role"
+                 Summary="Five styles for Button, named by what the button is on the page. Each has the platform's height, corners and text size, follows the accent and the theme, and dims while pressed. One primary button per view.">
+            <VerticalStackLayout Spacing="12">
+                <Button Text="Primary" Style="{StaticResource PrimaryButton}" Command="{Binding PressCommand}" CommandParameter="Primary" />
+                <Button Text="Secondary" Style="{StaticResource SecondaryButton}" Command="{Binding PressCommand}" CommandParameter="Secondary" />
+                <Button Text="Tonal" Style="{StaticResource TonalButton}" Command="{Binding PressCommand}" CommandParameter="Tonal" />
+                <Button Text="Destructive" Style="{StaticResource DestructiveButton}" Command="{Binding PressCommand}" CommandParameter="Destructive" />
+                <Button Text="Plain" Style="{StaticResource PlainButton}" Command="{Binding PressCommand}" CommandParameter="Plain" />
+                <Label Text="{Binding Log}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;Button Text="Save" Style="{StaticResource PrimaryButton}"
+                        Command="{Binding SaveCommand}" /&gt;
+                &lt;Button Text="Cancel" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding CancelCommand}" /&gt;
+                &lt;Button Text="Delete" Style="{StaticResource DestructiveButton}"
+                        Command="{Binding DeleteCommand}" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Side by side, and disabled"
+                 Summary="A button is as wide as its text unless the layout stretches it, and never smaller than the platform's least tap target. A disabled button is dimmed like a disabled row.">
+            <VerticalStackLayout Spacing="12">
+                <HorizontalStackLayout Spacing="12">
+                    <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding PressCommand}" CommandParameter="Cancel" />
+                    <Button Text="Save" Style="{StaticResource PrimaryButton}" Command="{Binding PressCommand}" CommandParameter="Save" />
+                    <Button Text="More" Style="{StaticResource PlainButton}" Command="{Binding PressCommand}" CommandParameter="More" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="12">
+                    <Button Text="Primary" Style="{StaticResource PrimaryButton}" IsEnabled="False" />
+                    <Button Text="Tonal" Style="{StaticResource TonalButton}" IsEnabled="False" />
+                    <Button Text="Secondary" Style="{StaticResource SecondaryButton}" IsEnabled="False" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;Button Text="Save" Style="{StaticResource PrimaryButton}"
+                        IsEnabled="{Binding CanSave}" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Any view as a button"
+                 Summary="Tap.Command makes a whole view the tap target, with the platform's press feedback and a button role for the screen reader. It replaces a TapGestureRecognizer and its hand-made pressed look.">
+            <Border Tap.Command="{Binding PressCommand}" Tap.CommandParameter="The card" Semantic.Merge="True"
+                    StrokeThickness="0" Padding="16,12" BackgroundColor="{DynamicResource ControlFill}" StrokeShape="RoundRectangle 14">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Kitchen" Style="{StaticResource HeadlineLabel}" />
+                    <Label Text="Two lamps on" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
+                </VerticalStackLayout>
+            </Border>
+            <Example.Code>
+                &lt;Border Tap.Command="{Binding OpenCommand}"
+                        Tap.CommandParameter="{Binding .}"
+                        Semantic.Merge="True"&gt;
+                    ...
+                &lt;/Border&gt;
+            </Example.Code>
+        </Example>
+
+    </SampleLayout>
+</SpinePage>
