@@ -4,7 +4,7 @@ Three pieces for list rows and tappable cards:
 
 - **`Tap.Command`** (core, `Plugin.Maui.Spine`): an attached command on any view, with the platform's own press feedback.
 - **`Semantic.Merge`** (core): a layout that reads as one element to VoiceOver, TalkBack and Narrator.
-- **`SpineRow`**, **`SpineEntryRow`**, **`SpineSliderRow`** and **`SpineSection`** (package `Plugin.Maui.Spine.Controls.Rows`): a settings or key/value row built on both, a text field as a row, a slider as a row, and the group that makes rows look like the platform's own Settings, from rows in markup or from a list.
+- **`SpineRow`**, **`SpineEntryRow`**, **`SpineSliderRow`**, **`SpineSection`** and **`SpineForm`** (package `Plugin.Maui.Spine.Controls.Rows`): a settings or key/value row built on both, a text field as a row, a slider as a row, the group that makes rows look like the platform's own Settings, from rows in markup or from a list, and the page that holds the groups.
 
 A colour well, the system's colour picker and a time picker with its wheels in the page are in [Colour and time pickers](pickers.md).
 
@@ -191,21 +191,18 @@ A group of rows with an optional header and footer, drawn the way the platform's
 - **Windows**: each row a card of its own (`SeparateRows`), 4 points apart (`RowSpacing`), with 4-point corners and a 1-point stroke (`BorderColor`), under a bold header in the text colour lined up with the cards, as in Windows Settings.
 
 ```xml
-<SpinePage BackgroundColor="{AppThemeBinding Light={x:Static SpineSection.PageBackgroundLight},
-                                             Dark={x:Static SpineSection.PageBackgroundDark}}">
-    <ScrollView>
-        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="28">
-            <SpineSection Header="Connections" Footer="Wi-Fi turns on again tomorrow.">
-                <SpineRow Icon="wireless.svg" IconBackground="#007AFF" Title="Wi-Fi" Value="Home"
-                          Command="{Binding WiFiCommand}" />
-                <SpineRow Icon="bell.svg" IconBackground="#FF3B30" Title="Notifications">
-                    <SpineRow.Accessory>
-                        <Switch IsToggled="{Binding Notify}" />
-                    </SpineRow.Accessory>
-                </SpineRow>
-            </SpineSection>
-        </VerticalStackLayout>
-    </ScrollView>
+<SpinePage x:Class="MyApp.Pages.ConnectionsPage" x:TypeArguments="ConnectionsPageViewModel">
+    <SpineForm>
+        <SpineSection Header="Connections" Footer="Wi-Fi turns on again tomorrow.">
+            <SpineRow Icon="wireless.svg" IconBackground="#007AFF" Title="Wi-Fi" Value="Home"
+                      Command="{Binding WiFiCommand}" />
+            <SpineRow Icon="bell.svg" IconBackground="#FF3B30" Title="Notifications">
+                <SpineRow.Accessory>
+                    <Switch IsToggled="{Binding Notify}" />
+                </SpineRow.Accessory>
+            </SpineRow>
+        </SpineSection>
+    </SpineForm>
 </SpinePage>
 ```
 
@@ -213,7 +210,7 @@ The section puts a separator between visible rows, never after the last; a row t
 
 Rows and separators are laid out on whole physical pixels from the top of the group, so every separator covers the same pixel rows whatever the heights of the rows between them (a 52.4-point row would otherwise put the next separator part of a pixel down, where it can be drawn lighter over two pixel rows than the others). A separator carries its colour as its `BackgroundColor` too, so an app's implicit `BoxView` style (the MAUI template's paints every `BoxView` near-black) does not show through. The 16-point trailing inset is iOS's own: iOS 26's Settings and an inset grouped `UITableView` both end their separators 16 points before the group's edge.
 
-On iOS the groups belong on `systemGroupedBackground`, which the section cannot paint: `SpineSection.PageBackgroundLight` and `PageBackgroundDark` are that colour on Apple and transparent elsewhere, so the binding above is safe on every platform.
+On iOS the groups belong on `systemGroupedBackground`, which the section cannot paint. [`SpineForm`](#spineform) paints it; a page that lays its sections out itself binds its `BackgroundColor` to `SpineSection.PageBackgroundLight` and `PageBackgroundDark`, which are that colour on Apple and transparent elsewhere.
 
 ### Rows from a list
 
@@ -290,6 +287,38 @@ Sizes default to each platform's list rows: 52-point rows on iOS 26 as in Settin
 ```
 
 `IconColor="Transparent"` keeps an SVG's own colours.
+
+## SpineForm
+
+The page around the sections: a settings page, a detail page, a form. `SpineForm` is the page's scroll view with what such a page always has:
+
+- **The grouped background** on iOS and Mac Catalyst, in light and dark (`SpineSection.PageBackgroundLight` / `PageBackgroundDark`); nothing on Android and Windows, whose sections sit on the page's own background. A Mac window with a translucent backdrop (`options.Desktop.Backdrop`) keeps its backdrop.
+- **The page margin** (`HeaderBarConstants.PagePadding`) inside the scroll view, so the form itself reaches the page's sides and the header bar's scroll edge effect covers the whole width.
+- **12 points above the first section and 24 under the last** (`SpineForm.TopSpace`, `BottomSpace`).
+- **28 points between sections** (`Spacing`).
+- **At most 640 points wide**, centred (`MaximumContentWidth`), so rows do not stretch across a Mac window or an iPad in landscape.
+
+```xml
+<SpinePage x:Class="MyApp.Pages.SettingsPage" x:TypeArguments="SettingsPageViewModel">
+    <SpineForm>
+        <SpineSection Header="{String Settings.Display}">
+            ...
+        </SpineSection>
+        <SpineSection Header="{String Settings.About}">
+            ...
+        </SpineSection>
+    </SpineForm>
+</SpinePage>
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `Sections` | | The content property: the sections from the top, and any other view between them (a note, a button). |
+| `Spacing` | `28` | The space between sections. |
+| `MaximumContentWidth` | `640` | The widest the content gets; `Infinity` for no limit. |
+| `BackgroundColor` | the grouped background | Set it for a colour of your own. |
+
+`SpineForm` is a `ScrollView`: the header bar follows it, it scrolls under the bottom bar, and `ScrollToAsync` and `Scrolled` work as on any scroll view. It replaces `ScrollView` + `VerticalStackLayout` with `Padding`, `Margin`, `Spacing` and `MaximumWidthRequest` and the `BackgroundColor` binding on the page.
 
 ## Tap.Command
 
