@@ -175,12 +175,7 @@ public partial class RowsPageViewModel : SampleViewModel
     [RelayCommand]
     private void SendSensitivity() => SliderSent = $"Sent sensitivity {SensitivityText} at {DateTime.Now:HH:mm:ss}";
 
-    // The swatches start where the rows' titles do: the row's inset, its icon and the space after it.
-    public Thickness SwatchPadding => new(
-        SpineRowStyleOptions.Resolve(null).Padding.Left + SpineRowStyleOptions.Resolve(null).IconSize + SpineRowStyleOptions.Resolve(null).IconSpacing,
-        10, 12, 10);
-
-    public IReadOnlyList<RowsSwatch> Swatches { get; }
+    public IReadOnlyList<ColorSwatch> Swatches { get; }
 
     [ObservableProperty]
     public partial Color Accent { get; set; } = Color.FromArgb("#FF9500");
@@ -188,7 +183,7 @@ public partial class RowsPageViewModel : SampleViewModel
     public bool CanPickAnyColor => ColorPicker.IsSupported;
 
     public string ColorFooter => CanPickAnyColor
-        ? "Any colour opens the system's colour picker; the well follows it while it is open."
+        ? "The row opens the system's colour picker; the well follows it while it is open, and a colour that is none of the discs' shows no ring."
         : "This platform has no colour picker of its own: the swatches are the choice.";
 
     public RowsPageViewModel()
@@ -199,17 +194,8 @@ public partial class RowsPageViewModel : SampleViewModel
             {
                 ("Red", "#FF3B30"), ("Orange", "#FF9500"), ("Yellow", "#FFCC00"), ("Green", "#34C759"), ("Mint", "#00C7BE"),
                 ("Teal", "#30B0C7"), ("Blue", "#007AFF"), ("Indigo", "#5856D6"), ("Purple", "#AF52DE"), ("Pink", "#FF2D55"),
-            }.Select(s => new RowsSwatch(s.Name, Color.FromArgb(s.Hex), swatch => Accent = swatch.Color)),
+            }.Select(s => new ColorSwatch(Color.FromArgb(s.Hex), s.Name)),
         ];
-        MarkSwatch();
-    }
-
-    partial void OnAccentChanged(Color value) => MarkSwatch();
-
-    private void MarkSwatch()
-    {
-        foreach (var swatch in Swatches ?? [])
-            swatch.IsSelected = swatch.Color.ToArgbHex() == Accent.ToArgbHex();
     }
 
     [RelayCommand]
@@ -227,15 +213,3 @@ public partial class RowsPageViewModel : SampleViewModel
 }
 
 public sealed record RowsPlace(string Name, string Country);
-
-public sealed partial class RowsSwatch(string name, Color color, Action<RowsSwatch> pick) : ObservableObject
-{
-    public string Name { get; } = name;
-    public Color Color { get; } = color;
-
-    [ObservableProperty]
-    public partial bool IsSelected { get; set; }
-
-    [RelayCommand]
-    private void Pick() => pick(this);
-}

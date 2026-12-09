@@ -61,4 +61,4 @@ A time picker whose wheels are in the page, as in iOS's Clock when it adds an al
 
 ## Sample
 
-The Rows page of `samples/MauiSpineSampleApp` (Colours, Time on wheels) shows swatches in a `WrapLayout` with a `ColorWell` row that opens the picker and follows it while it is open, and a `WheelTimePicker` whose time shows in the section's footer.
+The Rows page of `samples/MauiSpineSampleApp` (Colours, Time on wheels) shows a `ColorWell` row that opens the picker and follows it while it is open, over [`ColorSwatches`](color-swatches.md), and a `WheelTimePicker` whose time shows in the section's footer.

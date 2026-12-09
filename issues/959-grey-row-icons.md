@@ -54,6 +54,8 @@ a badge as today; the colours rows carry now go.
 
 ## Left to the other open PRs
 
+**Done in #981** (`issues/981-merged-pr-followups.md`), after the other PRs merged. The list is kept as it was written.
+
 These lines are rewritten by other open PRs of #924, so this PR leaves them alone, and they are wrong or carry
 colours until someone edits them after those merge:
 

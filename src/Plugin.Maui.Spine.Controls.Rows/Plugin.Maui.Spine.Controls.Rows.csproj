@@ -12,7 +12,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>SpineRow, SpineEntryRow and SpineSection for .NET MAUI: settings and key/value rows with an SVG icon, title, detail, value, accessory and chevron, frameless text-field rows with a show-password button, slider rows laid out as each platform's settings, grouped in sections (written out or made from a list) that look like the platform's own Settings, with native press feedback and one screen-reader element per row.</Description>
+		<Description>SpineRow, SpineEntryRow and SpineSection for .NET MAUI: settings and key/value rows with an SVG icon, title, detail, value, accessory and chevron, frameless text-field rows with a show-password button, slider rows laid out as each platform's settings, ColorSwatches (a choice of colour as discs), grouped in sections (written out or made from a list) that look like the platform's own Settings, with native press feedback and one screen-reader element per row.</Description>
 		<SpineIcon>rows.png</SpineIcon>
 		<PackageTags>$(PackageTags);row;list;settings;slider;accessibility;controls</PackageTags>
 	</PropertyGroup>

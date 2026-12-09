@@ -55,6 +55,8 @@ its own when the app gives it none. Each old behaviour stays one option away.
 
 ## Follows when other PRs have merged
 
+**Done in #981** (`issues/981-merged-pr-followups.md`), after the other PRs merged. The list is kept as it was written.
+
 Two files were left as they are on master, because #925, #953 and #936 change the same lines:
 
 - `docs/wiki/regions.md`: the "Platform defaults" table gets a row per platform (iOS `Center`; Android, Mac
