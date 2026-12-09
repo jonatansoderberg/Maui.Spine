@@ -7,23 +7,20 @@ How a Spine app's settings page is laid out, so the settings of every app built 
 ```xml
 <SpinePage x:Class="MyApp.Pages.SettingsPage"
            x:TypeArguments="SettingsPageViewModel"
-           x:DataType="SettingsPageViewModel"
-           BackgroundColor="{AppThemeBinding Light={x:Static SpineSection.PageBackgroundLight},
-                                             Dark={x:Static SpineSection.PageBackgroundDark}}">
-    <ScrollView>
-        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,12,0,24"
-                             Spacing="28" MaximumWidthRequest="640">
-            <SpineSection Header="{String Settings.Display}" Footer="{String Settings.DisplayFooter}">
-                ...
-            </SpineSection>
-        </VerticalStackLayout>
-    </ScrollView>
+           x:DataType="SettingsPageViewModel">
+    <SpineForm>
+        <SpineSection Header="{String Settings.Display}" Footer="{String Settings.DisplayFooter}">
+            ...
+        </SpineSection>
+    </SpineForm>
 </SpinePage>
 ```
 
+[`SpineForm`](rows.md#spineform) is the page's scroll view, and it gives every settings page the same frame:
+
 - **The grouped background** (`SpineSection.PageBackgroundLight`/`Dark`) behind the sections. A Mac window with a translucent backdrop keeps its backdrop instead.
-- **The page margin** from `HeaderBarConstants.PagePadding` on the stack inside the `ScrollView`, never a number of your own and never on the `ScrollView` (see the page guidelines in the repository's `CLAUDE.md`). `Margin="0,12,0,24"` on the stack leaves air above the first section and below the last; the page still scrolls under the bottom bar.
-- **28 points between sections**, as `Spacing` on the stack, not a `Margin` on each section.
+- **The page margin** (`HeaderBarConstants.PagePadding`) inside the scroll view, with 12 points above the first section and 24 below the last; the page still scrolls under the bottom bar.
+- **28 points between sections.** No `Margin` on a section.
 - **At most 640 points wide**, centred, so the rows don't stretch across a Mac window or an iPad in landscape.
 - **The title "Settings"** from the app's strings: `[NavigableRegion(Title = "Settings.Title")]`, the key in the attribute (see [Strings](strings.md#titles-in-attributes)).
 
