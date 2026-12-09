@@ -86,6 +86,44 @@ recreate it and the window keeps the background it was inflated with. Spine pain
 the theme's background colour on every change, for the plain host and for the tab host, so an app
 no longer needs a `RequestedThemeChanged` handler that pushes a page background.
 
+## The launch screen
+
+The launch screen is drawn before any code of the app runs, so its background cannot come from a
+resource dictionary. It comes from the splash item in the project file, which takes one colour per mode:
+
+```xml
+<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#F7F7F5" DarkColor="#111315" BaseSize="128,128" />
+```
+
+Give it the page background of the light and the dark theme, and the launch screen runs straight into
+the first page in both. The mark is the same image in both modes, so it needs a transparent background:
+MAUI draws it on each of the two colours.
+
+`DarkColor` is MAUI's own, from .NET 11 (MAUI 11.0): Spine adds nothing to the build for it. An app on
+.NET 10 gets one colour for both modes, as before.
+
+| Platform | With `DarkColor` |
+|---|---|
+| iOS | The launch screen is an asset-catalog colour and image that follow the mode, in place of MAUI's launch storyboard |
+| Android | `maui_splash_color` gets a `values-night` value and the mark a `drawable-night` variant, for Android 12's splash screen and the older one |
+| Mac Catalyst | A Mac app shows no launch screen |
+| Windows | As MAUI makes it; not looked at |
+
+Three things to know when adding it to an app that exists (MAUI 11.0.10):
+
+- **Delete the app's `bin` and `obj` folders once.** In build output left from before the `DarkColor`,
+  the second iOS build fails with `Error loading partial Info.plist template file …/MauiInfo.plist`,
+  and the Android package is built without the night resources, so its launch screen stays light.
+- **An app with a launch storyboard of its own** deletes it, its colour set and image set, and the
+  `UILaunchStoryboardName` key in `Platforms/iOS/Info.plist`; a `maui_splash_color` in the app's own
+  `Resources/values-night` goes too. See [Upgrading](upgrading.md).
+- **iOS keeps the old launch screen.** The system caches an app's launch images, and the daemon that
+  draws them keeps reading the asset catalog of the build it saw first, even after the app is deleted
+  and installed again: the new launch screen is a plain white or black page without the mark. On a
+  simulator, restart that daemon before judging the launch screen
+  (`xcrun simctl spawn booted launchctl kill SIGKILL user/foreground/com.apple.splashboard`). Not
+  tried on a phone, where a restart is the usual advice.
+
 ## Spine's own tokens
 
 Spine adds its semantic colours (`SecondaryText`, `Separator`, `Destructive`, `GroupedBackground`, `RaisedSurface`, `PrimaryText`, `ControlFill`, `AccentSubtle`), its text styles and its [button styles](buttons.md) to the same merged dictionary, and rewrites the colours on every theme change. A key the app defines itself, in its resources or in the token dictionaries below, stays the app's. See [Design tokens](design-tokens.md).
