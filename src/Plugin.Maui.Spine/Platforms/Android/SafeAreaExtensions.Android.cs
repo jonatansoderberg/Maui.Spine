@@ -43,6 +43,6 @@ public static partial class SpineExtensions
             (int)context.ToPixels(inset.Left + margin.Left) - spacingX,
             (int)context.ToPixels(inset.Top) - spacingY,
             (int)context.ToPixels(inset.Right + margin.Right) - spacingX,
-            (int)context.ToPixels(inset.Bottom) - spacingY);
+            (int)context.ToPixels(inset.Bottom + SafeArea.GetBottomSpace(view)) - spacingY);
     }
 }

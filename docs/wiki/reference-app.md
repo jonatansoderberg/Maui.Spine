@@ -162,8 +162,8 @@ their look from their role: `PrimaryButton` for the one thing the page is for, `
     x:DataType="NotePageViewModel">
 
     <ScrollView>
-        <!-- The page margin at the sides, with a top and a bottom of the page's own. -->
-        <VerticalStackLayout Padding="{PagePadding Top=12, Bottom=24}" Spacing="12">
+        <!-- The page margin at the sides and a top of the page's own. Spine keeps 24 points after the last line. -->
+        <VerticalStackLayout Padding="{PagePadding Top=12}" Spacing="12">
             <Label Text="{Binding Changed}" Style="{StaticResource FootnoteLabel}"
                    TextColor="{DynamicResource SecondaryText}" />
             <Label Text="{Binding Note.Text}" Style="{StaticResource BodyLabel}" />

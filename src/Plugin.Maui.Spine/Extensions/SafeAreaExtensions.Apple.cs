@@ -114,18 +114,21 @@ public static partial class SpineExtensions
 
         var inset = SafeArea.GetResolvedInset(view);
         var edgeInsets = new UIEdgeInsets((nfloat)inset.Top, (nfloat)inset.Left, (nfloat)inset.Bottom, (nfloat)inset.Right);
+        var space = SafeArea.GetBottomSpace(view);
         var contentInsets = edgeInsets;
+        // The space after the last row scrolls with the content; the scroll indicator still ends at the bar.
+        contentInsets.Bottom += (nfloat)space;
 
         // MAUI arranges a ScrollView's content at least as tall as the ScrollView, so a page shorter
         // than the screen would still scroll by the top and bottom insets, under the header bar and
         // into empty space under its last row. It scrolls only as far as its content needs to come
         // clear of the bars, and not at all when it fits: the bottom inset may go below zero, down to
         // minus the top one, which takes back the range the top inset adds.
-        if (inset.Top + inset.Bottom > 0 && view is ScrollView { Orientation: not ScrollOrientation.Horizontal, Content: IView content } scrolling)
+        if (inset.Top + inset.Bottom + space > 0 && view is ScrollView { Orientation: not ScrollOrientation.Horizontal, Content: IView content } scrolling)
         {
             var used = content.DesiredSize.Height + scrolling.Padding.VerticalThickness;
             var arranged = Math.Max(used, scrollView.Frame.Height);
-            contentInsets.Bottom = (nfloat)Math.Max(-inset.Top, used + inset.Bottom - arranged);
+            contentInsets.Bottom = (nfloat)Math.Max(-inset.Top, used + inset.Bottom + space - arranged);
         }
 
         // Content that grows or shrinks maps here again. An unchanged inset leaves the scroll view

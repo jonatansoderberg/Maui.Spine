@@ -47,8 +47,11 @@ public class SpineForm : ScrollView
     /// <summary>The space above the first section, under the header bar.</summary>
     public const double TopSpace = 12;
 
-    /// <summary>The space under the last section.</summary>
-    public const double BottomSpace = 24;
+    /// <summary>
+    /// The space under the last section: <see cref="HeaderBarConstants.PageBottomSpace"/>, which the form keeps as
+    /// its <see cref="Extensions.SafeArea.BottomSpaceProperty"/> wherever it is, also on a page with a footer.
+    /// </summary>
+    public const double BottomSpace = HeaderBarConstants.PageBottomSpace;
 
     public static readonly BindableProperty SpacingProperty = BindableProperty.Create(
         nameof(Spacing), typeof(double), typeof(SpineForm), DefaultSpacing,
@@ -61,7 +64,7 @@ public class SpineForm : ScrollView
     readonly VerticalStackLayout _stack = new()
     {
         Padding = HeaderBarConstants.PagePadding,
-        Margin = new Thickness(0, TopSpace, 0, BottomSpace),
+        Margin = new Thickness(0, TopSpace, 0, 0),
         Spacing = DefaultSpacing,
         MaximumWidthRequest = DefaultMaximumContentWidth,
     };
@@ -69,6 +72,7 @@ public class SpineForm : ScrollView
     public SpineForm()
     {
         Content = _stack;
+        Extensions.SafeArea.SetBottomSpace(this, BottomSpace);
 
         if (!HasWindowBackdrop())
             this.SetAppThemeColor(BackgroundColorProperty, SpineSection.PageBackgroundLight, SpineSection.PageBackgroundDark);

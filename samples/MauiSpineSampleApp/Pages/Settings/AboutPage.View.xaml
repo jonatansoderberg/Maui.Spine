@@ -6,7 +6,7 @@
     x:DataType="AboutPageViewModel">
 
     <ScrollView>
-        <MarkdownView Text="{Binding Text}" Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,8,0,24" />
+        <MarkdownView Text="{Binding Text}" Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,8,0,0" />
     </ScrollView>
 
 </SpinePage>

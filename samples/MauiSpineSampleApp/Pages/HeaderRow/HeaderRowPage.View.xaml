@@ -21,7 +21,7 @@
     </SpinePage.HeaderRow>
 
     <ScrollView>
-        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="12" Margin="0,8,0,32"
+        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="12" Margin="0,8,0,0"
                              BindableLayout.ItemsSource="{Binding Weeks}">
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="local:Week">

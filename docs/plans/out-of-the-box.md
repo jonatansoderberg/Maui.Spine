@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09, after B6 (#1011). Every step that was decided is merged; the issue or issues are in each row. **Done (40):** A1 to A9, A11, B1, B2, B5, B6, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (27), each needing a decision on its shape before it can be built:** B3, B4, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
+**Last updated:** 2026-12-09, after B3 (#1013). Every step that was decided is merged; the issue or issues are in each row. **Done (41):** A1 to A9, A11, B1 to B3, B5, B6, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (26), each needing a decision on its shape before it can be built:** B4, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -43,7 +43,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | B1 | A page padding that takes top and bottom | `PagePadding` is sides only, so pages fall back to numbers: OR 93 literal 16s against 4 uses of the constant, AL 11 × 20, GL 9 pages, HM 7 stacks, SC 2 pages and 3 doc snippets | `{PagePadding Top=12, Bottom=24}` markup extension (sides from `PageMargin`), constants for the standard top and bottom content inset and the readable width; `SafeArea.PageMargin` documented in the wiki, not only in CLAUDE.md | Done (#939) |
 | B2 | The grouped page as one element | Background binding, `PagePadding`, `Margin="0,12,0,24"`, `Spacing="28"`, `MaximumWidthRequest="640"` pasted from `settings-pages.md`: HD 10 pages, HO 9, GL, OR 4, AD (4 margin variants), AL, HM, SC 13 backgrounds | A `SpineForm` scroll container: grouped background, page padding, section spacing, readable width | Done (#930) |
-| B3 | Bottom clearance without settings | Tabbed apps and apps that set `SafeAreaEdges` lose scroll-under-bottom-bar and add spacers: OR 13 sites and 4 view-model properties, AL, HM bottom paddings 8 to 40; SC itself sets `RegionDefaults.SafeAreaEdges` app-wide | Keep the default on when only the bottom edge is removed; a public bottom-bar inset; a standard space under the last row | Proposal |
+| B3 | Bottom clearance without settings | Tabbed apps and apps that set `SafeAreaEdges` lose scroll-under-bottom-bar and add spacers: OR 13 sites and 4 view-model properties, AL, HM bottom paddings 8 to 40; SC itself sets `RegionDefaults.SafeAreaEdges` app-wide | Keep the default on when only the bottom edge is removed; a public bottom-bar inset; a standard space under the last row | Done (#1013): `HeaderBarConstants.PageBottomSpace` (24) after the last row wherever Spine gives the bottom inset, as `SafeArea.BottomSpace` on the scroll view; the default stays on when only the bottom edge is removed; `ViewModelBase.SafeAreaInsets.Bottom` documented as the bar's inset |
 | B4 | Sheet content | 13 different content paddings and the default overlay repeated on 17 of 20 sheets (OR); `"75%"` and `"45%"` literals; `SheetPage` style on 5 to 8 sheets (AD, HD) | `SheetDefaults`: detents, grabber, corner radius; a sheet content padding constant; named detents; transparent sheet pages by default | Proposal |
 | B5 | Spine's own controls use the page margin | `TopTabs.BarMargin` and Chat's padding are a literal 16 | Default to `HeaderBarConstants.PageMargin` | Done (#939) |
 | B6 | Text aligned with a section | `Margin="16,0"` for notes under a section: HD 15, SC 6, HO 10 (`4,0`) and 13 warning labels with three negative margins | `SpineSection.TextInset="True"` on the view, and the inset as a public value | Done (#1011): the attached property sets a view's left and right margin to the section's text inset (16, Mac 12, Windows 1, or the app-wide `DefaultSpineSectionStyleOptions`), keeps its top and bottom margin and touches nothing else; `SpineSection.DefaultTextInset` is the number. The Showcase's six notes use it, and a page with two of them is pixel for pixel what it was on the iPhone simulator. No note or error line and no colour: D4 is parked |
@@ -215,6 +215,12 @@ Decided by the owner on 2026-12-09, one question at a time:
   Built in #1011 as an attached property on `SpineSection` named after what it gives, as `SafeArea.PageMargin`
   is: `SpineSection.TextInset="True"`. A named label style was not made, since it would compete with the app's
   own label styles for the one `Style` a label has.
+- **B3: Spine keeps 24 points after the last row** (2026-12-09), on every page that scrolls under the bottom bar,
+  so no page carries a bottom padding or spacer and all end the same distance above the bar. Built in #1013 as
+  scrollable space on the scroll view (`SafeArea.BottomSpace`, set by Spine to `HeaderBarConstants.PageBottomSpace`
+  unless the view has its own), not as drawn padding. The scroll-under default now also covers a page or defaults
+  that remove only the bottom edge; any other set of edges still keeps what it says. No second inset value was
+  added: `ViewModelBase.SafeAreaInsets.Bottom` is the bar's inset and is documented for floating buttons.
 
 ## Open questions
 
@@ -284,6 +290,10 @@ Across the whole plan, as it stood on 2026-12-09 after the last decided step:
   Android emulator (Android 17), in the Showcase. Not seen on a phone, where the cached launch image of an app that
   is already installed may hide the change; not looked at on Windows; the two apps with a storyboard of their own
   have not switched.
+- **B3** (#1013): measured on the iPhone 17 Pro simulator and the Pixel 10 Pro emulator on pushed pages (a
+  `ScrollView`, a list and a grid; the numbers are in `issues/1013-space-after-last-row.md`). Owed: a tab page (the
+  Showcase has none), the Mac (built, not run) and Windows (not built); the apps still carry their spacers, which
+  now add to Spine's 24 until they are deleted.
 - **B6** (#1011): seen on the iPhone 17 Pro simulator only, where the inset is the 16 the notes had. The Mac's 12 and
   Windows' 1 were built (Mac Catalyst) or not built (Windows) and not looked at; Android was built and not looked at.
 - **A10** (#1002): nothing was uploaded. Checked: the script's syntax and dry runs against a placeholder app. Owed:
@@ -315,6 +325,7 @@ All seventeen branches merged together build the Showcase for iOS with no errors
 | A9 | Nothing in an existing app; a new app starts without the MAUI template's `Styles.xaml`, `Colors.xaml` and fonts |
 | A11 | The app's own launch storyboard with its colour set and image set, `UILaunchStoryboardName`, the `values-night` splash colour (OR, GL; on .NET 11) |
 | B6 | `Margin="16,0"` on notes, intros and warning labels between sections (`SpineSection.TextInset="True"` in its place) |
+| B3 | Bottom paddings, margins and spacer views under a scrolling page's last row, the view-model properties that feed them, and `SafeAreaEdges` / `ScrollInset` set only to get a list under the bar |
 | A10 | `ci/release.sh` and the two jobs of `release.yml`, once one app has released through the shared ones |
 
 As each step merges, its row moves to `docs/wiki/upgrading.md` (#953), under "Next release".
