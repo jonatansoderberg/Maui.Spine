@@ -72,9 +72,13 @@ public abstract class NavigableDefaults
     /// Whether a page whose scroll source (<see cref="ScrollView"/> or <see cref="CollectionView"/>) reaches its bottom
     /// edge scrolls under the bottom bar — the home indicator, Android's gesture bar, the floating tab bar — the way a
     /// list does under a navigation controller: Spine leaves <see cref="PageEdges.Bottom"/> out of the page's safe
-    /// area and gives the scroll source a bottom scroll inset, so its last row still scrolls clear of the bar.
-    /// Only for a page that sets neither <c>SafeAreaEdges</c> nor <c>ScrollInset</c> (on its attribute, in these
-    /// defaults, or <c>SafeArea.ScrollInset</c> on the view). Defaults to <see langword="true"/>.
+    /// area and gives the scroll source a bottom scroll inset and
+    /// <see cref="Presentation.HeaderBarConstants.PageBottomSpace"/> after its last row, so the page ends the same
+    /// distance above the bar everywhere. For a page that leaves its bottom edge to Spine: one that sets neither
+    /// <c>SafeAreaEdges</c> nor <c>ScrollInset</c>, or sets what Spine would (the edges without
+    /// <see cref="PageEdges.Bottom"/>, the inset empty or <see cref="PageEdges.Bottom"/>), on its attribute or in
+    /// these defaults. Any other set, <see cref="PageEdges.All"/> written on the page's own attribute, or
+    /// <c>SafeArea.ScrollInset</c> on the view, keeps what it says. Defaults to <see langword="true"/>.
     /// </summary>
     public bool ScrollUnderBottomBar { get; set; } = true;
 }

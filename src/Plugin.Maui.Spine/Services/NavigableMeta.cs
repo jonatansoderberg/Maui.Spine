@@ -95,6 +95,8 @@ internal static class NavigableMeta
             && !scrollable.IsSet(SafeArea.ScrollInsetProperty))
         {
             SafeArea.SetScrollInset(scrollable, vm.ScrollInset);
+            if (vm.ScrollInset.HasFlag(PageEdges.Bottom) && !scrollable.IsSet(SafeArea.BottomSpaceProperty))
+                SafeArea.SetBottomSpace(scrollable, Presentation.HeaderBarConstants.PageBottomSpace);
         }
 
         if (vm.HeaderBarFloats)
@@ -110,7 +112,9 @@ internal static class NavigableMeta
     /// A page whose scroll source reaches its bottom edge scrolls under the bottom bar (home indicator, gesture bar,
     /// floating tab bar) instead of stopping above it, where the content would be cut off while scrolling: the bottom
     /// edge comes out of the page's safe area and the scroll source takes it as a scroll inset.
-    /// Only when the page leaves its edges to Spine (<see cref="NavigableAttribute.ScrollsUnderBottomBar"/>) and the
+    /// The scroll source also gets the space after its last row (<see cref="SafeArea.BottomSpaceProperty"/>), unless it
+    /// has its own.
+    /// Only when the page leaves its bottom edge to Spine (<see cref="NavigableAttribute.ScrollsUnderBottomBar"/>) and the
     /// view does not set its own <see cref="SafeArea.ScrollInsetProperty"/>. Not on a page with a footer: the footer is
     /// what reaches the bottom edge, and without the bottom of the safe area it sat on the home indicator, its buttons
     /// cut by the screen's rounded corners (a chat's composer).
@@ -131,6 +135,9 @@ internal static class NavigableMeta
         vm.ScrollInset |= PageEdges.Bottom;
         SafeArea.SetScrollInset(source, SafeArea.GetScrollInset(source) | PageEdges.Bottom);
         BottomInsetBySpine.AddOrUpdate(source, true);
+
+        if (!source.IsSet(SafeArea.BottomSpaceProperty))
+            SafeArea.SetBottomSpace(source, Presentation.HeaderBarConstants.PageBottomSpace);
     }
 
     /// <summary>

@@ -53,7 +53,7 @@ public static partial class SpineExtensions
     {
         var inset = SafeArea.GetResolvedInset(view);
         var margin = SafeArea.PageMarginOf(view);
-        return new Microsoft.UI.Xaml.Thickness(inset.Left + margin.Left, inset.Top, inset.Right + margin.Right, inset.Bottom);
+        return new Microsoft.UI.Xaml.Thickness(inset.Left + margin.Left, inset.Top, inset.Right + margin.Right, inset.Bottom + SafeArea.GetBottomSpace(view));
     }
 
     static ScrollViewer? FindScrollViewer(DependencyObject node, int depth)

@@ -34,6 +34,8 @@
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\CommandGuards.cs" Link="Guards\CommandGuards.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\SpineReadiness.cs" Link="Guards\SpineReadiness.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\KeyedText.cs" Link="KeyedText.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\PageEdges.cs" Link="PageEdges.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\BottomBarDefault.cs" Link="BottomBarDefault.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

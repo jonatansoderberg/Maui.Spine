@@ -380,7 +380,7 @@ Every page lines its content up with the header bar's outermost buttons: `Header
 - **iOS and Mac Catalyst, a grid:** the margin becomes the collection view's layout margins, and its compositional layout lays its sections out inside them (`ContentInsetsReference = LayoutMargins`); the header and footer get it as their content insets. On iOS 26 and macOS 26 with MAUI 10.0.60 or later the sections ignore it, and there `SafeArea.PageMargin` does nothing for a grid: its cells, its header and its footer reach the list's sides (#937; MAUI has been asked for a way in). The same margin on every cell would double the gap between the columns. Until there is a way in, give the header and the footer the page margin as their own side `Margin`, and each cell a margin by its column, keeping `HorizontalItemSpacing`: `left = PageMargin − column × 2 × PageMargin / Span` and `right = 2 × PageMargin / Span − left`. The cells are then equally wide and start at the page margin. In a grid of three or more columns the outermost cells are drawn a few points outside their slots (the margin is negative), which is fine for a grid whose items stay put and shows while cells move in a reorder. `GridPageMargin` in the Showcase (`samples/MauiSpineSampleApp/Controls`) does both, only where it is needed.
 - **Android:** the margin is added to the `RecyclerView`'s padding (with `clipToPadding` off, as for `SafeArea.ScrollInset`), on top of the negative padding MAUI gives a list with item spacing.
 - **Windows:** the margin is added to the list's `Padding`.
-- A `ScrollView` has no `PageMargin`: put `Padding="{x:Static HeaderBarConstants.PagePadding}"` on its content, or `Padding="{PagePadding Top=12, Bottom=24}"` when the content also has a top and a bottom of its own. Both give the page margin at the sides.
+- A `ScrollView` has no `PageMargin`: put `Padding="{x:Static HeaderBarConstants.PagePadding}"` on its content, or `Padding="{PagePadding Top=12}"` when the content also has a top of its own. Both give the page margin at the sides. A bottom is seldom needed: a page that scrolls under the bottom bar gets 24 points after its last row from Spine ([Scrolling under a bar](#scrolling-under-a-bar)); `{PagePadding Top=12, Bottom=24}` is for content that does not scroll, such as a short sheet.
 
 ### A row under the header bar
 
@@ -448,13 +448,48 @@ Spine works that range out again whenever a `ScrollView`'s content is measured a
 page opened (data that loads, `IsVisible` turned on) still scroll into view: the content's size alone did not change
 while it stayed shorter than the screen, and such a page could not be scrolled to its end (#911).
 
+**The last row ends 24 points above the bar.** On such a page Spine also keeps
+`HeaderBarConstants.PageBottomSpace` (24 points) after the last row, on top of the bar's inset: the page's content needs
+no bottom padding, margin or spacer of its own, and every page ends the same distance from the bar. The space belongs
+to what scrolls, like the inset: a list's rows still draw to the bottom edge while scrolling, and a `ScrollView` whose
+content fits the screen does not scroll because of it. It is the scroll view's `SafeArea.BottomSpace`; set that
+yourself for another distance, or `SafeArea.BottomSpace="0"` for content that ends flush with the bar (a photo that
+runs to the edge). `SpineForm` keeps the same space wherever it is.
+
+```xml
+<!-- nothing to write: the last row ends 24 points above the home indicator or the tab bar -->
+<CollectionView ItemsSource="{Binding Rows}" SafeArea.PageMargin="True" />
+
+<!-- the page's own distance -->
+<ScrollView SafeArea.BottomSpace="48"> … </ScrollView>
+```
+
 "Reaches the bottom edge" means every container between the page and the scroll view holds only that branch, or is a
 grid in which it spans to the last row (a list with a floating button over it). A page with a footer under its list,
 inside the page or as `SpinePage.Footer` (a chat's composer), keeps its bottom padding, so the footer stays clear of
-the home indicator. The default applies only to a page that leaves its edges to Spine: one that sets
-`SafeAreaEdges` or `ScrollInset` (on the attribute or in `options.RegionDefaults` / `TabDefaults` / `SheetDefaults`),
-or `SafeArea.ScrollInset` on the scroll view, keeps exactly what it set. Turn it off with
+the home indicator, and its list gets no space from Spine: the distance to the footer is the page's.
+
+The default applies to a page that leaves its bottom edge to Spine. That is a page that says nothing about its edges,
+and also one whose edges, on the attribute or in `options.RegionDefaults` / `TabDefaults` / `SheetDefaults`, are what
+Spine sets itself: `SafeAreaEdges` without `Bottom` and nothing else removed, `ScrollInset` empty or `Bottom` (what an
+app wrote before the default existed; it can be deleted). A page that names any other set of edges keeps exactly what
+it set, and so does one that writes `SafeAreaEdges = PageEdges.All` or `ScrollInset = PageEdges.None` on its own
+attribute, or `SafeArea.ScrollInset` on the scroll view. Turn it off with
 `options.RegionDefaults.ScrollUnderBottomBar = false` (and `TabDefaults` / `SheetDefaults`).
+
+**A floating button or a fixed footer.** `ViewModelBase.SafeAreaInsets.Bottom` is the bottom bar's inset on a page
+that scrolls under it: the home indicator or the gesture bar, and inside the tab host the tab bar as well. A button
+that floats over the list sits clear of the bar with it, without arithmetic of the app's own:
+
+```xml
+<Grid>
+    <CollectionView ItemsSource="{Binding Rows}" />
+    <Button Text="Add" HorizontalOptions="End" VerticalOptions="End"
+            Margin="{Binding SafeAreaInsets}" TranslationY="-16" TranslationX="-16" />
+</Grid>
+```
+
+The value is zero on the edges Spine pads, so the same markup is right on a page that does not scroll under the bar.
 
 Only a page that must keep a different set of edges needs the rest of this section; the default above covers a list that reaches the bottom edge.
 
@@ -473,7 +508,7 @@ To apply it without touching the list, set it on the attribute — or once for e
                  ScrollInset = PageEdges.Bottom)]
 ```
 
-Spine then sets `SafeArea.ScrollInset` on the page's first `ScrollView` or `CollectionView`. A view that sets its own value keeps it.
+Spine then sets `SafeArea.ScrollInset` on the page's first `ScrollView` or `CollectionView`, and with a bottom inset the 24 points after the last row as well (`SafeArea.BottomSpace`). A view that sets its own `SafeArea.ScrollInset` keeps it and gets no space from Spine: give it `SafeArea.BottomSpace="24"` (`HeaderBarConstants.PageBottomSpace`) beside the inset.
 
 ---
 

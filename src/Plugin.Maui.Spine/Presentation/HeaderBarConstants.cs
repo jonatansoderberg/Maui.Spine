@@ -24,9 +24,16 @@ public static class HeaderBarConstants
     /// <summary>
     /// <see cref="PageMargin"/> on the left and right, for a page's content:
     /// <c>Padding="{x:Static HeaderBarConstants.PagePadding}"</c>. With a top or a bottom as well:
-    /// <c>Padding="{PagePadding Top=12, Bottom=24}"</c> (<see cref="Extensions.PagePaddingExtension"/>).
+    /// <c>Padding="{PagePadding Top=12}"</c> (<see cref="Extensions.PagePaddingExtension"/>).
     /// </summary>
     public static Thickness PagePadding { get; } = new(PageMargin, 0);
+
+    /// <summary>
+    /// The space after a scrolling page's last row, above the bottom bar. Spine adds it itself on a page that scrolls
+    /// under the bottom bar (<see cref="Extensions.SafeArea.BottomSpaceProperty"/>); a page with a fixed footer, or one
+    /// that keeps its own edges, uses it for the same distance.
+    /// </summary>
+    public const double PageBottomSpace = 24;
 
     static double ComputePageMargin()
     {

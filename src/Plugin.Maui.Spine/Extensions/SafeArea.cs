@@ -60,6 +60,23 @@ public static class SafeArea
     /// <summary>Sets whether <paramref name="view"/> lays its rows out inside the page margin.</summary>
     public static void SetPageMargin(BindableObject view, bool value) => view.SetValue(PageMarginProperty, value);
 
+    /// <summary>
+    /// The space a <see cref="ScrollView"/> or <see cref="CollectionView"/> keeps after its last row, on top of the
+    /// bottom bar's inset: part of what scrolls, not of what is drawn, so the content still runs to the bottom edge.
+    /// On a page that scrolls under the bottom bar Spine sets it to
+    /// <see cref="Presentation.HeaderBarConstants.PageBottomSpace"/> on the page's scroll view, unless the view has a
+    /// value of its own: <c>SafeArea.BottomSpace="0"</c> for a page that ends flush with the bar, or another number.
+    /// </summary>
+    public static readonly BindableProperty BottomSpaceProperty = BindableProperty.CreateAttached(
+        "BottomSpace", typeof(double), typeof(SafeArea), 0d,
+        propertyChanged: static (bindable, _, _) => (bindable as View)?.Handler?.UpdateValue(MapperKey));
+
+    /// <summary>Gets the space <paramref name="view"/> keeps after its last row.</summary>
+    public static double GetBottomSpace(BindableObject view) => Math.Max(0, (double)view.GetValue(BottomSpaceProperty));
+
+    /// <summary>Sets the space <paramref name="view"/> keeps after its last row.</summary>
+    public static void SetBottomSpace(BindableObject view, double value) => view.SetValue(BottomSpaceProperty, value);
+
     /// <summary>The page margin a list asked for with <see cref="PageMarginProperty"/>, on its left and right; zero otherwise.</summary>
     internal static Thickness PageMarginOf(View view) =>
         view is ItemsView && GetPageMargin(view)

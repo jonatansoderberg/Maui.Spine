@@ -367,7 +367,7 @@ The page around the sections: a settings page, a detail page, a form. `SpineForm
 | `MaximumContentWidth` | `640` | The widest the content gets; `Infinity` for no limit. |
 | `BackgroundColor` | the grouped background | Set it for a colour of your own. |
 
-`SpineForm` is a `ScrollView`: the header bar follows it, it scrolls under the bottom bar, and `ScrollToAsync` and `Scrolled` work as on any scroll view. It replaces `ScrollView` + `VerticalStackLayout` with `Padding`, `Margin`, `Spacing` and `MaximumWidthRequest` and the `BackgroundColor` binding on the page.
+`SpineForm` is a `ScrollView`: the header bar follows it, it scrolls under the bottom bar and ends 24 points above it (`SafeArea.BottomSpace`, which the form sets itself and keeps above a footer too), and `ScrollToAsync` and `Scrolled` work as on any scroll view. It replaces `ScrollView` + `VerticalStackLayout` with `Padding`, `Margin`, `Spacing` and `MaximumWidthRequest` and the `BackgroundColor` binding on the page.
 
 ## Tap.Command
 

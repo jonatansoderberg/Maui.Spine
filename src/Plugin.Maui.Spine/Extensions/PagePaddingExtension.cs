@@ -4,13 +4,14 @@ namespace Plugin.Maui.Spine.Extensions;
 
 /// <summary>
 /// <see cref="HeaderBarConstants.PageMargin"/> on the left and right, with a top and a bottom of the page's own:
-/// <c>Padding="{PagePadding Top=12, Bottom=24}"</c>. Without either it is
-/// <see cref="HeaderBarConstants.PagePadding"/>.
+/// <c>Padding="{PagePadding Top=12}"</c>. Without either it is <see cref="HeaderBarConstants.PagePadding"/>.
+/// A page that scrolls under the bottom bar needs no <see cref="Bottom"/>: Spine keeps
+/// <see cref="HeaderBarConstants.PageBottomSpace"/> after its last row.
 /// </summary>
 /// <example>
 /// <code>
 /// &lt;ScrollView&gt;
-///     &lt;VerticalStackLayout Padding="{PagePadding Top=12, Bottom=24}" Spacing="12"&gt;
+///     &lt;VerticalStackLayout Padding="{PagePadding Top=12}" Spacing="12"&gt;
 /// </code>
 /// </example>
 [AcceptEmptyServiceProvider]

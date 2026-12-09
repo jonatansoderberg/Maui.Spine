@@ -17,7 +17,7 @@ internal static partial class WindowMeasure
         var inset = SafeArea.GetResolvedInset(scroll);
         var natural = ((IView)content).Measure(width - scroll.Padding.HorizontalThickness - inset.HorizontalThickness, double.PositiveInfinity).Height;
         var outside = floats ? 0 : Math.Max(0, window.Height - scroll.Height);
-        return outside + inset.Top + inset.Bottom + natural;
+        return outside + inset.Top + inset.Bottom + natural + SafeArea.GetBottomSpace(scroll);
     }
 
     // The window in the points layout uses: on a Mac scaled to match iPad, MAUI's Window size is in AppKit's points.

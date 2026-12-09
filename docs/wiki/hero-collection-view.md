@@ -56,7 +56,7 @@ None. The control needs no builder registration, with or without `UseSpine()`. `
 
 Its rows line up with the page margin through `SafeArea.PageMargin="True"`, as on any `CollectionView` (see [Lists inside the page margin](regions.md#lists-inside-the-page-margin)): the list reaches the page's sides, so its scroll bar stands at the screen edge and the hero is full width. Never put the page margin on the `HeroCollectionView` itself as a `Margin`; the scroll bar then stands 16 points in from the edge.
 
-The list scrolls under the bottom bar (the home indicator, Android's gesture bar or the floating tab bar) by default, as any `CollectionView` that reaches the page's bottom edge does: nothing to set on the page, and the last row still scrolls clear of the bar without a footer spacer. A page that sets `SafeAreaEdges` or `ScrollInset` itself keeps exactly what it set; see [Scrolling under a bar](regions.md#scrolling-under-a-bar).
+The list scrolls under the bottom bar (the home indicator, Android's gesture bar or the floating tab bar) by default, as any `CollectionView` that reaches the page's bottom edge does: nothing to set on the page, and the last row ends 24 points above the bar without a footer spacer. A page that sets other edges than Spine would keeps exactly what it set; see [Scrolling under a bar](regions.md#scrolling-under-a-bar).
 
 ## How it works
 
