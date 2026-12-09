@@ -59,6 +59,8 @@ In C#: `SpineMetrics.FontSize(SpineTextStyle.Footnote)`, `SpineMetrics.FontAttri
 
 Use the styles from pages and views. They are merged into the application resources when the first window is created, so a style in `App.xaml` or `Styles.xaml` cannot be `BasedOn` one of them: those files are read before that.
 
+The other styles Spine adds the same way are the five button roles (`PrimaryButton` … `PlainButton`) and the three icon button sizes (`IconButton`, `CompactIconButton`, `RowIconButton`), both in [Buttons](buttons.md).
+
 ## Measures
 
 `SpineMetrics` holds the numbers Spine's style options start from.

@@ -13,14 +13,11 @@
             <Border StrokeThickness="0" StrokeShape="RoundRectangle 20" HeightRequest="240">
                 <Grid>
                     <Image Source="mountain.png" Aspect="AspectFill" />
-                    <ImageButton Style="{StaticResource SvgImageButtonStyle}" SvgImageSource.Svg="chevronleft.svg" SvgImageSource.Padding="10"
-                                 Glass.Style="Regular" WidthRequest="44" HeightRequest="44"
+                    <ImageButton Style="{StaticResource IconButton}" SvgImageSource.Svg="chevronleft.svg" Glass.Style="Regular"
                                  HorizontalOptions="Start" VerticalOptions="Start" Margin="12" />
                     <HorizontalStackLayout Spacing="8" HorizontalOptions="End" VerticalOptions="Start" Margin="12">
-                        <ImageButton Style="{StaticResource SvgImageButtonStyle}" SvgImageSource.Svg="share.svg" SvgImageSource.Padding="10"
-                                     Glass.Style="Regular" WidthRequest="44" HeightRequest="44" />
-                        <ImageButton Style="{StaticResource SvgImageButtonStyle}" SvgImageSource.Svg="heart.svg" SvgImageSource.Padding="10"
-                                     Glass.Style="Regular" WidthRequest="44" HeightRequest="44" />
+                        <ImageButton Style="{StaticResource IconButton}" SvgImageSource.Svg="share.svg" Glass.Style="Regular" />
+                        <ImageButton Style="{StaticResource IconButton}" SvgImageSource.Svg="heart.svg" Glass.Style="Regular" />
                     </HorizontalStackLayout>
                     <Button Text="Directions" Glass.Style="Prominent" HorizontalOptions="Center" VerticalOptions="End" Margin="12,16" />
                 </Grid>

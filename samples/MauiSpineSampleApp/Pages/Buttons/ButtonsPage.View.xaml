@@ -5,7 +5,7 @@
     x:TypeArguments="ButtonsPageViewModel"
     x:DataType="ButtonsPageViewModel">
 
-    <SampleLayout Packages="Plugin.Maui.Spine">
+    <SampleLayout Packages="Plugin.Maui.Spine, Plugin.Maui.Spine.Controls.Rows">
 
         <Example Title="A style for each role"
                  Summary="Five styles for Button, named by what the button is on the page. Each has the platform's height, corners and text size, follows the accent and the theme, and dims while pressed. One primary button per view.">
@@ -44,6 +44,78 @@
             <Example.Code>
                 &lt;Button Text="Save" Style="{StaticResource PrimaryButton}"
                         IsEnabled="{Binding CanSave}" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Icon buttons"
+                 Summary="Three styles for an ImageButton with an SVG glyph, in the header bar's own sizes: IconButton is the bar's button, CompactIconButton its compact one, RowIconButton a smaller one for buttons inside a row. Each turns SVG on, has no background, draws the glyph in the text colour and dims while pressed. The second line shades each button's square, which is its tap target.">
+            <VerticalStackLayout Spacing="12">
+                <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                    <ImageButton Style="{StaticResource IconButton}" SvgImageSource.Svg="palette.svg" HorizontalOptions="Center" VerticalOptions="Center"
+                                 Command="{Binding PressCommand}" CommandParameter="IconButton" SemanticProperties.Description="Colours" />
+                    <ImageButton Grid.Column="1" Style="{StaticResource CompactIconButton}" SvgImageSource.Svg="palette.svg" HorizontalOptions="Center" VerticalOptions="Center"
+                                 Command="{Binding PressCommand}" CommandParameter="CompactIconButton" SemanticProperties.Description="Colours, compact" />
+                    <ImageButton Grid.Column="2" Style="{StaticResource RowIconButton}" SvgImageSource.Svg="palette.svg" HorizontalOptions="Center" VerticalOptions="Center"
+                                 Command="{Binding PressCommand}" CommandParameter="RowIconButton" SemanticProperties.Description="Colours, row" />
+                    <ImageButton Grid.Row="1" Style="{StaticResource IconButton}" SvgImageSource.Svg="palette.svg" HorizontalOptions="Center" VerticalOptions="Center"
+                                 BackgroundColor="{DynamicResource ControlFill}"
+                                 Command="{Binding PressCommand}" CommandParameter="IconButton" SemanticProperties.Description="Colours" />
+                    <ImageButton Grid.Row="1" Grid.Column="1" Style="{StaticResource CompactIconButton}" SvgImageSource.Svg="palette.svg" HorizontalOptions="Center" VerticalOptions="Center"
+                                 BackgroundColor="{DynamicResource ControlFill}"
+                                 Command="{Binding PressCommand}" CommandParameter="CompactIconButton" SemanticProperties.Description="Colours, compact" />
+                    <ImageButton Grid.Row="1" Grid.Column="2" Style="{StaticResource RowIconButton}" SvgImageSource.Svg="palette.svg" HorizontalOptions="Center" VerticalOptions="Center"
+                                 BackgroundColor="{DynamicResource ControlFill}"
+                                 Command="{Binding PressCommand}" CommandParameter="RowIconButton" SemanticProperties.Description="Colours, row" />
+                    <Label Grid.Row="2" Text="IconButton" Style="{StaticResource CaptionLabel}" TextColor="{DynamicResource SecondaryText}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Row="2" Grid.Column="1" Text="CompactIconButton" Style="{StaticResource CaptionLabel}" TextColor="{DynamicResource SecondaryText}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Row="2" Grid.Column="2" Text="RowIconButton" Style="{StaticResource CaptionLabel}" TextColor="{DynamicResource SecondaryText}" HorizontalTextAlignment="Center" />
+                </Grid>
+                <SpineSection Header="In a row">
+                    <SpineRow Icon="lamp.svg" Title="Blind" Detail="Half open">
+                        <SpineRow.Accessory>
+                            <HorizontalStackLayout>
+                                <ImageButton Style="{StaticResource RowIconButton}" SvgImageSource.Svg="arrowdown.svg"
+                                             Command="{Binding PressCommand}" CommandParameter="Down" SemanticProperties.Description="Down" />
+                                <ImageButton Style="{StaticResource RowIconButton}" SvgImageSource.Svg="stop.svg"
+                                             Command="{Binding PressCommand}" CommandParameter="Stop" SemanticProperties.Description="Stop" />
+                                <ImageButton Style="{StaticResource RowIconButton}" SvgImageSource.Svg="arrowup.svg"
+                                             Command="{Binding PressCommand}" CommandParameter="Up" SemanticProperties.Description="Up" />
+                            </HorizontalStackLayout>
+                        </SpineRow.Accessory>
+                    </SpineRow>
+                    <SpineRow Icon="image.svg" Title="Photo" Detail="Tinted, and disabled">
+                        <SpineRow.Accessory>
+                            <HorizontalStackLayout>
+                                <ImageButton Style="{StaticResource RowIconButton}" SvgImageSource.Svg="heart.svg"
+                                             SvgImageSource.TintColor="{DynamicResource Destructive}"
+                                             Command="{Binding PressCommand}" CommandParameter="Heart" SemanticProperties.Description="Like" />
+                                <ImageButton Style="{StaticResource RowIconButton}" SvgImageSource.Svg="share.svg" IsEnabled="False"
+                                             SemanticProperties.Description="Share" />
+                            </HorizontalStackLayout>
+                        </SpineRow.Accessory>
+                    </SpineRow>
+                </SpineSection>
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;ImageButton Style="{StaticResource IconButton}"
+                             SvgImageSource.Svg="palette.svg"
+                             Command="{Binding PickColourCommand}"
+                             SemanticProperties.Description="Colours" /&gt;
+
+                &lt;!-- inside a row --&gt;
+                &lt;ImageButton Style="{StaticResource RowIconButton}"
+                             SvgImageSource.Svg="arrowup.svg"
+                             Command="{Binding UpCommand}"
+                             SemanticProperties.Description="Up" /&gt;
+
+                &lt;!-- what differs goes on the button --&gt;
+                &lt;ImageButton Style="{StaticResource RowIconButton}"
+                             SvgImageSource.Svg="heart.svg"
+                             SvgImageSource.TintColor="{DynamicResource Destructive}" /&gt;
+
+                // the sizes, for code and for a style of the app's own
+                var side = SpineIconButtonStyles.Size(SpineIconButtonSize.Row);
+                var glyph = SpineIconButtonStyles.GlyphSize(SpineIconButtonSize.Row);
             </Example.Code>
         </Example>
 

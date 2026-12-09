@@ -101,17 +101,18 @@ The build declares `Plugin.Maui.Spine.Svg` in MAUI's global XAML namespace, so n
 ```xml
 <ImageButton
     SvgImageSource.Svg="settings.svg"
-    WidthRequest="48"
-    HeightRequest="48"
-    Style="{StaticResource SvgImageButtonStyle}" />
+    Style="{StaticResource IconButton}"
+    Command="{Binding OpenSettingsCommand}"
+    SemanticProperties.Description="Settings" />
 ```
 
-`SvgImageButtonStyle` (defined in the app's `Styles.xaml`) sets `SvgImageSource.LightTintColor` and `SvgImageSource.DarkTintColor`.
+`IconButton` is one of three icon button styles Spine adds to the app's resources (`CompactIconButton` and `RowIconButton` are the others): SVG on, no background, the glyph in the text colour of the theme, and the header bar's touch size and glyph size. See [Buttons](buttons.md#icon-buttons). They come from the main package (`UseSpine()`); an app with only `Plugin.Maui.Spine.Svg` sets `SvgImageSource.EnableSvg="True"` and a size on the button, as under "Manual tint".
 
 ### Manual tint
 
 ```xml
 <ImageButton
+    SvgImageSource.EnableSvg="True"
     SvgImageSource.Svg="settings.svg"
     SvgImageSource.LightTintColor="Blue"
     SvgImageSource.DarkTintColor="LightBlue"

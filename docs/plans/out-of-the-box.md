@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09, after C4 (#1017). Every step that was decided is merged; the issue or issues are in each row. **Done (43):** A1 to A9, A11, B1 to B6, C1 to C4, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (24), each needing a decision on its shape before it can be built:** C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
+**Last updated:** 2026-12-09, after C9 (#1019). Every step that was decided is merged; the issue or issues are in each row. **Done (44):** A1 to A9, A11, B1 to B6, C1 to C4, C6, C7, C9, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (23), each needing a decision on its shape before it can be built:** C5, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -61,7 +61,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | C6 | Semantic colours and text styles | GL 62 × `#86868B` and 54 × `FontSize="15"`; AL 28 per-platform font sizes and 18 opacities for secondary text; OR 30 label styles; SC 323 font-size and 141 colour literals and a `SecondaryText` resource that does not exist | Tokens (`SecondaryText`, `Separator`, `Destructive`, grouped background, raised surface) and a small type scale that knows the Mac idiom | Done (#991: `SpineColors`, the `…Label` styles and `SpineTextStyle` in `Plugin.Maui.Spine.Core`, published as resources by the theme service; a key the app defines stays the app's) |
 | C7 | Shared metrics | Body font on Mac is 13 in Rows, 14 in Markdown, 17 in Chat; a DataGrid row is 56 everywhere while a row is 52/44/38/56 by platform; six secondary greys, five destructive reds, three accent fallbacks, no card radius | One public metrics type used by every options class | Done (#991: `SpineMetrics`; Rows, Section, Markdown, Chat, DataGrid, Calendar and Charts take their shared sizes and colours from it. Visible changes listed in `upgrading.md`. Left: the section header grey, the fill greys and Windows' DataGrid row, see the changelog) |
 | C8 | One accent | `CodeField` and `ScannerOverlay` read the `"Accent"` key, charts default to `DodgerBlue` and treat an unspecified theme as dark; HM bypasses the accent because yellow needs a darker text colour; Android `colors.xml` by hand | `SpineTheme.GetAccent` everywhere; a text variant of the accent; Android colours from the accent | First half done (#947: `CodeField` and the scanner marking); the rest waits for answers |
-| C9 | Icon buttons | `SvgImageButtonStyle` is used in wiki samples and exists only in the Showcase; header-bar sizes copied onto `ImageButton`s (OR 6, HO, SC start page) | Ship the style; an icon button with the header bar's metrics | Proposal |
+| C9 | Icon buttons | `SvgImageButtonStyle` is used in wiki samples and exists only in the Showcase; header-bar sizes copied onto `ImageButton`s (OR 6, HO, SC start page) | Ship the style; an icon button with the header bar's metrics | Done (#1019: `IconButton`, `CompactIconButton` and `RowIconButton`, `ImageButton` styles merged like the role styles, with the sizes in `SpineIconButtonStyles`). Seen on iOS and Android in both themes; the Mac's and Windows' sizes are not looked at |
 | C10 | Desktop options in one place | Tray icon, tooltip and close-to-background set once per desktop (AD, HD, FM, TV); window sizes exist only under `Windows` | `options.Desktop` carries the shared ones; the Mac gets initial and minimum size | Proposal |
 
 ### D. Building blocks every app made
@@ -239,6 +239,15 @@ Decided by the owner on 2026-12-09, one question at a time:
   conventions have a changed event only for selections. An entry row's `IsSpellCheckEnabled` and
   `IsTextPredictionEnabled` keep their names and are off for an email or URL keyboard and a password until the app
   sets them. Windows, where every rolling detail is a Skia canvas, was not measured.
+- **C9: one ready style in a few standard sizes** (2026-12-09). Built in #1019 as three keyed `ImageButton`
+  styles named like the role styles: `IconButton` (the header bar's button), `CompactIconButton` (its compact
+  button) and `RowIconButton` (40 points with a 22-point glyph; 28 and 18 with the Mac idiom, 32 and 20 on
+  Windows). The row size is the one two apps had drawn for themselves; it is under the 44 points and 48 dp the
+  platforms recommend, which the wiki says, and it was kept because three such buttons have to fit beside a row's
+  title. The styles are in the main package, the one place with both the SVG attached properties and the theme
+  service; `Plugin.Maui.Spine.Core` does not reference SVG. The header bar's metrics were public already, so
+  nothing was added there and the styles read them. The glyph's colour is the `PrimaryText` resource read
+  dynamically; an app's own colour goes on the button, since a style in `App.xaml` cannot be based on these.
 
 ## Open questions
 

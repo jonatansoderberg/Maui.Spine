@@ -57,15 +57,16 @@ After adding, the icon is immediately available by short name (e.g. `"myicon.svg
 ```xml
 <ImageButton
     SvgImageSource.Svg="settings.svg"
-    WidthRequest="48"
-    HeightRequest="48"
-    Style="{StaticResource SvgImageButtonStyle}" />
+    Style="{StaticResource IconButton}" />
 ```
 
-`SvgImageButtonStyle` (defined in the app's `Styles.xaml`) sets:
+`IconButton`, `CompactIconButton` and `RowIconButton` are application resources in an app that calls `UseSpine()`
+(`SpineIconButtonStyles` in `Plugin.Maui.Spine`). Each sets:
 - `SvgImageSource.EnableSvg = True`
-- `SvgImageSource.LightTintColor = Black`
-- `SvgImageSource.DarkTintColor = White`
+- `SvgImageSource.TintColor` = the `PrimaryText` resource, so the glyph follows the theme
+- a transparent background, and the header bar's touch size and glyph size for that size
+
+Without `UseSpine()`, set `SvgImageSource.EnableSvg="True"` and the size on the button.
 
 ### Manual pattern — custom tint
 
