@@ -1,0 +1,13 @@
+<SpineApplication
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:TypeArguments="NotesPage"
+    x:Class="MyApp.App">
+    <SpineApplication.Resources>
+        <!-- Spine brings the colours (GroupedBackground, SecondaryText, …), the text styles (TitleLabel, BodyLabel, …)
+             and the button styles (PrimaryButton, …). The accent is the system blue until the app gives its own:
+             <Color x:Key="Primary">#34C759</Color> for light and <Color x:Key="PrimaryDark">#30D158</Color> for dark.
+             Styles of the app's own go here too. -->
+        <ResourceDictionary />
+    </SpineApplication.Resources>
+</SpineApplication>

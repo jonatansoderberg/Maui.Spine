@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Jonatan Söderberg",
+  "classifications": [
+    "MAUI",
+    "Spine",
+    "Page"
+  ],
+  "identity": "Plugin.Maui.Spine.Templates.Page",
+  "groupIdentity": "Plugin.Maui.Spine.Templates.Page",
+  "name": "Spine page (.NET MAUI)",
+  "shortName": "spine-page",
+  "description": "The three files of a Plugin.Maui.Spine page: the code-behind with its navigation attribute, the view and the view model. A region, a sheet or a tab.",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "sourceName": "MyPage",
+  "defaultName": "NewPage",
+  "symbols": {
+    "Kind": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "region",
+      "displayName": "Kind",
+      "description": "How the page is shown.",
+      "choices": [
+        {
+          "choice": "region",
+          "description": "A page in the navigation stack ([NavigableRegion])"
+        },
+        {
+          "choice": "sheet",
+          "description": "A bottom sheet ([NavigableSheet])"
+        },
+        {
+          "choice": "tab",
+          "description": "The root page of a tab ([NavigableTab])"
+        }
+      ]
+    },
+    "namespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Namespace",
+      "description": "The page's namespace. Default: the project's root namespace and .Pages."
+    },
+    "RootNamespace": {
+      "type": "bind",
+      "binding": "msbuild:RootNamespace",
+      "defaultValue": "MyApp"
+    },
+    "RootPages": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          {
+            "type": "ref",
+            "value": "RootNamespace"
+          },
+          {
+            "type": "const",
+            "value": "Pages"
+          }
+        ],
+        "separator": "."
+      }
+    },
+    "PageNamespace": {
+      "type": "generated",
+      "generator": "coalesce",
+      "parameters": {
+        "sourceVariableName": "namespace",
+        "fallbackVariableName": "RootPages"
+      },
+      "replaces": "MyApp.Pages"
+    }
+  }
+}

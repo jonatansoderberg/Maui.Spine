@@ -76,6 +76,40 @@ and reference version `0.0.0-local`. NuGet caches that version in `~/.nuget/pack
 rm -rf ~/.nuget/packages/plugin.maui.spine*
 ```
 
+## Trying the templates
+
+`Plugin.Maui.Spine.Templates` is packed with the rest, and the app it creates references the other packages at the same version, so the whole set is tried together. Pack with a version of its own (a pre-release one cannot be mistaken for a release), install the template from the file, and create an app beside a `nuget.config` that names the folder:
+
+```bash
+dotnet pack Spine.Packages.slnf -c Release -p:Version=0.0.1-try -p:PackageOutputPath=/tmp/spine-try/packages/
+```
+
+```bash
+dotnet new install /tmp/spine-try/packages/Plugin.Maui.Spine.Templates.0.0.1-try.nupkg
+```
+
+```bash
+cd /tmp/spine-try && dotnet new spine-app -n TryApp && dotnet build TryApp -f net10.0-ios
+```
+
+with this `nuget.config` in `/tmp/spine-try`:
+
+```xml
+<configuration>
+  <packageSources>
+    <add key="spine-try" value="/tmp/spine-try/packages" />
+  </packageSources>
+</configuration>
+```
+
+Try `--tabs` and `--framework net11.0` as well, add a page with `dotnet new spine-page -n TryPage` in `TryApp/Pages`, and run the app. Afterwards `dotnet new uninstall Plugin.Maui.Spine.Templates` and remove the version from `~/.nuget/packages/plugin.maui.spine*`.
+
+What the template package must keep true:
+
+- `templates/spine-app/MyApp.csproj` names Spine as `SPINE_VERSION` and .NET MAUI as `MAUI_VERSION`. The pack writes a copy with the version being packed and the `Microsoft.Maui.Controls` version of `Directory.Packages.props`, and packs the copy. A workload older than that MAUI version would otherwise fail the app's restore with NU1605.
+- No C# `#if` in the template's sources other than `#if (Tabs)`: the template engine reads every `#if` as its own.
+- A file added under `templates/spine-app/Pages` is compiled by the Showcase and must be listed in [The reference app](reference-app.md); the test `ReferenceAppDocsTests` says so when it is not.
+
 ## What must hold for the packages to work
 
 Three things differ between a `ProjectReference` and a package, and each is covered in the repository:

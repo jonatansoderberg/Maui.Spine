@@ -4,7 +4,7 @@ Every page in a Spine application is made up of exactly three files. This docume
 
 ---
 
-Whole pages to copy, each with its three files in full, are in [the reference app](reference-app.md).
+`dotnet new spine-page -n OrdersPage` writes the three files ([Getting started](getting-started.md#a-new-page)). Whole pages to copy, each with its three files in full, are in [the reference app](reference-app.md).
 
 ## File layout
 

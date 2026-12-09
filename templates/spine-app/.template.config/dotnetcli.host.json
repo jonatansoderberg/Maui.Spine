@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json.schemastore.org/dotnetcli.host",
+  "symbolInfo": {
+    "Tabs": {
+      "longName": "tabs",
+      "shortName": ""
+    },
+    "Framework": {
+      "longName": "framework",
+      "shortName": "f"
+    },
+    "applicationId": {
+      "longName": "applicationId",
+      "shortName": ""
+    }
+  }
+}
