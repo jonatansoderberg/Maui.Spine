@@ -47,6 +47,7 @@ the page unless it is more horizontal than vertical.
 | Property | Type | Default | Notes |
 |---|---|---|---|
 | `SelectedDate` | `DateTime` | `MinValue` | TwoWay. `MinValue` = no selection. Setting it, by a tap or from a binding, shows its month. |
+| `DateSelectedCommand` | `ICommand` | `null` | Run when `SelectedDate` changes, by a tap or from code, with the new date as its parameter. The `DateSelected` event is raised at the same time, with the old and the new date. |
 | `DisplayDate` | `DateTime` | the 1st of this month | TwoWay. Any day of the month on screen; navigation writes the 1st of the new month, so a host can load that month's data on change. |
 | `Today` | `DateTime` | `DateTime.Today` when created | The day with the today ring. Bind it when the app defines "today" differently (UTC, a server clock) or runs past midnight. |
 | `ShowSelectedDate` | `bool` | `true` | `false` = taps still set `SelectedDate`, but no selection is drawn. |

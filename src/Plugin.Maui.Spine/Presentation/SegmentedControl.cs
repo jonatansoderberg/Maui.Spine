@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using System.Windows.Input;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
 
@@ -85,8 +86,11 @@ public partial class SegmentedControl : View
     public static readonly BindableProperty SelectedIndexProperty = BindableProperty.Create(
         nameof(SelectedIndex), typeof(int), typeof(SegmentedControl), 0, BindingMode.TwoWay,
         coerceValue: static (_, value) => Math.Max(-1, (int)value),
-        propertyChanged: static (bindable, oldValue, newValue) =>
-            ((SegmentedControl)bindable).SelectionChanged?.Invoke(bindable, new SegmentSelectedEventArgs((int)oldValue, (int)newValue)));
+        propertyChanged: static (bindable, oldValue, newValue) => ((SegmentedControl)bindable).OnSelectedIndexChanged((int)oldValue, (int)newValue));
+
+    /// <summary>Identifies the <see cref="SelectionChangedCommand"/> bindable property.</summary>
+    public static readonly BindableProperty SelectionChangedCommandProperty = BindableProperty.Create(
+        nameof(SelectionChangedCommand), typeof(ICommand), typeof(SegmentedControl));
 
     /// <summary>Identifies the <see cref="SelectedSegmentColor"/> bindable property.</summary>
     public static readonly BindableProperty SelectedSegmentColorProperty = BindableProperty.Create(
@@ -122,10 +126,25 @@ public partial class SegmentedControl : View
         set => SetValue(SelectedSegmentColorProperty, value);
     }
 
+    /// <summary>Run when <see cref="SelectedIndex"/> changes, by a tap or from code, with the new index as its parameter.</summary>
+    public ICommand? SelectionChangedCommand
+    {
+        get => (ICommand?)GetValue(SelectionChangedCommandProperty);
+        set => SetValue(SelectionChangedCommandProperty, value);
+    }
+
     /// <summary>Raised when <see cref="SelectedIndex"/> changes, by a tap or from code.</summary>
     public event EventHandler<SegmentSelectedEventArgs>? SelectionChanged;
 
     internal static AppTheme CurrentTheme => Application.Current?.RequestedTheme == AppTheme.Dark ? AppTheme.Dark : AppTheme.Light;
+
+    private void OnSelectedIndexChanged(int oldIndex, int newIndex)
+    {
+        SelectionChanged?.Invoke(this, new SegmentSelectedEventArgs(oldIndex, newIndex));
+
+        if (SelectionChangedCommand is { } command && command.CanExecute(newIndex))
+            command.Execute(newIndex);
+    }
 
     /// <summary>Called by the platform view when the user picks a segment.</summary>
     internal void OnUserSelected(int index)

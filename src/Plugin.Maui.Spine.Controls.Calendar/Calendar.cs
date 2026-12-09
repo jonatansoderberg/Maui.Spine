@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Input;
 using Microsoft.Maui.Controls.Shapes;
 using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Core;
@@ -26,7 +27,10 @@ public partial class Calendar : ContentView
 {
     public static readonly BindableProperty SelectedDateProperty = BindableProperty.Create(
         nameof(SelectedDate), typeof(DateTime), typeof(Calendar), DateTime.MinValue, BindingMode.TwoWay,
-        propertyChanged: (b, _, _) => ((Calendar)b).OnSelectedDateChanged());
+        propertyChanged: (b, oldValue, newValue) => ((Calendar)b).OnSelectedDateChanged((DateTime)oldValue, (DateTime)newValue));
+
+    public static readonly BindableProperty DateSelectedCommandProperty = BindableProperty.Create(
+        nameof(DateSelectedCommand), typeof(ICommand), typeof(Calendar));
 
     public static readonly BindableProperty DisplayDateProperty = BindableProperty.Create(
         nameof(DisplayDate), typeof(DateTime), typeof(Calendar), default(DateTime), BindingMode.TwoWay,
@@ -93,6 +97,19 @@ public partial class Calendar : ContentView
         get => (DateTime)GetValue(SelectedDateProperty);
         set => SetValue(SelectedDateProperty, value);
     }
+
+    /// <summary>
+    /// Run when <see cref="SelectedDate"/> changes, by a tap or from code, with the new date as its parameter
+    /// (<see cref="DateTime.MinValue"/> when the selection was cleared).
+    /// </summary>
+    public ICommand? DateSelectedCommand
+    {
+        get => (ICommand?)GetValue(DateSelectedCommandProperty);
+        set => SetValue(DateSelectedCommandProperty, value);
+    }
+
+    /// <summary>Raised when <see cref="SelectedDate"/> changes, by a tap or from code.</summary>
+    public event EventHandler<DateChangedEventArgs>? DateSelected;
 
     /// <summary>
     /// Any day of the month on screen. Navigation writes the 1st of the new month, so a host can load

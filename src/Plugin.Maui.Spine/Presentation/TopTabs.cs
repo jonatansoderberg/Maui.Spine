@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Windows.Input;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
 using Plugin.Maui.Spine.Services;
@@ -107,6 +108,10 @@ public partial class TopTabs : ContentView
         coerceValue: static (_, value) => Math.Max(-1, (int)value),
         propertyChanged: static (bindable, oldValue, newValue) => ((TopTabs)bindable).OnSelectedIndexChanged((int)oldValue, (int)newValue));
 
+    /// <summary>Identifies the <see cref="SelectionChangedCommand"/> bindable property.</summary>
+    public static readonly BindableProperty SelectionChangedCommandProperty = BindableProperty.Create(
+        nameof(SelectionChangedCommand), typeof(ICommand), typeof(TopTabs));
+
     /// <summary>Identifies the <see cref="SelectedSegmentColor"/> bindable property.</summary>
     public static readonly BindableProperty SelectedSegmentColorProperty = BindableProperty.Create(
         nameof(SelectedSegmentColor), typeof(Color), typeof(TopTabs), null,
@@ -163,6 +168,13 @@ public partial class TopTabs : ContentView
         set => SetValue(BarMarginProperty, value);
     }
 
+    /// <inheritdoc cref="SegmentedControl.SelectionChangedCommand"/>
+    public ICommand? SelectionChangedCommand
+    {
+        get => (ICommand?)GetValue(SelectionChangedCommandProperty);
+        set => SetValue(SelectionChangedCommandProperty, value);
+    }
+
     /// <summary>Raised when <see cref="SelectedIndex"/> changes, by a tap or from code.</summary>
     public event EventHandler<SegmentSelectedEventArgs>? SelectionChanged;
 
@@ -177,6 +189,9 @@ public partial class TopTabs : ContentView
     {
         Show();
         SelectionChanged?.Invoke(this, new SegmentSelectedEventArgs(oldIndex, newIndex));
+
+        if (SelectionChangedCommand is { } command && command.CanExecute(newIndex))
+            command.Execute(newIndex);
     }
 
     private void OnTabsChanged(object? sender, NotifyCollectionChangedEventArgs e)

@@ -134,13 +134,18 @@ public partial class Calendar
 
     // ── Property changes ────────────────────────────────────────────────────────
 
-    private void OnSelectedDateChanged()
+    private void OnSelectedDateChanged(DateTime oldDate, DateTime newDate)
     {
         // Selecting a day, by a tap on a trailing day or from a binding, brings its month into view.
-        if (SelectedDate != DateTime.MinValue)
-            SetDisplayMonth(FirstOfMonth(SelectedDate));
+        if (newDate != DateTime.MinValue)
+            SetDisplayMonth(FirstOfMonth(newDate));
 
         RefreshDayVisuals();
+
+        DateSelected?.Invoke(this, new DateChangedEventArgs(oldDate, newDate));
+
+        if (DateSelectedCommand is { } command && command.CanExecute(newDate))
+            command.Execute(newDate);
     }
 
     private void OnDisplayDateChanged()
