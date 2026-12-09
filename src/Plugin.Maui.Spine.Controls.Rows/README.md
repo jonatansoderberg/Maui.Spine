@@ -44,10 +44,17 @@ No registration is needed.
 </SpineSection>
 ```
 
+`ColorSwatches` is a choice of colour as discs with a ring round the one in use, lined up with the titles of the rows it stands under:
+
+```xml
+<ColorSwatches ItemsSource="{Binding Colours}" SelectedColor="{Binding Colour}" />
+```
+
 Platforms: Android, iOS, Mac Catalyst, Windows.
 
 ## Documentation
 
 - [Rows and taps](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/rows.md)
 - [Settings pages](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/settings-pages.md)
+- [Colour swatches](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/color-swatches.md)
 - [All packages](https://github.com/jonatansoderberg/Maui.Spine#packages)
