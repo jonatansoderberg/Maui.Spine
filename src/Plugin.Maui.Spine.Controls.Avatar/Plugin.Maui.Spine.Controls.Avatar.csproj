@@ -18,16 +18,15 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>AvatarView for Spine: animated characters and ambient visuals from .spineavatar files, drawn with SkiaSharp (vector scenes and SkSL shaders) and SceneKit (glTF on iOS and Mac Catalyst), driven by the app's state, by text, by speech or by a realtime voice conversation, with Reduce Motion, the app's theme and one screen-reader element. Built-in bars and ring show a voice's sound in and out.</Description>
+		<Description>AvatarView for Spine: animated characters and ambient visuals from .spineavatar files, drawn with SkiaSharp (vector scenes and SkSL shaders) and SceneKit (glTF on iOS and Mac Catalyst), driven by the app's state, by text or by speech, with Reduce Motion, the app's theme and one screen-reader element. Built-in bars and ring show sound in and out; Plugin.Maui.Spine.Controls.Avatar.Voice drives them, or a character, from a realtime voice conversation.</Description>
 		<SpineIcon>avatar.png</SpineIcon>
-		<PackageTags>$(PackageTags);avatar;character;lip-sync;skiasharp;scenekit;gltf;voice;visualizer;realtime</PackageTags>
+		<PackageTags>$(PackageTags);avatar;character;lip-sync;skiasharp;scenekit;gltf;visualizer</PackageTags>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="SkiaSharp" />
 		<ProjectReference Include="..\Plugin.Maui.Spine.Controls.Avatar.Core\Plugin.Maui.Spine.Controls.Avatar.Core.csproj" />
 		<ProjectReference Include="..\Plugin.Maui.Spine.Speech\Plugin.Maui.Spine.Speech.csproj" />
-		<ProjectReference Include="..\Plugin.Maui.Spine.Voice\Plugin.Maui.Spine.Voice.csproj" />
 	</ItemGroup>
 
 	<!-- The built-in avatars (AvatarSource.BuiltIn, Source="bars"): the packages in samples/Avatars, the one copy the lab, the Showcase and the tests use too. -->

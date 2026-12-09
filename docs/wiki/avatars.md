@@ -10,12 +10,13 @@ dotnet add package Plugin.Maui.Spine.Controls.Avatar
 
 | Package | What |
 | --- | --- |
-| `Plugin.Maui.Spine.Controls.Avatar` | `AvatarView`, its drivers (text, speech, a realtime [voice](voice.md) conversation) and the built-in `bars` and `ring`: Skia (vector scenes, SkSL shaders) everywhere, glTF with SceneKit on iOS and Mac Catalyst and with Skia on Android and Windows, the poster where none applies |
+| `Plugin.Maui.Spine.Controls.Avatar` | `AvatarView`, its drivers (text, speech) and the built-in `bars` and `ring`: Skia (vector scenes, SkSL shaders) everywhere, glTF with SceneKit on iOS and Mac Catalyst and with Skia on Android and Windows, the poster where none applies |
 | `Plugin.Maui.Spine.Controls.Avatar.Core` | The format, the scheduler, the drivers' contract and the text driver, visemes, glTF; no MAUI |
+| `Plugin.Maui.Spine.Controls.Avatar.Voice` | `VoiceAvatarDriver`, which follows a realtime [voice](voice.md) conversation ([below](#with-a-voice-conversation)) |
 | `Plugin.Maui.Spine.Speech` | Text-to-speech with word boundaries, which `SpeechAvatarDriver` speaks through ([Speech](speech.md)) |
 | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` command: checks, packs and draws `.spineavatar` files ([Making a package](#making-a-package)) |
 
-`Plugin.Maui.Spine.Controls.Avatar` brings `.Controls.Avatar.Core`, `.Speech` and [`.Voice`](voice.md), so the one package is enough in the app.
+`Plugin.Maui.Spine.Controls.Avatar` brings `.Controls.Avatar.Core` and `.Speech`, so the one package is enough for an app that draws an avatar; it asks for no microphone. An app whose avatar follows a voice conversation references `Plugin.Maui.Spine.Controls.Avatar.Voice` instead, which brings both the avatar and [`.Voice`](voice.md).
 
 ## The view
 
@@ -91,7 +92,7 @@ In a Highlight tour, a presenter given as `TourStep.Presenter` (or `Highlight.Pr
 
 ## With a voice conversation
 
-`VoiceAvatarDriver` follows a [Spine.Voice](voice.md) session. The avatar's seven states are the session's, one to one; the microphone's and the answer's levels and 24 bands reach it every tick; a new answer or a cut-off one starts a new speech generation. The realtime providers send no visemes, so the mouth follows the answer's level (AudioReactive); with a viseme source registered (`SpineVoiceOptions.VisemeSource`) the session's visemes become timed cues on the answer's playback clock (TimedVisemes). The view's `Interrupt()` interrupts the session.
+`VoiceAvatarDriver`, in the package `Plugin.Maui.Spine.Controls.Avatar.Voice`, follows a [Spine.Voice](voice.md) session. The avatar's seven states are the session's, one to one; the microphone's and the answer's levels and 24 bands reach it every tick; a new answer or a cut-off one starts a new speech generation. The realtime providers send no visemes, so the mouth follows the answer's level (AudioReactive); with a viseme source registered (`SpineVoiceOptions.VisemeSource`) the session's visemes become timed cues on the answer's playback clock (TimedVisemes). The view's `Interrupt()` interrupts the session.
 
 On a page centred on the avatar, give an `AvatarView` the driver:
 

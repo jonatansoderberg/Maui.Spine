@@ -1,0 +1,26 @@
+<Project>
+	<!--
+		VoiceAvatarDriver moved to Plugin.Maui.Spine.Controls.Avatar.Voice, and this package no longer brings
+		Plugin.Maui.Spine.Voice. A type forward cannot say so (that package references this one), so the build
+		does: a project that names the driver in its code without referencing the new assembly gets a warning
+		next to the compiler's "type not found". SpineAvatarVoiceDriverCheck=false turns it off.
+	-->
+	<Target Name="_SpineAvatarVoiceDriverMoved"
+			BeforeTargets="CoreCompile"
+			Condition="'$(SpineAvatarVoiceDriverCheck)' != 'false' And '$(Language)' == 'C#'">
+
+		<ItemGroup>
+			<_SpineAvatarVoiceAssembly Include="@(ReferencePath)" Condition="'%(Filename)' == 'Plugin.Maui.Spine.Controls.Avatar.Voice'" />
+		</ItemGroup>
+
+		<ItemGroup Condition="'@(_SpineAvatarVoiceAssembly)' == ''">
+			<_SpineAvatarSource Include="@(Compile->'%(FullPath)')" Condition="Exists('%(FullPath)')" />
+			<_SpineAvatarVoiceUse Include="@(_SpineAvatarSource)" Condition="$([System.IO.File]::ReadAllText('%(Identity)').Contains('VoiceAvatarDriver'))" />
+		</ItemGroup>
+
+		<Warning Condition="'@(_SpineAvatarVoiceUse)' != ''"
+				 Code="SPINEAVATAR002"
+				 File="%(_SpineAvatarVoiceUse.Identity)"
+				 Text="VoiceAvatarDriver moved to the package Plugin.Maui.Spine.Controls.Avatar.Voice, and Plugin.Maui.Spine.Controls.Avatar no longer brings Plugin.Maui.Spine.Voice. Add a reference to Plugin.Maui.Spine.Controls.Avatar.Voice." />
+	</Target>
+</Project>

@@ -16,6 +16,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.Avatar.Core\Plugin.Maui.Spine.Controls.Avatar.Core.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.Avatar\Plugin.Maui.Spine.Controls.Avatar.csproj" />
+		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.Avatar.Voice\Plugin.Maui.Spine.Controls.Avatar.Voice.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Speech\Plugin.Maui.Spine.Speech.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Voice\Plugin.Maui.Spine.Voice.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Avatar.Tool\Plugin.Maui.Spine.Avatar.Tool.csproj" />

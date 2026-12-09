@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- net10.0 too, as Plugin.Maui.Spine.Controls.Avatar and Plugin.Maui.Spine.Voice: the driver is tested without a device. -->
+	<PropertyGroup>
+		<TargetFrameworks>net10.0;$(SpineMauiTargetFrameworks)</TargetFrameworks>
+		<AssemblyName>Plugin.Maui.Spine.Controls.Avatar.Voice</AssemblyName>
+		<RootNamespace>Plugin.Maui.Spine.Controls</RootNamespace>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(TargetFramework)' != 'net10.0'">
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Description>VoiceAvatarDriver for Spine: an AvatarView that follows a realtime voice conversation (Plugin.Maui.Spine.Voice), its state, the microphone's and the answer's levels and bands, and the mouth from the session's visemes or the answer's sound. Brings Plugin.Maui.Spine.Controls.Avatar and Plugin.Maui.Spine.Voice.</Description>
+		<SpineIcon>avatar.png</SpineIcon>
+		<PackageTags>$(PackageTags);avatar;voice;lip-sync;visualizer;realtime</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Plugin.Maui.Spine.Controls.Avatar\Plugin.Maui.Spine.Controls.Avatar.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Voice\Plugin.Maui.Spine.Voice.csproj" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
+		<PackageReference Include="Microsoft.Maui.Controls" />
+	</ItemGroup>
+
+	<!-- The package's XAML namespace; see Plugin.Maui.Spine's build\Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<None Include="build\**" Pack="true" PackagePath="build\;buildTransitive\" />
+	</ItemGroup>
+
+</Project>

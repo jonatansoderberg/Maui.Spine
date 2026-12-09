@@ -73,7 +73,7 @@ public sealed class VoiceAvatarDriver : AvatarDriver, IAvatarPlaybackClock
             TimeSpan.Zero, TimeSpan.FromMilliseconds(20), Stopwatch.GetTimestamp());
 
     /// <inheritdoc />
-    protected internal override void OnAttached()
+    protected override void OnAttached()
     {
         Input.PlaybackClock = this;
         Input.ResetSpeech(++_generation);
@@ -81,7 +81,7 @@ public sealed class VoiceAvatarDriver : AvatarDriver, IAvatarPlaybackClock
     }
 
     /// <inheritdoc />
-    protected internal override void OnDetached()
+    protected override void OnDetached()
     {
         Input.ResetSpeech(++_generation);
         Input.SetInputLevel(0);
@@ -91,7 +91,7 @@ public sealed class VoiceAvatarDriver : AvatarDriver, IAvatarPlaybackClock
     }
 
     /// <inheritdoc />
-    protected internal override void OnInterrupted()
+    protected override void OnInterrupted()
     {
         if (_session is not null)
             _session.Interrupt();
@@ -100,7 +100,7 @@ public sealed class VoiceAvatarDriver : AvatarDriver, IAvatarPlaybackClock
     }
 
     /// <inheritdoc />
-    protected internal override void OnTick(TimeSpan delta)
+    protected override void OnTick(TimeSpan delta)
     {
         // A new avatar names its voice; the session takes it when it next connects (a voice cannot change mid-session).
         if (UsesAvatarVoice && _session is not null && Input.IsLoaded && !ReferenceEquals(Input.Voices, _voicesApplied))

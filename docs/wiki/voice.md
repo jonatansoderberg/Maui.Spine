@@ -222,7 +222,7 @@ The frame is one object, overwritten on every tick without allocating. Read it d
 
 ## Drawing the conversation
 
-An avatar draws the conversation: `AvatarView` with a `VoiceAvatarDriver` (Spine.Controls.Avatar). The driver reads the session's frame (or a bare engine's) on the view's tick: the state one to one, the microphone's and the answer's levels and 24 bands, and the mouth on the answer's playback clock.
+An avatar draws the conversation: `AvatarView` with a `VoiceAvatarDriver` (the package `Plugin.Maui.Spine.Controls.Avatar.Voice`, which brings the avatar and this package). The driver reads the session's frame (or a bare engine's) on the view's tick: the state one to one, the microphone's and the answer's levels and 24 bands, and the mouth on the answer's playback clock.
 
 ```xml
 <AvatarView Source="bars" Driver="{Binding Driver}" HeightRequest="200" />
