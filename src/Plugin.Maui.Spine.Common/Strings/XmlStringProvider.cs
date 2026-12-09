@@ -7,27 +7,49 @@ namespace Plugin.Maui.Spine.Common;
 /// <summary>
 /// Strings from XML documents of the form
 /// <c>&lt;strings culture="sv"&gt;&lt;s key="Home.Greeting"&gt;Hej {0}!&lt;/s&gt;&lt;/strings&gt;</c>.
-/// One document per culture; the neutral document has no <c>culture</c> attribute, or an empty one.
+/// The neutral document has no <c>culture</c> attribute, or an empty one. Several documents of one culture are read
+/// as one: a feature folder can keep its strings beside its pages.
 /// </summary>
 public class XmlStringProvider : IStringProvider
 {
-    private readonly Dictionary<string, Func<Stream>> _documents = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, List<Func<Stream>>> _documents = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Registers a document for <paramref name="culture"/> (empty for the neutral one).</summary>
+    /// <summary>
+    /// Registers a document for <paramref name="culture"/> (empty for the neutral one). A culture that already has a
+    /// document gets this one too; a key in both has the text of the one added last.
+    /// </summary>
     public XmlStringProvider Add(string culture, Func<Stream> open)
     {
-        _documents[culture] = open;
+        if (!_documents.TryGetValue(culture, out var documents))
+            _documents[culture] = documents = [];
+
+        documents.Add(open);
         return this;
     }
 
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string>? Load(CultureInfo culture)
     {
-        if (!_documents.TryGetValue(culture.Name, out var open))
+        if (!_documents.TryGetValue(culture.Name, out var documents))
             return null;
 
-        using var stream = open();
-        return Parse(stream);
+        if (documents.Count == 1)
+        {
+            using var only = documents[0]();
+            return Parse(only);
+        }
+
+        var strings = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var open in documents)
+        {
+            using var stream = open();
+
+            foreach (var (key, text) in Parse(stream))
+                strings[key] = text;
+        }
+
+        return strings;
     }
 
     /// <summary>Parses one document into its key/value pairs.</summary>

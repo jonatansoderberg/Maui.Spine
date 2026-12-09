@@ -1,0 +1,24 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MyApp.Pages.EditNoteSheet"
+    x:TypeArguments="EditNoteSheetViewModel"
+    x:DataType="EditNoteSheetViewModel">
+
+    <!-- Save and Cancel are page actions in the sheet's header, declared on the view model's commands. -->
+    <SpineForm>
+        <SpineSection>
+            <SpineEntryRow Text="{Binding NoteTitle}" Placeholder="{String EditNote.TitlePlaceholder}" />
+            <SpineEntryRow Text="{Binding Text}" Placeholder="{String EditNote.TextPlaceholder}" />
+        </SpineSection>
+
+        <SpineSection Footer="{String EditNote.Pinned.Footer}">
+            <SpineRow Icon="Pin.svg" Title="{String EditNote.Pinned}">
+                <SpineRow.Accessory>
+                    <Switch IsToggled="{Binding IsPinned}" />
+                </SpineRow.Accessory>
+            </SpineRow>
+        </SpineSection>
+    </SpineForm>
+
+</SpinePage>

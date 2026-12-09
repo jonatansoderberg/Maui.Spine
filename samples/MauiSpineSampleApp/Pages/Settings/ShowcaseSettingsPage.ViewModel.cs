@@ -5,7 +5,8 @@ using Plugin.Maui.Spine.Versioning;
 
 namespace MauiSpineSampleApp.Pages.Settings;
 
-public partial class SettingsPageViewModel : ViewModelBase
+// "Showcase" in the name: the reference app's SettingsPage (templates/spine-app) is compiled into this app too.
+public partial class ShowcaseSettingsPageViewModel : ViewModelBase
 {
     private const string FeedbackUrl = "https://github.com/jonatansoderberg/Maui.Spine/issues/new";
 
@@ -15,7 +16,7 @@ public partial class SettingsPageViewModel : ViewModelBase
     private readonly MenuPicker _themePicker;
     private readonly MenuPicker _languagePicker;
 
-    public SettingsPageViewModel(INavigationService navigation, IThemeService theme, ISpineStrings strings)
+    public ShowcaseSettingsPageViewModel(INavigationService navigation, IThemeService theme, ISpineStrings strings)
     {
         _navigation = navigation;
         _theme = theme;

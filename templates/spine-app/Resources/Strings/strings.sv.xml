@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings culture="sv">
+  <s key="Common.Save">Spara</s>
+  <s key="Common.Cancel">Avbryt</s>
+
+  <s key="Notes.Title">Anteckningar</s>
+  <s key="Notes.Add">Ny anteckning</s>
+  <s key="Notes.Empty">Inga anteckningar än</s>
+
+  <s key="Note.Edit">Ändra</s>
+  <s key="Note.Delete">Ta bort</s>
+  <s key="Note.Delete.Title">Ta bort anteckningen?</s>
+  <s key="Note.Delete.Message">Den går inte att få tillbaka.</s>
+
+  <s key="EditNote.New">Ny anteckning</s>
+  <s key="EditNote.Edit">Ändra anteckning</s>
+  <s key="EditNote.TitlePlaceholder">Rubrik</s>
+  <s key="EditNote.TextPlaceholder">Text</s>
+  <s key="EditNote.Pinned">Fäst</s>
+  <s key="EditNote.Pinned.Footer">En fäst anteckning ligger kvar överst i listan.</s>
+  <s key="EditNote.Discard.Title">Kasta det du skrivit?</s>
+  <s key="EditNote.Discard">Kasta</s>
+
+  <s key="Settings.Title">Inställningar</s>
+  <s key="Settings.Display">Visning</s>
+  <s key="Settings.Appearance">Utseende</s>
+  <s key="Settings.Theme.System">System</s>
+  <s key="Settings.Theme.Light">Ljust</s>
+  <s key="Settings.Theme.Dark">Mörkt</s>
+  <s key="Settings.Language">Språk</s>
+  <s key="Settings.Language.System">Samma som systemet</s>
+  <s key="Settings.About">Om</s>
+  <s key="Settings.Version">Version</s>
+</strings>

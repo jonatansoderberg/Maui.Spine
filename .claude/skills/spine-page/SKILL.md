@@ -5,7 +5,7 @@ description: Add or change a page in a Plugin.Maui.Spine app — the three-file 
 
 You are adding or changing a page in an app built on **Plugin.Maui.Spine**. Spine discovers pages by attribute (no route tables, no DI registration) and every navigation call is one typed async method. Full docs: https://github.com/jonatansoderberg/Maui.Spine/tree/master/docs/wiki.
 
-Look at an existing page in the app first and match its namespaces, folder and style. Then follow the pattern below.
+Look at an existing page in the app first and match its namespaces, folder and style. Then follow the pattern below. Whole pages to copy (a fetched list, a detail page, a form in a sheet, a settings page) are in `docs/wiki/reference-app.md`, from `templates/spine-app`.
 
 ---
 

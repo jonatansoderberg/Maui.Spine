@@ -32,7 +32,9 @@ and moves the file into a satellite assembly, where Spine does not look. `<Spine
 turns the automatic embedding off.
 
 `strings.xml` is the neutral document, `strings.<culture>.xml` a culture's, anywhere in the
-assembly's folders. Spine finds them in every assembly given to `options.AddAssembly`. Keys are
+assembly's folders. An assembly may hold several documents of one culture, for example a `strings.xml` in each
+feature's folder; they are read as one, and a key should be in one of them only. Spine finds them in every assembly
+given to `options.AddAssembly`. Keys are
 dotted: Spine's own keys start with `Spine.` (`Spine.Header.*`, `Spine.Calendar.*`); the app owns
 the rest.
 

@@ -90,6 +90,18 @@
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" />
 	</ItemGroup>
 
+	<!-- The reference app (docs/wiki/reference-app.md): the pages, services and strings of the spine-app project
+	     template, compiled here as they are, in their own namespaces (MyApp.Pages, MyApp.Services), which the two
+	     SpineAppXmlns items add to the global XAML namespace. The strings keep the logical name they have in an app. -->
+	<ItemGroup>
+		<Compile Include="..\..\templates\spine-app\Pages\**\*.cs" Link="Reference\Pages\%(RecursiveDir)%(Filename)%(Extension)" />
+		<Compile Include="..\..\templates\spine-app\Services\**\*.cs" Link="Reference\Services\%(RecursiveDir)%(Filename)%(Extension)" />
+		<MauiXaml Include="..\..\templates\spine-app\Pages\**\*.xaml" Link="Reference\Pages\%(RecursiveDir)%(Filename)%(Extension)" />
+		<EmbeddedResource Include="..\..\templates\spine-app\Resources\Strings\*.xml" LogicalName="MyApp.Resources.Strings.%(Filename)%(Extension)" WithCulture="false" />
+		<SpineAppXmlns Include="MyApp.Pages" />
+		<SpineAppXmlns Include="MyApp.Services" />
+	</ItemGroup>
+
 	<ItemGroup>
 
     <AndroidResource Remove=".github\**" />
