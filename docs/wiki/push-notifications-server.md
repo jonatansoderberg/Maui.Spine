@@ -33,7 +33,7 @@ services.AddSpinePushNotifications(o =>
         a.TeamId     = cfg["Push:Apple:TeamId"];
         a.KeyId      = cfg["Push:Apple:KeyId"];
         a.PrivateKey = cfg["Push:Apple:PrivateKey"];   // the contents of the .p8 file
-        a.BundleId   = "se.cosmomedia.orientera";
+        a.BundleId   = "com.example.myapp";
     });
 
     o.Android(f => f.ServiceAccountJson = cfg["Push:Fcm:ServiceAccount"]);

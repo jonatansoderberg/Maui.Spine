@@ -102,7 +102,7 @@ The glyph is the system grey (`#8E8E93`), which reads on both the light and the 
 a badge's glyph (32 points on iOS) and half as heavy again as drawn, so it holds its own beside the title. The chevron
 has the same grey: the fainter tertiary grey beside a menu row's up-and-down chevron (drawn in the value's colour)
 read as a different colour. Windows draws the glyph and the chevron in the text colour, as its Settings.
-Hockeymatch was the first app with this style (2026-11-23); it is Spine's default since #959, and an app that set it
+One of the apps was the first with this style (2026-11-23); it is Spine's default since #959, and an app that set it
 itself with a `DefaultSpineRowStyleOptions` can take that resource out.
 
 **A colour is the exception.** A row that names one (`IconBackground`) gets its glyph in white on a badge of that

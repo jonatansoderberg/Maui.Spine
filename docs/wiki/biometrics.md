@@ -118,7 +118,7 @@ builder.UseSpineBiometrics(o => o.AppLock(a =>
 {
     a.LockAfter = TimeSpan.FromMinutes(5);                  // default: zero, every return
     a.LockOnLaunch = true;                                  // default
-    a.Reason = "Unlock Orientera";                          // default: "Unlock to continue"
+    a.Reason = "Unlock MyApp";                              // default: "Unlock to continue"
     a.IsEnabled = () => Preferences.Get("AppLock", false);  // the app's own setting; default: always on
 }));
 ```

@@ -9,7 +9,7 @@ The trees, the JSON and the platforms are those of [widgets.md](widgets.md); thi
 ```xml
 <!-- Layouts/Score.layout.xml -->
 <LiveActivity xmlns="https://schemas.cosmomedia.se/spine/layout"
-              Model="Hockeymatch.ScoreModel"
+              Model="MyApp.ScoreModel"
               Background="#000000"
               Link="{Link}">
     <VStack Spacing="6" Padding="16">
@@ -30,7 +30,7 @@ public sealed record ScoreModel(string Home, string Away, int HomeGoals, int Awa
 LiveActivityLayout layout = ScoreLayout.Build(model);   // written by the generator
 ```
 
-Any project that references `Plugin.Maui.Spine.Common` (directly or through another Spine package) compiles its `*.layout.xml`. The class is the file's name and `Layout`, in the model's namespace; `Class="Hockeymatch.Layouts.Score"` names it yourself. `<SpineLayouts>false</SpineLayouts>` turns the files off. The package carries an XSD (`build/spine-layout.xsd`) for completion in editors that read one.
+Any project that references `Plugin.Maui.Spine.Common` (directly or through another Spine package) compiles its `*.layout.xml`. The class is the file's name and `Layout`, in the model's namespace; `Class="MyApp.Layouts.Score"` names it yourself. `<SpineLayouts>false</SpineLayouts>` turns the files off. The package carries an XSD (`build/spine-layout.xsd`) for completion in editors that read one.
 
 A project that references Spine's projects instead of its packages adds the generator and the files itself (`tests/Plugin.Maui.Spine.Layouts.Tests` does the same, keeping the assembly reference because it also tests the generator):
 
@@ -79,7 +79,7 @@ A tree written in C# binds the same way: `activity.Bind(viewModel, m => ScoreTre
 A Live Activity push has 4 KB, and most of a layout is the same in every push. With `Payload="Template"` the file also writes a template the app installs on the device, and the values alone for each push:
 
 ```xml
-<LiveActivity xmlns="https://schemas.cosmomedia.se/spine/layout" Model="Glukos.GlucoseActivityModel" Payload="Template">
+<LiveActivity xmlns="https://schemas.cosmomedia.se/spine/layout" Model="MyApp.GlucoseActivityModel" Payload="Template">
 ```
 
 ```csharp
@@ -93,7 +93,7 @@ await sender.UpdateLiveActivityAsync(target, kind, GlucoseActivityLayout.Build(m
 - `Template` (`LiveActivityTemplate`) is the layout with a placeholder where each bound value goes, and `$if` and `$each` where a condition or a list decides; its `Id` is the class's name without `Layout`, in kebab case, and a hash of its content (`glucose-activity@1a2b3c4d`), so a changed layout is a new template. `Data(model)` (`LiveActivityTemplateData`) holds the values, already formatted and in the user's language, because the app's own code works them out: filling the template in only puts them in place. `Template.Render(data)` is the layout `Build(model)` writes, which the tests check case by case.
 - At start Spine writes the templates into the App Group, where the widget extension fills them in (`SpineLayoutTemplates.swift`), and draws their icons. On Android the app fills them in itself from the push. `ILiveActivityService.Templates` lists what is installed, and `LiveActivityTokens.Templates` carries it to the server.
 - A push of values is `{"t": "glucose-activity@1a2b3c4d", "d": {…}}` in APNs' `content-state`, and `spine.template` and `spine.data` in FCM. `PushPayloads.ApnsLiveActivity(kind, data, …)` and `FcmLiveActivity(kind, data, …)` build it; `IPushSender`'s `StartLiveActivityAsync` and `UpdateLiveActivityAsync` take both the layout and the data and send each device the one it can draw. A broadcast to a channel sends the layout.
-- Glukos's reading is 556 bytes of values against 2,984 of layout; the graph's values are most of them.
+- In one of the apps a reading is 556 bytes of values against 2,984 of layout; the graph's values are most of them.
 
 A layout the template cannot hold is sent as a tree, with `SPL016` saying why: a template parameter bound to the model, a bound flag (`Hidden`, `Expand`, `Decorative`), a bound enum, thickness, `MaxLines` or `ShrinkToFit`.
 
@@ -201,11 +201,11 @@ var layout = model.HasValue ? GlucoseActivityLayout.Build(model) : GlucoseNoValu
 
 ## Moving a widget from C# to a file
 
-The file and the hand-written tree are the same calls, so a file can replace C# without changing a byte of the payload. Glukos moved its Live Activity this way (`GlucoseActivityLayoutFileTests`, now `GlucoseActivityTemplateTests`) and Almanacka its four widgets (`WidgetLayoutTests`). The order that worked:
+The file and the hand-written tree are the same calls, so a file can replace C# without changing a byte of the payload. One of the apps moved its Live Activity this way and another its four widgets. The order that worked:
 
-1. **Put the models and files in a plain `net10.0` project** that references `Plugin.Maui.Spine.Common` and the app's domain project (Almanacka's `Almanacka.Widgets`, Glukos's `Glukos.Shared`). A test project cannot reference the MAUI app, and the server needs the files too where it sends the layout. The providers stay in the app, draw and store the pictures, and call the generated classes.
+1. **Put the models and files in a plain `net10.0` project** that references `Plugin.Maui.Spine.Common` and the app's domain project (`MyApp.Widgets`, `MyApp.Shared`). A test project cannot reference the MAUI app, and the server needs the files too where it sends the layout. The providers stay in the app, draw and store the pictures, and call the generated classes.
 2. **Write the model from what the C# decided inline.** A substring, a joined list, a "first of these that is there" or a range of dates becomes a property worked out once (`MonthShort`, `Note`, `Range`). Make a property non-null where there always is a value and keep it nullable where its absence means something, so the file says it with `If` or `Fallback`. Name the stored pictures in the model too (`HomeLeaf = $"home/{date.DayNumber % 64}.png"`): the provider stores under the name the model gives, and the name is in one place.
-3. **Keep the old trees as the reference, in the test project.** Copy the C# that builds the trees into a `Before` class, unchanged, and assert that `Before`'s `ToJson()` equals the file's, as strings rather than a deep JSON comparison, so the order of properties and families is checked too. Cover the cases each branch needs (Almanacka: a weekday, a weekend, a red day, a nameless holiday, a flag day, a full moon, a week across two months) one at a time and as a whole timeline, and add a test that the cases really reach every branch. Break a file once on purpose and watch the tests fail.
+3. **Keep the old trees as the reference, in the test project.** Copy the C# that builds the trees into a `Before` class, unchanged, and assert that `Before`'s `ToJson()` equals the file's, as strings rather than a deep JSON comparison, so the order of properties and families is checked too. Cover the cases each branch needs (for a calendar widget: a weekday, a weekend, a red day, a nameless holiday, a flag day, a full moon, a week across two months) one at a time and as a whole timeline, and add a test that the cases really reach every branch. Break a file once on purpose and watch the tests fail.
 4. **Switch the providers in a second commit**, remove the replaced C#, and keep the test: it is the record that the file says what the C# said, and a layout changed on purpose changes its `Before` tree with it.
 
 Where two C# forms give different JSON, the file names the one it means:

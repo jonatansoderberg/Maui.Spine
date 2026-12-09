@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985; D8's language memory in #987; A6 the version package in #989; C6 and C7, the tokens, type scale and metrics, in #991; D3, button styles by role, in #993)
+**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985; D8's language memory in #987; A6 the version package in #989; C6 and C7, the tokens, type scale and metrics, in #991; D3, button styles by role, in #993; the rest of G1, `MyApp` in the examples, in #995)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -115,7 +115,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change | Status |
 |---|---|---|---|---|
-| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925: the wiki pages a to l, then m to z and the package READMEs). Next, decided 2026-12-09: examples use `MyApp`, not a real app's name |
+| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925: the wiki pages a to l, then m to z and the package READMEs). Examples use `MyApp` and `com.example.myapp`, and evidence says "one of the apps": done (#995) |
 | G2 | One page shape | Two shapes coexist; section names drift (Setup / Registration, Limits in five wordings, See also / Related) | One template: Platforms, Setup, task sections, Reference, Limits, Sample, See also | Proposal |
 | G3 | Getting started that works as written | No xmlns step, a csproj step that is wrong | Rewritten on top of A2 to A5, when most steps disappear | In progress (#934 rewrites the setup steps; the project-file step follows #920) |
 | G4 | Package tables from the project files | `packages.md` and README disagree with the csproj files in 22 places | Generate the table and the graph in CI | Proposal |

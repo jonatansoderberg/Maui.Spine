@@ -345,7 +345,7 @@ A `Kind: Realtime` feature with `"Relay": true` under `Realtime` keeps the app o
 
 and under `Prices`, `"gpt-realtime-2.1-mini": { "PerMinute": 0.03, "InputPerMillion": 0.6, "CachedInputPerMillion": 0.3, "OutputPerMillion": 2.4, "Additional": { "audio_input_tokens": 10, "audio_output_tokens": 20 } }`.
 
-A device such as the AI:Dash Desk Display (ESP32) then has one TLS connection to its own server, 32 KB/s of 16 kHz PCM each way instead of 64 KB/s of base64 at 24 kHz, no resampling, and exact metering; and since an open Realtime session that sends no audio costs no tokens, it keeps one parked between conversations and the wake word only opens the microphone.
+A small device (an ESP32 with a microphone and a speaker, say) then has one TLS connection to its own server, 32 KB/s of 16 kHz PCM each way instead of 64 KB/s of base64 at 24 kHz, no resampling, and exact metering; and since an open Realtime session that sends no audio costs no tokens, it keeps one parked between conversations and the wake word only opens the microphone.
 
 ### Functions in a voice session
 
