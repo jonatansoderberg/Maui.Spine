@@ -13,7 +13,7 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnApplyThemeResource(Android.Content.Res.Resources.Theme? theme, int resid, bool first)
     {
         base.OnApplyThemeResource(theme, resid, first);
-        theme?.ApplyStyle(MauiBottomSheetPoc.Resource.Style.AccentOverlay, force: true);
+        theme?.ApplyStyle(MauiSpineSampleApp.Resource.Style.AccentOverlay, force: true);
     }
 
     protected override void OnResume()

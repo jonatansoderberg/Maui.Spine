@@ -1,4 +1,3 @@
-using MauiBottomSheetPoc;
 
 namespace MauiSpineSampleApp.Pages.Shortcuts;
 

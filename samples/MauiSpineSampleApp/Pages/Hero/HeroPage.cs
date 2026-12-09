@@ -4,5 +4,5 @@ namespace MauiSpineSampleApp.Pages.Hero;
 // shows behind the back button and the title once the list has scrolled.
 [NavigableRegion(Title = "HeroCollectionView", HeaderBar = HeaderBarMode.Overlay, HeaderBarBackground = HeaderBarBackground.Transparent,
     HeaderBarForeground = "#FFFFFF", HeaderBarGlass = HeaderBarGlass.Clear,
-    StatusBarStyle = StatusBarStyle.LightContent, ScrollInset = SafeAreaEdges.Bottom)]
+    StatusBarStyle = StatusBarStyle.LightContent)]
 public partial class HeroPage { public HeroPage() => InitializeComponent(); }

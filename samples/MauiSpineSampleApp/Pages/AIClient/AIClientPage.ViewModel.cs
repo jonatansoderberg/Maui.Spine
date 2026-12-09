@@ -23,7 +23,7 @@ public partial class AIClientPageViewModel : SampleViewModel
         // "Story" runs on Anthropic on the sample server, which is off until it has a key: the off answer is
         // IEmptyResultException, so the state shows its empty view with the reason instead of an error and a retry.
         var story = services.GetRequiredKeyedService<IChatClient>("Story");
-        Story = new TaskState<string>(async ct => (await story.GetResponseAsync("Skriv två meningar om ett orienteringslopp.", cancellationToken: ct)).Text);
+        Story = new TaskState<string>(async ct => (await story.GetResponseAsync("Write two sentences about an orienteering race.", cancellationToken: ct)).Text);
 
         RefreshUsage();
     }

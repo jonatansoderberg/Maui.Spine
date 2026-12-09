@@ -95,7 +95,7 @@
                   &lt;SpinePage.Footer&gt;
                     &lt;Button Text="Log in"
                             Command="{Binding LogInCommand}"
-                            Margin="20,12" /&gt;
+                            Margin="{x:Static HeaderBarConstants.PagePadding}" /&gt;
                   &lt;/SpinePage.Footer&gt;
                 &lt;/SpinePage&gt;
             </Example.Code>

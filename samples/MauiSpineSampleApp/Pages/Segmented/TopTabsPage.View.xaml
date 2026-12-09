@@ -7,7 +7,7 @@
 
     <SpinePage.Resources>
         <DataTemplate x:Key="ResultRow" x:DataType="RaceResult">
-            <Grid Padding="20,10" ColumnDefinitions="36,*,Auto" ColumnSpacing="8">
+            <Grid Padding="0,10" ColumnDefinitions="36,*,Auto" ColumnSpacing="8">
                 <Label Text="{Binding Place}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
                 <VerticalStackLayout Grid.Column="1" Spacing="2">
                     <Label Text="{Binding Name}" FontSize="16" />
@@ -20,15 +20,15 @@
 
     <TopTabs SelectedIndex="{Binding Section}">
         <TopTab Title="Class">
-            <CollectionView ItemsSource="{Binding ClassResults}" ItemTemplate="{StaticResource ResultRow}" />
+            <CollectionView ItemsSource="{Binding ClassResults}" ItemTemplate="{StaticResource ResultRow}" SafeArea.PageMargin="True" />
         </TopTab>
         <TopTab Title="Club">
-            <CollectionView ItemsSource="{Binding ClubResults}" ItemTemplate="{StaticResource ResultRow}" />
+            <CollectionView ItemsSource="{Binding ClubResults}" ItemTemplate="{StaticResource ResultRow}" SafeArea.PageMargin="True" />
         </TopTab>
         <TopTab Title="Me" Svg="user.svg">
             <TopTab.ContentTemplate>
                 <DataTemplate x:DataType="TopTabsPageViewModel">
-                    <VerticalStackLayout Padding="20,16" Spacing="8">
+                    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Margin="0,16" Spacing="8">
                         <Label Text="Elin Andersson" FontSize="22" FontAttributes="Bold" />
                         <Label Text="D21 · 1st of 27 · 24:12" FontSize="16" />
                         <Label FontSize="14" TextColor="{AppThemeBinding Light=#6C6C70, Dark=#AEAEB2}"

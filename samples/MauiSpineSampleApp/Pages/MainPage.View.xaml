@@ -1,7 +1,7 @@
 <SpinePage
     xmlns="http://schemas.microsoft.com/dotnet/maui/global"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:MauiBottomSheetPoc"
+    xmlns:local="clr-namespace:MauiSpineSampleApp"
     x:Class="MauiSpineSampleApp.Pages.MainPage"
     x:TypeArguments="MainPageViewModel"
     x:DataType="MainPageViewModel"

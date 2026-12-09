@@ -1,4 +1,4 @@
-namespace MauiBottomSheetPoc;
+namespace MauiSpineSampleApp;
 
 public partial class ContextItem : ContentView
 {

@@ -25,7 +25,7 @@ public partial class StringsPageViewModel : SampleViewModel
     public partial int Apples { get; set; } = 1;
 
     [ObservableProperty]
-    public partial string UserName { get; set; } = "Jonatan";
+    public partial string UserName { get; set; } = "Alex";
 
     [ObservableProperty]
     public partial DateTime Now { get; set; } = DateTime.Now;

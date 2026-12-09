@@ -7,7 +7,7 @@
 
     <!-- The list fills the page from the top: under a normal layout Spine insets it so the photo
          starts below the bar, under Overlay the photo starts behind the status bar and the bar. -->
-    <CollectionView ItemsSource="{Binding Rows}" SafeArea.ScrollInset="Bottom">
+    <CollectionView ItemsSource="{Binding Rows}">
         <CollectionView.Header>
             <VerticalStackLayout Spacing="0">
                 <Image Source="spine_hero2.png" Aspect="AspectFill" HeightRequest="260" />

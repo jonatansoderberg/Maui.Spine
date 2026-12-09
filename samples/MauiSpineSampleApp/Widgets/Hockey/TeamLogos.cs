@@ -41,7 +41,7 @@ public static class TeamLogos
     /// </summary>
     private static byte[] Render(string svgFile, SKColor? circle = null)
     {
-        using var stream = typeof(TeamLogos).Assembly.GetManifestResourceStream($"MauiBottomSheetPoc.Resources.Svg.{svgFile}")
+        using var stream = typeof(TeamLogos).Assembly.GetManifestResourceStream($"MauiSpineSampleApp.Resources.Svg.{svgFile}")
             ?? throw new InvalidOperationException($"{svgFile} is not embedded.");
         using var svg = new SKSvg();
         var picture = svg.Load(stream) ?? throw new InvalidOperationException($"{svgFile} did not parse.");
