@@ -18,7 +18,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>AI in a Spine app without keys in the app: one IChatClient per named feature that streams from the app's Spine.Server.AI backend, can try an on-device model first, answers "off", budget and rate limits in one shape, and counts on-device usage on the device.</Description>
+		<Description>Experimental (the API may change between releases). AI in a Spine app without keys in the app: one IChatClient per named feature that streams from the app's Spine.Server.AI backend, can try an on-device model first, answers "off", budget and rate limits in one shape, and counts on-device usage on the device.</Description>
 		<SpineIcon>ai.png</SpineIcon>
 		<PackageTags>$(PackageTags);ai;llm;microsoft-extensions-ai;chat;on-device;apple-intelligence</PackageTags>
 	</PropertyGroup>

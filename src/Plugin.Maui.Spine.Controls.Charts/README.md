@@ -1,7 +1,7 @@
 # Plugin.Maui.Spine.Controls.Charts
 
-Charts for dashboards, drawn with Microsoft.Maui.Graphics, in an app with or without Spine's core (the package brings
-`Plugin.Maui.Spine.Base` and `Plugin.Maui.Spine.Common`, not navigation):
+Charts for dashboards, drawn with Microsoft.Maui.Graphics, in an app with or without the main package (the package brings
+`Plugin.Maui.Spine.Core` and `Plugin.Maui.Spine.Common`, not navigation):
 
 - `LineChart`: a time series as a line over a band, with wall-clock times (summer/winter time marked), gaps, bands
   between two series, thinning and smoothing that never hide a value outside the band, and a live last point.

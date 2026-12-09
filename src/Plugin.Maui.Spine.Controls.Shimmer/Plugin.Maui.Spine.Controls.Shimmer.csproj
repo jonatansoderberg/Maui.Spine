@@ -22,7 +22,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Plugin.Maui.Spine.Base\Plugin.Maui.Spine.Base.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Core\Plugin.Maui.Spine.Core.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

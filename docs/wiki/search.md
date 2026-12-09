@@ -2,7 +2,7 @@
 
 A page declares a search field the way it declares a header button: with an attribute in its view model. Spine draws the field with the header bar, where the platform puts search, and keeps it in step with a string property. The page filters its own list as the text changes; Spine draws no results.
 
-The field is MAUI's `SearchBar`, so the keyboard's search key, the clear button and the keyboard itself are the platform's own. Everything is in the core package.
+The field is MAUI's `SearchBar`, so the keyboard's search key, the clear button and the keyboard itself are the platform's own. Everything is in the main package, `Plugin.Maui.Spine`.
 
 <img src="images/search-ios.png" width="241" alt="A list of towns filtered by a search field in a row below the header bar on iOS 26"> <img src="images/search-android.png" width="241" alt="The same page on Android, with a Material 3 capsule below the header bar">
 

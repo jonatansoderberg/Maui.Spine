@@ -4,8 +4,8 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 
 | Group | Package | What it is | Depends on |
 |---|---|---|---|
-| Core | `Plugin.Maui.Spine` | Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing, theme and string stores | `.Base`, `.Svg`, `.Common`, CommunityToolkit.Mvvm, AsyncAwaitBestPractices; on Windows WinUIEx and Microsoft.WindowsAppSDK |
-| Core | `Plugin.Maui.Spine.Base` | What the controls share, without navigation: theme tracking and the accent (`SpineTheme`, `SpineAccent`), `SpineStyleOptions`, `ReducedMotion`, `PlatformValue`. The core forwards its types, so an app with the core installs nothing extra and changes no `using` | `.Common` |
+| Core | `Plugin.Maui.Spine` | Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing, theme and string stores | `.Core`, `.Svg`, `.Common`, CommunityToolkit.Mvvm, AsyncAwaitBestPractices; on Windows WinUIEx and Microsoft.WindowsAppSDK |
+| Core | `Plugin.Maui.Spine.Core` | What the controls share, without navigation: theme tracking and the accent (`SpineTheme`, `SpineAccent`), `SpineStyleOptions`, `ReducedMotion`, `PlatformValue`. The main package forwards its types, so an app with the main package installs nothing extra and changes no `using` | `.Common` |
 | Core | `Plugin.Maui.Spine.Svg` | Embedded SVG image sources, icon services, SVG-to-icon for tray and window icons | SkiaSharp.Views.Maui.Controls, Svg.Skia |
 | Core | `Plugin.Maui.Spine.Svg.Icons` | 261 ready-made SVG icons, resolved by file name once referenced | — (found by `.Svg` at startup) |
 | Outside the window | `Plugin.Maui.Spine.Widgets` | Home-screen widgets and Live Activities from C# | `Plugin.Maui.Spine`, `.Common` |
@@ -14,23 +14,23 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Security | `Plugin.Maui.Spine.Authentication.Google` | [Sign in with Google](authentication.md#sign-in-with-google): Credential Manager on Android, the broker elsewhere | `.Authentication`; on Android Xamarin.AndroidX.Credentials (+ PlayServicesAuth, GoogleId) |
 | Security | `Plugin.Maui.Spine.Authentication.Microsoft` | [Sign in with Microsoft](authentication.md#sign-in-with-microsoft): MSAL with the broker, via the Spine server or directly | `.Authentication`, Microsoft.Identity.Client (+ `.Broker`, `.Extensions.Msal` on Windows) |
 | Security | `Plugin.Maui.Spine.Authentication.Passkeys` | [Passkeys](authentication.md#passkeys) through the platform's sheet, iOS, Mac Catalyst and Windows | `.Authentication` |
-| Security | `Plugin.Maui.Spine.Biometrics.Core` | [`IBiometricAuth`](biometrics.md#without-spines-core): the platform's prompt (Face ID, Touch ID, fingerprint, Windows Hello), in an app with or without Spine's core. Brings `Xamarin.AndroidX.Biometric` on Android | `.Common` |
+| Security | `Plugin.Maui.Spine.Biometrics.Core` | [`IBiometricAuth`](biometrics.md#without-the-main-package): the platform's prompt (Face ID, Touch ID, fingerprint, Windows Hello), in an app with or without the main package. Brings `Xamarin.AndroidX.Biometric` on Android | `.Common` |
 | Security | `Plugin.Maui.Spine.Biometrics` | `IUnlock`, `[RequiresUnlock]`, `Unlock.Command`, the app lock and `[PrivacyShield]`, on `IBiometricAuth` | `Plugin.Maui.Spine`, `.Common`, `.Biometrics.Core` |
 | Security | `Plugin.Maui.Spine.Purchases` | `IAppPurchases` with the app's own purchase and product enums, `[RequiresPurchase]`, `Purchase.Command`, `{PurchaseActive}`, the paywall sheet, `PurchasesSection` and the test store (`ITestStore`). The real store comes from an adapter | `Plugin.Maui.Spine`, `.Common`, `.Controls.Rows` |
 | Security | `Plugin.Maui.Spine.Purchases.RevenueCat` | The RevenueCat store for Purchases (`o.UseRevenueCat(…)`) on iOS, Mac Catalyst and Android. Brings `Plugin.RevenueCat` | `.Purchases`, `.Common` |
 | Server | `Plugin.Maui.Spine.Server.Purchases` | The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, the subscriptions RevenueCat reports, and `IPurchaseLedger` for the app's endpoints. In memory or Azure Tables | `.Common`, `Azure.Data.Tables` |
 | Outside the window | `Plugin.Maui.Spine.BackgroundTasks` | `[BackgroundTask]` classes on BGTaskScheduler (iOS) and JobScheduler (Android), a timer while the app runs elsewhere | `Plugin.Maui.Spine`, `.Common` |
 | Controls | `Plugin.Maui.Spine.Controls.HeroCollectionView` | `CollectionView` with a collapsing hero header | `.Svg`, SkiaSharp |
-| Controls | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Marquee and fade label on SkiaSharp; rolling numbers; metal with a glint and a leading icon | `.Svg`, `.Base`, SkiaSharp.Views.Maui.Controls |
-| Controls | `Plugin.Maui.Spine.Controls.Calendar` | Month calendar with swipe navigation, year and decade pickers, week numbers and days marked from your own source | `.Base` |
+| Controls | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Marquee and fade label on SkiaSharp; rolling numbers; metal with a glint and a leading icon | `.Svg`, `.Core`, SkiaSharp.Views.Maui.Controls |
+| Controls | `Plugin.Maui.Spine.Controls.Calendar` | Month calendar with swipe navigation, year and decade pickers, week numbers and days marked from your own source | `.Core` |
 | Controls | `Plugin.Maui.Spine.Controls.DataGrid` | Responsive row grid on `CollectionView` with layouts, sorting, grouping and swipe actions | `Plugin.Maui.Spine` |
-| Controls | `Plugin.Maui.Spine.Controls.Charts` | [`LineChart`, `RingChart`, `BarChart` and `ColumnChart`](charts.md) for dashboards, and `ChartScroller` to scroll a chart back through its history | `.Base` |
-| Controls | `Plugin.Maui.Spine.Controls.Shimmer` | Skeleton loading: `Shimmer` over placeholders, `Skeleton.IsActive` on real layouts | `.Base` |
-| Controls | `Plugin.Maui.Spine.Controls.MeshBackground` | `MeshBackground`: mesh gradients from the accent, a preset or your own colours, drifting slowly | `.Base`, SkiaSharp.Views.Maui.Controls |
-| Controls | `Plugin.Maui.Spine.Controls.Chat` | [`ChatView` and `ChatComposer`](chat.md): a conversation with any `IChatClient` | `Plugin.Maui.Spine`, `.AI.Functions`, `.Controls.Markdown`, `.Controls.Shimmer`, Microsoft.Extensions.AI.Abstractions |
-| Controls | `Plugin.Maui.Spine.Controls.Markdown` | [`MarkdownView`](markdown.md): markdown on native views, rebuilt block by block while it streams | `.Base`, Markdig |
+| Controls | `Plugin.Maui.Spine.Controls.Charts` | [`LineChart`, `RingChart`, `BarChart` and `ColumnChart`](charts.md) for dashboards, and `ChartScroller` to scroll a chart back through its history | `.Core` |
+| Controls | `Plugin.Maui.Spine.Controls.Shimmer` | Skeleton loading: `Shimmer` over placeholders, `Skeleton.IsActive` on real layouts | `.Core` |
+| Controls | `Plugin.Maui.Spine.Controls.MeshBackground` | `MeshBackground`: mesh gradients from the accent, a preset or your own colours, drifting slowly | `.Core`, SkiaSharp.Views.Maui.Controls |
+| Controls | `Plugin.Maui.Spine.Controls.Chat` | Experimental. [`ChatView` and `ChatComposer`](chat.md): a conversation with any `IChatClient` | `Plugin.Maui.Spine`, `.AI.Functions`, `.Controls.Markdown`, `.Controls.Shimmer`, Microsoft.Extensions.AI.Abstractions |
+| Controls | `Plugin.Maui.Spine.Controls.Markdown` | [`MarkdownView`](markdown.md): markdown on native views, rebuilt block by block while it streams | `.Core`, Markdig |
 | Controls | `Plugin.Maui.Spine.Controls.Avatar` | [`AvatarView`](avatars.md): animated characters and ambient visuals from `.spineavatar` files, drawn with SkiaSharp and SceneKit, driven by the app, by text or by a driver | `Plugin.Maui.Spine`, `.Controls.Avatar.Core`, `.Speech`, SkiaSharp |
-| Controls | `Plugin.Maui.Spine.Controls.Avatar.Voice` | `VoiceAvatarDriver`: an [`AvatarView`](avatars.md#with-a-voice-conversation) that follows a realtime [voice](voice.md) conversation | `.Controls.Avatar`, `.Voice` |
+| Controls | `Plugin.Maui.Spine.Controls.Avatar.Voice` | Experimental. `VoiceAvatarDriver`: an [`AvatarView`](avatars.md#with-a-voice-conversation) that follows a realtime [voice](voice.md) conversation | `.Controls.Avatar`, `.Voice` |
 | Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool for [`.spineavatar` files](avatars.md#making-a-package): inspect, validate (with the shipping profile), pack with rendered posters, strip `source/`, render sheets, report | `.Controls.Avatar.Core`, `.Controls.Avatar` (its Skia renderers), SkiaSharp |
 | Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: writes an app's own SVGs into an asset catalog as custom symbols, for the icon of a [Control Center control](widgets.md#controls) on iOS | SkiaSharp, Svg.Skia |
 | Controls | `Plugin.Maui.Spine.Controls.Avatar.Core` | The core of [avatars](avatars.md) with no MAUI: the `.spineavatar` format 1.0 (safe reader, schemas, defaults, validation), the scheduler, the driver contract with a text driver, the canonical visemes, a glTF reader and rig | — |
@@ -38,15 +38,15 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Controls | `Plugin.Maui.Spine.Controls.Rows` | `SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list (`ItemsSource`, `ItemTemplate`, `ItemCommand`) | `Plugin.Maui.Spine`, `.AnimatedLabel` |
 | Controls | `Plugin.Maui.Spine.Barcodes` | QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes; `LightGridReader` for a code shown by lamps ([experimental](#experimental)) | ZXing.Net |
 | Controls | `Plugin.Maui.Spine.Scanner` | Camera scanning in a Spine app: the `BarcodeScannerPage` sheet and `IBarcodeScanner`, which opens it and returns the code | `Plugin.Maui.Spine`, `.Scanner.Core`, `.Barcodes` |
-| Controls | `Plugin.Maui.Spine.Scanner.Core` | `BarcodeScannerView`, without the core; Vision on Apple, ML Kit on Android. `.Scanner` forwards its types | `.Barcodes`, `.Common`; on Android CameraX and ML Kit's barcode scanning |
+| Controls | `Plugin.Maui.Spine.Scanner.Core` | `BarcodeScannerView`, without the main package; Vision on Apple, ML Kit on Android. `.Scanner` forwards its types | `.Barcodes`, `.Common`; on Android CameraX and ML Kit's barcode scanning |
 | Controls | `Plugin.Maui.Spine.Images` | Every `UriImageSource` through a memory and disk cache, decoded at the view's size; `IImageCache`; BlurHash placeholders. Its `net10.0` build holds only the disk cache | `.Common` |
 | Server | `Plugin.Maui.Spine.Common` | Contracts shared by app and server, the string store, `BlurHash` and the widget layout generator; no MAUI | — |
 | Server | `Plugin.Maui.Spine.Server` | The push backend for ASP.NET Core and Azure Functions | `.Common`, Azure.Data.Tables, FirebaseAdmin |
 | AI | `Plugin.Maui.Spine.Speech` | [Speech](speech.md): text-to-speech with the installed voices and their quality, and each word as the voice reaches it | — |
-| AI | `Plugin.Maui.Spine.Voice` | [Voice](voice.md): spoken conversations with a realtime model (`IVoiceSession`) on the full-duplex audio engine with the platform's echo cancellation; functions in the app or forwarded to the server | `.Common`, `.AI.Functions`, `.Speech`, Microsoft.Extensions.AI |
-| AI | `Plugin.Maui.Spine.AI` | [AI in the app](ai-client.md): one `IChatClient` per named feature, on the device or the server, with fallback and on-device usage; the app's functions for on-device models and server features; generated images from the server on any `Image` | `.Common`, `.AI.Functions`, Microsoft.Extensions.AI |
-| AI | `Plugin.Maui.Spine.AI.Functions` | [Functions](ai-server.md#functions) the model calls, declared once for the app and the server: the side each runs on, the caller's context hidden from the model, the log of every call. No MAUI or ASP.NET Core | `.Common`, Microsoft.Extensions.AI.Abstractions |
-| Server | `Plugin.Maui.Spine.Server.AI` | [AI on the server](ai-server.md): named features, metering, prices, budgets and limits on Microsoft.Extensions.AI; functions with the caller's context | `.Common`, `.AI.Functions`, Microsoft.Extensions.AI, Azure.Data.Tables |
+| AI | `Plugin.Maui.Spine.Voice` | Experimental. [Voice](voice.md): spoken conversations with a realtime model (`IVoiceSession`) on the full-duplex audio engine with the platform's echo cancellation; functions in the app or forwarded to the server | `.Common`, `.AI.Functions`, `.Speech`, Microsoft.Extensions.AI |
+| AI | `Plugin.Maui.Spine.AI` | Experimental. [AI in the app](ai-client.md): one `IChatClient` per named feature, on the device or the server, with fallback and on-device usage; the app's functions for on-device models and server features; generated images from the server on any `Image` | `.Common`, `.AI.Functions`, Microsoft.Extensions.AI |
+| AI | `Plugin.Maui.Spine.AI.Functions` | Experimental. [Functions](ai-server.md#functions) the model calls, declared once for the app and the server: the side each runs on, the caller's context hidden from the model, the log of every call. No MAUI or ASP.NET Core | `.Common`, Microsoft.Extensions.AI.Abstractions |
+| Server | `Plugin.Maui.Spine.Server.AI` | Experimental. [AI on the server](ai-server.md): named features, metering, prices, budgets and limits on Microsoft.Extensions.AI; functions with the caller's context | `.Common`, `.AI.Functions`, Microsoft.Extensions.AI, Azure.Data.Tables |
 | Server | `Plugin.Maui.Spine.Server.Authentication` | [Sign-in on the server](authentication-server.md): ID tokens checked, own access and refresh tokens, email and password, account deletion | `.Common`, Microsoft.AspNetCore.Authentication.JwtBearer, Azure.Data.Tables, Fido2 |
 | Server | `Plugin.Maui.Spine.Server.AI.Assets` | **[Experimental](#experimental)** with messaging. [Generated assets](ai-assets.md): images from a Server.AI feature made once through messaging, archived in blob storage | `.Server.AI`, `.Server.Messaging`, Azure.Storage.Blobs |
 | Server | `Plugin.Maui.Spine.Server.Messaging` | **[Experimental](#experimental).** [Messaging](messaging.md): typed queues with routing, priority, scheduling, retries, large payloads and cleanup; in-memory transport | — |
@@ -65,10 +65,10 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
              ├── Rows ──► AnimatedLabel
              ├── Chat ──► Markdown, Shimmer, AI.Functions
              └── Scanner ──► Scanner.Core
-  Scanner.Core ──► Barcodes (and ZXing.Net), Common (not the core)
+  Scanner.Core ──► Barcodes (and ZXing.Net), Common (not the main package)
   Purchases.RevenueCat ──► Purchases, Common (and Plugin.RevenueCat)
   Spine ──► Base ──► Common
-  Calendar, Charts, Markdown, Shimmer, MeshBackground, AnimatedLabel ──► Base (not the core)
+  Calendar, Charts, Markdown, Shimmer, MeshBackground, AnimatedLabel ──► Core (not the main package)
   PushNotifications ──► Common
   Images ──► Common
   Voice ──► Common, Speech, AI.Functions
@@ -104,36 +104,38 @@ Parts of Spine that no app has used yet. They are released with everything else 
 
 A mark comes off when an app has used the part through a release or two and its API has held.
 
+Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui.Spine.AI`, `.AI.Functions`, `.Server.AI`, `.Controls.Chat`, `.Voice` and `.Controls.Avatar.Voice`). Apps use them, and their API is still settling, so it may change between releases; their READMEs and package descriptions say so. The compiler does not stop a build for them, by decision: a diagnostic there would break every app that uses them until it adds a `NoWarn`.
+
 ## Which packages for which app
 
 | The app wants | Install |
 |---|---|
 | Navigation only | `Plugin.Maui.Spine` (brings `.Svg`) |
 | Navigation with the built-in icon set | `Plugin.Maui.Spine`, `Plugin.Maui.Spine.Svg.Icons` |
-| Widgets or Live Activities | `Plugin.Maui.Spine.Widgets` (brings the core and `.Common`) |
-| Push or local notifications | `Plugin.Maui.Spine.PushNotifications` (brings `.Common`; the core is not required) |
-| Work while the app is closed, or widgets kept fresh by a sync | `Plugin.Maui.Spine.BackgroundTasks` (brings the core and `.Common`) |
+| Widgets or Live Activities | `Plugin.Maui.Spine.Widgets` (brings the main package and `.Common`) |
+| Push or local notifications | `Plugin.Maui.Spine.PushNotifications` (brings `.Common`; the main package is not required) |
+| Work while the app is closed, or widgets kept fresh by a sync | `Plugin.Maui.Spine.BackgroundTasks` (brings the main package and `.Common`) |
 | Sign-in against the app's own server, a page or command behind it | `Plugin.Maui.Spine.Authentication` in the app (and `.Authentication.Google`, `.Authentication.Microsoft`, `.Authentication.Passkeys`), `Plugin.Maui.Spine.Server.Authentication` on the server |
-| Face ID, fingerprint or Windows Hello before a page or a command | `Plugin.Maui.Spine.Biometrics` (brings the core, `.Common` and `.Biometrics.Core`) |
-| Face ID, fingerprint or Windows Hello in an app without Spine's core | `Plugin.Maui.Spine.Biometrics.Core` (brings `.Common`; the core is not required) |
-| Subscriptions and one-time purchases, a paywall | `Plugin.Maui.Spine.Purchases` (brings the core, `.Common` and `.Controls.Rows`) |
+| Face ID, fingerprint or Windows Hello before a page or a command | `Plugin.Maui.Spine.Biometrics` (brings the main package, `.Common` and `.Biometrics.Core`) |
+| Face ID, fingerprint or Windows Hello in an app without the main package | `Plugin.Maui.Spine.Biometrics.Core` (brings `.Common`; the main package is not required) |
+| Subscriptions and one-time purchases, a paywall | `Plugin.Maui.Spine.Purchases` (brings the main package, `.Common` and `.Controls.Rows`) |
 | QR codes and other barcodes on screen | `Plugin.Maui.Spine.Barcodes` (no camera, no permissions) |
-| Scanning codes with the camera | `Plugin.Maui.Spine.Scanner` (brings the core, `.Scanner.Core` and `.Barcodes`); `Plugin.Maui.Spine.Scanner.Core` for the camera view alone, without the core |
-| Lists of remote photos, prefetching, BlurHash placeholders | `Plugin.Maui.Spine.Images` (brings `.Common`; the core is not required) |
+| Scanning codes with the camera | `Plugin.Maui.Spine.Scanner` (brings the main package, `.Scanner.Core` and `.Barcodes`); `Plugin.Maui.Spine.Scanner.Core` for the camera view alone, without the main package |
+| Lists of remote photos, prefetching, BlurHash placeholders | `Plugin.Maui.Spine.Images` (brings `.Common`; the main package is not required) |
 | A server that computes BlurHashes on upload | `Plugin.Maui.Spine.Common` (`BlurHash.Encode`) |
 | The push backend | `Plugin.Maui.Spine.Server` in the server project (brings `.Common`) |
-| A control or library of your own that follows the theme, the accent and Reduce Motion, without the core | `Plugin.Maui.Spine.Base` (brings `.Common`) |
-| A chat with a model, on any `IChatClient` | `Plugin.Maui.Spine.Controls.Chat` (brings the core, Markdown, Shimmer and `.AI.Functions`); with `Plugin.Maui.Spine.AI` for features on the app's server |
-| Markdown text: help, release notes, chat answers | `Plugin.Maui.Spine.Controls.Markdown` (brings `.Base` and Markdig; the core is not required) |
+| A control or library of your own that follows the theme, the accent and Reduce Motion, without the main package | `Plugin.Maui.Spine.Core` (brings `.Common`) |
+| A chat with a model, on any `IChatClient` | `Plugin.Maui.Spine.Controls.Chat` (brings the main package, Markdown, Shimmer and `.AI.Functions`); with `Plugin.Maui.Spine.AI` for features on the app's server |
+| Markdown text: help, release notes, chat answers | `Plugin.Maui.Spine.Controls.Markdown` (brings `.Core` and Markdig; the main package is not required) |
 | A spoken conversation with a realtime model on the app's server, or the microphone and speaker at once with echo cancellation | `Plugin.Maui.Spine.Voice` (brings `.Common`, `.AI.Functions` and `.Speech`), plus `NSMicrophoneUsageDescription` |
 | That conversation drawn: bars, a ring or a character | `Plugin.Maui.Spine.Controls.Avatar.Voice` with `VoiceAvatarDriver` (brings `.Controls.Avatar` and `.Voice`) |
-| An animated character or ambient visual from a `.spineavatar`: for an assistant, a guide, text mouthed or read aloud | `Plugin.Maui.Spine.Controls.Avatar` (brings the core, `.Controls.Avatar.Core` and `.Speech`; no microphone, no voice package) |
+| An animated character or ambient visual from a `.spineavatar`: for an assistant, a guide, text mouthed or read aloud | `Plugin.Maui.Spine.Controls.Avatar` (brings the main package, `.Controls.Avatar.Core` and `.Speech`; no microphone, no voice package) |
 | Text read aloud with the best installed voice, word by word | `Plugin.Maui.Spine.Speech` |
 | Text read aloud by a voice on the app's server, with mouth shapes for an avatar | `ServerSpeech` in `Plugin.Maui.Spine.Voice`, and a `Kind: Speech` feature in `Plugin.Maui.Spine.Server.AI` |
 | A `.spineavatar` checked, packed with posters and stripped for shipping | The `spine-avatar` tool, `Plugin.Maui.Spine.Avatar.Tool` |
 | An app's own SVG as the icon of a Control Center control on iOS | The `spine-symbols` tool, `Plugin.Maui.Spine.Symbols.Tool` (Spine's own icons are built in) |
 | A voice assistant with a face: an avatar following a realtime conversation | `Plugin.Maui.Spine.Controls.Avatar.Voice` (brings the avatar and the voice packages) |
-| Language models in the app, on the device or through the app's server | `Plugin.Maui.Spine.AI` (brings `.Common`; the core is not required), plus the app's own on-device client such as Microsoft.Maui.Essentials.AI |
+| Language models in the app, on the device or through the app's server | `Plugin.Maui.Spine.AI` (brings `.Common`; the main package is not required), plus the app's own on-device client such as Microsoft.Maui.Essentials.AI |
 | Language or image models from the server, with costs and budgets | `Plugin.Maui.Spine.Server.AI` in the server project, plus the vendor's Microsoft.Extensions.AI adapter |
 | Sign-in against the app's own server: Apple, Google, Microsoft, OpenID Connect, email and password | `Plugin.Maui.Spine.Server.Authentication` in the server project |
 | Generated images made once and served from storage, ordered when missing | `Plugin.Maui.Spine.Server.AI.Assets` beside `.Server.AI` and a messaging transport |
@@ -150,16 +152,16 @@ A mark comes off when an app has used the part through a release or two and its 
 |---|---|---|
 | `Plugin.Maui.Spine.Svg` | Set up by `UseSpine`; call `UseSvgIcon(o => …)` only to change `SvgIconOptions` | `UseEmbeddedSvgImages(...)`, `UseSvgIcon()` |
 | `Plugin.Maui.Spine.Svg.Icons` | Nothing | Nothing (found by `.Svg`) |
-| `Plugin.Maui.Spine.Widgets` | Registered; call `UseSpineWidgets(o => …)` only to configure | Needs the core, so always with `UseSpine` |
+| `Plugin.Maui.Spine.Widgets` | Registered; call `UseSpineWidgets(o => …)` only to configure | Needs the main package, so always with `UseSpine` |
 | `Plugin.Maui.Spine.PushNotifications` | Registered; call `UseSpinePushNotifications(o => …)` to set the backend, channels, handler | `UseSpinePushNotifications(o => …)` |
-| `Plugin.Maui.Spine.BackgroundTasks` | Registered; call `UseSpineBackgroundTasks(o => …)` only to change intervals or the catch-up run | Needs the core, so always with `UseSpine` |
-| `Plugin.Maui.Spine.Authentication` | Registered; configured with `o.AddAuthentication(a => …)` inside `UseSpine` | Needs the core, so always with `UseSpine` |
+| `Plugin.Maui.Spine.BackgroundTasks` | Registered; call `UseSpineBackgroundTasks(o => …)` only to change intervals or the catch-up run | Needs the main package, so always with `UseSpine` |
+| `Plugin.Maui.Spine.Authentication` | Registered; configured with `o.AddAuthentication(a => …)` inside `UseSpine` | Needs the main package, so always with `UseSpine` |
 | `Plugin.Maui.Spine.Authentication.Google` | Nothing to register: `a.AddGoogle(g => …)` inside `o.AddAuthentication(...)` | Needs `.Authentication` |
 | `Plugin.Maui.Spine.Authentication.Microsoft` | Registered (passes MSAL the broker's answers); `a.AddMicrosoft(m => …)` or `a.UseMicrosoft(m => …)` inside `o.AddAuthentication(...)` | Needs `.Authentication` |
 | `Plugin.Maui.Spine.Authentication.Passkeys` | `a.AddPasskeys()` inside `o.AddAuthentication(...)`, and `<SpinePasskeyDomain>` in the project | Needs `.Authentication` |
 | `Plugin.Maui.Spine.Biometrics.Core` | Registered | `UseSpineBiometricAuth()` |
-| `Plugin.Maui.Spine.Biometrics` | Registered; call `UseSpineBiometrics(o => …)` only to change how long an unlock counts, what happens without a screen lock, or to turn on the app lock | Needs the core, so always with `UseSpine` |
-| `Plugin.Maui.Spine.Purchases` | Not registered by `UseSpine()`: call `UseSpinePurchases<TPurchase, TProduct>(o => …)` once, after `UseSpine()` | Needs the core, so always with `UseSpine` |
+| `Plugin.Maui.Spine.Biometrics` | Registered; call `UseSpineBiometrics(o => …)` only to change how long an unlock counts, what happens without a screen lock, or to turn on the app lock | Needs the main package, so always with `UseSpine` |
+| `Plugin.Maui.Spine.Purchases` | Not registered by `UseSpine()`: call `UseSpinePurchases<TPurchase, TProduct>(o => …)` once, after `UseSpine()` | Needs the main package, so always with `UseSpine` |
 | `Plugin.Maui.Spine.Purchases.RevenueCat` | Nothing to register: `o.UseRevenueCat(r => …)` inside `UseSpinePurchases(...)` | Needs `.Purchases` |
 | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Registered | `UseAnimatedLabel()` |
 | `Plugin.Maui.Spine.Controls.HeroCollectionView` | Nothing | Nothing (`UseHeroCollectionView()` still compiles, and does nothing) |
@@ -210,11 +212,11 @@ A package with types for XAML also declares their namespace in the same props fi
 </ItemGroup>
 ```
 
-The samples reference the projects, not the packages; `samples/Directory.Build.targets` imports every `src/*/build/*.props` and the core's generator, so a new module is picked up there without further changes.
+The samples reference the projects, not the packages; `samples/Directory.Build.targets` imports every `src/*/build/*.props` and the main package's generator, so a new module is picked up there without further changes.
 
-### Hooks in the core for packages
+### Hooks in the main package for packages
 
-A package uses these small public hooks instead of the core's internals. The exceptions: `.Controls.Avatar` sees the core's internals for the frame timer, and `.Controls.Charts` and `.Controls.DataGrid` see `.Base`'s for the helper that walks the native view tree. The core itself sees `.Base`'s internals: the theme service drives the repaint registry there.
+A package uses these small public hooks instead of the main package's internals. The exceptions: `.Controls.Avatar` sees the main package's internals for the frame timer, and `.Controls.Charts` and `.Controls.DataGrid` see `.Core`'s for the helper that walks the native view tree. The main package itself sees `.Core`'s internals: the theme service drives the repaint registry there.
 
 | Hook | What it gives a package |
 |---|---|
@@ -283,7 +285,7 @@ These packages carry MSBuild files that run in the consuming app's build, import
 | `Plugin.Maui.Spine.Widgets` | Compiles the WidgetKit extension and the bridge framework with `swiftc` on iOS; generates the manifest overlay and provider metadata on Android |
 | `Plugin.Maui.Spine.PushNotifications` | Contributes the `aps-environment` entitlement; compiles the Notification Service Extension on iOS when `SpinePushNotificationsImages` is on |
 | `Plugin.Maui.Spine.Svg` | Writes `SpineAppIcons.g.cs` into the app: an `AppIcons` class with a constant for each SVG the app embeds or ships as a `MauiImage` (`SpineAppIcons=false` turns it off) |
-| `Plugin.Maui.Spine.Svg.Icons` | Keeps the assembly in a trimmed build (`.Svg` finds it by name), and gives the set's SVGs to the core's build for `SpineShortcutIcon` |
+| `Plugin.Maui.Spine.Svg.Icons` | Keeps the assembly in a trimmed build (`.Svg` finds it by name), and gives the set's SVGs to the main package's build for `SpineShortcutIcon` |
 | `Plugin.Maui.Spine.Authentication` | Adds the `com.apple.developer.applesignin` entitlement when the app sets `SpineSignInWithApple=true`; on Android, writes the manifest overlay for the browser sign-in's callback from `SpineAuthenticationCallbackScheme` |
 | `Plugin.Maui.Spine.Authentication.Microsoft` | Stops an iOS app build whose Info.plist lacks MSAL's `msauthv2` and `msauthv3` query schemes or the `msauth.<ApplicationId>` URL scheme (`SpineMicrosoftCheckInfoPlist=false` skips the check); on Android, writes the manifest overlay for MSAL's callback activity and the brokers |
 | `Plugin.Maui.Spine.Authentication.Passkeys` | Contributes the Associated Domains entitlement (`webcredentials:<domain>`) from `SpinePasskeyDomain` on iOS and Mac Catalyst |

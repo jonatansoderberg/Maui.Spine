@@ -1,12 +1,12 @@
-# Plugin.Maui.Spine.Base
+# Plugin.Maui.Spine.Core
 
-What Spine's controls share, without navigation. `Plugin.Maui.Spine` (the core) references this package and forwards its types, so an app that uses the core installs nothing extra and changes no `using`. The control packages that need nothing else reference it instead of the core: Calendar, Charts, Markdown, Shimmer and MeshBackground.
+What Spine's controls share, without navigation. `Plugin.Maui.Spine` (the main package) references this package and forwards its types, so an app that uses the main package installs nothing extra and changes no `using`. The control packages that need nothing else reference it instead of the main package: Calendar, Charts, Markdown, Shimmer and MeshBackground.
 
 ```bash
-dotnet add package Plugin.Maui.Spine.Base
+dotnet add package Plugin.Maui.Spine.Core
 ```
 
-Install it yourself only to build a control or a library on these types without the core. The namespace is `Plugin.Maui.Spine.Core`, as in the core.
+Install it yourself only to build a control or a library on these types without the main package. The namespace is `Plugin.Maui.Spine.Core`, the same one the main package uses for its own basic types.
 
 | Type | What it does |
 |---|---|
@@ -18,7 +18,7 @@ Install it yourself only to build a control or a library on these types without 
 
 ## With and without `UseSpine()`
 
-Nothing is registered. Without `UseSpine()` the tracker follows `Application.RequestedThemeChanged` and the string store itself, and `GetAccent` reads the MAUI template's `Primary` and `PrimaryDark` colour resources. With `UseSpine()` the core's theme service takes over: it announces theme and accent changes once, after its token dictionary is in place, and `GetAccent` reads the keys configured in `SpineThemeOptions`.
+Nothing is registered. Without `UseSpine()` the tracker follows `Application.RequestedThemeChanged` and the string store itself, and `GetAccent` reads the MAUI template's `Primary` and `PrimaryDark` colour resources. With `UseSpine()` the main package's theme service takes over: it announces theme and accent changes once, after its token dictionary is in place, and `GetAccent` reads the keys configured in `SpineThemeOptions`.
 
 ```csharp
 public sealed class Gauge : GraphicsView

@@ -12,7 +12,7 @@ public static class SpineImagesExtensions
     /// Sends every <see cref="UriImageSource"/> through Spine's image cache and registers
     /// <see cref="IImageCache"/> and <see cref="ImageOptions"/>. <c>UseSpine()</c> calls it for an app that
     /// references this package; call it yourself to change the options (before or after <c>UseSpine()</c>),
-    /// or in an app without Spine's core. The order relative to <c>UseMauiApp</c> does not matter. Calling it
+    /// or in an app without the main package. The order relative to <c>UseMauiApp</c> does not matter. Calling it
     /// more than once only applies the options.
     /// </summary>
     public static MauiAppBuilder UseSpineImages(this MauiAppBuilder builder, Action<SpineImagesOptions>? configure = null)

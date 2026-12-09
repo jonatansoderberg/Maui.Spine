@@ -1,5 +1,7 @@
 # Plugin.Maui.Spine.Server.AI
 
+> **Experimental.** The API is still settling and may change between releases. The compiler does not mark this package; see [Experimental](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/packages.md#experimental).
+
 AI on the server for Spine apps. Features are named in configuration, and each one names its provider and model. Every token and image is metered and priced. Budgets and per-user limits stop runaway cost. The endpoints run on ASP.NET Core and in an Azure Functions isolated worker. It is built on Microsoft.Extensions.AI: a provider is the vendor's own adapter, registered in one line, so this package references no vendor SDK.
 
 ```bash

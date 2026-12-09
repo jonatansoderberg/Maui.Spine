@@ -13,7 +13,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>VoiceAvatarDriver for Spine: an AvatarView that follows a realtime voice conversation (Plugin.Maui.Spine.Voice), its state, the microphone's and the answer's levels and bands, and the mouth from the session's visemes or the answer's sound. Brings Plugin.Maui.Spine.Controls.Avatar and Plugin.Maui.Spine.Voice.</Description>
+		<Description>Experimental (the API may change between releases). VoiceAvatarDriver for Spine: an AvatarView that follows a realtime voice conversation (Plugin.Maui.Spine.Voice), its state, the microphone's and the answer's levels and bands, and the mouth from the session's visemes or the answer's sound. Brings Plugin.Maui.Spine.Controls.Avatar and Plugin.Maui.Spine.Voice.</Description>
 		<SpineIcon>avatar.png</SpineIcon>
 		<PackageTags>$(PackageTags);avatar;voice;lip-sync;visualizer;realtime</PackageTags>
 	</PropertyGroup>

@@ -2,7 +2,7 @@
 
 A **guard** asks something before Spine shows a page or runs a command: an unlock, a sign-in, a confirmation. You put an attribute on the page or the command, and a guard that you register answers for it. The page and its view model are not created until every guard has said yes, so a refused page costs nothing.
 
-The core package, `Plugin.Maui.Spine`, has the mechanism and no guard of its own. Packages bring their guards: `Plugin.Maui.Spine.Biometrics` brings `[RequiresUnlock]` ([Biometrics](biometrics.md)), and `Plugin.Maui.Spine.Authentication` brings `[RequiresSignIn]` (#519). You can also write your own.
+The main package, `Plugin.Maui.Spine`, has the mechanism and no guard of its own. Packages bring their guards: `Plugin.Maui.Spine.Biometrics` brings `[RequiresUnlock]` ([Biometrics](biometrics.md)), and `Plugin.Maui.Spine.Authentication` brings `[RequiresSignIn]` (#519). You can also write your own.
 
 ---
 
@@ -88,7 +88,7 @@ builder.Services.AddSpineGuard<ConfirmAttribute, ConfirmGuard>();
 
 ## The whole screen
 
-A package that acts on the whole screen, such as the [app lock](biometrics.md#the-app-lock), has two helpers in the core:
+A package that acts on the whole screen, such as the [app lock](biometrics.md#the-app-lock), has two helpers in the main package:
 
 ```csharp
 // Which pages are on screen, and when that changes.

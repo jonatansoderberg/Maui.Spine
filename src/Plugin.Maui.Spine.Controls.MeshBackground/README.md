@@ -6,7 +6,7 @@
 dotnet add package Plugin.Maui.Spine.Controls.MeshBackground
 ```
 
-`UseSpine()` registers the control. An app that does not call `UseSpine()` calls `UseMeshBackground()` itself; that includes an app without Spine's core, which the package does not bring (it brings `Plugin.Maui.Spine.Base` and SkiaSharp):
+`UseSpine()` registers the control. An app that does not call `UseSpine()` calls `UseMeshBackground()` itself; that includes an app without the main package, which the package does not bring (it brings `Plugin.Maui.Spine.Core` and SkiaSharp):
 
 ```csharp
 using Plugin.Maui.Spine.Controls;

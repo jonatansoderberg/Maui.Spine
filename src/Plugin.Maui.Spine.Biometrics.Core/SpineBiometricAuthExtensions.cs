@@ -5,7 +5,7 @@ public static class SpineBiometricAuthExtensions
 {
     /// <summary>
     /// Adds <see cref="IBiometricAuth"/>, the platform's biometric prompt. <c>UseSpine()</c> and
-    /// <c>UseSpineBiometrics()</c> call it; call it yourself in an app without Spine's core.
+    /// <c>UseSpineBiometrics()</c> call it; call it yourself in an app without the main package.
     /// Calling it more than once registers the prompt once.
     /// </summary>
     /// <example>

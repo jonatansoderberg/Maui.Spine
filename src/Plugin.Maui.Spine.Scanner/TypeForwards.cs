@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Plugin.Maui.Spine.Scanner;
 
-// These types moved to Plugin.Maui.Spine.Scanner.Core, so the camera view comes without Spine's core.
+// These types moved to Plugin.Maui.Spine.Scanner.Core, so the camera view comes without the main package.
 // An assembly compiled against their old home resolves them through these.
 [assembly: TypeForwardedTo(typeof(BarcodeScannerView))]
 [assembly: TypeForwardedTo(typeof(BarcodeScanResult))]

@@ -15,7 +15,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>The platform's biometric prompt for .NET MAUI, without Spine's core: IBiometricAuth asks for Face ID, Touch ID or Optic ID, Android's fingerprint or face, or Windows Hello, with the device passcode to fall back on.</Description>
+		<Description>The platform's biometric prompt for .NET MAUI, without the main package: IBiometricAuth asks for Face ID, Touch ID or Optic ID, Android's fingerprint or face, or Windows Hello, with the device passcode to fall back on.</Description>
 		<SpineIcon>biometrics.png</SpineIcon>
 		<PackageTags>$(PackageTags);biometrics;faceid;touchid;fingerprint;windowshello</PackageTags>
 	</PropertyGroup>

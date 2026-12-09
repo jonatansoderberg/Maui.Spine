@@ -1,8 +1,8 @@
 using System.Runtime.CompilerServices;
 using Plugin.Maui.Spine.Core;
 
-// These types moved to Plugin.Maui.Spine.Base, so the controls that need nothing else come without
-// the core. An assembly compiled against their old home resolves them through these.
+// These types moved to Plugin.Maui.Spine.Core, so the controls that need nothing else come without
+// the main package. An assembly compiled against their old home resolves them through these.
 [assembly: TypeForwardedTo(typeof(SpineTheme))]
 [assembly: TypeForwardedTo(typeof(SpineAccent))]
 [assembly: TypeForwardedTo(typeof(SpineStyleOptions<>))]

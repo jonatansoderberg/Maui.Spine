@@ -30,10 +30,10 @@
 		<PackageReference Include="SkiaSharp.Views.Maui.Controls" />
 	</ItemGroup>
 
-	<!-- The leading icon is an embedded SVG, drawn with Spine.Svg. Reduce Motion is the base package's ReducedMotion; not the core. -->
+	<!-- The leading icon is an embedded SVG, drawn with Spine.Svg. Reduce Motion is ReducedMotion from Plugin.Maui.Spine.Core; the main package is not referenced. -->
 	<ItemGroup>
 		<ProjectReference Include="..\Plugin.Maui.Spine.Svg\Plugin.Maui.Spine.Svg.csproj" />
-		<ProjectReference Include="..\Plugin.Maui.Spine.Base\Plugin.Maui.Spine.Base.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Core\Plugin.Maui.Spine.Core.csproj" />
 	</ItemGroup>
 
 	<!-- Declares the package to UseSpine(); see Plugin.Maui.Spine's build\Plugin.Maui.Spine.targets. -->

@@ -13,7 +13,7 @@
   <Project Path="samples/SpineMessagingSample.Shared/SpineMessagingSample.Shared.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Controls.AnimatedLabel/Plugin.Maui.Spine.Controls.AnimatedLabel.csproj" Id="39cb0bc0-a3d4-45a1-ba1c-fd0cbdbddc8a" />
   <Project Path="src/Plugin.Maui.Spine.Common/Plugin.Maui.Spine.Common.csproj" />
-  <Project Path="src/Plugin.Maui.Spine.Base/Plugin.Maui.Spine.Base.csproj" />
+  <Project Path="src/Plugin.Maui.Spine.Core/Plugin.Maui.Spine.Core.csproj" />
   <Project Path="src/Plugin.Maui.Spine/Plugin.Maui.Spine.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Svg/Plugin.Maui.Spine.Svg.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Svg.Icons/Plugin.Maui.Spine.Svg.Icons.csproj" />

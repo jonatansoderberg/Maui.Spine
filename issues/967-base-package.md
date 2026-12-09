@@ -3,6 +3,7 @@
 **GitHub:** https://github.com/jonatansoderberg/Maui.Spine/issues/967
 **Branch:** issue/967-base-package
 **Status:** Completed
+**Renamed:** the package is `Plugin.Maui.Spine.Core` since #979 (`issues/979-core-package.md`), before any release. The text below keeps the name it was written with.
 
 Step F2 of the out-of-the-box plan (#924, `docs/plans/out-of-the-box.md`), decided "split now".
 

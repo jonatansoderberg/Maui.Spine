@@ -6,7 +6,7 @@ Skeleton loading for .NET MAUI. `Shimmer` sweeps a wave across a placeholder lay
 dotnet add package Plugin.Maui.Spine.Controls.Shimmer
 ```
 
-No registration is needed: the controls register their default text the first time they are used. Works with or without Spine's core: the package brings `Plugin.Maui.Spine.Base` (theme tracking, style options, Reduce Motion) and `Plugin.Maui.Spine.Common` (the string store), not navigation.
+No registration is needed: the controls register their default text the first time they are used. Works with or without the main package: the package brings `Plugin.Maui.Spine.Core` (theme tracking, style options, Reduce Motion) and `Plugin.Maui.Spine.Common` (the string store), not navigation.
 
 ```xml
 <Shimmer IsLoading="{Binding IsLoading}" WaveWidth="0.4" WaveOpacity="0.25">

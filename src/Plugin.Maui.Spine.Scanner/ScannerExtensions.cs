@@ -8,7 +8,7 @@ public static class ScannerExtensions
     /// <summary>
     /// Registers <see cref="BarcodeScannerView"/>'s camera handlers, the ready-made <see cref="BarcodeScannerPage"/>
     /// and <see cref="IBarcodeScanner"/>. <c>UseSpine()</c> calls it for an app that references this package. An
-    /// app without Spine's core references <c>Plugin.Maui.Spine.Scanner.Core</c> and calls
+    /// app without the main package references <c>Plugin.Maui.Spine.Scanner.Core</c> and calls
     /// <see cref="ScannerViewExtensions.UseSpineScannerView"/>. Calling it more than once is harmless.
     /// </summary>
     public static MauiAppBuilder UseSpineScanner(this MauiAppBuilder builder)

@@ -6,7 +6,7 @@ Spine's haptics are semantic. You name what happened, such as a success, a warni
 - **Android:** `View.PerformHapticFeedback`, or `VibrationEffect` if you opt in (see [Android: two engines](#android-two-engines)).
 - **Mac Catalyst and Windows:** nothing plays. The calls are safe on these platforms and do nothing.
 
-The haptics are part of the core package, `Plugin.Maui.Spine`, and nothing needs to be registered.
+The haptics are part of the main package, `Plugin.Maui.Spine`, and nothing needs to be registered.
 
 ## Availability
 

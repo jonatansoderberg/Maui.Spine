@@ -9,7 +9,7 @@
 
 Screen readers get the same feature without a drag: every item offers **Move up**, **Move down**, **Move to top** and **Move to bottom**.
 
-`Reorder` is in the core package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Extensions`). Nothing needs to be registered.
+`Reorder` is in the main package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Extensions`). Nothing needs to be registered.
 
 ```xml
 <CollectionView ItemsSource="{Binding Cards}"

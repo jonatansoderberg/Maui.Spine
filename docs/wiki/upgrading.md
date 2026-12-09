@@ -18,7 +18,9 @@ Release notes say what was added. This page says what the addition replaces.
 
 Packages that changed shape. An app that references the package it already has needs no change:
 
-- **`Plugin.Maui.Spine.Scanner`** now brings `Plugin.Maui.Spine.Scanner.Core`, which holds `BarcodeScannerView` and the camera handlers without Spine's core. The types are forwarded and the namespace is the same. A hand-written XAML namespace for the view (`assembly=Plugin.Maui.Spine.Scanner`) names the assembly `Plugin.Maui.Spine.Scanner.Core` from now on; the namespace Spine's build writes for the app is already right.
+- **`Plugin.Maui.Spine.Scanner`** now brings `Plugin.Maui.Spine.Scanner.Core`, which holds `BarcodeScannerView` and the camera handlers without the main package. The types are forwarded and the namespace is the same. A hand-written XAML namespace for the view (`assembly=Plugin.Maui.Spine.Scanner`) names the assembly `Plugin.Maui.Spine.Scanner.Core` from now on; the namespace Spine's build writes for the app is already right.
+
+- **`Plugin.Maui.Spine` now brings `Plugin.Maui.Spine.Core`**, which holds `SpineTheme`, `SpineAccent`, `SpineStyleOptions`, `ReducedMotion` and `PlatformValue`. The types are forwarded and the namespace is the same. Calendar, Charts, Markdown, Shimmer, MeshBackground and AnimatedLabel reference it instead of the main package, so an app that uses only those no longer gets navigation and WinUIEx with them.
 
 Packages that need a change in the app:
 

@@ -13,7 +13,7 @@ namespace Plugin.Maui.Spine.Services;
 /// control that subscribed. Not a <c>ConditionalWeakTable</c>: on Mono an entry whose value
 /// reaches its key is never cleared while the key's platform view is alive.
 /// <para>
-/// Under <c>UseSpine</c> the core's theme service and the strings setup announce changes. A
+/// Under <c>UseSpine</c> the main package's theme service and the strings setup announce changes. A
 /// control used without <c>UseSpine</c> still repaints: until <see cref="TakeOver"/> is called the
 /// tracker follows <see cref="Application.RequestedThemeChanged"/> and <see cref="SpineStrings.Changed"/>
 /// itself, from the first subscription made once the application exists.
@@ -40,7 +40,7 @@ internal static class ThemeTracker
     }
 
     /// <summary>
-    /// Called by the core's theme service when <c>UseSpine</c> is in charge: the tracker stops
+    /// Called by the main package's theme service when <c>UseSpine</c> is in charge: the tracker stops
     /// following the application itself, so a change is announced once.
     /// </summary>
     public static void TakeOver()

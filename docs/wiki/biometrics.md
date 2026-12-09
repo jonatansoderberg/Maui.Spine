@@ -14,7 +14,7 @@ The package also has an [app lock](#the-app-lock) for the whole app and a [priva
 
 An unlock protects the user interface, not data at rest. Secrets bound to biometrics (Keychain access control, an Android Keystore `CryptoObject`) are not part of this package.
 
-The prompt itself, `IBiometricAuth`, is in `Plugin.Maui.Spine.Biometrics.Core`, which this package brings. An app without Spine's core can use it on its own: see [Without Spine's core](#without-spines-core).
+The prompt itself, `IBiometricAuth`, is in `Plugin.Maui.Spine.Biometrics.Core`, which this package brings. An app without the main package can use it on its own: see [Without the main package](#without-the-main-package).
 
 ```bash
 dotnet add package Plugin.Maui.Spine.Biometrics
@@ -160,7 +160,7 @@ While a `[PrivacyShield]` page is on screen, whether in the root region, in a sh
 
 The shield only goes up while the page is on screen. Spine clears `FLAG_SECURE` and the capture exclusion only where it set them itself, so an app that sets them itself keeps its setting.
 
-## Without Spine's core
+## Without the main package
 
 `Plugin.Maui.Spine.Biometrics.Core` has `IBiometricAuth` and nothing else, and depends on `Plugin.Maui.Spine.Common` only. An app that does not run Spine verifies the user with it, for example to sign in again without typing the password; what the app then signs in with is the app's own to keep.
 

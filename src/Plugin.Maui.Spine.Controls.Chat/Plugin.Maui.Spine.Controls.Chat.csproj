@@ -11,7 +11,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>ChatView and ChatComposer for .NET MAUI: a conversation with any Microsoft.Extensions.AI IChatClient, answers streamed in as markdown that follows the end, a composer in the page footer with Stop and suggestions, tool-call cards, a thinking state, and one announcement per answer for screen readers.</Description>
+		<Description>Experimental (the API may change between releases). ChatView and ChatComposer for .NET MAUI: a conversation with any Microsoft.Extensions.AI IChatClient, answers streamed in as markdown that follows the end, a composer in the page footer with Stop and suggestions, tool-call cards, a thinking state, and one announcement per answer for screen readers.</Description>
 		<SpineIcon>chat.png</SpineIcon>
 		<PackageTags>$(PackageTags);chat;ai;llm;microsoft-extensions-ai;streaming;markdown;controls</PackageTags>
 	</PropertyGroup>

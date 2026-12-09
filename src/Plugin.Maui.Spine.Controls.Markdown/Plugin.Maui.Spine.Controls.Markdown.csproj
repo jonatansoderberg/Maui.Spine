@@ -26,7 +26,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Plugin.Maui.Spine.Base\Plugin.Maui.Spine.Base.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Core\Plugin.Maui.Spine.Core.csproj" />
 	</ItemGroup>
 
 	<!-- Declares the package's XAML namespace to the app; see Plugin.Maui.Spine's build\Plugin.Maui.Spine.targets. -->

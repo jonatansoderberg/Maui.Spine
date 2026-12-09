@@ -1,6 +1,6 @@
 # Layouts
 
-Two layouts for what MAUI's own leave out. Both are in the core package (`Plugin.Maui.Spine.Layouts`), take their children from XAML or from `BindableLayout.ItemsSource`, and need no registration.
+Two layouts for what MAUI's own leave out. Both are in the main package (`Plugin.Maui.Spine.Layouts`), take their children from XAML or from `BindableLayout.ItemsSource`, and need no registration.
 
 | | For | Instead of |
 |---|---|---|
