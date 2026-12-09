@@ -37,6 +37,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- PullStretch's modes and the transform for a pull, likewise without MAUI types. -->
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Extensions\PullStretchMode.cs" Link="PullStretchMode.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!-- TaskState reads IEmptyResultException from .Common. -->
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Common\Plugin.Maui.Spine.Common.csproj" />
 	</ItemGroup>

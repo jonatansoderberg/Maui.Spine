@@ -278,6 +278,33 @@ A page that opens on a photo, a map or a hero wants the content to start at the 
   ```
 
   The image's source has to be one Spine can read the pixels of: a file in the app package, a stream or a URI. The sampling is `ImageBackdrop` in `Plugin.Maui.Spine.Svg`, the same that `HeroCollectionView`'s adaptive overlay uses for the views in its own header; it reads the image itself, so a scrim or a gradient drawn over the photo is not counted. An image drawn scaled (its own `Scale` or a parent's, as when a page stretches its hero while it is pulled past its top) is read where it is drawn. A button with a `Tint` of its own keeps it. The page's header has to follow its scroll (an `Overlay` bar, a large title or a scroll edge background), which is what a page that opens on a photo has.
+- `PullStretch.Mode`: the photo fills the gap above it when the page is pulled past its top. On iOS and the Mac a scroll view can be dragged past its top and springs back; its content moves down with the finger, and the page's background shows above a photo that should reach the top edge. Set it on the photo and on what is drawn over its top edge:
+
+  ```xml
+  <ScrollView>
+      <VerticalStackLayout>
+          <Grid HeightRequest="300">
+              <Image x:Name="Photo" Source="forest.jpg" Aspect="AspectFill"
+                     PullStretch.Mode="Uniform" PullStretch.Anchor="Right" />
+              <BoxView HeightRequest="130" VerticalOptions="Start" PullStretch.Mode="Vertical" ... />
+              <Label Text="{Binding Phrase}" VerticalOptions="Start" PullStretch.Mode="Pinned" />
+              <Label Text="{Binding Title}" VerticalOptions="End" />
+          </Grid>
+          ...
+      </VerticalStackLayout>
+  </ScrollView>
+  ```
+
+  | `PullStretch.Mode` | The view |
+  |---|---|
+  | `None` (default) | Moves down with the content |
+  | `Uniform` | Grows in both directions and keeps its proportions: a photo |
+  | `Vertical` | Grows in height only: a gradient or a plain surface |
+  | `Pinned` | Keeps its size and its place on the screen while the content moves down under it: a line of text beside the bar's buttons |
+
+  A view without a mode follows the content, so a title on the photo's bottom edge stays on the first row under it. A `Uniform` photo is wider than the page while it is stretched; `PullStretch.Anchor` says which side stays on the page's edge: `Center` (default), `Left` or `Right`, for a photo whose subject stands at one side.
+
+  The view is drawn with a transform, so nothing is laid out while the finger moves, and its `Scale`, `ScaleY`, `TranslationX` and `TranslationY` are taken over. A parent with `IsClippedToBounds` cuts the photo off at its old top edge. It works in a `ScrollView` and in the header of a `CollectionView`; a list whose header also collapses is [HeroCollectionView](hero-collection-view.md), which stretches its header itself. Android and Windows open no gap at the top, and the property does nothing there.
 - `StatusBarStyle`: applied when the page appears, when the page changes it, and on a theme change. On Android it sets the window's light/dark status bar appearance. On iOS it needs `<key>UIViewControllerBasedStatusBarAppearance</key><false/>` in `Info.plist`; without it Spine logs a hint and leaves the bar alone.
 - The background stays out of the way at rest, whichever it is: a photo under the bar is untouched until the page scrolls. `Auto` gives the platform's bar once it does; `Transparent` keeps the photo showing through at every offset.
 

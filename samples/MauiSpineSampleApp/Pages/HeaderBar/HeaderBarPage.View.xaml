@@ -10,7 +10,7 @@
     <CollectionView ItemsSource="{Binding Rows}">
         <CollectionView.Header>
             <VerticalStackLayout Spacing="0">
-                <Image Source="spine_hero2.png" Aspect="AspectFill" HeightRequest="260" />
+                <Image Source="spine_hero2.png" Aspect="AspectFill" HeightRequest="260" PullStretch.Mode="Uniform" />
 
                 <!-- Only shown while the page has a large title; Spine measures it to fade the bar's title in. -->
                 <HeaderBarLargeTitle IsVisible="{Binding LargeTitle}" />
