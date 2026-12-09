@@ -69,6 +69,10 @@ internal partial class SpineHostPage : ContentPage, ISpineHost, IDisposable
 
         SheetNavigationRegion = bottomSheetFrameView;
 
+        // The sheet is shown in a window of its own and was nobody's child: a theme change reaches an element
+        // through its parents, so a colour bound to the theme stayed as it was in an open sheet.
+        AddLogicalChild(bottomSheetFrameView);
+
         this.Content = RootNavigationRegion = rootFrameView;
 
         _sheets = new BottomSheetCoordinator(this, bottomSheetFrameView, hostProvider);

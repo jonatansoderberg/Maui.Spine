@@ -341,6 +341,23 @@ internal static class BottomSheetPageExtensions
 
                 bottomSheet.SetBackground(shapeDrawable);
 
+                // The surface is painted once, so an open sheet is painted again when the theme changes: after
+                // the activity's theme has taken the new mode. The sheet's behaviour may have put a drawable of
+                // its own in place of the one above.
+                if (Application.Current is { } app)
+                {
+                    void Repaint(object? sender, AppThemeChangedEventArgs e) => MainThread.BeginInvokeOnMainThread(() =>
+                    {
+                        var surface = ColorStateList.ValueOf(ResolveSurfaceColor(activity));
+                        shapeDrawable.FillColor = surface;
+                        if (bottomSheet.Background is MaterialShapeDrawable current)
+                            current.FillColor = surface;
+                    });
+
+                    app.RequestedThemeChanged += Repaint;
+                    dialog.DismissEvent += (_, _) => app.RequestedThemeChanged -= Repaint;
+                }
+
                 bottomSheet.ClipToOutline = true;
                 bottomSheet.SetClipChildren(true);
                 bottomSheet.SetClipToPadding(true);

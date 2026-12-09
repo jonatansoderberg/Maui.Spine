@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09, after C5 (#1023) and the review fix-ups (#1021). Every step that was decided is merged; the issue or issues are in each row. **Done (45):** A1 to A9, A11, B1 to B6, C1 to C7, C9, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (22), each needing a decision on its shape before it can be built:** C10 (decided: everything shared goes on `options.Desktop`; not built), D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
+**Last updated:** 2026-12-10, after the Android theme refresh and the row height of icon buttons (#1025), which followed C5 (#1023) and the review fix-ups (#1021). Every step that was decided is merged; the issue or issues are in each row. **Done (45):** A1 to A9, A11, B1 to B6, C1 to C7, C9, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (22), each needing a decision on its shape before it can be built:** C10 (decided: everything shared goes on `options.Desktop`; not built), D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -250,14 +250,17 @@ Decided by the owner on 2026-12-09, one question at a time:
   not weigh: on Android a `Label`, `Picker` or `DatePicker` with no `TextColor` keeps the ink of the theme the
   app started in when the theme changes while the app is open. That is MAUI's (a MAUI app without Spine and
   without styles does it too, and keeps its window background as well), but Spine repaints the window, so the
-  text ends up dark on dark. The wiki says to set `TextColor` where it matters. Whether Spine should make plain
-  text follow on Android is open, and until then "plain black and white ink can go" from an app's implicit
-  styles does not hold for `Label` on Android.
+  text ended up dark on dark. Settled in #1025 (2026-12-10): after a theme change on Android, Spine gives every
+  plain control whose colour the app has not set what a new control reads from the theme now, on the pages in the
+  window and in an open sheet (`PlainControlTheme`), so "plain black and white ink can go" holds on Android too.
+  Recreating the activity was tried and rejected: it starts a Spine app's navigation over. The same issue made an
+  open sheet follow a theme change on Android (its surface is painted again and its region is a child of the host
+  page), which is part of D11. The MAUI side is a draft report, `issues/1025-maui-android-theme-report-draft.md`.
 - **C9: one ready style in a few standard sizes** (2026-12-09). Built in #1019 as three keyed `ImageButton`
   styles named like the role styles: `IconButton` (the header bar's button), `CompactIconButton` (its compact
   button) and `RowIconButton` (the platform's touch target, 44 points on iOS and 48 dp on Android, with a 22-point
   glyph; 28 and 18 with the Mac idiom, 32 and 20 on Windows). It was first built at 40, the size two apps had
-  drawn for themselves, and corrected in #1021: Spine's default follows the platform, not the apps. A fill on any
+  drawn for themselves, and corrected in #1021: Spine's default follows the platform, not the apps. In #1025 the buttons reach into a row's vertical padding, so a row with them is as tall as without (54 points on iOS, 60 before). A fill on any
   of the three takes the header bar's shape on every platform (#1021). The styles are in the main package, the one place with both the SVG attached properties and the theme
   service; `Plugin.Maui.Spine.Core` does not reference SVG. The header bar's metrics were public already, so
   nothing was added there and the styles read them. The glyph's colour is the `PrimaryText` resource read

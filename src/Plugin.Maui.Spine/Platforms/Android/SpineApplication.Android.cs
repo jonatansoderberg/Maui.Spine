@@ -29,6 +29,9 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         {
             UpdateStatusBarAppearance();
             ApplyWindowBackground();
+
+            // After MAUI's own handlers and the token swap: the theme the views are asked about is the new one.
+            window.Dispatcher.Dispatch(() => PlainControlTheme.Refresh(window.Page, _host.RootNavigationRegion, _host.SheetNavigationRegion));
         };
     }
 

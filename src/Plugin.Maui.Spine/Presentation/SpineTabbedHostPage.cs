@@ -127,6 +127,10 @@ internal partial class SpineTabbedHostPage : TabbedPage, ISpineHost, IDisposable
         this.On<AndroidPlatform>().SetIsSmoothScrollEnabled(false);
 
         SheetNavigationRegion = bottomSheetFrameView;
+
+        // The sheet is shown in a window of its own and was nobody's child: a theme change reaches an element
+        // through its parents, so a colour bound to the theme stayed as it was in an open sheet.
+        AddLogicalChild(bottomSheetFrameView);
         _sheets = new BottomSheetCoordinator(this, bottomSheetFrameView, hostProvider);
         _sheets.IsSheetActiveChanged += () => ActiveRegionChanged?.Invoke();
         ActiveRegionChanged += SpineScreen.Update;
