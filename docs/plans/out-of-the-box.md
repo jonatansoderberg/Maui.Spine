@@ -115,7 +115,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change | Status |
 |---|---|---|---|---|
-| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925, three passes: a to l, m to z, package READMEs) |
+| G1 | The certain fixes | Snippets with `Padding="16"` in README and getting-started, stale counts and tool versions, wrong prefixes and command names, a doc that teaches the old bottom-bar recipe, nine pages not linked from the README | Fix against the code | In review (#925: the wiki pages a to l, then m to z and the package READMEs) |
 | G2 | One page shape | Two shapes coexist; section names drift (Setup / Registration, Limits in five wordings, See also / Related) | One template: Platforms, Setup, task sections, Reference, Limits, Sample, See also | Proposal |
 | G3 | Getting started that works as written | No xmlns step, a csproj step that is wrong | Rewritten on top of A2 to A5, when most steps disappear | In progress (#934 rewrites the setup steps; the project-file step follows #920) |
 | G4 | Package tables from the project files | `packages.md` and README disagree with the csproj files in 22 places | Generate the table and the graph in CI | Proposal |
