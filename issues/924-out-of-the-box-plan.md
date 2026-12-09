@@ -26,6 +26,8 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
   (sixteen remain) and the renames of `Svg` joined E3.
 - The open questions were put to the owner one at a time, with the alternatives drawn where a picture helped. All
   but one were answered; the answers are under "Decisions" in the plan and the steps they unlock say "Ready".
+- Three of the answers were built the same day: grey row icons (#959), the selection command's trigger (in #949)
+  and the internal host types (in #951). `Icon` for `Svg` is #957.
 
 ## Decisions
 

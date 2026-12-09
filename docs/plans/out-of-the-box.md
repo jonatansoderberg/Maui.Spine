@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the owner answered the open questions one at a time: sixteen decisions under "Decisions", one question left; A1 to A5, A7, B1, B2, B5, C8 (first half), D1, E2, E5, E6, E8, E9, G1, G5, G6, H1, H3 and the `Icon` part of E3 in review)
+**Last updated:** 2026-12-09 (sixteen decisions by the owner under "Decisions", one question left; three of them built the same day: C3 in #959, the command trigger in #949, the internal host types in #951; nineteen PRs in review)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -55,7 +55,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | C1 | The header title has a platform default | The title label is unstyled unless the app defines `HeaderBarTitle`; 8 apps define the same style; the key is mentioned once in the wiki | Platform typography by default; the key stays as the override and is documented | Ready (decided 2026-12-09: the platform's own typography; an uppercase brand title is the app's style) |
 | C2 | Platform defaults that every app flips | Android title `Left` (SC, OR), Windows header bar in the caption row (4 apps), Mac `UnifiedTitleBar` (3 apps), Windows `IsMaximizable` and `PersistWindowPosition`, transient glass on desktops (AD and HD verbatim) | Change the defaults; the old behaviour stays one option away | Ready (decided 2026-12-09: all four change; the Mac title bar is seen on a Mac before a release) |
-| C3 | The recommended row style | `DefaultSpineRowStyleOptions` with seven values pasted in HD, GL, OR, HM, AL (OR's copy has drifted); SC shows the other look | The default on Apple platforms, or a named preset | Ready (decided 2026-12-09: grey without a badge is the default; a row that names a colour shows the badge) |
+| C3 | The recommended row style | `DefaultSpineRowStyleOptions` with seven values pasted in HD, GL, OR, HM, AL (OR's copy has drifted); SC shows the other look | The default on Apple platforms, or a named preset | In review (#959: grey glyph by default, a badge for a row that names a colour, `IconBadgeColor` for a whole app). The Showcase Settings page, three places in `rows.md` and the line in `CLAUDE.md` follow when #930, #955, #925 and #939 have merged |
 | C4 | Row conveniences | `DetailMarquee="True"` on nearly every row (AD 48, HD 18 of 20); a `Switch` in `Accessory` (AD 26, GL 3, SC); prediction and spell check off on every entry row (HD) | `DetailMarquee` as a style option; a switch row in one attribute; entry rows for passwords, URLs and mail switch prediction off | Proposal |
 | C5 | Styles Spine merges under the app's | Template purple shows through (Android `colorPrimary`, `Switch`, `RefreshView`, `ActivityIndicator`); implicit `Label` ink in all apps; `ContentPage` background fights the Mac title bar; the Showcase strips `ThumbColor` setters at run time | A small default dictionary: page background, label ink, controls on `Accent`; no MAUI template styles needed | Proposal |
 | C6 | Semantic colours and text styles | GL 62 × `#86868B` and 54 × `FontSize="15"`; AL 28 per-platform font sizes and 18 opacities for secondary text; OR 30 label styles; SC 323 font-size and 141 colour literals and a `SecondaryText` resource that does not exist | Tokens (`SecondaryText`, `Separator`, `Destructive`, grouped background, raised surface) and a small type scale that knows the Mac idiom | Ready (decided 2026-12-09: tokens and a type scale, in the base package of F2) |
@@ -90,8 +90,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | E2 | The conventions written down | A label is `Title`, `Text` or `Header`; an icon is `Svg`, `Icon`, `IconSvg`, `Glyph` or `SystemImage`; loading is `IsLoading` or `IsActive`; four ways to give a dark colour; options types end in `Options`, `Config` or `Style` | A "Control conventions" wiki page and a CLAUDE.md section; new API follows it | In review (#953) |
 | E3 | Renames with obsolete aliases | `SafeAreaEdges` clashes with MAUI's type (written fully qualified in every app); `PageActionPlacement.Primary` means leading; `SafeArea.PageMargin` (bool) and `HeaderBarConstants.PageMargin` (double); `AnimatedLabel` `Enable*`, `*Ms`, `*Dp`; `Skeleton.IsActive`; `AvatarPresenter.Avatar`; `Svg` on `[PageAction]`, `PageAction`, `MenuAction`, `Segment` and `TopTab`, and `IconSvg` on `DataGridSwipeAction`, where the convention says `Icon` | Old names stay one release with `[Obsolete]` | Ready (decided 2026-12-09: `SafeAreaEdges` becomes `PageEdges`). `Icon` for `Svg` in review (#957) |
 | E4 | Registration | Three shapes: inside `UseSpine`, an order-independent `UseSpineX`, and `UseSpinePurchases`, which must come after and throws on a second call; `UseSpineScanner()` before `UseSpine()` leaves the scan sheet unregistered; six calls without `Spine`; extension classes in `.Extensions` sub-namespaces; client and server options with the same name | `UseSpineX(o => …)` for every package, idempotent and order-independent; forwards for the old names | Proposal |
-| E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949). Follows in the same PR, decided 2026-12-09: the command runs on a tap only unless the control says otherwise, and the event tells a tap from code |
-| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951). Follows in the same PR, decided 2026-12-09: the host types become internal |
+| E5 | Command and event | `SegmentedControl` and `TopTabs` have an event only, `Calendar` neither | A command for every selection | In review (#949: commands run on the user's pick only unless `SelectionCommandTrigger` is `AnyChange`; the events carry `IsUserInitiated`) |
+| E6 | Dead and leaked API | Four public `PlatformClass1` in AnimatedLabel, `Android.UseSafeArea` (never read), unused `HeaderBarConstants` members, host types that are public but unusable, `MauiBottomSheetPoc` as the Showcase's root namespace, an empty `src/Plugin.Maui.Spine.Push` folder | Remove or make internal | In review (#951: the host types and `SpineTabPage` are internal) |
 | E7 | Platform support is visible | `Glass`, `Transition.Tag`, `Semantic.Merge`, `Reorder` on layouts and `ButtonExtensions.Compact` do nothing on some platforms without saying so | `IsSupported`, and a `[Spine]` console line when an attached property cannot act | Proposal |
 | E8 | Reduce Motion | Three implementations; Calendar's month slide and Chat's jump scroll ignore the setting | One implementation, honoured everywhere | In review (#943: Calendar, Chat and Scanner; `AnimatedLabel`'s copy waits for F2) |
 | E9 | Theme tracking | Charts and `CodeField` subscribe to theme changes by hand and miss accent changes | `SpineTheme.Track` | In review (#945) |
@@ -225,6 +225,13 @@ Still to verify:
 - E8 (#943) with Reduce Motion on: the calendar's arrows and the chat's jump button. A7 (#941) from a NuGet package.
 - B1, B5 (#939) on a device where the page margin is 20 (Pro Max, iPad).
 - E6 (#951) built for Windows: one constant went from the Windows branch of `HeaderBarConstants`.
+- C3 (#959): seen on the iOS simulator (the Rows page in dark, the Settings page in dark and light). Left: Android,
+  where the glyph went from 24 to 32, the Mac (25), Windows, the purchases section and paywall without their
+  colours, and `IconBadgeColor`.
+- E5 (#949): the three controls were followed on the simulator with temporary logging; there are no unit tests,
+  because no test project references MAUI. Left: the keyboard and D-pad paths on a device.
+- E3 (#957): Windows and the Mac were not built. GL builds with warnings as errors on CI and has four `Svg =` in
+  three files to change when it upgrades.
 - H3 (#955): seen on the iOS simulator in English and in Swedish, with the system's colour picker. Left: the name row
   over the swatches on Android and Windows, the Mac, light mode, VoiceOver on the swatches, a language change while
   the app runs.
