@@ -205,6 +205,9 @@ public partial class MainPageViewModel : SampleViewModel
         if (Interlocked.Exchange(ref _startPage, null) is not { Length: > 0 } title)
             return;
 
+        // After this page's own arrival is over: a page opened in the middle of it does not take touches.
+        await Task.Delay(600);
+
         if (title.Equals("Settings", StringComparison.OrdinalIgnoreCase))
             await OpenSettings();
         else if (_all.FirstOrDefault(i => i.Title.Equals(title, StringComparison.OrdinalIgnoreCase)) is { Open: { } open })
@@ -250,7 +253,8 @@ public partial class MainPageViewModel : SampleViewModel
         new("Liquid Glass", "Glass.Style turns a Button or ImageButton into Liquid Glass on iOS 26; the same markup is a normal button elsewhere", "water.svg", "Plugin.Maui.Spine, Plugin.Maui.Spine.Svg", SampleCategory.Look, n => n.NavigateToAsync<Glass.GlassPage>()),
         new("Scroll inset", "A list that runs behind the home indicator yet scrolls its last row clear, per page, per list or app-wide", "vertical.svg", "Plugin.Maui.Spine", SampleCategory.Pages, n => n.NavigateToAsync<ScrollInset.ScrollInsetPage>()),
         new("Content that grows", "A page whose sections appear after it opened still scrolls to its last one, and not at all while it fits", "vertical.svg", "Plugin.Maui.Spine", SampleCategory.Pages, n => n.NavigateToAsync<ScrollInset.GrowingContentPage>()),
-        new("Typography", "Digits that keep their width, and capitals centred in badges", "edit.svg", "Plugin.Maui.Spine", SampleCategory.Look, n => n.NavigateToAsync<Typography.TypographyPage>()),
+        new("Typography", "The type scale and the colours by name, digits that keep their width, and capitals centred in badges", "edit.svg", "Plugin.Maui.Spine", SampleCategory.Look, n => n.NavigateToAsync<Typography.TypographyPage>()),
+        new("Buttons", "A Button style for each role: primary, secondary, tonal, destructive and plain, on the accent and at the platform's size; any view as a button with Tap.Command", "energy.svg", "Plugin.Maui.Spine", SampleCategory.Look, n => n.NavigateToAsync<Buttons.ButtonsPage>()),
         new("Code field", "A short code typed into one cell per character, in groups: the numeric keyboard and iOS's one-time code for digits, misread characters read right, a tap to fix one, and the cells pulsing, lighting up or shaking as the code is checked", "keyboard.svg", "Plugin.Maui.Spine", SampleCategory.Controls, n => n.NavigateToAsync<Codes.CodeFieldPage>()),
         new("AnimatedLabel", "A line that scrolls when the text is too long, and fades when it changes", "text.svg", "Plugin.Maui.Spine.Controls.AnimatedLabel", SampleCategory.Controls, n => n.NavigateToAsync<Marquee.MarqueePage>()),
         new("Barcodes", "QR, Data Matrix and linear codes from any text, a pairing code on a 12 × 12 word clock, and a camera scanner that reads both", "qrcode.svg", "Plugin.Maui.Spine.Barcodes, Plugin.Maui.Spine.Scanner", SampleCategory.Media, n => n.NavigateToAsync<Barcodes.BarcodesPage>()),

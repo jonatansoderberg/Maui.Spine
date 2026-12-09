@@ -19,6 +19,9 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
     // Spine's colour keys that the app does not define itself, in its resources or its token dictionaries.
     private string[] _colorKeys = [];
 
+    // The accent keys the app does not define itself; only looked at when the app has no accent at all.
+    private readonly HashSet<string> _freeAccentKeys = [];
+
     // Application.RequestedThemeChanged is a weak event: a handler held only by the event manager
     // is collected and silently stops running. The field roots it for the service's lifetime.
     private EventHandler<AppThemeChangedEventArgs>? _handler;
@@ -108,8 +111,8 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
             _merged = true;
         }
 
-        ApplyColors();
         ApplyAccent();
+        ApplyColors();
         ThemeTracker.Reset();
     }
 
@@ -123,8 +126,8 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
 
         ThemeTracker.BeginChange();
         CopyTokens();
-        ApplyColors();
         ApplyAccent();
+        ApplyColors();
         Changed?.Invoke(this, EventArgs.Empty);
         ThemeTracker.Notify();
     }
@@ -150,6 +153,12 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
 
         _colorKeys = [.. SpineColors.Resources(Effective).Select(pair => pair.Key).Where(IsFree)];
 
+        foreach (var key in new[] { options.Theme.AccentKey, options.Theme.OnAccentKey })
+        {
+            if (key is not null && IsFree(key))
+                _freeAccentKeys.Add(key);
+        }
+
         foreach (var (key, style) in SpineStyles.Resources())
         {
             if (IsFree(key))
@@ -169,7 +178,15 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
     private void ApplyAccent()
     {
         if ((_accent ?? _ownAccent) is not { } accent)
+        {
+            // No accent of the app's: the accent keys still resolve, to the system blue, for the styles on them.
+            var fallback = SpineColors.Accent(Effective);
+            if (options.Theme.AccentKey is { } accentKey && _freeAccentKeys.Contains(accentKey))
+                Write(accentKey, fallback);
+            if (options.Theme.OnAccentKey is { } onAccentKey && _freeAccentKeys.Contains(onAccentKey))
+                Write(onAccentKey, SpineAccent.TextOn(fallback));
             return;
+        }
 
         var theme = options.Theme;
         var effective = accent.For(Effective);

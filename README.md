@@ -299,6 +299,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Reorder](docs/wiki/reorder.md) | `Reorder.Mode` on any `CollectionView`: long-press or handle, `Reorder.IsEnabled` for an Edit button, the list moved for you, `Reorder.Command` after the drop, Move up/down for screen readers |
 | [Theming](docs/wiki/theming.md) | `IThemeService`: a stored light/dark choice, token dictionaries, tab bar colours from keys, a repaint hook for code-drawn views |
 | [Strings](docs/wiki/strings.md) | `ISpineStrings`: embedded XML per culture, `{String}` with arguments and plurals, a runtime language switch, overridable control text |
+| [Buttons](docs/wiki/buttons.md) | A `Button` style for each role (`PrimaryButton`, `SecondaryButton`, `TonalButton`, `DestructiveButton`, `PlainButton`) at the platform's size, and `Tap.Command` for every other view that is tapped |
 | [Design tokens](docs/wiki/design-tokens.md) | Colours, text styles and measures by name, with each platform's values: `SecondaryText`, `Separator`, `Destructive`, `FootnoteLabel`, `SpineMetrics.RowHeight` |
 | [Typography](docs/wiki/typography.md) | `Text.FontFeatures` (tabular digits and other OpenType features) and `Text.TrimToCapHeight` on `Label` |
 | [Packages](docs/wiki/packages.md) | Every package, what depends on what, which to install |

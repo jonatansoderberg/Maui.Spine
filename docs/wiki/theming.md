@@ -71,7 +71,7 @@ and does not see a runtime change.
 ```
 
 A control drawn in code reads the accent with `SpineTheme.GetAccent(theme)` inside its `Track`
-callback; it returns `null` when the app declares no accent, and the control keeps its own default.
+callback; it returns `null` when the app declares no accent, and the control keeps its own default. The resources `Accent` and `OnAccent` then hold the system blue and the text colour on it, unless the app defines the keys itself, so that the [button styles](buttons.md) and the app's own XAML always have an accent to read.
 A tab bar follows with `SelectedColorKey = "Accent"`.
 
 Native colours that come from the platform theme rather than from MAUI properties (Android's
@@ -88,7 +88,7 @@ no longer needs a `RequestedThemeChanged` handler that pushes a page background.
 
 ## Spine's own tokens
 
-Spine adds its semantic colours (`SecondaryText`, `Separator`, `Destructive`, `GroupedBackground`, `RaisedSurface`) and its text styles to the same merged dictionary, and rewrites the colours on every theme change. A key the app defines itself, in its resources or in the token dictionaries below, stays the app's. See [Design tokens](design-tokens.md).
+Spine adds its semantic colours (`SecondaryText`, `Separator`, `Destructive`, `GroupedBackground`, `RaisedSurface`, `PrimaryText`, `ControlFill`, `AccentSubtle`), its text styles and its [button styles](buttons.md) to the same merged dictionary, and rewrites the colours on every theme change. A key the app defines itself, in its resources or in the token dictionaries below, stays the app's. See [Design tokens](design-tokens.md).
 
 ## Token dictionaries
 

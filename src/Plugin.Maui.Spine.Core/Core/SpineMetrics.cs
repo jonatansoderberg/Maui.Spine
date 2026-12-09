@@ -53,6 +53,16 @@ public static class SpineMetrics
     /// </summary>
     public static double ControlHeight { get; } = IsAndroid ? 48 : IsWindows ? 40 : IsMac ? 32 : 44;
 
+    /// <summary>
+    /// The corners of a button: a capsule on iOS 26 and macOS 26 (half of <see cref="ControlHeight"/>) and on
+    /// Android, 12 on earlier iOS, 6 on an earlier Mac, 4 on Windows.
+    /// </summary>
+    public static double ButtonCornerRadius { get; } =
+        IsWindows ? 4 : IsAndroid || IsModernApple ? ControlHeight / 2 : IsMac ? 6 : 12;
+
+    /// <summary>The size of a button's text: the body's, and Material's 14 on Android.</summary>
+    public static double ButtonFontSize { get; } = IsAndroid ? 14 : FontSize(SpineTextStyle.Body);
+
     /// <summary>The corners of a section of rows: 26 on iOS 26 (10 before it), 14 on the Mac, 4 on Windows, square on Android.</summary>
     public static double SectionCornerRadius { get; } = IsAndroid ? 0 : IsWindows ? 4 : IsMac ? 14 : IsModernApple ? 26 : 10;
 

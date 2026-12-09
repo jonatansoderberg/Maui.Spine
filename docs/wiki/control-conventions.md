@@ -75,6 +75,7 @@ The event is raised for every change of the value, and `IsUserInitiated` says wh
 ## Commands and events
 
 - A control that does one thing has `Command` and `CommandParameter`: a row, a tap, a button.
+- A part of a control that is tapped and is not a `Button` gets `Tap.Command`, not a `TapGestureRecognizer`: it has the pressed state, the screen-reader role and the `CanExecute` handling of every platform. A `Button` a control or a sample shows takes its look from the role styles ([Buttons](buttons.md)).
 - Everything else a view model may want has an event in the past tense and a command named after it: `Completed` and `CompletedCommand`, `LinkTapped` and `LinkCommand`. The command's parameter is what the event's arguments carry.
 - An event without a command is for the view only (layout, drawing). If an app would handle it in a view model, it gets a command.
 - A command's `CanExecute` disables the control it belongs to, as MAUI's `Button` does.
