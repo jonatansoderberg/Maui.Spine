@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983)
+**Last updated:** 2026-12-09 (the twenty-two PRs are merged; F2 in #967, renamed `Plugin.Maui.Spine.Core` in #979; F1 done in #970, F6 in #972, F8 in #974 and #979, the rest of E8 in #976; the follow-ups the PRs left each other in #981; E3 `PageEdges` in #983; the rest of A3 in #985)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -27,7 +27,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 |---|---|---|---|---|
 | A1 | Attribute titles are string keys | A localized title set by the view model is overwritten by the attribute's: AD 5 guards, HD 7 handlers for 14 pages, GL 14 re-sets, HO 13 pages, HM 2, FM 4, OR; the workaround is printed in `macos-options.md` | `[Navigable*(Title)]`, `TabTitle` and `[PageAction]` text resolve through the string store and follow a language change; an empty attribute title no longer clears the view model's | In review (#918) |
 | A2 | Page files and strings need no project entries | Two csproj items per page: HO 140 lines, GL 119, HM 77, AD 58, AL 56, SC 176; `WithCulture="false"` for strings in every app | The main package's targets nest `X.View.xaml` and `X.ViewModel.cs` under `X.cs` and embed `Resources/Strings/*.xml` | In review (#920) |
-| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the main package's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | In review (#934). Next, decided 2026-12-09: the app's own namespaces come from the folders that hold its XAML files, so `GlobalXmlns.cs` goes |
+| A3 | Spine's XAML namespaces come with the packages | `GlobalXmlns.cs` with 5 to 9 Spine lines in 9 of 9 apps (SC: 26); getting-started uses unprefixed `<SpinePage>` and never says how; six wordings across the wiki | Each package declares `SpineXmlns` items in its build props; the main package's targets generate the `XmlnsDefinition` lines into the app (opt-out property) | Done (#934 for Spine's namespaces; #985 for the app's own, from `RootNamespace` and the folders that hold its XAML files, so `GlobalXmlns.cs` goes) |
 | A4 | The app's assembly is found | `options.AddAssembly(typeof(MauiProgram).Assembly)` in 9 of 9 apps, with a comment about Android; the fallback resolves to Spine's own assembly | The generated module initializer hands the app assembly to the main package; `AddAssembly` stays for extra assemblies | In review (#934) |
 | A5 | `AppTitle` and tray tooltip default to the app's name | `AppTitle` repeats `<ApplicationTitle>` in every app; the tooltip repeats `AppTitle` | Default from `AppInfo.Name`; tooltip defaults to `AppTitle` | In review (#934) |
 | A6 | The version scheme ships with Spine | `Version.props` copied into each repo and drifting: HO and HM 37 lines behind, HD 16, GL lacks the targets, FM still on `0.1`; the build-date maths with a hard-coded epoch is pasted from the wiki | The props and targets as build assets of a small package; `SpineAppInfo.Version` / `BuildDate` at run time | Ready (decided 2026-12-09: a version package) |
@@ -261,7 +261,7 @@ All seventeen branches merged together build the Showcase for iOS with no errors
 |---|---|
 | A1 | Title guards and re-sets (`MainThread.BeginInvokeOnMainThread(() => Title = …)`, `PropertyChanged` handlers), empty `Title = ""` in attributes |
 | A2 | The per-page `MauiXaml` / `Compile` items, `Compile Remove="**\*.ViewModel.cs"`, the strings `EmbeddedResource` item |
-| A3 | The Spine lines of `GlobalXmlns.cs` |
+| A3 | `GlobalXmlns.cs` (a namespace no folder with XAML gives becomes a `SpineAppXmlns` item) |
 | A4, A5 | `AddAssembly(typeof(MauiProgram).Assembly)`, `AppTitle` |
 | A7 | `<EmbeddedResource Include="Resources\Svg\*.svg" />` |
 | B2, C3 | The four-attribute page wrapper and `DefaultSpineRowStyleOptions` in `Styles.xaml` |

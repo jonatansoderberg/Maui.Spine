@@ -118,6 +118,15 @@
 		and this target writes one attribute per declaration into every project with XAML that
 		references the assembly. A line the project also has in a file of its own does no harm.
 		Set SpineGenerateXmlns to false to turn it off.
+
+		The project's own namespaces are written the same way: RootNamespace, and RootNamespace plus
+		the folder for every folder that holds a XAML file (Pages\Settings gives MyApp.Pages.Settings),
+		which is where a page, its view model and the folder's other types are by convention. Folders
+		under Platforms and Resources are left out. A namespace no folder gives is added with
+
+		  <SpineAppXmlns Include="MyApp.Controls" />
+
+		Set SpineGenerateAppXmlns to false to keep the project's own namespaces in a file of its own.
 	-->
 	<ItemGroup>
 		<SpineXmlns Include="Plugin.Maui.Spine" Namespace="Plugin.Maui.Spine.Core" />
@@ -138,6 +147,35 @@
 			<_SpineXmlns Include="@(SpineXmlns)" Exclude="@(_SpineXmlnsUnreferenced)" />
 		</ItemGroup>
 
+		<!-- The folder of each XAML file as the project shows it: the link's when the file is linked in. -->
+		<ItemGroup Condition="'$(SpineGenerateAppXmlns)' != 'false' And '$(RootNamespace)' != ''">
+			<_SpineAppXaml Include="@(MauiXaml)" />
+			<_SpineAppXaml>
+				<Folder>$([System.IO.Path]::GetDirectoryName('%(_SpineAppXaml.Identity)'))</Folder>
+			</_SpineAppXaml>
+			<_SpineAppXaml Condition="'%(_SpineAppXaml.Link)' != ''">
+				<Folder>$([System.IO.Path]::GetDirectoryName('%(_SpineAppXaml.Link)'))</Folder>
+			</_SpineAppXaml>
+			<_SpineAppXaml>
+				<Folder>$([System.String]::Copy('%(_SpineAppXaml.Folder)').Replace('\', '/').Trim('/'))</Folder>
+			</_SpineAppXaml>
+
+			<!-- Not a folder of the project: a file from outside it without a link, or build output. -->
+			<_SpineAppXamlFolder Include="@(_SpineAppXaml->'%(Folder)')"
+								 Condition="'%(_SpineAppXaml.Folder)' != ''
+									And !$([System.String]::Copy('%(_SpineAppXaml.Folder)').StartsWith('..'))
+									And !$([System.IO.Path]::IsPathRooted('%(_SpineAppXaml.Folder)'))
+									And !$([System.Text.RegularExpressions.Regex]::IsMatch('%(_SpineAppXaml.Folder)/', '(?i)^(Platforms|Resources|bin|obj)/'))" />
+
+			<_SpineAppNamespace Include="$(RootNamespace)" />
+			<_SpineAppNamespace Include="@(_SpineAppXamlFolder->'$(RootNamespace).%(Identity)'->Replace('/', '.')->Replace(' ', '_')->Replace('-', '_'))" />
+			<_SpineAppNamespace Include="@(SpineAppXmlns)" />
+		</ItemGroup>
+
+		<RemoveDuplicates Inputs="@(_SpineAppNamespace->'[assembly: global::Microsoft.Maui.Controls.XmlnsDefinition(&quot;http://schemas.microsoft.com/dotnet/maui/global&quot;, &quot;%(Identity)&quot;)]')">
+			<Output TaskParameter="Filtered" ItemName="_SpineAppXmlnsAttribute" />
+		</RemoveDuplicates>
+
 		<PropertyGroup>
 			<_SpineXmlnsFile>$(IntermediateOutputPath)SpineXmlns.g.cs</_SpineXmlnsFile>
 		</PropertyGroup>
@@ -146,20 +184,22 @@
 			<Output TaskParameter="Filtered" ItemName="_SpineXmlnsAttribute" />
 		</RemoveDuplicates>
 
-		<ItemGroup Condition="'@(_SpineXmlnsAttribute)' != ''">
+		<ItemGroup Condition="'@(_SpineXmlnsAttribute);@(_SpineAppXmlnsAttribute)' != ';'">
 			<_SpineXmlnsLine Include="// &lt;auto-generated&gt;" />
-			<_SpineXmlnsLine Include="//   Written by Plugin.Maui.Spine.targets from the SpineXmlns items of the referenced Spine packages." />
+			<_SpineXmlnsLine Include="//   Written by Plugin.Maui.Spine.targets: the SpineXmlns items of the referenced Spine packages, then the" />
+			<_SpineXmlnsLine Include="//   project's own namespaces (RootNamespace, the folders with XAML files, the SpineAppXmlns items)." />
 			<_SpineXmlnsLine Include="// &lt;/auto-generated&gt;" />
 			<_SpineXmlnsLine Include="@(_SpineXmlnsAttribute)" />
+			<_SpineXmlnsLine Include="@(_SpineAppXmlnsAttribute)" />
 		</ItemGroup>
 
-		<WriteLinesToFile Condition="'@(_SpineXmlnsAttribute)' != ''"
+		<WriteLinesToFile Condition="'@(_SpineXmlnsLine)' != ''"
 						  File="$(_SpineXmlnsFile)"
 						  Lines="@(_SpineXmlnsLine)"
 						  Overwrite="true"
 						  WriteOnlyWhenDifferent="true" />
 
-		<ItemGroup Condition="'@(_SpineXmlnsAttribute)' != ''">
+		<ItemGroup Condition="'@(_SpineXmlnsLine)' != ''">
 			<Compile Include="$(_SpineXmlnsFile)" />
 			<FileWrites Include="$(_SpineXmlnsFile)" />
 		</ItemGroup>

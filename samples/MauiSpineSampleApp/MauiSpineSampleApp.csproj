@@ -110,6 +110,14 @@
       <Generator>MSBuild:Compile</Generator>
     </MauiXaml>
 
+    <!--
+      XAML namespaces that no folder with XAML files gives (the build declares those, and Spine's): the sample's
+      own controls and the widget models are C# only, and the Code field page's namespace is not its folder's name.
+    -->
+    <SpineAppXmlns Include="MauiSpineSampleApp.Controls" />
+    <SpineAppXmlns Include="MauiSpineSampleApp.Pages.Codes" />
+    <SpineAppXmlns Include="MauiSpineSampleApp.Widgets.Hockey" />
+
     <!-- Sheets whose class is declared in the page's own file: there is no KeyboardSheetPage.cs to nest under. -->
     <MauiXaml Update="Pages\Keyboard\KeyboardSheetPage.View.xaml" DependentUpon="KeyboardPage.cs" />
     <MauiXaml Update="Pages\Search\SearchSheetPage.View.xaml" DependentUpon="SearchPage.cs" />
