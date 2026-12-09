@@ -31,6 +31,8 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
 - C1 and C2 built and seen on three platforms (#961). The Windows part of C2 was corrected: the first question
   showed today's Windows wrongly; asked again, the title bar stays. The last open question (`DayTapped`) was
   answered, and the owner named HD's colour discs as the standard picker (D2).
+- The colour discs built as `ColorSwatches` (#963) and `DayTapped` added to #949. The owner asked for glass under the
+  pointer on the Mac's title bar buttons, and then for a press that grows relative to the button's size (#965).
 
 ## Decisions
 
