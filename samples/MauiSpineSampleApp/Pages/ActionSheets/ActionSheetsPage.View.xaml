@@ -102,6 +102,52 @@
             </Example.Code>
         </Example>
 
+        <Example Title="An alert"
+                 Summary="Something the user has to know before going on, in the platform's own alert. The button is Spine's localised OK unless you name it. It shows above whatever is on screen, a sheet included.">
+            <Button Text="Show an alert" Command="{Binding ShowAlertCommand}" HorizontalOptions="Start" />
+            <Example.Code>
+                await _navigation.ShowAlertAsync(
+                    "The results weren't sent",
+                    "The phone is offline. They are sent when it has a connection again.");
+            </Example.Code>
+        </Example>
+
+        <Example Title="A confirmation"
+                 Summary="A question with a confirming and a cancelling button; the task gives true when the user confirmed. Name the confirming button after what it does. With isDestructive iOS and the Mac draw it red.">
+            <VerticalStackLayout Spacing="10">
+                <Button Text="Remove the runner…" Command="{Binding ConfirmRemoveCommand}" HorizontalOptions="Start" />
+                <Label Text="{Binding ConfirmStatus}" FontSize="15" />
+            </VerticalStackLayout>
+            <Example.Code>
+                if (await _navigation.ShowConfirmAsync(
+                        "Remove Anna Lindqvist?",
+                        "Her result is removed from the list.",
+                        confirmText: "Remove",
+                        isDestructive: true))
+                    Remove(runner);
+            </Example.Code>
+        </Example>
+
+        <Example Title="A prompt"
+                 Summary="One line of text: a new name, a code, a note. The task gives the text, or null when the user cancelled.">
+            <VerticalStackLayout Spacing="10">
+                <Button Text="Rename the race…" Command="{Binding RenameRaceCommand}" HorizontalOptions="Start" />
+                <Label Text="{Binding RaceName}" FontSize="15" />
+            </VerticalStackLayout>
+            <Example.Code>
+                var name = await _navigation.ShowPromptAsync(new Prompt("Rename the race")
+                {
+                    Text = RaceName,
+                    Placeholder = "Name",
+                    MaxLength = 40,
+                    ConfirmText = "Rename",
+                });
+
+                if (!string.IsNullOrWhiteSpace(name))
+                    RaceName = name;
+            </Example.Code>
+        </Example>
+
     </SampleLayout>
 
 </SpinePage>

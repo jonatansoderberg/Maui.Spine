@@ -109,6 +109,37 @@ public interface INavigationService
     Task<MenuAction?> ShowActionsAsync(ActionSheet sheet, View? anchor = null);
 
     /// <summary>
+    /// Tells the user something in the platform's own alert and waits until it is closed. It shows
+    /// above whatever is on screen, a sheet included, in the app's light or dark theme.
+    /// </summary>
+    /// <param name="title">The alert's title.</param>
+    /// <param name="message">A line under the title, or <see langword="null"/> for none.</param>
+    /// <param name="closeText">The button's text; <see langword="null"/> is the localised <c>Spine.Dialog.Ok</c>.</param>
+    Task ShowAlertAsync(string title, string? message = null, string? closeText = null);
+
+    /// <summary>
+    /// Asks the user to confirm in the platform's own alert, with a confirming and a cancelling button.
+    /// </summary>
+    /// <param name="title">The question.</param>
+    /// <param name="message">A line under the title, or <see langword="null"/> for none.</param>
+    /// <param name="confirmText">
+    /// The confirming button's text, best the verb of what happens ("Delete"); <see langword="null"/>
+    /// is the localised <c>Spine.Dialog.Ok</c>.
+    /// </param>
+    /// <param name="cancelText">The cancelling button's text; <see langword="null"/> is the localised <c>Spine.Header.Cancel</c>.</param>
+    /// <param name="isDestructive">
+    /// The confirming button removes something: iOS and Mac Catalyst draw it in red. Android and
+    /// Windows have no such style and show it as any other button.
+    /// </param>
+    /// <returns><see langword="true"/> when the user confirmed.</returns>
+    Task<bool> ShowConfirmAsync(string title, string? message = null, string? confirmText = null, string? cancelText = null, bool isDestructive = false);
+
+    /// <summary>Asks the user for one line of text in the platform's own dialog.</summary>
+    /// <param name="prompt">The title, the field and the buttons.</param>
+    /// <returns>The text when the user confirmed, which may be empty, or <see langword="null"/> when they cancelled.</returns>
+    Task<string?> ShowPromptAsync(Prompt prompt);
+
+    /// <summary>
     /// Replaces the entire navigation stack with <typeparamref name="TPage"/> as the sole root page.
     /// Typically called once at app startup from <see cref="SpineApplication{TNavigable}"/>.
     /// </summary>

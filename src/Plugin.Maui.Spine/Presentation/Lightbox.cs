@@ -207,8 +207,7 @@ public partial class Lightbox : View, IZoomFocus
             ? (SpineStrings.Current["Spine.Lightbox.SaveDenied.Title"], SpineStrings.Current["Spine.Lightbox.SaveDenied.Message"])
             : (SpineStrings.Current["Spine.Lightbox.SaveFailed.Title"], string.Empty);
 
-        if (Window?.Page is { } page)
-            await page.DisplayAlertAsync(title, message, "OK");
+        await DialogPresenter.AlertAsync(title, message, null);
 
         return false;
     }

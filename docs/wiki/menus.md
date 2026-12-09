@@ -211,6 +211,49 @@ on a row, and it opens at that control. An action sheet is something the view mo
 ask, after a tap on a plain button or as the confirmation of a destructive step. On iOS 26 both
 grow out of their source; the action sheet also has a title and a message.
 
+## Alerts, confirmations and prompts
+
+Three more questions a view model can ask, each in the platform's own dialog. They show above
+whatever is on screen, a sheet included, and follow the app's Light or Dark choice.
+
+```csharp
+// Something the user has to know before going on.
+await _navigation.ShowAlertAsync(
+    "The results weren't sent",
+    "The phone is offline. They are sent when it has a connection again.");
+
+// A question; true when the user confirmed.
+if (await _navigation.ShowConfirmAsync(
+        "Remove Anna Lindqvist?",
+        "Her result is removed from the list.",
+        confirmText: "Remove",
+        isDestructive: true))
+    Remove(runner);
+
+// One line of text; null when the user cancelled.
+var name = await _navigation.ShowPromptAsync(new Prompt("Rename the race")
+{
+    Text = RaceName,
+    Placeholder = "Name",
+    MaxLength = 40,
+    ConfirmText = "Rename",
+});
+```
+
+- **The buttons are Spine's own strings** unless you name them: `Spine.Dialog.Ok` and
+  `Spine.Header.Cancel`, in the app's language (see [Strings](strings.md)). Name the confirming
+  button after what it does ("Remove", "Rename") when the question is about an action.
+- **`isDestructive`** draws the confirming button in red on iOS and the Mac, where it also stops
+  being the default button. Android and Windows have no such style.
+- **`Prompt`** takes `Text` (what the field holds at first), `Placeholder`, `MaxLength`, `Keyboard`,
+  `ConfirmText` and `CancelText`. An empty field that is confirmed gives an empty string, not `null`.
+- Each can be called from any thread.
+
+**Alert, action sheet or sheet?** An alert interrupts: use it for what cannot wait, and a
+confirmation for a step that cannot be undone. A choice between several things is an
+[action sheet](#action-sheets). More than one field is a page in a [sheet](sheets.md). A failed load
+is a line on the page, not an alert (see [Loading states](loading-states.md)).
+
 ## Platform notes
 
 | Platform | Building block | Notes |
@@ -236,6 +279,14 @@ Action sheets:
 | Mac Catalyst | `UIAlertController`, `ActionSheet` style | macOS presents it as an alert with the icons and a Cancel row; the anchor is not used. |
 | Android | Material `BottomSheetDialog` | The M3 drag handle, the title and message, then one 56 dp row per action with a 24 dp icon; destructive rows in `colorError`, disabled rows dimmed. No Cancel row: a swipe down, the scrim or Back cancels. TalkBack hears the title when the sheet opens, the title as a heading and each row as a button. Long lists scroll. |
 | Windows | `MenuFlyout` | At the anchor; without one, at the pointer, as a menu a click opens, or in the middle of the window when the pointer is outside it. The title and message are dimmed rows over a separator. A click outside cancels. |
+
+Alerts, confirmations and prompts:
+
+| Platform | Building block | Notes |
+|---|---|---|
+| iOS, iPadOS, Mac Catalyst | `UIAlertController`, `Alert` style | Presented from the top-most view controller. A destructive confirming button is red; otherwise it is the preferred action, which Return presses. The prompt's field has a clear button. An alert asked for while a sheet is closing shows when the sheet is gone. |
+| Android | MAUI's alert dialog | Back or a tap outside cancels. |
+| Windows | MAUI's `ContentDialog` | Escape cancels. |
 
 Icons are the same SVG names as everywhere else in Spine (`Plugin.Maui.Spine.Svg.Icons` or the
 app's own embedded SVGs), rendered as template images so the menu tints them.
