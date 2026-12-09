@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (A1 to A5, B2, D1, G1 and H1 in review; seen together on the iOS simulator; #937 found)
+**Last updated:** 2026-12-09 (A1 to A5, B1, B2, B5, D1, G1 and H1 in review; seen together on the iOS simulator; #937 filed)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -41,13 +41,13 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
-| B1 | A page padding that takes top and bottom | `PagePadding` is sides only, so pages fall back to numbers: OR 93 literal 16s against 4 uses of the constant, AL 11 × 20, GL 9 pages, HM 7 stacks, SC 2 pages and 3 doc snippets | `{PagePadding Top=12, Bottom=24}` markup extension (sides from `PageMargin`), constants for the standard top and bottom content inset and the readable width; `SafeArea.PageMargin` documented in the wiki, not only in CLAUDE.md | Ready |
+| B1 | A page padding that takes top and bottom | `PagePadding` is sides only, so pages fall back to numbers: OR 93 literal 16s against 4 uses of the constant, AL 11 × 20, GL 9 pages, HM 7 stacks, SC 2 pages and 3 doc snippets | `{PagePadding Top=12, Bottom=24}` markup extension (sides from `PageMargin`), constants for the standard top and bottom content inset and the readable width; `SafeArea.PageMargin` documented in the wiki, not only in CLAUDE.md | In review (#939) |
 | B2 | The grouped page as one element | Background binding, `PagePadding`, `Margin="0,12,0,24"`, `Spacing="28"`, `MaximumWidthRequest="640"` pasted from `settings-pages.md`: HD 10 pages, HO 9, GL, OR 4, AD (4 margin variants), AL, HM, SC 13 backgrounds | A `SpineForm` scroll container: grouped background, page padding, section spacing, readable width | In review (#930) |
 | B3 | Bottom clearance without settings | Tabbed apps and apps that set `SafeAreaEdges` lose scroll-under-bottom-bar and add spacers: OR 13 sites and 4 view-model properties, AL, HM bottom paddings 8 to 40; SC itself sets `RegionDefaults.SafeAreaEdges` app-wide | Keep the default on when only the bottom edge is removed; a public bottom-bar inset; a standard space under the last row | Proposal |
 | B4 | Sheet content | 13 different content paddings and the default overlay repeated on 17 of 20 sheets (OR); `"75%"` and `"45%"` literals; `SheetPage` style on 5 to 8 sheets (AD, HD) | `SheetDefaults`: detents, grabber, corner radius; a sheet content padding constant; named detents; transparent sheet pages by default | Proposal |
-| B5 | Spine's own controls use the page margin | `TopTabs.BarMargin` and Chat's padding are a literal 16 | Default to `HeaderBarConstants.PageMargin` | Ready |
+| B5 | Spine's own controls use the page margin | `TopTabs.BarMargin` and Chat's padding are a literal 16 | Default to `HeaderBarConstants.PageMargin` | In review (#939) |
 | B6 | Text aligned with a section | `Margin="16,0"` for notes under a section: HD 15, SC 6, HO 10 (`4,0`) and 13 warning labels with three negative margins | A public row inset and a section note / error line (see D4) | Proposal |
-| B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets. Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Proposal |
+| B7 | A grid inside the page margin on iOS 26 | `SafeArea.PageMargin` does nothing on a `GridItemsLayout`: MAUI 10.0.110 and later give every section `ContentInsetsReference = None` on iOS 26, which overrides the layout margins Spine sets (known since #842 and noted in `regions.md`). Five Showcase grids reach the screen's edges; no app uses the combination yet | Open (#937): Spine's own grid layout through a handler, a request to MAUI, or a margin and a translation per cell | Proposal |
 
 ### C. Default look
 
@@ -185,6 +185,8 @@ Seen on the iPhone 17 Pro simulator (iOS 26.4, dark mode), in one Showcase build
   page lists every page.
 - D1: a prompt with a prefilled text and a destructive confirmation, from the Action sheets and alerts page.
 - B2: the Settings page built on `SpineForm` (grouped background, sections, margins).
+- B1 (in its own build): the options sheet's content, padded with `{PagePadding Top=4, Bottom=20}`, starts on the
+  line of its close button.
 - H1: Hero and Header bar scroll their last row clear of the home indicator without explicit edges and inset; Top
   tabs' rows line up with the header bar's buttons.
 
