@@ -136,6 +136,8 @@ internal sealed class HeaderBackdropTint(HeaderBarView bar)
             return;
         }
 
+        var (scaleX, scaleY) = ScaleOf(image);
+
         foreach (var view in bar.ActionViews)
         {
             if (!view.IsVisible || view.Width <= 0 || !SpineTargets.TryGetFrame(view, out var frame))
@@ -144,7 +146,9 @@ internal sealed class HeaderBackdropTint(HeaderBarView bar)
                 continue;
             }
 
-            var area = new Rect(frame.X - imageFrame.X, frame.Y - imageFrame.Y, frame.Width, frame.Height);
+            var (x, y, width, height) = BackdropArea.InImage(
+                (frame.X, frame.Y, frame.Width, frame.Height), imageFrame.X, imageFrame.Y, scaleX, scaleY);
+            var area = new Rect(x, y, width, height);
 
             if (ImageBackdrop.Cover(image, area) < OverImage)
             {
@@ -156,6 +160,20 @@ internal sealed class HeaderBackdropTint(HeaderBarView bar)
             _tones[view] = tone;
             view.BackdropForeground = tone == BackdropTone.Light ? Colors.Black : Colors.White;
         }
+    }
+
+    // How much larger than its layout the image is drawn: its own scale and that of everything above it.
+    static (double X, double Y) ScaleOf(VisualElement image)
+    {
+        double x = 1, y = 1;
+
+        for (Element? element = image; element is VisualElement visual; element = element.Parent)
+        {
+            x *= visual.Scale * visual.ScaleX;
+            y *= visual.Scale * visual.ScaleY;
+        }
+
+        return (x, y);
     }
 
     void Leave(PageActionView view)
