@@ -60,6 +60,10 @@ public class ColorSwatches : ContentView
     public static readonly BindableProperty SelectionChangedCommandProperty = BindableProperty.Create(
         nameof(SelectionChangedCommand), typeof(ICommand), typeof(ColorSwatches));
 
+    /// <summary>Identifies the <see cref="SelectionCommandTrigger"/> bindable property.</summary>
+    public static readonly BindableProperty SelectionCommandTriggerProperty = BindableProperty.Create(
+        nameof(SelectionCommandTrigger), typeof(SelectionCommandTrigger), typeof(ColorSwatches), SelectionCommandTrigger.UserOnly);
+
     /// <summary>Identifies the <see cref="StyleOptions"/> bindable property.</summary>
     public static readonly BindableProperty StyleOptionsProperty = BindableProperty.Create(
         nameof(StyleOptions), typeof(ColorSwatchesStyleOptions), typeof(ColorSwatches), null,
@@ -99,12 +103,23 @@ public class ColorSwatches : ContentView
     /// <summary>
     /// Run when the user picks a disc, with its <see cref="ColorSwatch"/> as the parameter and after
     /// <see cref="SelectedItem"/> and <see cref="SelectedColor"/> have it. A change from a binding or from code does not
-    /// run it, and neither does a tap on the disc already selected.
+    /// run it unless <see cref="SelectionCommandTrigger"/> says so, and a tap on the disc already selected never does.
     /// </summary>
     public ICommand? SelectionChangedCommand
     {
         get => (ICommand?)GetValue(SelectionChangedCommandProperty);
         set => SetValue(SelectionChangedCommandProperty, value);
+    }
+
+    /// <summary>
+    /// When <see cref="SelectionChangedCommand"/> runs: for the user's own picks
+    /// (<see cref="SelectionCommandTrigger.UserOnly"/>, the default) or for every change of the selection.
+    /// <see cref="SelectionChanged"/> is raised for every change either way.
+    /// </summary>
+    public SelectionCommandTrigger SelectionCommandTrigger
+    {
+        get => (SelectionCommandTrigger)GetValue(SelectionCommandTriggerProperty);
+        set => SetValue(SelectionCommandTriggerProperty, value);
     }
 
     /// <summary>Sizes and colours of this control; see <see cref="ColorSwatchesStyleOptions"/>.</summary>
@@ -276,7 +291,8 @@ public class ColorSwatches : ContentView
         var byUser = _isUserSelecting;
         SelectionChanged?.Invoke(this, new ColorSelectionChangedEventArgs(oldItem, item, oldColor, color, byUser));
 
-        if (byUser && SelectionChangedCommand is { } command && command.CanExecute(item))
+        if ((byUser || SelectionCommandTrigger == SelectionCommandTrigger.AnyChange)
+            && SelectionChangedCommand is { } command && command.CanExecute(item))
             command.Execute(item);
     }
 

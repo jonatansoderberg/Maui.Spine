@@ -2,8 +2,8 @@
 
 Three pieces for list rows and tappable cards:
 
-- **`Tap.Command`** (core, `Plugin.Maui.Spine`): an attached command on any view, with the platform's own press feedback.
-- **`Semantic.Merge`** (core): a layout that reads as one element to VoiceOver, TalkBack and Narrator.
+- **`Tap.Command`** (the main package, `Plugin.Maui.Spine`): an attached command on any view, with the platform's own press feedback.
+- **`Semantic.Merge`** (the main package): a layout that reads as one element to VoiceOver, TalkBack and Narrator.
 - **`SpineRow`**, **`SpineEntryRow`**, **`SpineSliderRow`**, **`SpineSection`** and **`SpineForm`** (package `Plugin.Maui.Spine.Controls.Rows`): a settings or key/value row built on both, a text field as a row, a slider as a row, the group that makes rows look like the platform's own Settings, from rows in markup or from a list, and the page that holds the groups.
 
 A colour well, the system's colour picker and a time picker with its wheels in the page are in [Colour and time pickers](pickers.md).
@@ -45,7 +45,7 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
 |---|---|
 | `Icon` | Short name of an embedded SVG, drawn as a grey glyph (`IconColor`; the text colour on Windows) |
 | `IconSource` | A picture in the icon's place, drawn as it is: no tint and no badge, at the icon's size (`IconSize`). For a club's crest, a person's photo or a service's logo. Wins over `Icon` while set; the row keeps its icon column, so its text and the separator above it line up with the rows around it |
-| `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS (22 points with the Mac idiom), a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. A settings page's recommended style turns the badges off everywhere and draws grey icons ([Settings pages](settings-pages.md#icons-and-their-colours)) |
+| `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS (22 points with the Mac idiom), a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. `null`, the default, is no badge: the row's icon is a grey glyph. A colour is for the few rows that have one of their own ([Settings pages](settings-pages.md#icons-and-their-colours)) |
 | `Title`, `Detail` | Two lines; the detail is smaller and secondary |
 | `DetailMarquee` | Draws the detail with `AnimatedLabel`: text that does not fit scrolls instead of truncating |
 | `Value` | Secondary text: the current choice, or the value of a key/value row |
@@ -187,9 +187,9 @@ A group of rows with an optional header and footer, drawn the way the platform's
 <SpinePage x:Class="MyApp.Pages.ConnectionsPage" x:TypeArguments="ConnectionsPageViewModel">
     <SpineForm>
         <SpineSection Header="Connections" Footer="Wi-Fi turns on again tomorrow.">
-            <SpineRow Icon="wireless.svg" IconBackground="#007AFF" Title="Wi-Fi" Value="Home"
+            <SpineRow Icon="wireless.svg" Title="Wi-Fi" Value="Home"
                       Command="{Binding WiFiCommand}" />
-            <SpineRow Icon="bell.svg" IconBackground="#FF3B30" Title="Notifications">
+            <SpineRow Icon="bell.svg" Title="Notifications">
                 <SpineRow.Accessory>
                     <Switch IsToggled="{Binding Notify}" />
                 </SpineRow.Accessory>
@@ -233,7 +233,7 @@ private Task Join(Network network) => ...;
 
 ### Swatches and chips in a section
 
-Content that wraps onto lines (colour swatches, tags) goes in a [`WrapLayout`](layouts.md#wraplayout) (core, `Plugin.Maui.Spine.Layouts`), which can be one of a section's rows. Its children keep their own size, side by side, onto a new line when the next one does not fit, and the layout is as tall as its lines. A wrapping `FlexLayout` measures taller than its lines in a section (or any `VerticalStackLayout`) and leaves an empty band under them: 102 points for two lines of 48-point swatches on an iPhone, where `WrapLayout` is 96.
+Content that wraps onto lines (tags) goes in a [`WrapLayout`](layouts.md#wraplayout) (the main package, `Plugin.Maui.Spine.Layouts`), which can be one of a section's rows. Its children keep their own size, side by side, onto a new line when the next one does not fit, and the layout is as tall as its lines. A wrapping `FlexLayout` measures taller than its lines in a section (or any `VerticalStackLayout`) and leaves an empty band under them: 102 points for two lines of 48-point children on an iPhone, where `WrapLayout` is 96.
 
 ```xml
 <SpineSection Header="Tags">
@@ -299,7 +299,7 @@ The look before #959 (an icon in the accent at 28 points, a fainter and lighter 
 
 ### Styling
 
-Sizes default to each platform's list rows: 52-point rows on iOS 26 as in Settings (44 before) with 17-point titles; the Material 3 list item on Android, 56 dp for one line and 72 dp for two, 16 sp titles and 24 dp icons; on Windows the Settings card: 69 points, 14 and 12-point text, a 20-point glyph 20 points before the text, secondary text and chevron in Windows' text colours, and the success and caution colours for the status dot. Colours follow the theme: title in the label colour, detail and value in the secondary label colour, chevron in the tertiary one, icon in the accent. Override on one row or app-wide; colours left unset stay themed (see [Theming](theming.md) for the style-options chain):
+Sizes default to each platform's list rows: 52-point rows on iOS 26 as in Settings (44 before) with 17-point titles; the Material 3 list item on Android, 56 dp for one line and 72 dp for two, 16 sp titles; on Windows the Settings card: 69 points, 14 and 12-point text, a 20-point glyph 20 points before the text, secondary text and chevron in Windows' text colours, and the success and caution colours for the status dot. Colours follow the theme: title in the label colour, detail and value in the secondary label colour, icon and chevron in the system grey (the text colour on Windows), as [above](#icons-and-badges). Override on one row or app-wide; colours left unset stay themed (see [Theming](theming.md) for the style-options chain):
 
 ```xml
 <!-- App.xaml -->

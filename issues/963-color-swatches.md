@@ -39,6 +39,8 @@ apps has are nicer than the Showcase's and should be what Spine gives everyone. 
 
 ## Follows when other PRs have merged
 
+**Done in #981** (`issues/981-merged-pr-followups.md`), after the other PRs merged. The list is kept as it was written.
+
 Left out here because the same lines are changed by another open PR:
 
 - **The Colours example of the Showcase's Rows page** (`Pages/Rows/RowsPage.View.xaml`, `RowsPage.ViewModel.cs`),

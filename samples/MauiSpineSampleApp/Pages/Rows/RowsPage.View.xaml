@@ -185,36 +185,24 @@
         </Example>
 
         <Example Title="Colours"
-                 Summary="ColorWell is iOS's colour well: a ring of hues round the colour in use, at the end of a row whose tap opens the system's colour picker (ColorPicker, iOS and the Mac). Ready-made colours wrap onto lines in a WrapLayout, which is as tall as its lines inside a section.">
+                 Summary="ColorWell is iOS's colour well: a ring of hues round the colour in use, at the end of a row whose tap opens the system's colour picker (ColorPicker, iOS and the Mac). Ready-made colours are ColorSwatches under it: discs that start where the rows' titles do, a ring round the one in use, bound to the same colour as the well.">
             <SpineSection Header="Accent" Footer="{Binding ColorFooter}">
-                <WrapLayout BindableLayout.ItemsSource="{Binding Swatches}" Padding="{Binding SwatchPadding}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="RowsSwatch">
-                            <Grid WidthRequest="44" HeightRequest="44" Tap.Command="{Binding PickCommand}"
-                                  SemanticProperties.Description="{Binding Name}">
-                                <Ellipse WidthRequest="40" HeightRequest="40" StrokeThickness="2" IsVisible="{Binding IsSelected}"
-                                         Stroke="{AppThemeBinding Light=#1C1C1E, Dark=White}" />
-                                <Ellipse WidthRequest="30" HeightRequest="30" Fill="{Binding Color}" />
-                            </Grid>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </WrapLayout>
-                <SpineRow Icon="palette.svg" Title="Any colour" IsVisible="{Binding CanPickAnyColor}"
+                <SpineRow Icon="palette.svg" Title="Colour" IsVisible="{Binding CanPickAnyColor}"
                           Command="{Binding PickAnyColorCommand}">
                     <SpineRow.Accessory>
                         <ColorWell SelectedColor="{Binding Accent}" />
                     </SpineRow.Accessory>
                 </SpineRow>
+                <ColorSwatches ItemsSource="{Binding Swatches}" SelectedColor="{Binding Accent}" />
             </SpineSection>
             <Example.Code>
-                &lt;WrapLayout BindableLayout.ItemsSource="{Binding Swatches}"&gt; … &lt;/WrapLayout&gt;
-
-                &lt;SpineRow Icon="palette.svg" Title="Any colour"
+                &lt;SpineRow Icon="palette.svg" Title="Colour"
                           Command="{Binding PickAnyColorCommand}"&gt;
                     &lt;SpineRow.Accessory&gt;
                         &lt;ColorWell SelectedColor="{Binding Accent}" /&gt;
                     &lt;/SpineRow.Accessory&gt;
                 &lt;/SpineRow&gt;
+                &lt;ColorSwatches ItemsSource="{Binding Swatches}" SelectedColor="{Binding Accent}" /&gt;
 
                 // iOS and the Mac; ColorPicker.IsSupported is false elsewhere
                 var before = Accent;

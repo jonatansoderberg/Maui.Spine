@@ -40,5 +40,7 @@ Not checked: an app that gets the targets from the NuGet package, Windows.
 
 ## Follow-up
 
+**Done in #981** (`issues/981-merged-pr-followups.md`), after the other PRs merged. The list is kept as it was written.
+
 - `packages.md` gets the Svg package's build-asset row from #925; it should mention the embedding once both are in.
 - The Showcase's entry (see Decisions).

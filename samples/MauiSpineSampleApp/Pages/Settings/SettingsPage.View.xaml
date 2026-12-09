@@ -7,18 +7,18 @@
 
     <SpineForm>
         <SpineSection Header="{String Settings.Display}">
-            <SpineRow Icon="theme.svg" IconBackground="#007AFF" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
+            <SpineRow Icon="theme.svg" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
         </SpineSection>
 
         <SpineSection Header="{String Settings.Accent}">
             <!-- A colour well that opens the system's colour picker where there is one; elsewhere the accent's name. -->
-            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}"
+            <SpineRow Icon="palette.svg" Title="{String Settings.Accent}"
                       Command="{Binding PickAnyColorCommand}" IsVisible="{Binding CanPickAnyColor}">
                 <SpineRow.Accessory>
                     <ColorWell SelectedColor="{Binding AccentColor}" />
                 </SpineRow.Accessory>
             </SpineRow>
-            <SpineRow Icon="palette.svg" IconBackground="#007AFF" Title="{String Settings.Accent}" Value="{Binding AccentName}"
+            <SpineRow Icon="palette.svg" Title="{String Settings.Accent}" Value="{Binding AccentName}"
                       IsVisible="{Binding HasNoColorPicker}" />
             <!-- One tap to pick, a ring round the one in use; a colour from the picker has no disc and no ring. -->
             <ColorSwatches ItemsSource="{Binding Accents}" SelectedColor="{Binding AccentColor, Mode=OneWay}"
@@ -26,11 +26,11 @@
         </SpineSection>
 
         <SpineSection Header="{String Settings.About}">
-            <SpineRow Icon="info.svg" IconBackground="#8E8E93" Title="{String Settings.AboutApp}"
+            <SpineRow Icon="info.svg" Title="{String Settings.AboutApp}"
                       Command="{Binding OpenAboutCommand}" />
-            <SpineRow Icon="externallink.svg" IconBackground="#5856D6" Title="{String Settings.Feedback}"
+            <SpineRow Icon="externallink.svg" Title="{String Settings.Feedback}"
                       Command="{Binding SendFeedbackCommand}" />
-            <SpineRow Icon="tag.svg" IconBackground="#8E8E93" Title="{String Settings.Version}"
+            <SpineRow Icon="tag.svg" Title="{String Settings.Version}"
                       Value="{Binding Version}" Detail="{Binding BuildDate}" DetailMarquee="True" />
         </SpineSection>
     </SpineForm>

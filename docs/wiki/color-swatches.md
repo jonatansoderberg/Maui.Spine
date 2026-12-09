@@ -59,6 +59,7 @@ A tap on a disc sets `Colour` and moves the ring. A colour from the picker that 
 | `SelectedColor` | `Color?` | `null` | TwoWay. The disc that has the colour, as its `Color` or its `DarkColor`, gets the ring. A colour no disc has shows no ring and is kept. Colours are compared as drawn, 8 bits a channel. |
 | `SelectedItem` | `ColorSwatch?` | `null` | TwoWay. The disc with the ring; `null` when the colour is none of the discs'. Setting it sets `SelectedColor` to the disc's colour in the theme in use; clearing it clears the colour. |
 | `SelectionChangedCommand` | `ICommand` | `null` | Run when the user picks a disc, with its `ColorSwatch` as the parameter, after both properties have it. A change from a binding or from code does not run it, and neither does a tap on the disc already selected. |
+| `SelectionCommandTrigger` | `SelectionCommandTrigger` | `UserOnly` | With `AnyChange` the command also runs when a binding or code changes the selection. `SelectionChanged` is raised for every change either way. |
 | `StyleOptions` | `ColorSwatchesStyleOptions` | `null` | Sizes and colours, below. |
 
 The `SelectionChanged` event is raised for every change, with `OldItem`, `NewItem`, `OldColor`, `NewColor` and `IsUserInitiated`.

@@ -202,7 +202,7 @@ Two or more trailing actions share one glass capsule, as the bar button items of
 
 When an action is replaced (Back into Cancel, an icon into a text capsule), UIKit morphs the glass: one glass button whose content and size change inside a spring animation, as a `UINavigationBar`'s items do. `options.Apple.MorphHeaderActions = false` crossfades two buttons instead.
 
-`HeaderBarGlass = HeaderBarGlass.Transient` (on the attribute, in `options.RegionDefaults`/`SheetDefaults`, or on the view model) draws the buttons as plain icons and shows regular glass only while one is pressed (`GlassStyle.Transient`), like the icons of a Mac toolbar. A `Confirm` stays prominent glass. Where the buttons are not glass, `Transient` is a bare icon button with the platform's pressed state. On iOS 26 transient buttons sit next to each other without a gap, as one group of a navigation bar's does, so the bare icons are not spread out.
+`HeaderBarGlass = HeaderBarGlass.Transient` (on the attribute, in `options.RegionDefaults`/`SheetDefaults`, or on the view model) draws the buttons as plain icons and shows regular glass while one is pressed or a pointer is over it (`GlassStyle.Transient`), like the icons of a Mac toolbar. It is the default of region and tab pages on the Mac. A `Confirm` stays prominent glass. Where the buttons are not glass, `Transient` is a bare icon button with the platform's pressed state. On iOS 26 transient buttons sit next to each other without a gap, as one group of a navigation bar's does, so the bare icons are not spread out.
 
 With glass buttons (iOS 26) a left-aligned title on a page without a leading action starts at the page margin (`HeaderBarConstants.PageMargin`), where the page's content and the outer button's edge are.
 

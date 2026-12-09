@@ -114,8 +114,6 @@
     <MauiXaml Update="Pages\Keyboard\KeyboardSheetPage.View.xaml" DependentUpon="KeyboardPage.cs" />
     <MauiXaml Update="Pages\Search\SearchSheetPage.View.xaml" DependentUpon="SearchPage.cs" />
 
-    <EmbeddedResource Include="Resources\Svg\*.svg" />
-
 	</ItemGroup>
 
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
@@ -196,6 +194,8 @@
 		<!-- The light-grid reader is experimental; see docs/wiki/packages.md#experimental. -->
 		<NoWarn>$(NoWarn);MAUIAI0001;SPINELIGHTGRID001</NoWarn>
 	</PropertyGroup>
+	<!-- Embeds Resources\Svg and writes AppIcons, as the package does for an app. -->
+	<Import Project="..\..\src\Plugin.Maui.Spine.Svg\build\Plugin.Maui.Spine.Svg.targets" />
 	<Import Project="..\..\src\Plugin.Maui.Spine.Common\build\Plugin.Maui.Spine.Common.targets" />
 	<Import Project="..\..\src\Plugin.Maui.Spine.Biometrics.Core\build\Plugin.Maui.Spine.Biometrics.Core.targets" />
 	<Import Project="..\..\src\Plugin.Maui.Spine.Authentication\build\Plugin.Maui.Spine.Authentication.targets" />

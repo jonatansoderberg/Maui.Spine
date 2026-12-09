@@ -71,6 +71,8 @@ and the Showcase's back button, which has glass at rest, should behave the same 
 
 ## Follows when other PRs have merged
 
+**Done in #981** (`issues/981-merged-pr-followups.md`), after the other PRs merged. The list is kept as it was written.
+
 - `docs/wiki/regions.md`, the `HeaderBarGlass` row of the attribute table: the default is `Transient` on the Mac
   (left out: #925 and #953 change the same table).
 - `docs/wiki/page-actions.md`, the `HeaderBarGlass.Transient` paragraph: "only while one is pressed" becomes "while

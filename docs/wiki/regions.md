@@ -38,7 +38,7 @@ public partial class SettingsPage { public SettingsPage() => InitializeComponent
 | `LargeTitle` | `bool` | `false` | The page opens on its own large title, which collapses into the header bar as it scrolls. See [Large title](#large-title) |
 | `HeaderBarBackground` | `HeaderBarBackground` | `Auto` | What is behind the header bar when content is under it: `Auto`, `Solid`, `Transparent`, `SoftEdge`, `SoftStatusBar` or `HardEdge`. See [Backgrounds](#backgrounds) |
 | `HeaderBarForeground` | `string?` | `null` (Auto) | A fixed colour (hex) for the header bar's title and action icons; `null` follows the theme |
-| `HeaderBarGlass` | `HeaderBarGlass` | `Regular` | The Liquid Glass of the header bar's buttons on iOS 26: `Regular`, `Clear` for a bar that lies over a photo or a map, or `Transient` for plain icons that show glass only while pressed, like a toolbar's (a `Confirm` keeps its tinted glass). Where the buttons are not glass (Android, Windows, iOS before 26), `Clear` puts each on a dark translucent circle so it reads over the picture, and `Regular` on an `Overlay` page puts each on a tonal circle (Material 3's filled tonal icon button). Either circle fades out as the bar's background fades in |
+| `HeaderBarGlass` | `HeaderBarGlass` | `Regular` (the Mac: `Transient`) | The Liquid Glass of the header bar's buttons on iOS 26: `Regular`, `Clear` for a bar that lies over a photo or a map, or `Transient` for plain icons that show glass only while pressed or under a pointer, like a toolbar's (a `Confirm` keeps its tinted glass). `Transient` is the default of region and tab pages on the Mac, where the buttons lie in the title bar row; sheets keep `Regular`. Where the buttons are not glass (Android, Windows, iOS before 26), `Clear` puts each on a dark translucent circle so it reads over the picture, and `Regular` on an `Overlay` page puts each on a tonal circle (Material 3's filled tonal icon button). Either circle fades out as the bar's background fades in |
 | `StatusBarStyle` | `StatusBarStyle` | `Auto` | `Auto` follows the theme; `LightContent` or `DarkContent` fix the status bar's clock and icons while the page is shown |
 | `ScrollInset` | `SafeAreaEdges` | `None` | Edges on which the page's first `ScrollView` / `CollectionView` takes the safe-area inset as a native content inset, so it can scroll under an excluded bar and still reach its last row. See [Scrolling under a bar](#scrolling-under-a-bar) |
 | `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](#the-on-screen-keyboard) |
@@ -49,10 +49,12 @@ Platform defaults:
 
 | Platform | `IsHeaderBarVisible` | `IsTitleBarVisible` | `TitlePlacement` | `TitleAlignment` |
 |---|---|---|---|---|
-| Android, iOS, Mac Catalyst | `true` | `false` | `HeaderBar` | `Center` |
+| iOS | `true` | `false` | `HeaderBar` | `Center` |
+| Android | `true` | `false` | `HeaderBar` | `Left` |
+| Mac Catalyst | `true` | `false` | `HeaderBar` | `Left` |
 | Windows | `false` | `true` | `TitleBar` | `Left` |
 
-What a Mac app sets on top of these is in [macOS Platform Options](macos-options.md).
+The title's typography is the platform's too, until the app gives it a style: see [The title's style](#the-titles-style).
 
 ---
 
@@ -337,7 +339,7 @@ The iOS large title and the Material 3 medium top app bar: the page opens on its
 
 ### The title's style
 
-The bar's title is a `Label` that Spine creates without a font, size or weight of its own. Give it one with a `Style` keyed `HeaderBarTitle` in the app's resources (`App.xaml`, or a dictionary merged into it such as `Styles.xaml`). When the app defines the key, Spine sets that style on the title of every header bar: regions, tabs and sheets. Without the key the title is MAUI's default label text.
+The bar's title is a `Label` with the platform's own title typography: 17 points and bold on iOS, 22 sp and regular on Android, 15 points and bold on the Mac, 14 points and bold in a header bar on Windows, in the app's default font. Give it another with a `Style` keyed `HeaderBarTitle` in the app's resources (`App.xaml`, or a dictionary merged into it such as `Styles.xaml`). When the app defines the key, Spine sets that style on the title of every header bar: regions, tabs and sheets. Without the key the title keeps the platform's typography.
 
 ```xml
 <!-- Resources/Styles/Styles.xaml -->
@@ -531,7 +533,7 @@ Register them once, from the constructor or `OnAppearingAsync`; a registration l
 
 ## Interactive back-swipe gesture
 
-On mobile, the user can swipe from the left edge to go back, matching the native iOS behavior. This is built into `NavigationRegion` and requires no extra configuration.
+On mobile, the user can swipe from the left edge to go back, matching the native iOS behavior. This is built into the region and requires no extra configuration.
 
 The gesture only claims a drag that starts at the leading edge, runs rightward and more sideways than up or down, and only while there is a page to go back to. Anything else — a vertical drag in a list, a drag inside a canvas that handles its own touches, a drag on the root page — is left to the content. On iOS and Mac Catalyst that is enforced on the native pan recognizer before it begins, since a `UIPanGestureRecognizer` that has begun cancels the touches of the views under it.
 
