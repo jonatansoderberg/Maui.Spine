@@ -1,5 +1,7 @@
 # Plugin.Maui.Spine.Server.Messaging.ServiceBus
 
+> **Experimental.** No app has used messaging yet, so its API may change between releases. A project that uses it accepts that with `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`; without it the build stops on the first use. See [Experimental](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/packages.md#experimental).
+
 Azure Service Bus for [Spine messaging](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/messaging.md):
 - **One topic,** with a subscription per subscriber and lane.
 - **Correlation filters route** each message to the subscribers that take it.

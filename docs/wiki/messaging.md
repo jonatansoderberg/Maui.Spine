@@ -1,5 +1,7 @@
 # Messaging
 
+> **Experimental.** No app has used messaging yet, so its API may change between releases. A project that uses it accepts that with `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`; without it the build stops on the first use. See [Experimental](packages.md#experimental).
+
 ```bash
 dotnet add package Plugin.Maui.Spine.Server.Messaging.AzureStorage   # or .ServiceBus
 ```

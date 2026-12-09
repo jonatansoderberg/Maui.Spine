@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (the twenty-two PRs and the base package (F2, #967) are merged; the package steps follow: F1 done in #970, F6 in #972)
+**Last updated:** 2026-12-09 (the twenty-two PRs and the base package (F2, #967) are merged; the package steps follow: F1 done in #970, F6 in #972, F8 in part in #974)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -107,7 +107,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | F5 | Common is a grab bag | 57 % widget tree, with a Roslyn generator and a file glob that reach every consumer, servers included | Widget tree and generator to `Widgets.Core`, with type forwards | Proposal |
 | F6 | Avatar without Voice | `Controls.Avatar` references Voice; HD strips the microphone entitlement by hand to show a drawn avatar | The voice driver in a package of its own (reverses #630) | Done (#972: `VoiceAvatarDriver` in `Plugin.Maui.Spine.Controls.Avatar.Voice`; an app that uses the driver adds that reference) |
 | F7 | Controls that live in the core | `CodeField`, `ColorPicker` / `ColorWell`, `WheelTimePicker` and `Reorder` use no core internal | Move to `Controls.*` packages | Proposal |
-| F8 | What does not belong | `Server.Messaging` has no tie to any other package; the light-grid reader has no user among the nine apps; `docs/plans/glucose-app*.md` describe an app; twelve packages have no consumer among the nine apps | Move out, or mark experimental | Ready (decided 2026-12-09: marked experimental, in the text and with `[Experimental]`; nothing moves out) |
+| F8 | What does not belong | `Server.Messaging` has no tie to any other package; the light-grid reader has no user among the nine apps; `docs/plans/glucose-app*.md` describe an app; twelve packages have no consumer among the nine apps | Move out, or mark experimental | Done in part (#974: `Server.Messaging`, its two transports, `Server.AI.Assets` on top of it and the light-grid reader are marked in the text and with `[Experimental]`, `SPINEMESSAGING001` and `SPINELIGHTGRID001`; nothing moves out or leaves the release. AI, Chat and Voice are not marked yet: every app that uses them would stop building until it adds a `NoWarn`, so that part waits for the owner) |
 | F9 | Release weight | 62 releases of all 45 packages in five weeks; the 26 MB `Symbols.Tool` left one release half-published; CI runs 6 of 20 test projects and the release workflow 1 | Tools on their own train; run every test project | Proposal |
 | F10 | Asked for by apps, not for the core | Location (AL), self-update feed (TV, AD), secret store and synced preferences (AD, HD), log and crash capture (HD) | Packages of their own if at all | Parked |
 

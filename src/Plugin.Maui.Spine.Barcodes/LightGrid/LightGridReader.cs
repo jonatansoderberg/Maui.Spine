@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 
 namespace Plugin.Maui.Spine.Barcodes;
@@ -8,6 +9,7 @@ namespace Plugin.Maui.Spine.Barcodes;
 /// </summary>
 /// <param name="Columns">Lamps across.</param>
 /// <param name="Rows">Lamps down. Only square Data Matrix sizes (10, 12, 14 … 26) are read today.</param>
+[Experimental(LightGridReader.DiagnosticId, UrlFormat = LightGridReader.DiagnosticUrl)]
 public sealed record LightGridOptions(int Columns = 12, int Rows = 12)
 {
     /// <summary>The symbology the lamps show; only <see cref="BarcodeFormat.DataMatrix"/> today.</summary>
@@ -15,6 +17,7 @@ public sealed record LightGridOptions(int Columns = 12, int Rows = 12)
 }
 
 /// <summary>What <see cref="LightGridReader.Read"/> saw in one image.</summary>
+[Experimental(LightGridReader.DiagnosticId, UrlFormat = LightGridReader.DiagnosticUrl)]
 public sealed class LightGridResult
 {
     internal LightGridResult(string? text, IReadOnlyList<Vector2> corners, bool[,]? cells, string diagnostics)
@@ -54,8 +57,14 @@ public sealed class LightGridResult
 /// An instance is not thread-safe; give each camera its own. <see cref="Read"/> never throws for a bad
 /// image: a frame it cannot make sense of is a miss, and <see cref="LightGridResult.Diagnostics"/> says why.
 /// </remarks>
+[Experimental(DiagnosticId, UrlFormat = DiagnosticUrl)]
 public sealed class LightGridReader
 {
+    /// <summary>The diagnostic a use of the light-grid reader reports: experimental, its API may change between releases.</summary>
+    public const string DiagnosticId = "SPINELIGHTGRID001";
+
+    internal const string DiagnosticUrl = "https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/packages.md#experimental";
+
     private readonly LightGridEngine.Scratch _scratch = new();
     private byte[] _pixels = [];
 

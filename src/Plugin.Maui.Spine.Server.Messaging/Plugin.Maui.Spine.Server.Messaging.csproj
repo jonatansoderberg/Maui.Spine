@@ -8,7 +8,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>Queues for Spine's server: publish typed messages with metadata, priority and a due time, route them to subscribers, and handle them in Azure Functions or a hosted pump. Large payloads go to blob storage, failures are retried and kept, and old data is cleaned up. Transports: Azure Storage Queues, Azure Service Bus, in memory.</Description>
+		<Description>Experimental (SPINEMESSAGING001: the API may change between releases). Queues for Spine's server: publish typed messages with metadata, priority and a due time, route them to subscribers, and handle them in Azure Functions or a hosted pump. Large payloads go to blob storage, failures are retried and kept, and old data is cleaned up. Transports: Azure Storage Queues, Azure Service Bus, in memory.</Description>
 		<SpineIcon>server-messaging.png</SpineIcon>
 		<PackageTags>$(PackageTags);messaging;queues;azure-functions;aspnetcore;claim-check</PackageTags>
 	</PropertyGroup>

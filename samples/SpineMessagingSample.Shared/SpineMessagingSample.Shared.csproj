@@ -3,6 +3,8 @@
 	<PropertyGroup>
 		<TargetFramework>net10.0</TargetFramework>
 		<RootNamespace>SpineMessagingSample</RootNamespace>
+		<!-- Plugin.Maui.Spine.Server.Messaging is experimental; see docs/wiki/packages.md#experimental. -->
+		<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

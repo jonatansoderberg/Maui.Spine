@@ -193,7 +193,8 @@
 	</ItemGroup>
 	<PropertyGroup>
 		<!-- Essentials.AI marks its types as an evaluation preview. -->
-		<NoWarn>$(NoWarn);MAUIAI0001</NoWarn>
+		<!-- The light-grid reader is experimental; see docs/wiki/packages.md#experimental. -->
+		<NoWarn>$(NoWarn);MAUIAI0001;SPINELIGHTGRID001</NoWarn>
 	</PropertyGroup>
 	<Import Project="..\..\src\Plugin.Maui.Spine.Common\build\Plugin.Maui.Spine.Common.targets" />
 	<Import Project="..\..\src\Plugin.Maui.Spine.Biometrics.Core\build\Plugin.Maui.Spine.Biometrics.Core.targets" />

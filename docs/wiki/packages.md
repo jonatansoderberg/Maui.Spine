@@ -36,7 +36,7 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Controls | `Plugin.Maui.Spine.Controls.Avatar.Core` | The core of [avatars](avatars.md) with no MAUI: the `.spineavatar` format 1.0 (safe reader, schemas, defaults, validation), the scheduler, the driver contract with a text driver, the canonical visemes, a glTF reader and rig | — |
 | Controls | `Plugin.Maui.Spine.Controls.Highlight` | `Highlight.Kind` on any view (Edge, Pulse, Sheen, Trace, Breathe), `Highlight.Repeat` and `.Key`, `IHighlights` | `Plugin.Maui.Spine` |
 | Controls | `Plugin.Maui.Spine.Controls.Rows` | `SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list (`ItemsSource`, `ItemTemplate`, `ItemCommand`) | `Plugin.Maui.Spine`, `.AnimatedLabel` |
-| Controls | `Plugin.Maui.Spine.Barcodes` | QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes; `LightGridReader` for a code shown by lamps | ZXing.Net |
+| Controls | `Plugin.Maui.Spine.Barcodes` | QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes; `LightGridReader` for a code shown by lamps ([experimental](#experimental)) | ZXing.Net |
 | Controls | `Plugin.Maui.Spine.Scanner` | Camera scanning in a Spine app: the `BarcodeScannerPage` sheet and `IBarcodeScanner`, which opens it and returns the code | `Plugin.Maui.Spine`, `.Scanner.Core`, `.Barcodes` |
 | Controls | `Plugin.Maui.Spine.Scanner.Core` | `BarcodeScannerView`, without the core; Vision on Apple, ML Kit on Android. `.Scanner` forwards its types | `.Barcodes`, `.Common`; on Android CameraX and ML Kit's barcode scanning |
 | Controls | `Plugin.Maui.Spine.Images` | Every `UriImageSource` through a memory and disk cache, decoded at the view's size; `IImageCache`; BlurHash placeholders. Its `net10.0` build holds only the disk cache | `.Common` |
@@ -48,10 +48,10 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | AI | `Plugin.Maui.Spine.AI.Functions` | [Functions](ai-server.md#functions) the model calls, declared once for the app and the server: the side each runs on, the caller's context hidden from the model, the log of every call. No MAUI or ASP.NET Core | `.Common`, Microsoft.Extensions.AI.Abstractions |
 | Server | `Plugin.Maui.Spine.Server.AI` | [AI on the server](ai-server.md): named features, metering, prices, budgets and limits on Microsoft.Extensions.AI; functions with the caller's context | `.Common`, `.AI.Functions`, Microsoft.Extensions.AI, Azure.Data.Tables |
 | Server | `Plugin.Maui.Spine.Server.Authentication` | [Sign-in on the server](authentication-server.md): ID tokens checked, own access and refresh tokens, email and password, account deletion | `.Common`, Microsoft.AspNetCore.Authentication.JwtBearer, Azure.Data.Tables, Fido2 |
-| Server | `Plugin.Maui.Spine.Server.AI.Assets` | [Generated assets](ai-assets.md): images from a Server.AI feature made once through messaging, archived in blob storage | `.Server.AI`, `.Server.Messaging`, Azure.Storage.Blobs |
-| Server | `Plugin.Maui.Spine.Server.Messaging` | [Messaging](messaging.md): typed queues with routing, priority, scheduling, retries, large payloads and cleanup; in-memory transport | — |
-| Server | `Plugin.Maui.Spine.Server.Messaging.AzureStorage` | Storage Queues as the transport, and blob storage for payloads and failed messages | `.Server.Messaging`, Azure.Storage.Queues, Azure.Storage.Blobs |
-| Server | `Plugin.Maui.Spine.Server.Messaging.ServiceBus` | Azure Service Bus as the transport | `.Server.Messaging`, `.Server.Messaging.AzureStorage`, Azure.Messaging.ServiceBus |
+| Server | `Plugin.Maui.Spine.Server.AI.Assets` | **[Experimental](#experimental)** with messaging. [Generated assets](ai-assets.md): images from a Server.AI feature made once through messaging, archived in blob storage | `.Server.AI`, `.Server.Messaging`, Azure.Storage.Blobs |
+| Server | `Plugin.Maui.Spine.Server.Messaging` | **[Experimental](#experimental).** [Messaging](messaging.md): typed queues with routing, priority, scheduling, retries, large payloads and cleanup; in-memory transport | — |
+| Server | `Plugin.Maui.Spine.Server.Messaging.AzureStorage` | **[Experimental](#experimental).** Storage Queues as the transport, and blob storage for payloads and failed messages | `.Server.Messaging`, Azure.Storage.Queues, Azure.Storage.Blobs |
+| Server | `Plugin.Maui.Spine.Server.Messaging.ServiceBus` | **[Experimental](#experimental).** Azure Service Bus as the transport | `.Server.Messaging`, `.Server.Messaging.AzureStorage`, Azure.Messaging.ServiceBus |
 
 ```
 Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel        Svg.Icons (loaded by Svg at startup)
@@ -85,6 +85,24 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
   Server.Messaging ◄── Server.Messaging.AzureStorage ◄── Server.Messaging.ServiceBus
   Server.AI, Server.Messaging ◄── Server.AI.Assets (and Azure.Storage.Blobs)
 ```
+
+## Experimental
+
+Parts of Spine that no app has used yet. They are released with everything else and work as documented, but their API has not been tried by an app and may change between releases without the usual care. The compiler says so: the first use stops the build with the diagnostic below, and a project accepts it in its project file.
+
+| Diagnostic | What it marks | Accept it with |
+|---|---|---|
+| `SPINEMESSAGING001` | Every public type of `Plugin.Maui.Spine.Server.Messaging`, `.Server.Messaging.AzureStorage` and `.Server.Messaging.ServiceBus` ([Messaging](messaging.md)), and of `Plugin.Maui.Spine.Server.AI.Assets` ([Generated assets](ai-assets.md)), which is built on messaging | `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>` |
+| `SPINELIGHTGRID001` | The light-grid reader in `Plugin.Maui.Spine.Barcodes` (`LightGridReader`, `LightGridOptions`, `LightGridResult`) and the properties that turn it on: `BarcodeScannerView.LightGrid` and `BarcodeScanOptions.LightGrid` ([Light grids](barcodes.md#light-grids)). The rest of the barcode and scanner packages is not experimental | `<NoWarn>$(NoWarn);SPINELIGHTGRID001</NoWarn>` |
+| `SPINEAVATAR001` | The renderer door of `Plugin.Maui.Spine.Controls.Avatar`: `AvatarRenderer` and `SpineAvatarOptions.Renderers` | `<NoWarn>$(NoWarn);SPINEAVATAR001</NoWarn>` |
+
+```xml
+<PropertyGroup>
+	<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>
+</PropertyGroup>
+```
+
+A mark comes off when an app has used the part through a release or two and its API has held.
 
 ## Which packages for which app
 

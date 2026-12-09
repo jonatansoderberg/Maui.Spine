@@ -4,7 +4,8 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<RootNamespace>SpineMessagingSample.Api</RootNamespace>
 		<!-- IImageGenerator is experimental in Microsoft.Extensions.AI. -->
-		<NoWarn>$(NoWarn);MEAI001;OPENAI001</NoWarn>
+		<!-- Plugin.Maui.Spine.Server.Messaging is experimental; see docs/wiki/packages.md#experimental. -->
+		<NoWarn>$(NoWarn);MEAI001;OPENAI001;SPINEMESSAGING001</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

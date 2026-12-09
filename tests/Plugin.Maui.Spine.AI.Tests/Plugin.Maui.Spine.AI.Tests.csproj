@@ -4,7 +4,8 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<IsPackable>false</IsPackable>
 		<RootNamespace>Plugin.Maui.Spine.AI.Tests</RootNamespace>
-		<NoWarn>$(NoWarn);MEAI001</NoWarn>
+		<!-- Plugin.Maui.Spine.Server.Messaging is experimental; see docs/wiki/packages.md#experimental. -->
+		<NoWarn>$(NoWarn);MEAI001;SPINEMESSAGING001</NoWarn>
 	</PropertyGroup>
 
 	<!-- The client's net10.0 core against a real Spine.Server.AI host: the contract is tested from both ends. -->
