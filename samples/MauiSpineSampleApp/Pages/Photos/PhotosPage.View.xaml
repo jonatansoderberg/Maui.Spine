@@ -17,7 +17,7 @@
         </CollectionView.ItemsLayout>
 
         <CollectionView.Header>
-            <VerticalStackLayout Padding="0,16,0,16" Spacing="12">
+            <VerticalStackLayout Padding="0,16,0,16" Spacing="12" GridPageMargin.Edge="True">
                 <ExampleCodeSwitch />
                 <PackageChips Packages="Plugin.Maui.Spine" />
 
@@ -45,6 +45,7 @@
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="Photo">
                 <Image Source="{Binding File}" Aspect="AspectFill" HeightRequest="118"
+                       GridPageMargin.Cell="True"
                        Transition.Tag="{Binding Key}"
                        Tap.Command="{PageCommand Open}"
                        Tap.CommandParameter="{Binding .}"
@@ -53,7 +54,7 @@
         </CollectionView.ItemTemplate>
 
         <CollectionView.Footer>
-            <VerticalStackLayout Padding="0,24,0,16">
+            <VerticalStackLayout Padding="0,24,0,16" GridPageMargin.Edge="True">
                 <Example Title="Open from a sheet"
                          Summary="The same lightbox page, opened from photos in a sheet, covers the whole screen, the sheet too, as a photo opened from a sheet does in the system's own apps. It opens out of the thumbnail in the sheet and closes back into it, and the sheet stays.">
                     <Button Text="Show photos in a sheet" Command="{Binding OpenSheetCommand}" />
