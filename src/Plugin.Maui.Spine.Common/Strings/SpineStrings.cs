@@ -19,7 +19,9 @@ public sealed class SpineStrings : ISpineStrings
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, string>> _cache = new();
     private readonly ConcurrentDictionary<(IStringProvider, string), IReadOnlyDictionary<string, string>?> _loaded = new();
     private readonly HashSet<string> _reported = [];
+    private readonly CultureInfo _system = CultureInfo.CurrentUICulture;
     private CultureInfo _culture = CultureInfo.CurrentUICulture;
+    private CultureInfo? _language;
 
     /// <inheritdoc/>
     public CultureInfo Culture
@@ -30,7 +32,25 @@ public sealed class SpineStrings : ISpineStrings
             if (_culture.Equals(value))
                 return;
 
+            _language = value;
             _culture = value;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <inheritdoc/>
+    public CultureInfo? Language
+    {
+        get => _language;
+        set
+        {
+            if (Equals(_language, value))
+                return;
+
+            // Raised also when the culture stays the same (the system's language chosen, or given up):
+            // the choice itself changed, and that is what gets stored.
+            _language = value;
+            _culture = value ?? _system;
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }

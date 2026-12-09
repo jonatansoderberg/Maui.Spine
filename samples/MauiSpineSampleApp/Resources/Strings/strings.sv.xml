@@ -14,6 +14,8 @@
   <s key="Settings.Theme.System">System</s>
   <s key="Settings.Theme.Light">Ljust</s>
   <s key="Settings.Theme.Dark">Mörkt</s>
+  <s key="Settings.Language">Språk</s>
+  <s key="Settings.Language.System">Samma som systemet</s>
   <s key="Settings.Accent">Accentfärg</s>
   <s key="Settings.Accent.Blue">Blå</s>
   <s key="Settings.Accent.Indigo">Indigo</s>

@@ -6,8 +6,9 @@ namespace Plugin.Maui.Spine.Core;
 public sealed class SpineStringsOptions
 {
     /// <summary>
-    /// Whether a culture set through <see cref="ISpineStrings.Culture"/> is stored in
-    /// <see cref="Preferences"/> and applied again at the next launch. Default <see langword="true"/>.
+    /// Whether the language chosen through <see cref="ISpineStrings.Language"/> (or by setting
+    /// <see cref="ISpineStrings.Culture"/>) is stored in <see cref="Preferences"/> and applied again at
+    /// the next launch. Default <see langword="true"/>.
     /// </summary>
     public bool Persist { get; set; } = true;
 

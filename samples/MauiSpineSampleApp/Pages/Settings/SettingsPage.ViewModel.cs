@@ -1,3 +1,4 @@
+using System.Globalization;
 using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Controls;
 
@@ -11,6 +12,7 @@ public partial class SettingsPageViewModel : ViewModelBase
     private readonly IThemeService _theme;
     private readonly ISpineStrings _strings;
     private readonly MenuPicker _themePicker;
+    private readonly MenuPicker _languagePicker;
 
     public SettingsPageViewModel(INavigationService navigation, IThemeService theme, ISpineStrings strings)
     {
@@ -27,6 +29,12 @@ public partial class SettingsPageViewModel : ViewModelBase
         };
 
         ThemeMenu = [_themePicker];
+
+        // "Same as the system" first, then each language under its own name, which is not translated.
+        _languagePicker = new MenuPicker(PickLanguageCommand) { new MenuAction("") { CommandParameter = "" } };
+        foreach (var language in Languages)
+            _languagePicker.Add(new MenuAction(NativeName(language)) { CommandParameter = language });
+        LanguageMenu = [_languagePicker];
         Accents = [.. SampleAccent.All.Select(a => new AccentSwatch(a))];
 
         // The swatches show the accent as it looks in the current theme, which System changes by itself.
@@ -44,6 +52,11 @@ public partial class SettingsPageViewModel : ViewModelBase
     }
 
     public MenuItems ThemeMenu { get; }
+
+    public MenuItems LanguageMenu { get; }
+
+    /// <summary>The languages the sample has a strings document for.</summary>
+    private static readonly string[] Languages = ["en", "sv"];
 
     /// <summary>The accents as colour discs, one tap to pick.</summary>
     public IReadOnlyList<AccentSwatch> Accents { get; }
@@ -70,6 +83,20 @@ public partial class SettingsPageViewModel : ViewModelBase
     [RelayCommand]
     private void PickTheme(AppTheme theme) => _theme.Current = theme;
 
+    // The store remembers the choice; no choice (null) follows the system and forgets the stored one.
+    [RelayCommand]
+    private void PickLanguage(string language)
+    {
+        _strings.Language = language.Length == 0 ? null : CultureInfo.GetCultureInfo(language);
+        SyncPickers();
+    }
+
+    private static string NativeName(string language)
+    {
+        var culture = CultureInfo.GetCultureInfo(language);
+        return culture.TextInfo.ToTitleCase(culture.NativeName);
+    }
+
     [RelayCommand]
     private void PickAccent(AccentSwatch swatch) => _theme.Accent = swatch.Accent.Accent;
 
@@ -92,6 +119,11 @@ public partial class SettingsPageViewModel : ViewModelBase
         foreach (var action in _themePicker.Items)
             action.Title = _strings[$"Settings.Theme.{(AppTheme)action.CommandParameter! switch { AppTheme.Light => "Light", AppTheme.Dark => "Dark", _ => "System" }}"];
         _themePicker.Selected = _themePicker.Items.First(a => Equals(a.CommandParameter, _theme.Current));
+
+        _languagePicker.Items[0].Title = _strings["Settings.Language.System"];
+        var chosen = _strings.Language?.TwoLetterISOLanguageName ?? "";
+        _languagePicker.Selected = _languagePicker.Items.FirstOrDefault(a => Equals(a.CommandParameter, chosen))
+            ?? _languagePicker.Items[0];
 
         var dark = Application.Current?.RequestedTheme == AppTheme.Dark;
         foreach (var swatch in Accents)

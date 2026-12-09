@@ -125,6 +125,34 @@ An app that wants badges on every row sets one colour for them, `IconBadgeColor`
 
 Glyphs come from `Plugin.Maui.Spine.Svg.Icons`: `Delete.svg` for deleting and removing (never `Trashcan.svg`), `SignOut.svg` for signing out, `ExternalLink.svg` for a web page, `Mail.svg` for feedback, `Info.svg` for About, `Tag.svg` for the version, `Theme.svg` for the theme, `Globe.svg` for the language, `Key.svg` for a key, `User.svg` for an account, `Reload.svg` for fetching now (`Refresh.svg` is a sync symbol).
 
+## Language
+
+An app with more than one language has a Language row in the Display section, under the theme: a `Menu` row with
+"Same as the system" first, then each language under its own name ("English", "Svenska"), which is not translated.
+
+```xml
+<SpineRow Icon="Globe.svg" Title="{String Settings.Language}" Menu="{Binding LanguageMenu}" />
+```
+
+```csharp
+_languagePicker = new MenuPicker(PickLanguageCommand) { new MenuAction("") { CommandParameter = "" } };
+foreach (var language in new[] { "en", "sv" })
+{
+    var culture = CultureInfo.GetCultureInfo(language);
+    _languagePicker.Add(new MenuAction(culture.TextInfo.ToTitleCase(culture.NativeName)) { CommandParameter = language });
+}
+LanguageMenu = [_languagePicker];
+
+[RelayCommand]
+private void PickLanguage(string language) =>
+    _strings.Language = language.Length == 0 ? null : CultureInfo.GetCultureInfo(language);
+```
+
+`ISpineStrings.Language` is the choice, `null` for the system's language; Spine stores it and applies it at the next
+start ([Strings](strings.md#language)), so the app keeps no preference of its own. The checked item is the one for
+`_strings.Language`, the first when it is `null`; set the first item's title from the strings each time the page
+shows, so that it follows the language.
+
 ## About
 
 The last section but the delete section, with the header "About". It always has the same three rows, in this order:
@@ -167,4 +195,4 @@ A release build can pin the build id with `-p:BuildId=<n>`. The widget and notif
 
 ## Sample
 
-The Showcase's settings page (the gear on its start page) has a Display section with the appearance as a menu row, an Accent section with an Accent row whose `ColorWell` opens the system's picker on iOS and the Mac (elsewhere the row shows the accent's name) over the accents as `ColorSwatches`, and the About section: an About sheet from `Resources/Raw/about.md` (`about.sv.md` in Swedish), feedback as an issue on GitHub (the Showcase is open source, so it has no mail address to write to) and the version with the day of its build. Its texts are `Settings.*` keys in `Resources/Strings/strings.xml` and `strings.sv.xml`, the page's title included. Its **Rows** page has a section of menu rows, status marks and a destructive row.
+The Showcase's settings page (the gear on its start page) has a Display section with the appearance and the language as menu rows, an Accent section with an Accent row whose `ColorWell` opens the system's picker on iOS and the Mac (elsewhere the row shows the accent's name) over the accents as `ColorSwatches`, and the About section: an About sheet from `Resources/Raw/about.md` (`about.sv.md` in Swedish), feedback as an issue on GitHub (the Showcase is open source, so it has no mail address to write to) and the version with the day of its build. Its texts are `Settings.*` keys in `Resources/Strings/strings.xml` and `strings.sv.xml`, the page's title included. Its **Rows** page has a section of menu rows, status marks and a destructive row.

@@ -100,17 +100,27 @@ public partial class PersonPageViewModel : ViewModelBase
 }
 ```
 
-## Culture
+## Language
 
-The store starts in `CultureInfo.CurrentUICulture`. Setting `Culture` switches at runtime: every
+The store follows the system until the user chooses a language: `Culture` starts as
+`CultureInfo.CurrentUICulture` and `Language` is `null`. Setting `Language` switches at runtime: every
 `{String}` re-evaluates, `Changed` is raised, and views tracked through `SpineTheme.Track` repaint,
 so a code-drawn control repaints for a language switch through the same path as for a theme switch.
-The choice is stored in `Preferences` and applied again at the next launch; turn that off with
-`options.Strings.Persist = false`.
 
 ```csharp
-_strings.Culture = CultureInfo.GetCultureInfo("sv");
+_strings.Language = CultureInfo.GetCultureInfo("sv");   // Swedish from now on, and at the next start
+_strings.Language = null;                               // the system's language again
 ```
+
+The choice is stored in `Preferences` and applied again at the next start, as the theme service does with the
+theme; `null` removes it. Turn storing off with `options.Strings.Persist = false`.
+
+| Member | Is |
+|---|---|
+| `Language` | What the user chose, or `null` while the app follows the system. What a settings row shows and sets |
+| `Culture` | What text is resolved in: `Language`, or the system's. Setting it to another culture is the same as setting `Language` |
+
+A Language row for a settings page is in [Settings pages](settings-pages.md#language).
 
 ## Resolution and fallback
 
