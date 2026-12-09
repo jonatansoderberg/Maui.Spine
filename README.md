@@ -67,6 +67,7 @@ One version for every package, all on [nuget.org](https://www.nuget.org/packages
 |---|---|---|
 | Core | `Plugin.Maui.Spine` | Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing |
 | Core | `Plugin.Maui.Spine.Svg` | Embedded SVG image sources and icon services (a dependency of the core) |
+| Core | `Plugin.Maui.Spine.Base` | What the controls share, without navigation: theme tracking, the accent, style options, Reduce Motion (a dependency of the core; all that Calendar, Charts, Markdown, Shimmer and MeshBackground need) |
 | Core | `Plugin.Maui.Spine.Svg.Icons` | 261 ready-made SVG icons, resolved by file name once referenced |
 | Outside the window | `Plugin.Maui.Spine.Widgets` | Home-screen widgets and Live Activities from C# |
 | Outside the window | `Plugin.Maui.Spine.PushNotifications` | Push and local notifications |
@@ -366,6 +367,7 @@ dotnet build -t:Run -f net11.0-windows10.0.19041.0
 |---|---|
 | `CommunityToolkit.Mvvm` | Source-generated MVVM (`[ObservableProperty]`, `[RelayCommand]`) |
 | `Plugin.Maui.Spine.Svg` | SVG image support for page action icons |
+| `Plugin.Maui.Spine.Base` | Theme tracking, the accent, style options, Reduce Motion and values per platform, shared with the control packages |
 | `Plugin.Maui.Spine.Common` | Contracts shared with the other packages and the server, and the string store |
 | `AsyncAwaitBestPractices` | Safe fire-and-forget async helpers |
 | `WinUIEx`, `Microsoft.WindowsAppSDK` | Windows only: window chrome, size and position |

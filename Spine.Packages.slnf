@@ -23,6 +23,7 @@
       "src\\Plugin.Maui.Spine.Server.Purchases\\Plugin.Maui.Spine.Server.Purchases.csproj",
       "tests\\Plugin.Maui.Spine.Server.Purchases.Tests\\Plugin.Maui.Spine.Server.Purchases.Tests.csproj",
       "src\\Plugin.Maui.Spine.Barcodes\\Plugin.Maui.Spine.Barcodes.csproj",
+      "src\\Plugin.Maui.Spine.Base\\Plugin.Maui.Spine.Base.csproj",
       "src\\Plugin.Maui.Spine.Common\\Plugin.Maui.Spine.Common.csproj",
       "src\\Plugin.Maui.Spine.Controls.AnimatedLabel\\Plugin.Maui.Spine.Controls.AnimatedLabel.csproj",
       "src\\Plugin.Maui.Spine.Controls.Calendar\\Plugin.Maui.Spine.Controls.Calendar.csproj",

@@ -21,7 +21,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Plugin.Maui.Spine\Plugin.Maui.Spine.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Base\Plugin.Maui.Spine.Base.csproj" />
 	</ItemGroup>
 
 	<!-- The line chart's words (where the clock changes), overridable by the app. -->

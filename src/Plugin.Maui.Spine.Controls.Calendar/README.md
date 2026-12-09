@@ -1,6 +1,6 @@
 # Plugin.Maui.Spine.Controls.Calendar
 
-`Calendar` is a month calendar for .NET MAUI built from plain MAUI views: swipe or tap the arrows to change month, tap the title for a year and a decade picker, ISO 8601 week numbers, days marked from your own source (`MarkSource`), and colours that follow the app's theme. It is part of [Spine](https://github.com/jonatansoderberg/Maui.Spine) and needs `Plugin.Maui.Spine`.
+`Calendar` is a month calendar for .NET MAUI built from plain MAUI views: swipe or tap the arrows to change month, tap the title for a year and a decade picker, ISO 8601 week numbers, days marked from your own source (`MarkSource`), and colours that follow the app's theme. It is part of [Spine](https://github.com/jonatansoderberg/Maui.Spine) and works with or without Spine's core: the package brings `Plugin.Maui.Spine.Base` (theme tracking, style options) and `Plugin.Maui.Spine.Common` (the string store), not navigation.
 
 ```bash
 dotnet add package Plugin.Maui.Spine.Controls.Calendar

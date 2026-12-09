@@ -6,7 +6,7 @@
 - code blocks with a Copy button
 - quotes, tables, rules and images
 
-Fonts and colours come from style options that follow the theme. A text that grows, such as a streamed chat answer, rebuilds only its last block. Markdown is parsed with [Markdig](https://github.com/xoofx/markdig), this package's own dependency.
+Fonts and colours come from style options that follow the theme. A text that grows, such as a streamed chat answer, rebuilds only its last block. Markdown is parsed with [Markdig](https://github.com/xoofx/markdig), this package's own dependency. Works with or without Spine's core: the package brings `Plugin.Maui.Spine.Base` (theme tracking, style options, Reduce Motion) and `Plugin.Maui.Spine.Common` (the string store), not navigation.
 
 ```bash
 dotnet add package Plugin.Maui.Spine.Controls.Markdown
