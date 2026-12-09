@@ -186,7 +186,7 @@ A slider as a row, laid out the way each platform's own settings show brightness
 
 A group of rows with an optional header and footer, drawn the way the platform's Settings are:
 
-- **iOS and Mac Catalyst**: a filled group with 26-point corners (10 before iOS 26), no outline, hairline separators from the row's text (after its icon) to 16 points before the group's edge, grey header and footer text.
+- **iOS and Mac Catalyst**: a filled group with 26-point corners (10 before iOS 26), no outline, separators from the row's text (after its icon) to 16 points before the group's edge (12 on the Mac), grey header and footer text. On iOS 26 the separators are 1 point thick and light (`#E8E8E8` on white), as UIKit's inset grouped lists and the Settings app draw them; before iOS 26 and on the Mac they are hairlines, one physical pixel.
 - **Android**: no group and no separators (Material 3 lists use spacing), a header in the accent colour.
 - **Windows**: each row a card of its own (`SeparateRows`), 4 points apart (`RowSpacing`), with 4-point corners and a 1-point stroke (`BorderColor`), under a bold header in the text colour lined up with the cards, as in Windows Settings.
 
@@ -210,6 +210,8 @@ A group of rows with an optional header and footer, drawn the way the platform's
 ```
 
 The section puts a separator between visible rows, never after the last; a row that hides takes its separator with it. Rows can be any view: a separator before a view that is not a `SpineRow` starts at the row padding.
+
+Rows and separators are laid out on whole physical pixels from the top of the group, so every separator covers the same pixel rows whatever the heights of the rows between them (a 52.4-point row would otherwise put the next separator part of a pixel down, where it can be drawn lighter over two pixel rows than the others). A separator carries its colour as its `BackgroundColor` too, so an app's implicit `BoxView` style (the MAUI template's paints every `BoxView` near-black) does not show through. The 16-point trailing inset is iOS's own: iOS 26's Settings and an inset grouped `UITableView` both end their separators 16 points before the group's edge.
 
 On iOS the groups belong on `systemGroupedBackground`, which the section cannot paint: `SpineSection.PageBackgroundLight` and `PageBackgroundDark` are that colour on Apple and transparent elsewhere, so the binding above is safe on every platform.
 
@@ -267,7 +269,7 @@ Content that wraps onto lines (colour swatches, tags) goes in a `WrapLayout` (co
 
 `HorizontalSpacing` and `VerticalSpacing` (0 by default) set the gaps; a child's own `Margin` counts as part of its size.
 
-`SpineSectionStyleOptions` (app-wide key `DefaultSpineSectionStyleOptions`) sets the corner radius, `ShowSeparators`, `SeparatorTrailingInset`, the group, separator, header and footer colours and fonts.
+`SpineSectionStyleOptions` (app-wide key `DefaultSpineSectionStyleOptions`) sets the corner radius, `ShowSeparators`, `SeparatorTrailingInset`, `SeparatorThickness` (points, rounded up to whole pixels; `null` = the platform's), the group, separator, header and footer colours and fonts.
 
 Not yet: hiding the separators next to a pressed row, as UIKit does.
 
