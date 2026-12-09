@@ -6,7 +6,7 @@
     x:DataType="EditSheetPageViewModel">
 
     <ScrollView>
-        <VerticalStackLayout Padding="{PagePadding Bottom=16}" Spacing="4">
+        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="4">
             <Label Text="The checkmark saves and the X cancels. They are page actions in the sheet's header bar, not buttons at the bottom: they are in the same place at every detent, next to the title. A screen reader says Save and Cancel."
                    FontSize="14" Margin="0,0,0,8" />
 

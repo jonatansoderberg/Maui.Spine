@@ -66,6 +66,8 @@ internal sealed class BottomSheetCoordinator : IDisposable
                 await vm.ResetAsync(message.Content);
 
 #if WINDOWS || ANDROID || IOS || MACCATALYST
+                using var fit = message.AllowedDetents.Any(d => d.IsFitContent) ? new SheetFit(_sheetRegion) : null;
+
                 var bottomSheetTask = _host.HostPage.DisplayBottomSheet(
                     () => _sheetRegion,
                     (b) =>
@@ -75,6 +77,14 @@ internal sealed class BottomSheetCoordinator : IDisposable
                         b.SetSelectedDetent(message.SelectedDetent);
                         b.SetBackgroundPageOverlay(message.BackgroundPageOverlay);
                         b.SetSheetBackdrop(SheetBackdrop);
+                        b.SurfaceColor = message.SurfaceColor;
+
+                        if (fit is not null)
+                        {
+                            b.FitHeight = () => fit.Height;
+                            b.RefreshFit = fit.Invalidate;
+                            fit.Changed += b.RaiseFitHeightChanged;
+                        }
                     });
 
                 message.Reply(bottomSheetTask);

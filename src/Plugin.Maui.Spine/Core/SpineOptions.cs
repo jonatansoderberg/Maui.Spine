@@ -256,6 +256,29 @@ public sealed class SpineOptions
         public BackgroundPageOverlay BackgroundPageOverlay { get; set; }
 
         /// <summary>
+        /// The detents of a sheet that lists none, in the format of <see cref="NavigableSheetAttribute.AllowedDetents"/>:
+        /// <c>[SheetDetent.Medium, SheetDetent.FullScreen]</c>. Empty by default: such a sheet has
+        /// <see cref="SheetDetent.Medium"/> alone.
+        /// </summary>
+        public string[] AllowedDetents { get; set; } = [];
+
+        /// <summary>
+        /// The detent a sheet that takes <see cref="AllowedDetents"/> opens at, unless it names its own. Empty by
+        /// default: the first of the allowed detents.
+        /// </summary>
+        public string InitialDetent { get; set; } = string.Empty;
+
+        /// <summary>
+        /// The colour of every sheet's surface, behind its pages. <see langword="null"/> (the default) is the
+        /// platform's own sheet surface: glass on iOS 26, the system background before it and on the Mac, the
+        /// Material surface colour on Android. A page that sets its own <c>BackgroundColor</c> draws over it.
+        /// </summary>
+        public Color? BackgroundColor { get; set; }
+
+        /// <summary><see cref="BackgroundColor"/> in the dark theme. <see langword="null"/> uses <see cref="BackgroundColor"/>.</summary>
+        public Color? DarkBackgroundColor { get; set; }
+
+        /// <summary>
         /// Default edges on which Spine applies system-bar padding for sheet pages.
         /// Edges included are managed by the content host; excluded edges cause content to
         /// render edge-to-edge behind that bar — use

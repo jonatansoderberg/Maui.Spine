@@ -1,0 +1,13 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Sheets.TintedSheetPage"
+    x:TypeArguments="TintedSheetPageViewModel"
+    x:DataType="TintedSheetPageViewModel"
+    BackgroundColor="{AppThemeBinding Light=#FFF1C9, Dark=#3D3000}">
+
+    <VerticalStackLayout Padding="{PagePadding Bottom=24}" Spacing="12">
+        <Label Text="This page sets BackgroundColor itself, so it draws over the sheet's surface. A page that sets none shows the surface." />
+    </VerticalStackLayout>
+
+</SpinePage>

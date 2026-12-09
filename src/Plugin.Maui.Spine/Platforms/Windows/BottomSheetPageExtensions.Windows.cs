@@ -161,6 +161,9 @@ internal static class BottomSheetPageExtensions
                 : new SolidColorBrush(Windows.UI.Color.FromArgb(255, 243, 243, 243))
         };
 
+        if (bottomSheetBuilder.SurfaceColor is { } surface)
+            sheetBackgroundBrush = new SolidColorBrush(Microsoft.Maui.Platform.ColorExtensions.ToWindowsColor(surface));
+
         var sheet = new Border
         {
             Background = sheetBackgroundBrush,

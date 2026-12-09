@@ -36,6 +36,7 @@
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\KeyedText.cs" Link="KeyedText.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\PageEdges.cs" Link="PageEdges.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\BottomBarDefault.cs" Link="BottomBarDefault.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\SheetDetent.cs" Link="SheetDetent.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

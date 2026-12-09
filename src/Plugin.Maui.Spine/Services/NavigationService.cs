@@ -485,43 +485,15 @@ internal sealed class NavigationService : INavigationService
         if (meta is NavigableSheetAttribute sheetMeta)
         {
             message.BackgroundPageOverlay = sheetMeta.BackgroundPageOverlay;
-
-            if (sheetMeta.AllowedDetents is { Length: > 0 })
-            {
-                var parsed = sheetMeta.AllowedDetents
-                    .Select(s => SheetDetent.TryParse(s, out var d) ? d : null)
-                    .Where(d => d is not null)
-                    .Select(d => d!)
-                    .ToArray();
-
-                if (parsed.Length > 0)
-                {
-                    message.AllowedDetents = parsed;
-                    message.SelectedDetent = parsed[0];
-                }
-            }
-
-            if (SheetDetent.TryParse(sheetMeta.InitialDetent, out var initial))
-                message.SelectedDetent = initial!;
+            message.SurfaceColor = IsDarkTheme() ? sheetMeta.DarkSurfaceColor : sheetMeta.SurfaceColor;
+            (message.AllowedDetents, message.SelectedDetent) = SheetDetent.Resolve(sheetMeta.AllowedDetents, sheetMeta.InitialDetent);
         }
 
         // The view model's choice for this navigation wins over the attribute
         if (view.BindingContext is ISheetDetentsProvider provider)
         {
             if (provider.AllowedDetents is { Count: > 0 } allowed)
-            {
-                var parsed = allowed
-                    .Select(s => SheetDetent.TryParse(s, out var d) ? d : null)
-                    .Where(d => d is not null)
-                    .Select(d => d!)
-                    .ToArray();
-
-                if (parsed.Length > 0)
-                {
-                    message.AllowedDetents = parsed;
-                    message.SelectedDetent = parsed[0];
-                }
-            }
+                (message.AllowedDetents, message.SelectedDetent) = SheetDetent.Resolve(allowed, null);
 
             if (SheetDetent.TryParse(provider.InitialDetent, out var chosen))
                 message.SelectedDetent = chosen!;
@@ -529,6 +501,10 @@ internal sealed class NavigationService : INavigationService
 
         return message;
     }
+
+    private static bool IsDarkTheme() =>
+        Application.Current?.RequestedTheme == AppTheme.Dark
+        || (Application.Current?.RequestedTheme != AppTheme.Light && Application.Current?.PlatformAppTheme == AppTheme.Dark);
 
     private static NavigationResult<TResult> ResolveResult<TResult>(object? raw)
     {

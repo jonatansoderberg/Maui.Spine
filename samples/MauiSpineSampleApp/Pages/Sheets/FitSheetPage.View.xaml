@@ -1,0 +1,25 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Sheets.FitSheetPage"
+    x:TypeArguments="FitSheetPageViewModel"
+    x:DataType="FitSheetPageViewModel">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="12">
+            <Label Text="The sheet is as tall as this content. Add lines and it grows; past the largest sheet the content scrolls." />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lines}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Label Text="{Binding .}" Style="{StaticResource BodyLabel}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="Add a line" Command="{Binding AddLineCommand}" />
+                <Button Grid.Column="1" Text="Remove a line" Command="{Binding RemoveLineCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</SpinePage>
