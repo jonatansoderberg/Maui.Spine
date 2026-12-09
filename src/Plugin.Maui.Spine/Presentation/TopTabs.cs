@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Windows.Input;
+using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
 using Plugin.Maui.Spine.Services;
@@ -112,6 +113,10 @@ public partial class TopTabs : ContentView
     public static readonly BindableProperty SelectionChangedCommandProperty = BindableProperty.Create(
         nameof(SelectionChangedCommand), typeof(ICommand), typeof(TopTabs));
 
+    /// <summary>Identifies the <see cref="SelectionCommandTrigger"/> bindable property.</summary>
+    public static readonly BindableProperty SelectionCommandTriggerProperty = BindableProperty.Create(
+        nameof(SelectionCommandTrigger), typeof(SelectionCommandTrigger), typeof(TopTabs), SelectionCommandTrigger.UserOnly);
+
     /// <summary>Identifies the <see cref="SelectedSegmentColor"/> bindable property.</summary>
     public static readonly BindableProperty SelectedSegmentColorProperty = BindableProperty.Create(
         nameof(SelectedSegmentColor), typeof(Color), typeof(TopTabs), null,
@@ -168,14 +173,27 @@ public partial class TopTabs : ContentView
         set => SetValue(BarMarginProperty, value);
     }
 
-    /// <inheritdoc cref="SegmentedControl.SelectionChangedCommand"/>
+    /// <summary>
+    /// Run when the user picks a tab, with the new index as its parameter. A change from a binding or from code
+    /// runs it only when <see cref="SelectionCommandTrigger"/> is <see cref="SelectionCommandTrigger.AnyChange"/>.
+    /// </summary>
     public ICommand? SelectionChangedCommand
     {
         get => (ICommand?)GetValue(SelectionChangedCommandProperty);
         set => SetValue(SelectionChangedCommandProperty, value);
     }
 
-    /// <summary>Raised when <see cref="SelectedIndex"/> changes, by a tap or from code.</summary>
+    /// <inheritdoc cref="SegmentedControl.SelectionCommandTrigger"/>
+    public SelectionCommandTrigger SelectionCommandTrigger
+    {
+        get => (SelectionCommandTrigger)GetValue(SelectionCommandTriggerProperty);
+        set => SetValue(SelectionCommandTriggerProperty, value);
+    }
+
+    /// <summary>
+    /// Raised when <see cref="SelectedIndex"/> changes, by the user or from code;
+    /// <see cref="SegmentSelectedEventArgs.IsUserInitiated"/> tells which.
+    /// </summary>
     public event EventHandler<SegmentSelectedEventArgs>? SelectionChanged;
 
     /// <inheritdoc/>
@@ -188,9 +206,13 @@ public partial class TopTabs : ContentView
     private void OnSelectedIndexChanged(int oldIndex, int newIndex)
     {
         Show();
-        SelectionChanged?.Invoke(this, new SegmentSelectedEventArgs(oldIndex, newIndex));
 
-        if (SelectionChangedCommand is { } command && command.CanExecute(newIndex))
+        // The bar writes the user's pick here through its binding, inside its own change.
+        var byUser = _bar.IsUserSelecting;
+        SelectionChanged?.Invoke(this, new SegmentSelectedEventArgs(oldIndex, newIndex, byUser));
+
+        if ((byUser || SelectionCommandTrigger == SelectionCommandTrigger.AnyChange)
+            && SelectionChangedCommand is { } command && command.CanExecute(newIndex))
             command.Execute(newIndex);
     }
 

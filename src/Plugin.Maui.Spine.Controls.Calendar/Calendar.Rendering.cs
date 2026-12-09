@@ -119,7 +119,15 @@ public partial class Calendar
         if (cell.IsTrailing && !ShowTrailingDays || IsOutOfRange(cell.Date))
             return;
 
-        SelectedDate = cell.Date;
+        _isUserSelecting = true;
+        try
+        {
+            SelectedDate = cell.Date;
+        }
+        finally
+        {
+            _isUserSelecting = false;
+        }
     }
 
     /// <summary>Writes <see cref="DisplayDate"/> once, as the 1st of the month, when the month changes.</summary>
@@ -142,9 +150,11 @@ public partial class Calendar
 
         RefreshDayVisuals();
 
-        DateSelected?.Invoke(this, new DateChangedEventArgs(oldDate, newDate));
+        var byUser = _isUserSelecting;
+        DateSelected?.Invoke(this, new DateSelectedEventArgs(oldDate, newDate, byUser));
 
-        if (DateSelectedCommand is { } command && command.CanExecute(newDate))
+        if ((byUser || SelectionCommandTrigger == SelectionCommandTrigger.AnyChange)
+            && DateSelectedCommand is { } command && command.CanExecute(newDate))
             command.Execute(newDate);
     }
 

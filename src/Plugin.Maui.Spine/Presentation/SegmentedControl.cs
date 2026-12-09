@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows.Input;
+using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
 
@@ -47,13 +48,25 @@ public class Segment : Element
 /// <summary>Raised by a <see cref="SegmentedControl"/> when another segment is picked.</summary>
 /// <param name="oldIndex">The segment picked before, or -1.</param>
 /// <param name="newIndex">The segment picked now, or -1.</param>
-public sealed class SegmentSelectedEventArgs(int oldIndex, int newIndex) : EventArgs
+/// <param name="isUserInitiated">Whether the user picked the segment in the control.</param>
+public sealed class SegmentSelectedEventArgs(int oldIndex, int newIndex, bool isUserInitiated) : EventArgs
 {
+    /// <summary>A change that did not come from the user.</summary>
+    /// <param name="oldIndex">The segment picked before, or -1.</param>
+    /// <param name="newIndex">The segment picked now, or -1.</param>
+    public SegmentSelectedEventArgs(int oldIndex, int newIndex) : this(oldIndex, newIndex, false) { }
+
     /// <summary>The segment picked before, or -1.</summary>
     public int OldIndex { get; } = oldIndex;
 
     /// <summary>The segment picked now, or -1.</summary>
     public int NewIndex { get; } = newIndex;
+
+    /// <summary>
+    /// <see langword="true"/> when the user picked the segment in the control (a tap, the keyboard, an assistive
+    /// technology); <see langword="false"/> when a binding or code set the index.
+    /// </summary>
+    public bool IsUserInitiated { get; } = isUserInitiated;
 }
 
 /// <summary>
@@ -92,6 +105,10 @@ public partial class SegmentedControl : View
     public static readonly BindableProperty SelectionChangedCommandProperty = BindableProperty.Create(
         nameof(SelectionChangedCommand), typeof(ICommand), typeof(SegmentedControl));
 
+    /// <summary>Identifies the <see cref="SelectionCommandTrigger"/> bindable property.</summary>
+    public static readonly BindableProperty SelectionCommandTriggerProperty = BindableProperty.Create(
+        nameof(SelectionCommandTrigger), typeof(SelectionCommandTrigger), typeof(SegmentedControl), SelectionCommandTrigger.UserOnly);
+
     /// <summary>Identifies the <see cref="SelectedSegmentColor"/> bindable property.</summary>
     public static readonly BindableProperty SelectedSegmentColorProperty = BindableProperty.Create(
         nameof(SelectedSegmentColor), typeof(Color), typeof(SegmentedControl), null);
@@ -126,23 +143,46 @@ public partial class SegmentedControl : View
         set => SetValue(SelectedSegmentColorProperty, value);
     }
 
-    /// <summary>Run when <see cref="SelectedIndex"/> changes, by a tap or from code, with the new index as its parameter.</summary>
+    /// <summary>
+    /// Run when the user picks a segment, with the new index as its parameter. A change from a binding or from
+    /// code runs it only when <see cref="SelectionCommandTrigger"/> is
+    /// <see cref="SelectionCommandTrigger.AnyChange"/>.
+    /// </summary>
     public ICommand? SelectionChangedCommand
     {
         get => (ICommand?)GetValue(SelectionChangedCommandProperty);
         set => SetValue(SelectionChangedCommandProperty, value);
     }
 
-    /// <summary>Raised when <see cref="SelectedIndex"/> changes, by a tap or from code.</summary>
+    /// <summary>
+    /// When <see cref="SelectionChangedCommand"/> runs: for the user's own picks
+    /// (<see cref="SelectionCommandTrigger.UserOnly"/>, the default) or for every change of
+    /// <see cref="SelectedIndex"/>. <see cref="SelectionChanged"/> is raised for every change either way.
+    /// </summary>
+    public SelectionCommandTrigger SelectionCommandTrigger
+    {
+        get => (SelectionCommandTrigger)GetValue(SelectionCommandTriggerProperty);
+        set => SetValue(SelectionCommandTriggerProperty, value);
+    }
+
+    /// <summary>True while the user's pick is being written to <see cref="SelectedIndex"/>.</summary>
+    internal bool IsUserSelecting { get; private set; }
+
+    /// <summary>
+    /// Raised when <see cref="SelectedIndex"/> changes, by the user or from code;
+    /// <see cref="SegmentSelectedEventArgs.IsUserInitiated"/> tells which.
+    /// </summary>
     public event EventHandler<SegmentSelectedEventArgs>? SelectionChanged;
 
     internal static AppTheme CurrentTheme => Application.Current?.RequestedTheme == AppTheme.Dark ? AppTheme.Dark : AppTheme.Light;
 
     private void OnSelectedIndexChanged(int oldIndex, int newIndex)
     {
-        SelectionChanged?.Invoke(this, new SegmentSelectedEventArgs(oldIndex, newIndex));
+        var byUser = IsUserSelecting;
+        SelectionChanged?.Invoke(this, new SegmentSelectedEventArgs(oldIndex, newIndex, byUser));
 
-        if (SelectionChangedCommand is { } command && command.CanExecute(newIndex))
+        if ((byUser || SelectionCommandTrigger == SelectionCommandTrigger.AnyChange)
+            && SelectionChangedCommand is { } command && command.CanExecute(newIndex))
             command.Execute(newIndex);
     }
 
@@ -152,7 +192,16 @@ public partial class SegmentedControl : View
         if (index == SelectedIndex)
             return;
 
-        SelectedIndex = index;
+        IsUserSelecting = true;
+        try
+        {
+            SelectedIndex = index;
+        }
+        finally
+        {
+            IsUserSelecting = false;
+        }
+
         Haptics.Play(Haptics.Options.Haptics.TabSwitch);
     }
 
