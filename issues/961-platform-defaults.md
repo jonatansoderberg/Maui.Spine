@@ -20,9 +20,7 @@ its own when the app gives it none. Each old behaviour stays one option away.
   `Center` on iOS. Used by `RegionDefaults` and `TabDefaults`; `SheetDefaults` keeps `Center`.
 - `MacOS.UnifiedTitleBar` defaults to true.
 - `Windows.IsMaximizable` and `Windows.PersistWindowPosition` default to true.
-- Showcase: the three options it set to these values are gone from `MauiProgram.cs`.
-- Wiki: `macos-options.md` (the one-row section now describes the default), `windows-options.md` (two defaults),
-  `regions.md` (the platform defaults per platform, and the title's typography).
+- Wiki: `macos-options.md` (the one-row section now describes the default), `windows-options.md` (two defaults).
 
 ## Decisions
 
@@ -57,4 +55,12 @@ its own when the app gives it none. Each old behaviour stays one option away.
 
 ## Follows when other PRs have merged
 
-- `regions.md`, "The title's style" (added by #925): its first sentence says the label has no font of its own.
+Two files were left as they are on master, because #925, #953 and #936 change the same lines:
+
+- `docs/wiki/regions.md`: the "Platform defaults" table gets a row per platform (iOS `Center`; Android, Mac
+  Catalyst and Windows `Left`), the note under it goes, and a paragraph says that without a `HeaderBarTitle` style
+  the title has the platform's typography (17 pt bold on iOS, 22 sp regular on Android, 15 pt bold on the Mac,
+  14 pt bold in a header bar on Windows). "The title's style" (added by #925) says the label has no font of its
+  own; that sentence changes too.
+- `samples/MauiSpineSampleApp/MauiProgram.cs`: `RegionDefaults.TitleAlignment` (Android and Windows `Left`),
+  `Windows.PersistWindowPosition = true` and `Windows.IsMaximizable = true` repeat the defaults now and can go.

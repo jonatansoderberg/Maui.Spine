@@ -48,14 +48,10 @@ Platform defaults:
 
 | Platform | `IsHeaderBarVisible` | `IsTitleBarVisible` | `TitlePlacement` | `TitleAlignment` |
 |---|---|---|---|---|
-| iOS | `true` | `false` | `HeaderBar` | `Center` |
-| Android | `true` | `false` | `HeaderBar` | `Left` |
-| Mac Catalyst | `true` | `false` | `HeaderBar` | `Left` |
-| Windows | `false` | `true` | `TitleBar` | `Left` |
+| Mobile (Android) | `true` | `false` | `HeaderBar` | `Center` |
+| Desktop (Windows) | `false` | `true` | `TitleBar` | `Left` |
 
-The alignment is the platform's own: centred in an iOS navigation bar, at the leading edge in a Material top app bar, a Mac toolbar and a Windows title bar. On the Mac the header bar lies in the title bar row ([macOS options](macos-options.md#one-row-the-header-bar-in-the-title-bar)).
-
-Without a `HeaderBarTitle` style in the app's resources the title has the platform's own typography: 17 points and bold on iOS, 22 sp and regular on Android, 15 points and bold on the Mac, 14 points and bold in a header bar on Windows. A style with that key replaces it.
+> **iOS / Mac Catalyst** use the mobile defaults; Mac Catalyst is exercised less than iOS.
 
 ---
 
