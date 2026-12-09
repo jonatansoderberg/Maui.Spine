@@ -28,6 +28,9 @@ packages, the service packages, the wiki and the Showcase were read for uniformi
   but one were answered; the answers are under "Decisions" in the plan and the steps they unlock say "Ready".
 - Three of the answers were built the same day: grey row icons (#959), the selection command's trigger (in #949)
   and the internal host types (in #951). `Icon` for `Svg` is #957.
+- C1 and C2 built and seen on three platforms (#961). The Windows part of C2 was corrected: the first question
+  showed today's Windows wrongly; asked again, the title bar stays. The last open question (`DayTapped`) was
+  answered, and the owner named HD's colour discs as the standard picker (D2).
 
 ## Decisions
 

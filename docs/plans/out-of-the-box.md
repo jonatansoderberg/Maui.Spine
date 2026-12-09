@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09 (sixteen decisions by the owner under "Decisions", one question left; three of them built the same day: C3 in #959, the command trigger in #949, the internal host types in #951; nineteen PRs in review)
+**Last updated:** 2026-12-09 (every open question is decided; C1 and C2 in review as #961, seen on iOS, Android and the Mac; twenty PRs in review)
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -53,8 +53,8 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 
 | # | Step | Evidence | Change in Spine | Status |
 |---|---|---|---|---|
-| C1 | The header title has a platform default | The title label is unstyled unless the app defines `HeaderBarTitle`; 8 apps define the same style; the key is mentioned once in the wiki | Platform typography by default; the key stays as the override and is documented | Ready (decided 2026-12-09: the platform's own typography; an uppercase brand title is the app's style) |
-| C2 | Platform defaults that every app flips | Android title `Left` (SC, OR), Windows header bar in the caption row (4 apps), Mac `UnifiedTitleBar` (3 apps), Windows `IsMaximizable` and `PersistWindowPosition`, transient glass on desktops (AD and HD verbatim) | Change the defaults; the old behaviour stays one option away | Ready (decided 2026-12-09: all four change; the Mac title bar is seen on a Mac before a release) |
+| C1 | The header title has a platform default | The title label is unstyled unless the app defines `HeaderBarTitle`; 8 apps define the same style; the key is mentioned once in the wiki | Platform typography by default; the key stays as the override and is documented | In review (#961: the platform's typography when the app has no `HeaderBarTitle` style) |
+| C2 | Platform defaults that every app flips | Android title `Left` (SC, OR), Windows header bar in the caption row (4 apps), Mac `UnifiedTitleBar` (3 apps), Windows `IsMaximizable` and `PersistWindowPosition`, transient glass on desktops (AD and HD verbatim) | Change the defaults; the old behaviour stays one option away | In review (#961: Mac one row with a leading title, Android leading title, Windows maximizable and remembered; the Windows title bar stays, see "Decisions"). `regions.md` and the Showcase's `MauiProgram.cs` follow when #925, #953 and #936 have merged |
 | C3 | The recommended row style | `DefaultSpineRowStyleOptions` with seven values pasted in HD, GL, OR, HM, AL (OR's copy has drifted); SC shows the other look | The default on Apple platforms, or a named preset | In review (#959: grey glyph by default, a badge for a row that names a colour, `IconBadgeColor` for a whole app). The Showcase Settings page, three places in `rows.md` and the line in `CLAUDE.md` follow when #930, #955, #925 and #939 have merged |
 | C4 | Row conveniences | `DetailMarquee="True"` on nearly every row (AD 48, HD 18 of 20); a `Switch` in `Accessory` (AD 26, GL 3, SC); prediction and spell check off on every entry row (HD) | `DetailMarquee` as a style option; a switch row in one attribute; entry rows for passwords, URLs and mail switch prediction off | Proposal |
 | C5 | Styles Spine merges under the app's | Template purple shows through (Android `colorPrimary`, `Switch`, `RefreshView`, `ActivityIndicator`); implicit `Label` ink in all apps; `ContentPage` background fights the Mac title bar; the Showcase strips `ThumbColor` setters at run time | A small default dictionary: page background, label ink, controls on `Accent`; no MAUI template styles needed | Proposal |
@@ -158,9 +158,11 @@ Decided by the owner on 2026-12-09, one question at a time:
 
 - **C3: a row's icon is a grey glyph without a badge by default.** A row that names a colour shows the coloured badge
   as before, so the choice stays per row. The colours that rows carry today come out.
-- **C2: four platform defaults change.** Windows puts the header in the caption row; the Mac uses the unified title
-  bar; the Android title sits at the leading edge; a Windows window can be maximized and remembers its place and
-  size. The old behaviour of each stays one option away.
+- **C2: three platform defaults change.** The Mac uses the unified title bar; the Android title sits at the leading
+  edge; a Windows window can be maximized and remembers its place and size. The old behaviour of each stays one
+  option away. **The Windows title bar stays Spine's `TitleBar` control:** it was first asked with a wrong picture of
+  today (Windows already has one row) and, asked again, the owner kept it. The four apps that move the header bar
+  into the caption row keep doing so with three options.
 - **C1: the default title is the platform's own typography.** The uppercase brand title that eight apps share is an
   app style (`HeaderBarTitle`), not a Spine preset.
 - **F1, F2: both splits are made now,** not after the release has trains: `Scanner.Core` under `Scanner`, and a base
@@ -184,7 +186,11 @@ Decided by the owner on 2026-12-09, one question at a time:
 - **G1: examples in the wiki and the READMEs use `MyApp`.** `docs/plans` and `issues/` are history and keep the
   names.
 - **E5: a selection command runs on a tap only, by default.** A property on the control makes it run on every
-  change, and the event (raised on every change) says whether a tap caused it.
+  change, and the event (raised on every change) says whether a tap caused it. **The calendar gets `DayTapped` and
+  `DayTappedCommand`,** run for every tap on a day, selected or not.
+- **D2: the colour discs of HD are the standard way to pick a colour** (said by the owner on seeing the Showcase's
+  accent row): a row with the colour well, then discs that start where the rows' titles do, with a neutral ring
+  round the one in use. Spine gets a control for it and the settings convention uses it.
 - **E6: `NavigationRegion`, `SpineHostPage` and `SpineTabbedHostPage` become internal now,** without an obsolete
   step.
 - **H3, D8: the string store remembers the chosen language,** as the theme service remembers the theme; "follow
@@ -192,8 +198,7 @@ Decided by the owner on 2026-12-09, one question at a time:
 
 ## Open questions
 
-1. **E5 (#949):** does the calendar need a `DayTapped` (event and command) for a tap on the day that is already
-   selected? Asked on 2026-12-09 and not answered.
+None on 2026-12-09: the seventeen that stood here are under "Decisions".
 
 ## Verification backlog
 
@@ -232,6 +237,8 @@ Still to verify:
   because no test project references MAUI. Left: the keyboard and D-pad paths on a device.
 - E3 (#957): Windows and the Mac were not built. GL builds with warnings as errors on CI and has four `Svg =` in
   three files to change when it upgrades.
+- C1, C2 (#961): seen with the Showcase's own title style switched off, on the iOS simulator, a Pixel emulator and the
+  Mac. Left: Windows (not built here), a tab host, a large title beside the new default, TV.
 - H3 (#955): seen on the iOS simulator in English and in Swedish, with the system's colour picker. Left: the name row
   over the swatches on Android and Windows, the Mac, light mode, VoiceOver on the swatches, a language change while
   the app runs.
