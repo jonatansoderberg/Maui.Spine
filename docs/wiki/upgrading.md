@@ -14,6 +14,7 @@ Release notes say what was added. This page says what the addition replaces.
 
 | Delete in the app | Spine does it |
 |---|---|
+| The app's own `LaunchScreen.storyboard`, its colour set and image set in `Platforms/iOS/Assets.xcassets`, `UILaunchStoryboardName` in `Platforms/iOS/Info.plist`, `maui_splash_color` in the app's `Resources/values-night`, and a platform condition on the `MauiSplashScreen` item that kept it off iOS | Nothing of Spine's: on .NET 11, `DarkColor` on the `MauiSplashScreen` item gives the launch screen its dark background on iOS and Android ([Theming](theming.md#the-launch-screen)). Give the item a mark with a transparent background, and delete `bin` and `obj` once after adding it |
 | `SpinePushNotifications.Install()` in `Platforms/iOS/Program.cs` (and the Mac's), with its `using` | The module initializer Spine generates in the app adds the remote-notification delegate methods before `Main`. `SpinePushNotificationsAppDelegate` names a delegate class that is not called `AppDelegate` ([Push notifications](push-notifications.md#the-delegate-methods-on-apple-platforms)) |
 | `<SpinePushNotificationsEnvironment>` in the project file, a condition that sets it per configuration, and `-p:SpinePushNotificationsEnvironment=…` in build scripts | The build takes `aps-environment` from the provisioning profile the app is signed with, and the app reports the environment of its embedded profile ([Push notifications](push-notifications.md#apple)). Keep the property only where the signing happens out of the build's sight |
 

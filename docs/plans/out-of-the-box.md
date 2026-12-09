@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09, after A8 (#1006). Every step that was decided is merged; the issue or issues are in each row. **Done (38):** A1 to A9, B1, B2, B5, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (29), each needing a decision on its shape before it can be built:** A11, B3, B4, B6, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
+**Last updated:** 2026-12-09, after A11 (#1009). Every step that was decided is merged; the issue or issues are in each row. **Done (39):** A1 to A9, A11, B1, B2, B5, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (28), each needing a decision on its shape before it can be built:** B3, B4, B6, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -35,7 +35,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | A8 | Push installs itself | `SpinePushNotifications.Install()` in each app's `Program.cs`; Release builds signed for development fail every push until `SpinePushNotificationsEnvironment` is set (GL) | Install from the module initializer; default the environment from the signing entitlement | Done (#1006: the build reads the provisioning profile the SDK picked, the app its embedded profile; the property still wins) |
 | A9 | A project template | Each app started from the MAUI template and then undid parts of it: `Styles.xaml` 436 to 516 lines with one real change (AD, HD, TV, SC), scene delegate, `PrivacyInfo`, Info.plist keys, Android accent overlay, Material 3 | `dotnet new spine-app` and `spine-page`, built from the Showcase's skeleton | Done (#1000): `Plugin.Maui.Spine.Templates` with `spine-app` (`--tabs`, `--framework`, `--applicationId`; `templates/spine-app`, the reference app of H4 with a project around it) and `spine-page` (`--kind region\|sheet\|tab`, `--namespace`). Proven from the packed file: .NET 10 app built for iOS, Android and Mac Catalyst and run on the iOS simulator, tabs app on .NET 11 built and run on iOS. Windows never built; Android and the Mac not run |
 | A10 | Release tooling | `ci/release.sh` identical in 4 repos, `release.yml` templated | A reusable workflow or a tool package; apps keep `release.conf` | In progress (#1002), shipped but not proven: `ci/app-release.sh` and the reusable workflow `.github/workflows/app-release.yml`, with `docs/wiki/app-release.md`; the ids one developer's copy had as defaults are settings (`~/.config/spine/release.conf` on the Mac), and `--dry-run` checks without building. Syntax and dry runs checked. No app has switched and nothing was uploaded through it: the first real TestFlight and Play upload is the proof still owed, and the step is done when one app has released that way |
-| A11 | Dark launch screen | Own storyboard, colour set and `values-night` (OR, GL) | `SpineSplashColor` / `SpineSplashDarkColor` build properties | Proposal |
+| A11 | Dark launch screen | Own storyboard, colour set and `values-night` (OR, GL) | `DarkColor` on the `MauiSplashScreen` item the app already has | Done (#1009), with nothing built in Spine: MAUI 11 reads `DarkColor` itself, on iOS (an asset-catalog colour and image in place of the launch storyboard) and on Android (`values-night`, `drawable-night`). Seen in the Showcase, light and dark, on the iPhone simulator and the Android emulator. Documented in `theming.md` with what an app deletes and two traps of MAUI 11.0.10: build output from before the `DarkColor` has to be deleted once, and iOS draws the launch screen from a cached asset catalog |
 
 ### B. Page frame: margins and clearances
 
@@ -206,6 +206,10 @@ Decided by the owner on 2026-12-09, one question at a time:
   app reports. `SpinePushNotificationsEnvironment` still wins when an app sets it. Built in #1006: the SDK's
   `_DistributionType` says `Any` for a profile it found by itself, so the build reads `aps-environment` from the
   profile the SDK names instead.
+- **A11: `DarkColor` on the splash item** (2026-12-09), the same mark in both modes, no dark image variant. When
+  it was built (#1009) MAUI 11 turned out to read that metadata itself, so Spine's build got nothing: a first
+  attempt that generated a launch storyboard with a named colour was thrown away once the missing mark it was
+  meant to cure proved to be the simulator's cached launch image. An app on .NET 10 keeps one colour.
 
 ## Open questions
 
@@ -271,6 +275,10 @@ Across the whole plan, as it stood on 2026-12-09 after the last decided step:
   `net10.0-maccatalyst` and not run.
 - **A9** (#1000): the tabs app was built and run on .NET 11 for iOS only; `net11.0-android` and
   `net11.0-maccatalyst` were not built; the new-project dialogs of Visual Studio and Rider were not tried.
+- **A11** (#1009): the launch screen was seen in light and dark on the iPhone 17 Pro simulator (iOS 26.4) and the
+  Android emulator (Android 17), in the Showcase. Not seen on a phone, where the cached launch image of an app that
+  is already installed may hide the change; not looked at on Windows; the two apps with a storyboard of their own
+  have not switched.
 - **A10** (#1002): nothing was uploaded. Checked: the script's syntax and dry runs against a placeholder app. Owed:
   one app switched, then a real TestFlight upload and a real Google Play upload through the reusable workflow,
   which also shows whether the runner gives `job.workflow_sha`.
@@ -298,6 +306,7 @@ All seventeen branches merged together build the Showcase for iOS with no errors
 | D2, A6 | `AboutPage.*`, the version and build-date code, `Version.props` |
 | A8 | `SpinePushNotifications.Install()` in `Program.cs`; `SpinePushNotificationsEnvironment` in the project file and in build scripts |
 | A9 | Nothing in an existing app; a new app starts without the MAUI template's `Styles.xaml`, `Colors.xaml` and fonts |
+| A11 | The app's own launch storyboard with its colour set and image set, `UILaunchStoryboardName`, the `values-night` splash colour (OR, GL; on .NET 11) |
 | A10 | `ci/release.sh` and the two jobs of `release.yml`, once one app has released through the shared ones |
 
 As each step merges, its row moves to `docs/wiki/upgrading.md` (#953), under "Next release".

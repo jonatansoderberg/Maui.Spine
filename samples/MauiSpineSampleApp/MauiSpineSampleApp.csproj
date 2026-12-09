@@ -59,8 +59,9 @@
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\spinelogo.png" ForegroundScale="0.8" Color="#FFFFFF" />
 
-		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\splashlogo.png" Color="#FFFFFF" BaseSize="160,160" />
+		<!-- Splash screen: the page background of the light and the dark theme (OffBlack in Colors.xaml), so the
+		     launch screen runs into the first page in both modes. DarkColor is MAUI 11's; the mark is transparent. -->
+		<MauiSplashScreen Include="Resources\Splash\splashlogo.png" Color="#FFFFFF" DarkColor="#1F1F1F" BaseSize="160,160" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
