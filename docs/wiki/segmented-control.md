@@ -35,6 +35,9 @@
 | `SelectedIndex` | The picked segment, two-way; `-1` for none. Default `0`. |
 | `SelectedSegmentColor` | The fill of the picked segment, with black or white text to read on it. See [Colour](#colour). |
 | `SelectionChanged` | Raised with the old and new index, by a tap or from code. |
+| `SelectionChangedCommand` | Run when the user picks a segment, with the new index as its parameter. A view model that sets the bound index itself, as when a page loads its saved state, does not get the command. `TopTabs` has the same command. |
+| `SelectionCommandTrigger` | `UserOnly` (default) or `AnyChange`: with `AnyChange` the command also runs when a binding or code changes the index. `TopTabs` has the same property. |
+| `SegmentSelectedEventArgs.IsUserInitiated` | `true` when the user picked the segment (a tap, the keyboard, an assistive technology), `false` when a binding or code set the index. The event is raised either way. |
 
 A `Segment` has `Title`, `Svg` (an SVG resource name, as everywhere in Spine) and `IsEnabled`. Segments are logical children of the control, so they bind against its binding context:
 

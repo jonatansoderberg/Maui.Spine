@@ -119,7 +119,20 @@ public partial class Calendar
         if (cell.IsTrailing && !ShowTrailingDays || IsOutOfRange(cell.Date))
             return;
 
-        SelectedDate = cell.Date;
+        _isUserSelecting = true;
+        try
+        {
+            SelectedDate = cell.Date;
+        }
+        finally
+        {
+            _isUserSelecting = false;
+        }
+
+        // After the selection: a handler reads SelectedDate and finds the day it was told about.
+        DayTapped?.Invoke(this, new DayTappedEventArgs(cell.Date));
+        if (DayTappedCommand is { } command && command.CanExecute(cell.Date))
+            command.Execute(cell.Date);
     }
 
     /// <summary>Writes <see cref="DisplayDate"/> once, as the 1st of the month, when the month changes.</summary>
@@ -134,13 +147,20 @@ public partial class Calendar
 
     // ── Property changes ────────────────────────────────────────────────────────
 
-    private void OnSelectedDateChanged()
+    private void OnSelectedDateChanged(DateTime oldDate, DateTime newDate)
     {
         // Selecting a day, by a tap on a trailing day or from a binding, brings its month into view.
-        if (SelectedDate != DateTime.MinValue)
-            SetDisplayMonth(FirstOfMonth(SelectedDate));
+        if (newDate != DateTime.MinValue)
+            SetDisplayMonth(FirstOfMonth(newDate));
 
         RefreshDayVisuals();
+
+        var byUser = _isUserSelecting;
+        DateSelected?.Invoke(this, new DateSelectedEventArgs(oldDate, newDate, byUser));
+
+        if ((byUser || SelectionCommandTrigger == SelectionCommandTrigger.AnyChange)
+            && DateSelectedCommand is { } command && command.CanExecute(newDate))
+            command.Execute(newDate);
     }
 
     private void OnDisplayDateChanged()

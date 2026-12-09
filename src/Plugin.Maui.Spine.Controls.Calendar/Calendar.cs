@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Input;
 using Microsoft.Maui.Controls.Shapes;
 using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Core;
@@ -26,7 +27,17 @@ public partial class Calendar : ContentView
 {
     public static readonly BindableProperty SelectedDateProperty = BindableProperty.Create(
         nameof(SelectedDate), typeof(DateTime), typeof(Calendar), DateTime.MinValue, BindingMode.TwoWay,
-        propertyChanged: (b, _, _) => ((Calendar)b).OnSelectedDateChanged());
+        propertyChanged: (b, oldValue, newValue) => ((Calendar)b).OnSelectedDateChanged((DateTime)oldValue, (DateTime)newValue));
+
+    public static readonly BindableProperty DateSelectedCommandProperty = BindableProperty.Create(
+        nameof(DateSelectedCommand), typeof(ICommand), typeof(Calendar));
+
+    /// <summary>Identifies the <see cref="DayTappedCommand"/> bindable property.</summary>
+    public static readonly BindableProperty DayTappedCommandProperty = BindableProperty.Create(
+        nameof(DayTappedCommand), typeof(ICommand), typeof(Calendar));
+
+    public static readonly BindableProperty SelectionCommandTriggerProperty = BindableProperty.Create(
+        nameof(SelectionCommandTrigger), typeof(SelectionCommandTrigger), typeof(Calendar), SelectionCommandTrigger.UserOnly);
 
     public static readonly BindableProperty DisplayDateProperty = BindableProperty.Create(
         nameof(DisplayDate), typeof(DateTime), typeof(Calendar), default(DateTime), BindingMode.TwoWay,
@@ -93,6 +104,52 @@ public partial class Calendar : ContentView
         get => (DateTime)GetValue(SelectedDateProperty);
         set => SetValue(SelectedDateProperty, value);
     }
+
+    /// <summary>
+    /// Run when the user picks a day, with the new date as its parameter. A change of <see cref="SelectedDate"/>
+    /// from a binding or from code runs it only when <see cref="SelectionCommandTrigger"/> is
+    /// <see cref="SelectionCommandTrigger.AnyChange"/> (the parameter is <see cref="DateTime.MinValue"/> when the
+    /// selection was cleared).
+    /// </summary>
+    public ICommand? DateSelectedCommand
+    {
+        get => (ICommand?)GetValue(DateSelectedCommandProperty);
+        set => SetValue(DateSelectedCommandProperty, value);
+    }
+
+    /// <summary>
+    /// When <see cref="DateSelectedCommand"/> runs: for the user's own picks
+    /// (<see cref="SelectionCommandTrigger.UserOnly"/>, the default) or for every change of
+    /// <see cref="SelectedDate"/>. <see cref="DateSelected"/> is raised for every change either way.
+    /// </summary>
+    public SelectionCommandTrigger SelectionCommandTrigger
+    {
+        get => (SelectionCommandTrigger)GetValue(SelectionCommandTriggerProperty);
+        set => SetValue(SelectionCommandTriggerProperty, value);
+    }
+
+    /// <summary>
+    /// Raised when <see cref="SelectedDate"/> changes, by the user or from code;
+    /// <see cref="DateSelectedEventArgs.IsUserInitiated"/> tells which.
+    /// </summary>
+    public event EventHandler<DateSelectedEventArgs>? DateSelected;
+
+    /// <summary>
+    /// Run each time the user taps a day that can be selected, the day already selected too, with the date as its
+    /// parameter and after <see cref="SelectedDate"/> has it. For what a tap on a day opens, such as that day's
+    /// events: <see cref="DateSelectedCommand"/> does not run for a second tap on the same day.
+    /// </summary>
+    public ICommand? DayTappedCommand
+    {
+        get => (ICommand?)GetValue(DayTappedCommandProperty);
+        set => SetValue(DayTappedCommandProperty, value);
+    }
+
+    /// <summary>
+    /// Raised each time the user taps a day that can be selected, the day already selected too, after
+    /// <see cref="SelectedDate"/> has it. Never raised by a binding or by code.
+    /// </summary>
+    public event EventHandler<DayTappedEventArgs>? DayTapped;
 
     /// <summary>
     /// Any day of the month on screen. Navigation writes the 1st of the new month, so a host can load
@@ -229,6 +286,7 @@ public partial class Calendar : ContentView
     private PickerPage? _decadePeek;
 
     private CalendarViewMode _viewMode = CalendarViewMode.Month;
+    private bool _isUserSelecting;
 
     private CultureInfo EffectiveCulture => Culture ?? SpineStrings.Current.Culture;
 
