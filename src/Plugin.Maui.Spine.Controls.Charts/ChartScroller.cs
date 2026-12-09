@@ -284,6 +284,7 @@ public sealed class ChartScroller : ContentView
         _touch.PointerExited += (_, _) => Lift();
         Loaded += (_, _) => OnLoaded();
         Unloaded += (_, _) => OnUnloaded();
+        SpineTheme.Track(this, OnThemeChanged);
     }
 
     TimeZoneInfo Zone => TimeZone ?? TimeZoneInfo.Local;
@@ -531,8 +532,6 @@ public sealed class ChartScroller : ContentView
 
     void OnLoaded()
     {
-        if (Application.Current is { } app)
-            app.RequestedThemeChanged += OnThemeChanged;
         _timer ??= Dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromSeconds(30);
         _timer.Tick += OnTick;
@@ -543,8 +542,6 @@ public sealed class ChartScroller : ContentView
 
     void OnUnloaded()
     {
-        if (Application.Current is { } app)
-            app.RequestedThemeChanged -= OnThemeChanged;
         if (_timer is not null)
         {
             _timer.Stop();
@@ -574,7 +571,7 @@ public sealed class ChartScroller : ContentView
         _sections.Invalidate();
     }
 
-    void OnThemeChanged(object? sender, AppThemeChangedEventArgs e)
+    void OnThemeChanged()
     {
         UpdateNowPill();
         _sections.Invalidate();

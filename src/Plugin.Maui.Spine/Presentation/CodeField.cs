@@ -286,6 +286,7 @@ public sealed class CodeField : ContentView
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        SpineTheme.Track(this, Update);
         OnAlphabetChanged();
         Rebuild();
     }
@@ -427,8 +428,6 @@ public sealed class CodeField : ContentView
 
     private void OnLoaded(object? sender, EventArgs e)
     {
-        if (Application.Current is { } app)
-            app.RequestedThemeChanged += OnThemeChanged;
         _blink = Dispatcher.CreateTimer();
         _blink.Interval = TimeSpan.FromMilliseconds(530);
         _blink.Tick += (_, _) => _caret.Opacity = _caret.Opacity > 0.5 ? 0 : 1;
@@ -440,13 +439,9 @@ public sealed class CodeField : ContentView
 
     private void OnUnloaded(object? sender, EventArgs e)
     {
-        if (Application.Current is { } app)
-            app.RequestedThemeChanged -= OnThemeChanged;
         _blink?.Stop();
         _blink = null;
     }
-
-    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Update();
 
     private void OnIsActiveChanged(bool active)
     {
