@@ -5,7 +5,7 @@
     x:TypeArguments="FullscreenSheetPageViewModel"
     x:DataType="FullscreenSheetPageViewModel">
 
-    <VerticalStackLayout Margin="{x:Static HeaderBarConstants.PagePadding}" Padding="0,24" Spacing="16" VerticalOptions="Center">
+    <VerticalStackLayout Padding="{PagePadding Top=24, Bottom=24}" Spacing="16" VerticalOptions="Center">
         <Label
             Text="Welcome!"
             FontSize="32"

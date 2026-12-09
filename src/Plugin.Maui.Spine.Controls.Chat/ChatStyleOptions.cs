@@ -1,4 +1,5 @@
 using Plugin.Maui.Spine.Core;
+using Plugin.Maui.Spine.Presentation;
 
 namespace Plugin.Maui.Spine.Controls;
 
@@ -21,8 +22,8 @@ public class ChatStyleOptions : SpineStyleOptions<ChatStyleOptions>
     /// <summary>Space between messages.</summary>
     public double MessageSpacing { get; set; } = 18;
 
-    /// <summary>Space round the conversation.</summary>
-    public Thickness Padding { get; set; } = new(16, 12);
+    /// <summary>Space round the conversation: the page margin at the sides, 12 above and below.</summary>
+    public Thickness Padding { get; set; } = new(HeaderBarConstants.PageMargin, 12);
 
     public double BubbleCornerRadius { get; set; } = 18;
 

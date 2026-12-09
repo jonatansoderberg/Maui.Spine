@@ -114,7 +114,7 @@ public partial class TopTabs : ContentView
 
     /// <summary>Identifies the <see cref="BarMargin"/> bindable property.</summary>
     public static readonly BindableProperty BarMarginProperty = BindableProperty.Create(
-        nameof(BarMargin), typeof(Thickness), typeof(TopTabs), new Thickness(16, 8),
+        nameof(BarMargin), typeof(Thickness), typeof(TopTabs), new Thickness(HeaderBarConstants.PageMargin, 8),
         propertyChanged: static (bindable, _, value) => ((TopTabs)bindable)._bar.Margin = (Thickness)value);
 
     private readonly ObservableCollection<TopTab> _tabs = [];
@@ -156,7 +156,7 @@ public partial class TopTabs : ContentView
         set => SetValue(SelectedSegmentColorProperty, value);
     }
 
-    /// <summary>The space around the segment bar. Default 16 at the sides, 8 above and below.</summary>
+    /// <summary>The space around the segment bar. Default <see cref="HeaderBarConstants.PageMargin"/> at the sides, 8 above and below.</summary>
     public Thickness BarMargin
     {
         get => (Thickness)GetValue(BarMarginProperty);

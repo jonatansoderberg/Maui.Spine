@@ -122,7 +122,7 @@ partial void OnRangeIndexChanged(int value) =>
 - **Lazy:** a tab's content is added to the page the first time the tab is picked, so its handlers and native views are not created before then. With `ContentTemplate` the view itself is not built until then either; use it for heavy tabs.
 - **Kept:** a tab once shown stays in the page, hidden while another is picked, so a list keeps its scroll position and a form its input.
 - **Header bar:** unless the page sets `HeaderBar.ScrollSource` itself, `TopTabs` points it at the first `ScrollView` or `CollectionView` of the tab showing, so a large title or a scroll edge follows the visible list. A tab's list built after the page was set up gets the page's `ScrollInset`, as the page's first list does.
-- `SelectedSegmentColor` and `BarMargin` (default 16 at the sides, 8 above and below) style the bar; `SelectionChanged` is raised like the control's.
+- `SelectedSegmentColor` and `BarMargin` (default the page margin at the sides, 8 above and below) style the bar; `SelectionChanged` is raised like the control's.
 
 `TopTabs` is a plain composition of a `SegmentedControl` and the tab contents. Switching is instant, as it is between segments on iOS; there is no swipe between tabs yet.
 

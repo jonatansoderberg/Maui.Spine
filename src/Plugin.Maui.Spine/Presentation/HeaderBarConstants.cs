@@ -28,7 +28,8 @@ public static class HeaderBarConstants
 
     /// <summary>
     /// <see cref="PageMargin"/> on the left and right, for a page's content:
-    /// <c>Padding="{x:Static HeaderBarConstants.PagePadding}"</c>.
+    /// <c>Padding="{x:Static HeaderBarConstants.PagePadding}"</c>. With a top or a bottom as well:
+    /// <c>Padding="{PagePadding Top=12, Bottom=24}"</c> (<see cref="Extensions.PagePaddingExtension"/>).
     /// </summary>
     public static Thickness PagePadding { get; } = new(PageMargin, 0);
 
