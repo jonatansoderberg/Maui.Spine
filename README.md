@@ -106,10 +106,10 @@ One version for every package, all on [nuget.org](https://www.nuget.org/packages
 | Server | `Plugin.Maui.Spine.Server` | The push backend for ASP.NET Core and Azure Functions |
 | Server | `Plugin.Maui.Spine.Server.AI` | AI on the server: named features with the provider in configuration, every token priced, budgets and per-user limits, functions with the signed-in user's context, endpoints for ASP.NET Core and Azure Functions |
 | Server | `Plugin.Maui.Spine.Server.Authentication` | Sign-in on the server: Apple, Google, Microsoft and OpenID Connect ID tokens checked, email and password with codes and lockout, the app's own access tokens and rotating refresh tokens, account deletion that revokes Apple's tokens |
-| Server | `Plugin.Maui.Spine.Server.AI.Assets` | Generated images made once and served from blob storage: a lookup that orders what is missing, a queue handler that generates, checks and archives under a versioned path, failures visible to the app |
-| Server | `Plugin.Maui.Spine.Server.Messaging` | Queues on the server: typed messages with routing, priority, scheduling, retries and failed messages, large payloads through blob storage, cleanup; handled in Azure Functions or a hosted pump |
-| Server | `Plugin.Maui.Spine.Server.Messaging.AzureStorage` | Storage Queues as the transport, and blob storage for every transport's payloads and failed messages |
-| Server | `Plugin.Maui.Spine.Server.Messaging.ServiceBus` | Azure Service Bus as the transport: one topic, correlation filters, native scheduling |
+| Server | `Plugin.Maui.Spine.Server.AI.Assets` | Experimental with messaging. Generated images made once and served from blob storage: a lookup that orders what is missing, a queue handler that generates, checks and archives under a versioned path, failures visible to the app |
+| Server | `Plugin.Maui.Spine.Server.Messaging` | Experimental. Queues on the server: typed messages with routing, priority, scheduling, retries and failed messages, large payloads through blob storage, cleanup; handled in Azure Functions or a hosted pump |
+| Server | `Plugin.Maui.Spine.Server.Messaging.AzureStorage` | Experimental. Storage Queues as the transport, and blob storage for every transport's payloads and failed messages |
+| Server | `Plugin.Maui.Spine.Server.Messaging.ServiceBus` | Experimental. Azure Service Bus as the transport: one topic, correlation filters, native scheduling |
 | Server | `Plugin.Maui.Spine.Server.Purchases` | The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, and `IPurchaseLedger` for the app's endpoints; in memory or Azure Tables |
 | Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool: inspect, validate and pack `.spineavatar` files |
 | Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: an app's own SVG as the icon of a Control Center control on iOS |

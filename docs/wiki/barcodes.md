@@ -304,6 +304,8 @@ On iOS, Vision reports a UPC-A code as EAN-13 with a leading zero, so asking for
 
 ## Light grids
 
+> **Experimental.** No app has used the light-grid reader yet, so `LightGridReader`, `LightGridOptions`, `LightGridResult` and the `LightGrid` properties may change between releases. A project that uses them accepts that with `<NoWarn>$(NoWarn);SPINELIGHTGRID001</NoWarn>`; without it the build stops on the first use. The rest of the package is not affected. See [Experimental](packages.md#experimental).
+
 A word clock is a grid of letters behind glass, each lit from behind. A 12 × 12 clock can show a 12 × 12 Data Matrix: a lit letter is a dark module, an unlit letter a light one. That turns the clock into a display for a pairing code, a Wi-Fi setup code or a serial number, with no screen.
 
 Platform barcode readers do not read it. They expect filled squares with sharp edges, and a lit letter is thin strokes with a dark middle. The unlit letters are still visible, the glass reflects the room, and the lamps bloom into each other in a dark room. `LightGridReader` is made for that:

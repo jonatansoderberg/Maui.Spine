@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Plugin.Maui.Spine.Barcodes;
 using Plugin.Maui.Spine.Core;
 
@@ -10,6 +11,7 @@ public sealed record BarcodeScanOptions
     public BarcodeFormat Formats { get; init; } = BarcodeFormat.All;
 
     /// <summary>A grid of lamps to read as well, such as <c>new LightGridOptions(12, 12)</c> for a word clock.</summary>
+    [Experimental(LightGridReader.DiagnosticId)]
     public LightGridOptions? LightGrid { get; init; }
 
     /// <summary>The sheet's title, or <see langword="null"/> for the localised "Scan code".</summary>

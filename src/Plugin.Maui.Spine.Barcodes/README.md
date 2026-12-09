@@ -1,6 +1,6 @@
 # Plugin.Maui.Spine.Barcodes
 
-Barcodes for .NET: QR, Data Matrix, Aztec, PDF417 and the common linear codes, encoded to a module matrix, an SVG or a `BarcodeView`. A symbol can be held to an exact size, such as a 12 × 12 Data Matrix for a 12 × 12 display. `LightGridReader` reads a code shown by a grid of lamps, such as a word clock, from a camera frame. Built on ZXing.Net; the codec has no MAUI dependency.
+Barcodes for .NET: QR, Data Matrix, Aztec, PDF417 and the common linear codes, encoded to a module matrix, an SVG or a `BarcodeView`. A symbol can be held to an exact size, such as a 12 × 12 Data Matrix for a 12 × 12 display. `LightGridReader` reads a code shown by a grid of lamps, such as a word clock, from a camera frame; it is experimental (`SPINELIGHTGRID001`, see [Experimental](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/packages.md#experimental)). Built on ZXing.Net; the codec has no MAUI dependency.
 
 ```bash
 dotnet add package Plugin.Maui.Spine.Barcodes

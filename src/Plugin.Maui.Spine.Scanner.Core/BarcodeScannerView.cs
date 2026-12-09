@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
 using Plugin.Maui.Spine.Barcodes;
 
@@ -29,6 +30,7 @@ public class BarcodeScannerView : View
     public static readonly BindableProperty FormatsProperty = BindableProperty.Create(
         nameof(Formats), typeof(BarcodeFormat), typeof(BarcodeScannerView), BarcodeFormat.All);
 
+    [Experimental(LightGridReader.DiagnosticId)]
     public static readonly BindableProperty LightGridProperty = BindableProperty.Create(
         nameof(LightGrid), typeof(LightGridOptions), typeof(BarcodeScannerView));
 
@@ -107,6 +109,7 @@ public class BarcodeScannerView : View
     }
 
     /// <summary>A grid of lamps to read as well, such as <c>new LightGridOptions(12, 12)</c>; <see langword="null"/> skips it.</summary>
+    [Experimental(LightGridReader.DiagnosticId)]
     public LightGridOptions? LightGrid
     {
         get => (LightGridOptions?)GetValue(LightGridProperty);

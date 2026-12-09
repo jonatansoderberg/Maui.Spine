@@ -18,7 +18,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>Barcodes for .NET: QR, Data Matrix, Aztec, PDF417 and the common 1D codes as a module matrix, SVG or a BarcodeView, with fixed symbol sizes such as a 12 × 12 Data Matrix. Also reads a code shown on a grid of lights, such as a word clock. The codec has no MAUI dependency.</Description>
+		<Description>Barcodes for .NET: QR, Data Matrix, Aztec, PDF417 and the common 1D codes as a module matrix, SVG or a BarcodeView, with fixed symbol sizes such as a 12 × 12 Data Matrix. Also reads a code shown on a grid of lights, such as a word clock (experimental, SPINELIGHTGRID001). The codec has no MAUI dependency.</Description>
 		<SpineIcon>barcodes.png</SpineIcon>
 		<PackageTags>$(PackageTags);barcode;qr;qrcode;datamatrix;aztec;pdf417;code128;ean</PackageTags>
 	</PropertyGroup>

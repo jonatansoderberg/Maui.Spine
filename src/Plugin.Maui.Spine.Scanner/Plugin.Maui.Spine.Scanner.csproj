@@ -7,7 +7,8 @@
 		<RootNamespace>Plugin.Maui.Spine.Scanner</RootNamespace>
 		<UseMaui>true</UseMaui>
 		<SingleProject>true</SingleProject>
-		<NoWarn>$(NoWarn);CS1591</NoWarn>
+		<!-- The light-grid reader is experimental; see docs/wiki/packages.md#experimental. -->
+		<NoWarn>$(NoWarn);CS1591;SPINELIGHTGRID001</NoWarn>
 	</PropertyGroup>
 
 	<!-- Plugin.Maui.Spine.Scanner.Core's Android minimum (CameraX 1.6, Android 6.0). -->
@@ -16,7 +17,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>Camera barcode scanning for .NET MAUI apps on Spine: a ready-made scan sheet and IBarcodeScanner, which opens it and returns the code, over BarcodeScannerView (from Plugin.Maui.Spine.Scanner.Core). Vision on iOS and ML Kit on Android read the standard codes; a light-grid reader reads a code shown by a grid of lamps, such as a word clock.</Description>
+		<Description>Camera barcode scanning for .NET MAUI apps on Spine: a ready-made scan sheet and IBarcodeScanner, which opens it and returns the code, over BarcodeScannerView (from Plugin.Maui.Spine.Scanner.Core). Vision on iOS and ML Kit on Android read the standard codes; an experimental light-grid reader (SPINELIGHTGRID001) reads a code shown by a grid of lamps, such as a word clock.</Description>
 		<SpineIcon>scanner.png</SpineIcon>
 		<PackageTags>$(PackageTags);barcode;qr;scanner;camera;vision;mlkit;camerax</PackageTags>
 	</PropertyGroup>

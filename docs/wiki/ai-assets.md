@@ -1,5 +1,7 @@
 # Generated assets
 
+> **Experimental.** Generated assets are built on [messaging](messaging.md), which no app has used yet; the API of both may change between releases. A project that uses them accepts that with `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`. See [Experimental](packages.md#experimental).
+
 ```bash
 dotnet add package Plugin.Maui.Spine.Server.AI.Assets
 ```

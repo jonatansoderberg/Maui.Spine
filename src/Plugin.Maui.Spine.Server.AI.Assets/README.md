@@ -1,5 +1,7 @@
 # Plugin.Maui.Spine.Server.AI.Assets
 
+> **Experimental.** This package is built on `Plugin.Maui.Spine.Server.Messaging`, which no app has used yet; the API of both may change between releases. A project that uses them accepts that with `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`. See [Experimental](https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/packages.md#experimental).
+
 Generated images for a Spine server, made once and served from blob storage. A lookup answers with the image's URL, or orders the image and answers 202. A Spine messaging handler makes it through a metered, budgeted `Plugin.Maui.Spine.Server.AI` image feature, runs the app's check, and archives it under a versioned path. A version bump remakes images lazily, and failures are visible to the app.
 
 ```bash

@@ -5,6 +5,8 @@
 		<AzureFunctionsVersion>v4</AzureFunctionsVersion>
 		<OutputType>Exe</OutputType>
 		<RootNamespace>SpineMessagingSample.Functions</RootNamespace>
+		<!-- Plugin.Maui.Spine.Server.Messaging is experimental; see docs/wiki/packages.md#experimental. -->
+		<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

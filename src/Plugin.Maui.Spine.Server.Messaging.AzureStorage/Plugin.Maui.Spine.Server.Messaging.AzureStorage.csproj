@@ -8,7 +8,7 @@
 	</PropertyGroup>
 
 	<PropertyGroup>
-		<Description>Azure Storage for Spine messaging: Storage Queues as the simple, cheap transport, and blob storage for large payloads, failed messages and markers (used by every transport). Runs under Aspire on Azurite.</Description>
+		<Description>Experimental (SPINEMESSAGING001: the API may change between releases). Azure Storage for Spine messaging: Storage Queues as the simple, cheap transport, and blob storage for large payloads, failed messages and markers (used by every transport). Runs under Aspire on Azurite.</Description>
 		<SpineIcon>server-messaging.png</SpineIcon>
 		<PackageTags>$(PackageTags);messaging;queues;azure-storage;storage-queues;blob-storage;azure-functions</PackageTags>
 	</PropertyGroup>

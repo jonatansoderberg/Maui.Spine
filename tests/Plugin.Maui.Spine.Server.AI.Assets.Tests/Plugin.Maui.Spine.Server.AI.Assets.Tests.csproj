@@ -4,7 +4,8 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<IsPackable>false</IsPackable>
 		<RootNamespace>Plugin.Maui.Spine.Server.AI.Assets.Tests</RootNamespace>
-		<NoWarn>$(NoWarn);MEAI001</NoWarn>
+		<!-- Plugin.Maui.Spine.Server.Messaging is experimental; see docs/wiki/packages.md#experimental. -->
+		<NoWarn>$(NoWarn);MEAI001;SPINEMESSAGING001</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

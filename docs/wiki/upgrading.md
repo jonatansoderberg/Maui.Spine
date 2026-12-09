@@ -23,6 +23,7 @@ Packages that changed shape. An app that references the package it already has n
 Packages that need a change in the app:
 
 - **`Plugin.Maui.Spine.Controls.Avatar` no longer brings `Plugin.Maui.Spine.Voice`**, and `VoiceAvatarDriver` moved to a package of its own, `Plugin.Maui.Spine.Controls.Avatar.Voice` (same namespace, `Plugin.Maui.Spine.Controls`). An app that uses `VoiceAvatarDriver` adds one reference, `<PackageReference Include="Plugin.Maui.Spine.Controls.Avatar.Voice" />`; it brings the avatar and the voice package. Until then the build fails with "type not found" and the warning `SPINEAVATAR002` names the package. An app that only draws avatars but used `IVoiceSession`, `IVoiceAudio` or `ServerSpeech` through the avatar package references `Plugin.Maui.Spine.Voice` itself. An app that draws an avatar and never used a voice can delete what it added to keep the microphone out: the avatar package no longer brings the sandbox's audio-input entitlement on Mac Catalyst.
+- **Messaging, generated assets and the light-grid reader are marked experimental.** A project that uses `Plugin.Maui.Spine.Server.Messaging` (or a transport, or `Plugin.Maui.Spine.Server.AI.Assets`) adds `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`; one that uses `LightGridReader`, `LightGridOptions` or a `LightGrid` property adds `SPINELIGHTGRID001`. Without it the build stops on the first use, with a link to [Experimental](packages.md#experimental). Nothing else about them changed.
 
 ## Already in Spine
 
