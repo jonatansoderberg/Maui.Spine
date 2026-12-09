@@ -116,15 +116,13 @@ Replace the standard MAUI `Application` with `SpineApplication<TRootPage>`, pass
     x:TypeArguments="MainPage"
     x:Class="MyApp.App">
     <SpineApplication.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
-                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <!-- The app's accent and its own styles go here. Spine needs none. -->
+        <ResourceDictionary />
     </SpineApplication.Resources>
 </SpineApplication>
 ```
+
+The MAUI template's `Styles.xaml` and `Colors.xaml` are not needed: Spine brings its colours and its text and button styles, and a plain MAUI control looks as the platform draws it ([Theming](theming.md#plain-maui-controls)). An app moved from the MAUI template can keep them or take them out.
 
 **`App.xaml.cs`**
 ```csharp
