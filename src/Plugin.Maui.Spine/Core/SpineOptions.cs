@@ -19,6 +19,11 @@ public abstract class NavigableDefaults
     // bar's row with SpineOptions.MacOS.UnifiedTitleBar.
     private protected static bool IsDesktop() => DeviceInfo.Idiom == DeviceIdiom.Desktop && !OperatingSystem.IsMacCatalyst();
 
+    // Where the platform puts a page's title: at the leading edge in a Windows title bar, a Material top app bar and a
+    // Mac toolbar, centred in an iOS navigation bar.
+    private protected static TitleAlignment PlatformTitleAlignment() =>
+        IsDesktop() || OperatingSystem.IsAndroid() || OperatingSystem.IsMacCatalyst() ? TitleAlignment.Left : TitleAlignment.Center;
+
     /// <summary>Default <see cref="TitlePlacement"/> applied when the attribute does not override it.</summary>
     public TitlePlacement TitlePlacement { get; set; }
 
@@ -189,7 +194,7 @@ public sealed class SpineOptions
             IsTitleBarVisible = isDesktop;
             IsBackButtonVisible = true;
             TitlePlacement = isDesktop ? TitlePlacement.TitleBar : TitlePlacement.HeaderBar;
-            TitleAlignment = isDesktop ? TitleAlignment.Left : TitleAlignment.Center;
+            TitleAlignment = PlatformTitleAlignment();
         }
 
         /// <summary>Default visibility of the native window title bar (desktop only).</summary>
@@ -270,7 +275,7 @@ public sealed class SpineOptions
             IsTitleBarVisible = isDesktop;
             IsBackButtonVisible = true;
             TitlePlacement = isDesktop ? TitlePlacement.TitleBar : TitlePlacement.HeaderBar;
-            TitleAlignment = isDesktop ? TitleAlignment.Left : TitleAlignment.Center;
+            TitleAlignment = PlatformTitleAlignment();
         }
 
         /// <summary>Default visibility of the native window title bar (desktop only).</summary>
@@ -328,10 +333,11 @@ public sealed class SpineOptions
         public bool StartInBackground { get; set; } = false;
 
         /// <summary>
-        /// When true, window position and size are persisted across sessions using WinUIEx.
-        /// <see cref="StartupPosition"/> acts as the fallback for the first run.
+        /// The window opens where it was closed, at the size it had (WinUIEx keeps both between sessions);
+        /// <see cref="StartupPosition"/> places it on the first run. Defaults to true; false opens it at
+        /// <see cref="StartupPosition"/> every time.
         /// </summary>
-        public bool PersistWindowPosition { get; set; } = false;
+        public bool PersistWindowPosition { get; set; } = true;
 
         /// <summary>
         /// Initial window placement on screen. When <see cref="PersistWindowPosition"/> is enabled
@@ -364,10 +370,10 @@ public sealed class SpineOptions
         public bool IsAlwaysOnTop { get; set; } = false;
 
         /// <summary>
-        /// When true, the maximize button is shown and the window can be maximized.
-        /// Defaults to false to avoid conflicts with custom title bars and fullscreen toggling.
+        /// Whether the maximize button is shown and the window can be maximized. Defaults to true; false suits a
+        /// window of one size, such as a small tool window.
         /// </summary>
-        public bool IsMaximizable { get; set; } = false;
+        public bool IsMaximizable { get; set; } = true;
 
         /// <summary>When true, the minimize button is shown and the window can be minimized.</summary>
         public bool IsMinimizable { get; set; } = true;
@@ -537,9 +543,10 @@ public sealed class SpineOptions
         /// buttons, as a unified toolbar does and as the header bar sits beside the caption buttons on Windows.
         /// The window gets one row instead of a title bar with the header bar under it; the title starts after
         /// the window buttons, so a leading <c>TitleAlignment</c> reads like a Mac toolbar's title. Sheets and pages
-        /// without a header bar are unchanged. Defaults to false.
+        /// without a header bar are unchanged. Defaults to true; false gives the window its title bar with the header
+        /// bar under it.
         /// </summary>
-        public bool UnifiedTitleBar { get; set; }
+        public bool UnifiedTitleBar { get; set; } = true;
 
         /// <summary>
         /// At launch, when the first page's content does not fit the window, the window takes the size the page

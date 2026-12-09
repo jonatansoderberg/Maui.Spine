@@ -21,8 +21,6 @@ builder.UseSpine(options =>
     options.Windows.MinWidth      = 400;
     options.Windows.MinHeight     = 400;
     options.Windows.IsResizable   = true;
-    options.Windows.IsMaximizable = true;
-    options.Windows.PersistWindowPosition = true;
     options.Windows.StartupPosition = WindowStartupPosition.Center;
     options.Windows.ShowInTaskbar = true;
     options.Windows.ShowTrayIcon  = true;
@@ -42,7 +40,7 @@ builder.UseSpine(options =>
 | `InitialHeight` | `int` | `800` | Initial window height in effective pixels |
 | `MinWidth` | `int` | `0` | Minimum window width in effective pixels (0 = no minimum) |
 | `MinHeight` | `int` | `0` | Minimum window height in effective pixels (0 = no minimum) |
-| `PersistWindowPosition` | `bool` | `false` | Save and restore position/size across sessions |
+| `PersistWindowPosition` | `bool` | `true` | The window opens where it was closed, at the size it had. `false` opens it at `StartupPosition` every time |
 | `StartupPosition` | `WindowStartupPosition` | `Center` | Where the window opens on first run |
 
 ### `WindowStartupPosition` values
@@ -66,7 +64,7 @@ builder.UseSpine(options =>
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `IsResizable` | `bool` | `true` | Whether the window border can be dragged to resize |
-| `IsMaximizable` | `bool` | `false` | Whether the maximize button is shown |
+| `IsMaximizable` | `bool` | `true` | Whether the maximize button is shown. `false` suits a window of one size |
 | `IsMinimizable` | `bool` | `true` | Whether the minimize button is shown |
 | `IsAlwaysOnTop` | `bool` | `false` | Keep the window above all other windows |
 

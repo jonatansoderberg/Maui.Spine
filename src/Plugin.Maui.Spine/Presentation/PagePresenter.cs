@@ -15,6 +15,12 @@ internal sealed partial class PagePresenter : Grid
 {
     private const string HeaderBarTitleStyleKey = "HeaderBarTitle";
 
+    private static double PlatformTitleFontSize =>
+        OperatingSystem.IsAndroid() ? 22
+        : OperatingSystem.IsWindows() ? 14
+        : PlatformValue.IsMacIdiom ? 15
+        : 17;
+
     /// <summary>Breathing room between the title and whatever sits next to it.</summary>
     internal const double TitleEdgePadding = 8;
 
@@ -754,7 +760,15 @@ internal sealed partial class PagePresenter : Grid
         {
             _titleLabel.Style = style;
         }
-
+        else
+        {
+            // No style of the app's: the platform's own title. An iOS navigation bar's is 17 points and heavy, a
+            // Material top app bar's 22 sp and regular, a Mac toolbar's 15 points and heavy (13 in a window scaled
+            // to match iPad, which draws at 77 %), a Windows header's the 14-point strong body text.
+            _titleLabel.ClearValue(StyleProperty);
+            _titleLabel.FontSize = PlatformTitleFontSize;
+            _titleLabel.FontAttributes = OperatingSystem.IsAndroid() ? FontAttributes.None : FontAttributes.Bold;
+        }
 
         // AppThemeBinding inside a keyed style may evaluate to the Light value even in
         // dark mode when the label lives inside a BottomSheetDialog on Android.
