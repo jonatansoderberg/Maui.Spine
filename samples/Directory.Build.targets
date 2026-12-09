@@ -1,12 +1,11 @@
 <Project>
 
 	<!--
-		The samples reference the Spine projects rather than their packages, so what NuGet would import
-		from each package's buildTransitive folder is imported here: the main package's module generator and
-		every package's module declaration. The generator keeps only the modules whose assembly a
-		sample actually references.
+		The other half of what NuGet would import from the Spine packages (see Directory.Build.props): the main
+		package's generators, which keep only the modules and namespaces whose assembly a sample actually
+		references, and the version scheme's second pass for a project that sets VersionMajor itself.
 	-->
 	<Import Project="$(MSBuildThisFileDirectory)../src/Plugin.Maui.Spine/build/Plugin.Maui.Spine.targets" />
-	<Import Project="$(MSBuildThisFileDirectory)../src/*/build/*.props" />
+	<Import Project="$(MSBuildThisFileDirectory)../src/Plugin.Maui.Spine.Versioning/build/Plugin.Maui.Spine.Versioning.targets" />
 
 </Project>

@@ -1316,7 +1316,7 @@ Set `PackageCertificateThumbprint` to `$cert.Thumbprint`, preferably in `<projec
 Add-AppxPackage .\AppPackages\<App>_<version>_x64_Debug_Test\<App>_<version>_x64_Debug.msix
 ```
 
-**The version.** An MSIX version is four parts of at most 65535, so a packaged app's manifest gets `FileVersion` (`0.26.1123.1595`) from `Version.props` instead of the app's `0.261123.1595`; see [versioning](versioning.md). Windows refuses to install a different build under the same version. A rebuild of the same commit needs `-p:SpineMsixVersion=0.26.1123.1596`.
+**The version.** An MSIX version is four parts of at most 65535, so a packaged app's manifest gets `FileVersion` (`0.26.1123.1595`) from `Plugin.Maui.Spine.Versioning` instead of the app's `0.261123.1595`; see [versioning](versioning.md). Windows refuses to install a different build under the same version. A rebuild of the same commit needs `-p:SpineMsixVersion=0.26.1123.1596`.
 
 ### How it maps
 

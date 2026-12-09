@@ -19,7 +19,7 @@
 		set SpineGenerateModuleRegistrations to false to turn it off.
 
 		Consumed through a ProjectReference this file has to be imported explicitly, together with the
-		packages' build\*.props; samples\Directory.Build.targets does both for this repo.
+		packages' build\*.props; samples\Directory.Build.props and .targets do that for this repo.
 	-->
 
 	<PropertyGroup>

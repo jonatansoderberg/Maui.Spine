@@ -50,6 +50,7 @@
       "src\\Plugin.Maui.Spine.Server.Messaging.ServiceBus\\Plugin.Maui.Spine.Server.Messaging.ServiceBus.csproj",
       "src\\Plugin.Maui.Spine.Svg\\Plugin.Maui.Spine.Svg.csproj",
       "src\\Plugin.Maui.Spine.Svg.Icons\\Plugin.Maui.Spine.Svg.Icons.csproj",
+      "src\\Plugin.Maui.Spine.Versioning\\Plugin.Maui.Spine.Versioning.csproj",
       "src\\Plugin.Maui.Spine.Widgets\\Plugin.Maui.Spine.Widgets.csproj",
       "src\\Plugin.Maui.Spine\\Plugin.Maui.Spine.csproj",
       "tests\\Plugin.Maui.Spine.AI.Tests\\Plugin.Maui.Spine.AI.Tests.csproj",

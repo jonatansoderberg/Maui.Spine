@@ -34,7 +34,7 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
 
-		<!-- Versions: major.yyMMdd.revision and a build id, from Version.props (samples/Directory.Build.props). -->
+		<!-- Versions: major.yyMMdd.revision and a build id, from Plugin.Maui.Spine.Versioning (samples/Directory.Build.props). -->
 
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
@@ -130,6 +130,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Barcodes\Plugin.Maui.Spine.Barcodes.csproj" />
+		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Versioning\Plugin.Maui.Spine.Versioning.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Scanner\Plugin.Maui.Spine.Scanner.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Images\Plugin.Maui.Spine.Images.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.AnimatedLabel\Plugin.Maui.Spine.Controls.AnimatedLabel.csproj" />

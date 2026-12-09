@@ -176,19 +176,18 @@ A footer under the section is only for what must be seen without opening the she
 
 ### Version and build number
 
-The version is `major.yyMMdd.revision` with the build id beside it, set by the build from the date and git; [Versioning](versioning.md) has the scheme and the `Version.props` an app imports. The build id, the minutes since 1 January 2026 UTC, is new for every build: it is the app's `ApplicationVersion` (`CFBundleVersion`, Android's `versionCode`), `AppInfo.Current.BuildString` at run time.
+The version is `major.yyMMdd.revision` with the build id beside it, set by the build from the date and git; [Versioning](versioning.md) has the scheme, which an app gets by referencing `Plugin.Maui.Spine.Versioning`. The build id, the minutes since 1 January 2026 UTC, is new for every build: it is the app's `ApplicationVersion` (`CFBundleVersion`, Android's `versionCode`), `AppInfo.Current.BuildString` at run time.
 
 ```csharp
-public string Version => $"{AppInfo.Current.VersionString} ({AppInfo.Current.BuildString})";
+using Plugin.Maui.Spine.Versioning;
+
+public string Version => SpineAppInfo.Version;
 ```
 
 The settings page turns the build id back into the day of the build, so no second value is stamped into the build:
 
 ```csharp
-// Abbreviated months end in a dot in some languages (Swedish "okt."), left out.
-public string BuildDate => int.TryParse(AppInfo.Current.BuildString, out var minutes)
-    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture).Replace(".", "")
-    : "";
+public string BuildDate => SpineAppInfo.BuildDateText(_strings.Culture);
 ```
 
 A release build can pin the build id with `-p:BuildId=<n>`. The widget and notification service extensions carry the app's version and build id.

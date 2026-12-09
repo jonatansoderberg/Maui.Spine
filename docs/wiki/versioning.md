@@ -33,26 +33,31 @@ Why this scheme:
 
 ## Setting it up in an app
 
-Copy [`Version.props`](../../Version.props) from the root of this repository unchanged to the root of the app's repository, next to `Directory.Build.props`, and import it at the end of that file:
+Reference `Plugin.Maui.Spine.Versioning` from the app project. It needs no other Spine package and nothing is registered:
 
-```xml
-	<!-- The version: major.yyMMdd.revision, with the build id (minutes since 2026-01-01 UTC) as the build number.
-	     Version.props has the parts; Maui.Spine's docs/wiki/versioning.md the reasoning. Bump the major here. -->
-	<PropertyGroup>
-		<VersionMajor>0</VersionMajor>
-	</PropertyGroup>
-	<Import Project="$(MSBuildThisFileDirectory)Version.props" />
-
-</Project>
+```bash
+dotnet add package Plugin.Maui.Spine.Versioning
 ```
 
-Then take `ApplicationDisplayVersion`, `ApplicationVersion`, `AssemblyVersion`, `FileVersion`, `InformationalVersion` and any build-number property out of the app's csproj. A value the project still sets wins over `Version.props`, which is how one project can opt out, and also how an old line left behind quietly keeps the old version.
+Then take `ApplicationDisplayVersion`, `ApplicationVersion`, `Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion` and any build-number property out of the app's csproj. A value the project still sets wins over the package's, which is how one project can opt out, and also how an old line left behind quietly keeps the old version.
 
-`Version.props` sets everything it can while MSBuild evaluates the project. The revision needs git, which evaluation cannot run, so its `SpineVersionFromGit` target runs `git rev-list --count HEAD` once per project and puts the revision in before Android (`_GetAndroidPackageName`), iOS and Mac Catalyst (`_CompileAppManifest`), the assembly attributes and a pack read the versions. Without git (a source archive, a machine without git) the revision is `0` and the build still works.
+The major is `0` until the app sets it, in the project file or in `Directory.Build.props`:
+
+```xml
+<PropertyGroup>
+	<VersionMajor>1</VersionMajor>
+</PropertyGroup>
+```
+
+**An app that copied `Version.props`** from this repository deletes the file and the `<Import Project="…Version.props" />` line in its `Directory.Build.props`, and keeps its `VersionMajor`. The package's build files are that file.
+
+The package sets everything it can while MSBuild evaluates the project, before the project file is read. The revision needs git, which evaluation cannot run, so its `SpineVersionFromGit` target runs `git rev-list --count HEAD` once per project and puts the revision in before Android (`_GetAndroidPackageName`), iOS and Mac Catalyst (`_CompileAppManifest`), the assembly attributes and a pack read the versions. Without git (a source archive, a machine without git) the revision is `0` and the build still works.
 
 Spine's widget and notification extensions carry the same version as the app, which App Store Connect expects. A universal Mac Catalyst build (Release, arm64 and x64) writes the app's `Info.plist` in its outer build and builds the extensions once per architecture, later, so the outer build hands its date and build id to them in `obj/spine-version-<framework>.txt`.
 
-The canonical copy is the one in this repository; change it here first and copy it to the apps. Spine's own samples import it from `samples/Directory.Build.props`.
+The package versions the project that references it, not the projects that project references. A solution whose class libraries should carry the app's version references the package from them as well, or once for all in `Directory.Build.props`.
+
+A project that references Spine's projects instead of its packages gets no build files from them, so it imports `src/Plugin.Maui.Spine.Versioning/build/Plugin.Maui.Spine.Versioning.props` before the project file and `.targets` after it, as `samples/Directory.Build.props` and `samples/Directory.Build.targets` do.
 
 ### Pinning a part
 
@@ -79,18 +84,22 @@ The revision is the commit count, so a CI checkout needs the whole history; a sh
 
 ## Showing it in the app
 
-The settings page's Version row shows the version with the build id, and the day of the build as its detail ([Settings pages](settings-pages.md#version-and-build-number)):
+The settings page's Version row shows the version with the build id, and the day of the build as its detail ([Settings pages](settings-pages.md#version-and-build-number)). `SpineAppInfo`, from the same package, has both:
 
 ```csharp
-public string Version => $"{AppInfo.Current.VersionString} ({AppInfo.Current.BuildString})";
+using Plugin.Maui.Spine.Versioning;
 
-// Abbreviated months end in a dot in some languages (Swedish "okt."), left out.
-public string BuildDate => int.TryParse(AppInfo.Current.BuildString, out var minutes)
-    ? new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddMinutes(minutes).ToLocalTime().ToString("d MMM yyyy", CultureInfo.CurrentCulture).Replace(".", "")
-    : "";
+public string Version => SpineAppInfo.Version;                              // 0.261031.412 (437245)
+public string BuildDate => SpineAppInfo.BuildDateText(_strings.Culture);    // 31 Oct 2026, 31 okt 2026
 ```
 
-The day (and, where there is room, the time) comes back from the build id, so nothing else is stamped into the build. Feedback mails and logs should carry the same string, so a report names its build.
+| Member | Gives |
+|---|---|
+| `SpineAppInfo.Version` | `AppInfo`'s version and build number as `0.261031.412 (437245)` |
+| `SpineAppInfo.BuildDate` | When the app was built, local time, from the build id; `null` when the build number is not a build id (one set by hand, or an MSIX package's revision) |
+| `SpineAppInfo.BuildDateText(culture)` | The day as `31 Oct 2026` in the culture given, or the current one; abbreviated months lose the dot some languages end them with. Empty without a build date |
+
+The day (and, where there is room, the time) comes back from the build id, so nothing else is stamped into the build and a new build id costs no rebuild of the app's code. Feedback mails and logs should carry the same string, so a report names its build.
 
 ## The Spine packages
 
@@ -109,9 +118,11 @@ A version in the new scheme is higher than every `0.1.x`, so apps move from `0.1
 |---|---|
 | The revision is `1` on CI | A shallow checkout; fetch the whole history. |
 | The revision is `0` | git was not found or the folder is not a repository. The build goes on. |
-| An app still shows its old version | A version property left in the csproj, which wins over `Version.props`. |
-| CS7034: the version is in an incorrect format | A project derives `AssemblyVersion` from a version whose date part is above 65535; let `Version.props` (apps) or `src/Directory.Build.targets` (packages) set it. |
+| The major is `0` although the project sets `VersionMajor` | A copied `Version.props` imported in `Directory.Build.props` reads the major before the project file. The package reads it again after the project file. |
+| The version is `1.0.0` during `dotnet restore` | A package's build files exist only after the restore. Nothing reads the version then. |
+| An app still shows its old version | A version property left in the csproj, which wins over the package's. |
+| CS7034: the version is in an incorrect format | A project derives `AssemblyVersion` from a version whose date part is above 65535; let `Plugin.Maui.Spine.Versioning` (apps) or `src/Directory.Build.targets` (packages) set it. |
 | App Store Connect refuses the upload: version must be higher | The app was already released with a higher major, `1.0`, and now starts at `0`. Bump `VersionMajor` to that major first. |
-| Windows: the app shows an old version and build time | MAUI writes the versions into `obj/.../resizetizer/m/Package.appxmanifest`, where `AppInfo` reads them on Windows, and rewrote it only when its input files changed. `Version.props` removes MAUI's stamp when the version differs from the last build's; a copy older than 2026-11-13 lacks that, so copy it again. On Windows `AppInfo.VersionString` is that manifest version, with the build id as a fourth part (`0.261031.412.437245`). |
-| Windows MSIX packaging | An MSIX version is four parts of at most 65535 and does not take `0.261031.412`. `Version.props` writes `FileVersion` (`0.26.1031.412`) into a packaged app's manifest (`WindowsPackageType` other than `None`); `-p:SpineMsixVersion=…` pins it, for a rebuild of the same commit, which Windows will not install over itself, or for the Store, which wants the fourth part `0`. `AppInfo.VersionString` is then that version. |
+| Windows: the app shows an old version and build time | MAUI writes the versions into `obj/.../resizetizer/m/Package.appxmanifest`, where `AppInfo` reads them on Windows, and rewrote it only when its input files changed. The package removes MAUI's stamp when the version differs from the last build's (a copied `Version.props` older than 2026-11-13 lacks that). On Windows `AppInfo.VersionString` is that manifest version, with the build id as a fourth part (`0.261031.412.437245`). |
+| Windows MSIX packaging | An MSIX version is four parts of at most 65535 and does not take `0.261031.412`. The package writes `FileVersion` (`0.26.1031.412`) into a packaged app's manifest (`WindowsPackageType` other than `None`); `-p:SpineMsixVersion=…` pins it, for a rebuild of the same commit, which Windows will not install over itself, or for the Store, which wants the fourth part `0`. `AppInfo.VersionString` is then that version. |
 | The widget or notification extension shows `1.0 (1)` | The app sets no `ApplicationDisplayVersion` / `ApplicationVersion`. `Plugin.Maui.Spine.Widgets` and `.PushNotifications` write the app's into their extensions' `Info.plist` after the extension is built, so a new build id costs no Swift build. |
