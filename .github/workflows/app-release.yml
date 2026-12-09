@@ -1,0 +1,73 @@
+# Builds a .NET MAUI app in Release and puts it in front of its testers: iOS to TestFlight, Android to Google
+# Play's testing tracks. A reusable workflow: an app's own release workflow calls it (docs/wiki/app-release.md), and
+# it runs on that app's self-hosted runner on a Mac, which has the toolchain and the keys. The work is done by
+# ci/app-release.sh of this repository, taken at the commit of this file, with the app's ci/release.conf.
+name: App release
+
+on:
+  workflow_call:
+    inputs:
+      platform:
+        description: both, ios or android
+        type: string
+        default: both
+      runs-on:
+        description: The labels of the runner, as a JSON array
+        type: string
+        default: '["self-hosted", "macOS", "ARM64", "app-release"]'
+      timeout-minutes:
+        description: The limit of each platform's job
+        type: number
+        default: 120
+      dry-run:
+        description: Check the settings, the tools and the key files and say what would run; build and upload nothing
+        type: boolean
+        default: false
+      script-ref:
+        description: The commit, tag or branch of Maui.Spine to take ci/app-release.sh from; the commit of this workflow when left out
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    if: inputs.platform != 'android'
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The version's revision is the commit count of HEAD.
+          fetch-depth: 0
+      - name: Fetch the release script
+        env:
+          SCRIPT_REPOSITORY: ${{ job.workflow_repository || 'jonatansoderberg/Maui.Spine' }}
+          SCRIPT_REF: ${{ inputs.script-ref || job.workflow_sha }}
+        run: |
+          [ -n "$SCRIPT_REF" ] || { echo "::error::This runner does not say which commit the workflow is from; pass script-ref."; exit 1; }
+          curl -fsSL "https://raw.githubusercontent.com/$SCRIPT_REPOSITORY/$SCRIPT_REF/ci/app-release.sh" -o "$RUNNER_TEMP/app-release.sh"
+          chmod +x "$RUNNER_TEMP/app-release.sh"
+      - name: Build and upload to TestFlight
+        # One release build at a time on the Mac, whichever app's it is.
+        run: lockf -t 10800 "$HOME/Library/Caches/app-release.lock" "$RUNNER_TEMP/app-release.sh" ios ${{ inputs.dry-run && '--dry-run' || '' }}
+
+  android:
+    if: inputs.platform != 'ios'
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch the release script
+        env:
+          SCRIPT_REPOSITORY: ${{ job.workflow_repository || 'jonatansoderberg/Maui.Spine' }}
+          SCRIPT_REF: ${{ inputs.script-ref || job.workflow_sha }}
+        run: |
+          [ -n "$SCRIPT_REF" ] || { echo "::error::This runner does not say which commit the workflow is from; pass script-ref."; exit 1; }
+          curl -fsSL "https://raw.githubusercontent.com/$SCRIPT_REPOSITORY/$SCRIPT_REF/ci/app-release.sh" -o "$RUNNER_TEMP/app-release.sh"
+          chmod +x "$RUNNER_TEMP/app-release.sh"
+      - name: Build and upload to Google Play
+        run: lockf -t 10800 "$HOME/Library/Caches/app-release.lock" "$RUNNER_TEMP/app-release.sh" android ${{ inputs.dry-run && '--dry-run' || '' }}

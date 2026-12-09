@@ -1,0 +1,42 @@
+# An app's settings for ci/app-release.sh (docs/wiki/app-release.md). Copy to ci/release.conf in the app's
+# repository and fill in. Nothing here is secret: it names key files and keychain items, it does not hold them.
+# The file is sourced by zsh.
+
+APP="My App"                                  # the name in the log
+PROJECT=src/MyApp/MyApp.csproj                # from the repository root
+BUNDLE_ID=com.example.myapp                   # the bundle id on iOS and the package name on Android
+PLATFORMS="ios android"                       # what this app is released for
+FRAMEWORK=net11.0                             # the target framework without the platform; net11.0 when left out
+
+# Push notifications with Plugin.Maui.Spine.PushNotifications: a store build must say production.
+#   none      the app has no push
+#   property  set at build time
+#   plist     set in the archive before the export (when the profile only allows a development archive)
+PUSH=none
+
+# Android: the upload keystore, a file under the keys folder, and its password, an item in the macOS keychain.
+KEYSTORE=myapp/myapp-upload.keystore
+KEY_ALIAS=upload
+KEYCHAIN_SERVICE=myapp-upload-keystore
+KEYCHAIN_ACCOUNT=release
+
+# Google Play: the tracks one upload is released on, separated by spaces.
+PLAY_TRACKS="internal"
+
+# Files the build needs that git does not have: "path in the repository=file under the keys folder".
+APP_FILES=(
+    # "src/MyApp/Platforms/Android/google-services.json=myapp/google-services.json"
+)
+
+# The Mac's own settings are in ~/.config/spine/release.conf, one file for every app on that Mac:
+#
+#   TEAM_ID=ABCDE12345                                    # the Apple developer team
+#   ASC_KEY_ID=XXXXXXXXXX                                 # the App Store Connect API key
+#   ASC_ISSUER=00000000-0000-0000-0000-000000000000
+#   ASC_KEY=$HOME/keys/AuthKey_XXXXXXXXXX.p8              # default: AuthKey_<id>.p8 in the keys folder
+#   APP_KEYS=$HOME/keys                                   # the keys folder; default ~/Documents/AppKeys
+#   PLAY_PUBLISHER_KEY=$HOME/keys/play-publisher.json     # the Play service account's key
+#   RELEASE_XCODE=/Applications/Xcode.app/Contents/Developer   # default: the selected Xcode
+#   DOTNET_DIR=/usr/local/share/dotnet                    # default: the dotnet on the PATH
+#
+# Any of them can be set here instead, for one app.

@@ -320,6 +320,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Typography](docs/wiki/typography.md) | `Text.FontFeatures` (tabular digits and other OpenType features) and `Text.TrimToCapHeight` on `Label` |
 | [Packages](docs/wiki/packages.md) | Every package, what depends on what, which to install |
 | [Releasing](docs/wiki/releasing.md) | Releases to nuget.org from GitHub Actions, the version worked out from the commit |
+| [Releasing an app](docs/wiki/app-release.md) | One script and a reusable workflow that build an app and upload it to TestFlight and Google Play's testing tracks; the app keeps a settings file |
 | [Versioning](docs/wiki/versioning.md) | The recommended version scheme for apps and packages: `major.yyMMdd.revision (build id)`, set by the build from the date and git |
 | [Agent skills](docs/wiki/agent-skills.md) | Skills for AI coding agents: set up and use Spine from NuGet the way the samples do |
 

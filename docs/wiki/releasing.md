@@ -1,6 +1,6 @@
 # Releasing
 
-Releases are built and published by GitHub Actions. Nothing is packed or pushed by hand, and no version is typed: the workflow takes it from the commit ([Versioning](versioning.md)).
+Releases are built and published by GitHub Actions. Nothing is packed or pushed by hand, and no version is typed: the workflow takes it from the commit ([Versioning](versioning.md)). This page is about the Spine packages; an app's own builds for its testers are in [Releasing an app](app-release.md).
 
 ## Making a release
 
