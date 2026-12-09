@@ -1,3 +1,5 @@
+using Plugin.Maui.Spine.Core;
+
 namespace Plugin.Maui.Spine.Controls;
 
 /// <summary>Colours the charts share.</summary>
@@ -31,11 +33,8 @@ public abstract class ChartView : GraphicsView, IDrawable
     {
         Drawable = this;
         // The track is drawn in code, so it does not follow AppThemeBinding on its own.
-        Loaded += (_, _) => { if (Application.Current is { } app) app.RequestedThemeChanged += OnThemeChanged; };
-        Unloaded += (_, _) => { if (Application.Current is { } app) app.RequestedThemeChanged -= OnThemeChanged; };
+        SpineTheme.Track(this, Invalidate);
     }
-
-    void OnThemeChanged(object? sender, AppThemeChangedEventArgs e) => Invalidate();
 
     protected Color Track => TrackColor ?? ChartColors.Track(Color);
 
