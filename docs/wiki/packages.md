@@ -209,6 +209,14 @@ A package that has to touch the `MauiAppBuilder` (handlers, SkiaSharp, lifecycle
 3. Pack it: `<None Include="build\**" Pack="true" PackagePath="build\;buildTransitive\" />` in the csproj (already there when the package has a `build` folder).
 4. Say in the package README and wiki page that `UseSpine()` registers it, and when the explicit call is still needed.
 
+A package that has to run something before the app's `Main`, where no builder exists yet, adds a `SpineModuleStartup` item beside its module. The same initializer calls it, after the registrations are handed over. Push uses it to add the remote-notification delegate methods to the `AppDelegate` class, which UIKit reads inside `UIApplication.Main`:
+
+```xml
+<SpineModuleStartup Include="<AssemblyName>" Call="<Namespace>.<Type>.<StaticMethod>" Arguments="&quot;AppDelegate&quot;" />
+```
+
+`Arguments` is the argument list as C#, and optional. Nothing of MAUI exists when it runs, so only what cannot wait belongs there, it must not throw, and it gets an opt-out property.
+
 A package with types for XAML also declares their namespace in the same props file, so apps write them without a prefix (see [Page pattern → Global XAML namespaces](page-pattern.md#global-xaml-namespaces)):
 
 ```xml
@@ -289,7 +297,7 @@ These packages carry MSBuild files that run in the consuming app's build, import
 | Every package with types for XAML (the controls, `.Svg`, `.Images`, `.Barcodes`, `.Scanner`, `.Scanner.Core`, `.Purchases`, `.Authentication`, `.Biometrics`, `.Speech`, `.AI`, `.Widgets`) | Declare their XAML namespace as a `SpineXmlns` item in `<PackageId>.props` |
 | `Plugin.Maui.Spine.Common` | Gives the layout generator the project's `*.layout.xml`, `*.resources.xml` and `Strings/strings*.xml` as additional files (`SpineLayouts=false` turns it off); writes the app's iOS entitlements file once from the `SpineEntitlement` items the other packages contribute, and one partial `Info.plist` with `UIBackgroundModes` and `BGTaskSchedulerPermittedIdentifiers` from the `SpineBackgroundMode` and `SpineBackgroundTaskIdentifier` items, merged with the app's own; and one partial `Info.plist` with `CFBundleURLTypes` from the `SpineUrlScheme` items, beside the app's own entries |
 | `Plugin.Maui.Spine.Widgets` | Compiles the WidgetKit extension and the bridge framework with `swiftc` on iOS; generates the manifest overlay and provider metadata on Android |
-| `Plugin.Maui.Spine.PushNotifications` | Contributes the `aps-environment` entitlement; compiles the Notification Service Extension on iOS when `SpinePushNotificationsImages` is on |
+| `Plugin.Maui.Spine.PushNotifications` | Contributes the `aps-environment` entitlement, with the value the provisioning profile allows; has the app's module initializer add the remote-notification delegate methods before `Main` on iOS and Mac Catalyst (a `SpineModuleStartup` item; `SpinePushNotificationsInstall=false` turns it off); compiles the Notification Service Extension on iOS when `SpinePushNotificationsImages` is on |
 | `Plugin.Maui.Spine.Svg` | Embeds the SVG files under `Resources\Svg` in the app (`SpineEmbedSvg=false` turns it off), and writes `SpineAppIcons.g.cs` into the app: an `AppIcons` class with a constant for each SVG the app embeds or ships as a `MauiImage` (`SpineAppIcons=false` turns it off) |
 | `Plugin.Maui.Spine.Versioning` | Sets the app's versions before the project file is read: `ApplicationDisplayVersion`, `ApplicationVersion`, `Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`, each only when the project does not set it ([Versioning](versioning.md)). Reads the commit count from git before the manifests and the assembly attributes are written, and on Windows refreshes the app manifest's version. In `build` only, so it versions the project that references it |
 | `Plugin.Maui.Spine.Svg.Icons` | Keeps the assembly in a trimmed build (`.Svg` finds it by name), and gives the set's SVGs to the main package's build for `SpineShortcutIcon` |

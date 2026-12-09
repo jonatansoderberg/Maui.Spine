@@ -588,7 +588,7 @@ Nothing else changes in the app. Spine fetches the token at launch and whenever 
 - **The token comes once a widget is on the home screen.** WidgetKit subscribes only for an extension with placed widgets that support push, so until the user adds one the installation has no `WidgetToken` and the server takes the silent road. The app picks the token up at its next launch, or at once if it is running.
 - **A push reloads every widget.** The token belongs to the extension, not a kind, so `kind` only narrows the silent road.
 - **It reloads, it does not carry content.** The timeline provider in the extension runs, which means the widget shows what the app last wrote — or what its [remote source](#remote-source) answers. With neither, write the new content first: a silent push, or the app itself.
-- **Device builds need Push Notifications on the extension's App ID**, and a profile that includes it. The build writes `aps-environment` into the extension's entitlements, following `SpinePushNotificationsEnvironment`.
+- **Device builds need Push Notifications on the extension's App ID**, and a profile that includes it. The build writes `aps-environment` into the extension's entitlements with the same value as the app's: what the provisioning profile the app is signed with allows, or `SpinePushNotificationsEnvironment` when the app sets it ([Push notifications](push-notifications.md#apple)).
 
 ### Buttons
 

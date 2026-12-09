@@ -3,7 +3,12 @@
 		What the app needs declared for push to work, on each platform.
 
 		Consumer knobs:
-		  SpinePushNotificationsEnvironment   development | production   (Apple; defaults to development for Debug)
+		  SpinePushNotificationsEnvironment   development | production   (Apple; default empty: what the app is signed
+		                         with decides, see Plugin.Maui.Spine.Common.targets. Set it to decide it yourself.)
+		  SpinePushNotificationsInstall       default true; Apple: the module initializer Spine generates in the app adds
+		                         the remote-notification delegate methods. false leaves SpinePushNotifications.Install()
+		                         to the app's Main.
+		  SpinePushNotificationsAppDelegate   default AppDelegate; the Objective-C name of the app's delegate class.
 		  SpinePushNotificationsEnabled       default true
 		  SpinePushNotificationsRemote        default true; false keeps local notifications and drops everything
 		                         remote push needs — Firebase on Android, aps-environment on Apple, and the
@@ -23,8 +28,11 @@
 		<_SpinePushNotificationsNativeDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', 'native', 'ios'))</_SpinePushNotificationsNativeDir>
 		<_SpinePushNotificationsScript>$(MSBuildThisFileDirectory)spine-push-notifications-build.sh</_SpinePushNotificationsScript>
 		<_SpinePushNotificationsImagesApplies Condition="'$(SpinePushNotificationsEnabled)' == 'true' And '$(SpinePushNotificationsRemote)' == 'true' And '$(SpinePushNotificationsImages)' == 'true' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(DesignTimeBuild)' != 'true' And $([MSBuild]::IsOSPlatform('OSX'))">true</_SpinePushNotificationsImagesApplies>
-		<SpinePushNotificationsEnvironment Condition="'$(SpinePushNotificationsEnvironment)' == '' And '$(Configuration)' == 'Debug'">development</SpinePushNotificationsEnvironment>
-		<SpinePushNotificationsEnvironment Condition="'$(SpinePushNotificationsEnvironment)' == ''">production</SpinePushNotificationsEnvironment>
+		<SpinePushNotificationsInstall Condition="'$(SpinePushNotificationsInstall)' == ''">true</SpinePushNotificationsInstall>
+		<SpinePushNotificationsAppDelegate Condition="'$(SpinePushNotificationsAppDelegate)' == ''">AppDelegate</SpinePushNotificationsAppDelegate>
+		<!-- What the app reads back at runtime: its own choice, or "signing" for the embedded profile's. -->
+		<_SpinePushNotificationsManifestEnvironment>$(SpinePushNotificationsEnvironment)</_SpinePushNotificationsManifestEnvironment>
+		<_SpinePushNotificationsManifestEnvironment Condition="'$(_SpinePushNotificationsManifestEnvironment)' == ''">signing</_SpinePushNotificationsManifestEnvironment>
 		<_SpinePushNotificationsApple Condition="'$(SpinePushNotificationsEnabled)' == 'true' And '$(SpinePushNotificationsRemote)' == 'true' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">true</_SpinePushNotificationsApple>
 		<!--
 			On Mac Catalyst the push entitlement is restricted: an app signed with it but without a
@@ -39,15 +47,16 @@
 	<!--
 		aps-environment decides which APNs host the device token is valid against, so a development
 		build's token only works against the sandbox. Contributed to the shared entitlements step in
-		Plugin.Maui.Spine, which merges it with whatever Plugin.Maui.Spine.Widgets needs.
+		Plugin.Maui.Spine.Common, which merges it with whatever Plugin.Maui.Spine.Widgets needs. The value here
+		is the first one; Plugin.Maui.Spine.Common corrects it from the signing when the app has not chosen.
 
 		On Mac Catalyst Apple's own documentation disagrees with itself about which key applies, so
 		both are written; an unknown entitlement is ignored rather than fatal.
 	-->
 	<ItemGroup Condition="'$(_SpinePushNotificationsApple)' == 'true'">
-		<SpineEntitlement Include="aps-environment" Kind="string" Value="$(SpinePushNotificationsEnvironment)"
+		<SpineEntitlement Include="aps-environment" Kind="string" Value="$(_SpinePushEnvironment)"
 						  Because="It decides which APNs host the device token is valid against." />
-		<SpineEntitlement Include="com.apple.developer.aps-environment" Kind="string" Value="$(SpinePushNotificationsEnvironment)"
+		<SpineEntitlement Include="com.apple.developer.aps-environment" Kind="string" Value="$(_SpinePushEnvironment)"
 						  Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'"
 						  Because="Mac Catalyst has been documented under both spellings." />
 		<!-- Lets a silent push wake the app. Written with the other packages' modes in Plugin.Maui.Spine.Common. -->
@@ -68,7 +77,9 @@
 
 		<!--
 			SpinePushNotificationsEnvironment is read back at runtime so the installation can tell the server
-			which APNs host its token belongs to.
+			which APNs host its token belongs to: the app's own choice, or "signing", for which the app reads
+			its embedded provisioning profile. The Info.plist is compiled before the SDK knows the signing, so
+			the answer cannot be written here.
 		-->
 		<ItemGroup>
 			<!-- '?' is a wildcard in an Include; see the note in Plugin.Maui.Spine.Common.targets. -->
@@ -77,7 +88,7 @@
 			<_SpinePushNotificationsManifestLine Include="&lt;plist version=&quot;1.0&quot;&gt;" />
 			<_SpinePushNotificationsManifestLine Include="&lt;dict&gt;" />
 			<_SpinePushNotificationsManifestLine Include="&lt;key&gt;SpinePushNotificationsEnvironment&lt;/key&gt;" />
-			<_SpinePushNotificationsManifestLine Include="&lt;string&gt;$(SpinePushNotificationsEnvironment)&lt;/string&gt;" />
+			<_SpinePushNotificationsManifestLine Include="&lt;string&gt;$(_SpinePushNotificationsManifestEnvironment)&lt;/string&gt;" />
 			<_SpinePushNotificationsManifestLine Include="&lt;/dict&gt;" />
 			<_SpinePushNotificationsManifestLine Include="&lt;/plist&gt;" />
 		</ItemGroup>

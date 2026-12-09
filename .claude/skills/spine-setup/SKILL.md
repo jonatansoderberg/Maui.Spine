@@ -219,11 +219,7 @@ public sealed class StandingsTask(IStandingsApi api, StandingsStore store) : IBa
 
 ### Push notifications
 
-```csharp
-// Platforms/iOS/Program.cs — before UIApplication.Main
-SpinePushNotifications.Install();
-UIApplication.Main(args, null, typeof(AppDelegate));
-```
+Nothing in `Program.cs`: the generated module initializer adds the remote-notification delegate methods to `AppDelegate` before `Main`. Delete a `SpinePushNotifications.Install()` line the app still has. A delegate class registered under another name: `<SpinePushNotificationsAppDelegate>`.
 
 Android: `Platforms/Android/google-services.json` from a Firebase project whose package name is the app's `ApplicationId`, and
 
@@ -232,7 +228,7 @@ Android: `Platforms/Android/google-services.json` from a Firebase project whose 
                     Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
 ```
 
-Spine's build contributes `aps-environment` on Apple (`development` in Debug, `production` otherwise; override with `SpinePushNotificationsEnvironment`). Local-only apps set `<SpinePushNotificationsRemote>false</SpinePushNotificationsRemote>` and leave `Backend` unset.
+Spine's build contributes `aps-environment` on Apple with the value the provisioning profile allows, and the app reports the same environment to the server; do not set `SpinePushNotificationsEnvironment` unless the signing happens where the build cannot see it. Local-only apps set `<SpinePushNotificationsRemote>false</SpinePushNotificationsRemote>` and leave `Backend` unset.
 
 The packages' MSBuild targets are imported automatically through `buildTransitive`; nothing to import by hand when using NuGet.
 

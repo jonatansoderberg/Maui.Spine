@@ -166,10 +166,6 @@ internal sealed class ApplePushPlatform : IPushPlatform
     }
 
     /// <summary>
-    /// Which APNs host the token belongs to, read from the entitlement the build wrote. A token from
-    /// a development build only works against the sandbox, so the server has to be told.
-    /// </summary>
-    /// <summary>
     /// Whether the build set the app up for remote push. The targets write <c>SpinePushNotificationsEnvironment</c>
     /// into Info.plist exactly when they add the push entitlement, so it is absent with
     /// <c>SpinePushNotificationsRemote=false</c> — and on Mac Catalyst without a provisioning profile, where the
@@ -178,20 +174,43 @@ internal sealed class ApplePushPlatform : IPushPlatform
     internal static bool IsRemoteConfigured { get; } =
         NSBundle.MainBundle.ObjectForInfoDictionary("SpinePushNotificationsEnvironment") is not null;
 
+    /// <summary>
+    /// Which APNs host the token belongs to. A token from a development-signed build only works against the
+    /// sandbox, so the server has to be told. An app that sets <c>SpinePushNotificationsEnvironment</c> is taken at
+    /// its word; otherwise the build writes <c>signing</c> and the answer is what the app was signed against.
+    /// </summary>
     private static ApnsEnvironment ReadEnvironment() =>
         NSBundle.MainBundle.ObjectForInfoDictionary("SpinePushNotificationsEnvironment")?.ToString() switch
         {
             "development" => ApnsEnvironment.Sandbox,
             "production" => ApnsEnvironment.Production,
-            _ => IsDebuggerAttachedOrDevelopmentBuild() ? ApnsEnvironment.Sandbox : ApnsEnvironment.Production,
+            _ => ReadSignedEnvironment(),
         };
 
-    private static bool IsDebuggerAttachedOrDevelopmentBuild() =>
-#if DEBUG
-        true;
+    private static ApnsEnvironment ReadSignedEnvironment()
+    {
+#if MACCATALYST
+        var profile = Path.Combine(NSBundle.MainBundle.BundlePath, "Contents", "embedded.provisionprofile");
 #else
-        false;
+        // The simulator has no profile and registers with the sandbox.
+        if (ObjCRuntime.Runtime.Arch == ObjCRuntime.Arch.SIMULATOR) return ApnsEnvironment.Sandbox;
+        var profile = Path.Combine(NSBundle.MainBundle.BundlePath, "embedded.mobileprovision");
 #endif
+        try
+        {
+            // The App Store and TestFlight strip the profile from an iOS app; what they install is production.
+            if (!File.Exists(profile)) return ApnsEnvironment.Production;
+
+            return ProvisioningProfile.ApsEnvironment(File.ReadAllBytes(profile)) == "development"
+                ? ApnsEnvironment.Sandbox
+                : ApnsEnvironment.Production;
+        }
+        catch (Exception e)
+        {
+            Logger?.LogWarning(e, "Spine.PushNotifications: the embedded provisioning profile could not be read; reporting the production APNs environment.");
+            return ApnsEnvironment.Production;
+        }
+    }
 
     private static ILogger? Logger =>
         IPlatformApplication.Current?.Services.GetService<ILoggerFactory>()?.CreateLogger("Plugin.Maui.Spine.PushNotifications");

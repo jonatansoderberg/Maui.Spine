@@ -5,7 +5,7 @@ description: Add push and local notifications with Plugin.Maui.Spine.PushNotific
 
 You are adding notifications to an app built on Spine, or to its backend. The client package is **Plugin.Maui.Spine.PushNotifications** (push *and* local notifications, one permission, one handler); the server package is **Plugin.Maui.Spine.Server** (a device register, tag expressions, and transports straight to APNs, FCM and WNS — no hosted hub). Full docs: https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/push-notifications.md and https://github.com/jonatansoderberg/Maui.Spine/blob/master/docs/wiki/push-notifications-server.md.
 
-Check `/spine-setup` §7 for the project setup (Android minSdk 23, `google-services.json`, `SpinePushNotifications.Install()` in `Program.cs`, `aps-environment`).
+Check `/spine-setup` §7 for the project setup (Android minSdk 23, `google-services.json`, `aps-environment`).
 
 ---
 

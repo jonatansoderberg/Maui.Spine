@@ -20,10 +20,7 @@ builder
 
 `UseSpine()` registers the package on its own; `UseSpinePushNotifications` is there for the options and works before or after it. Without Spine, the call is required.
 
-```csharp
-// Platforms/iOS/Program.cs — before UIApplication.Main, so the delegate methods exist when UIKit looks
-SpinePushNotifications.Install();
-```
+On iOS and Mac Catalyst the remote-notification delegate methods have to be on the `AppDelegate` class before `UIApplication.Main`. With `Plugin.Maui.Spine` the app's generated module initializer adds them; an app without it calls `SpinePushNotifications.Install()` first in `Program.Main`.
 
 ```csharp
 public sealed class MyPushHandler(INavigationService navigation) : IPushNotificationHandler
@@ -47,7 +44,7 @@ await push.SetTagsAsync(["kind:results-published", "competition:59691"]);
 
 `ILocalNotificationService` schedules local notifications through the same permission and the same handler.
 
-Build properties: `SpinePushNotificationsEnabled`, `SpinePushNotificationsRemote` (false keeps local notifications and drops Firebase and the APNs entitlement), `SpinePushNotificationsImages` (adds the image extension on iOS), `SpinePushNotificationsEnvironment` (`development` or `production` for APNs).
+Build properties: `SpinePushNotificationsEnabled`, `SpinePushNotificationsRemote` (false keeps local notifications and drops Firebase and the APNs entitlement), `SpinePushNotificationsImages` (adds the image extension on iOS), `SpinePushNotificationsEnvironment` (`development` or `production` for APNs; unset, it follows the provisioning profile the app is signed with), `SpinePushNotificationsInstall` (false leaves `SpinePushNotifications.Install()` to the app) and `SpinePushNotificationsAppDelegate` (the delegate class's Objective-C name, `AppDelegate` by default).
 
 Android needs `google-services.json` from a Firebase project and `SupportedOSPlatformVersion` 23 or later. iOS needs an App ID with Push Notifications and, for device builds, a provisioning profile.
 

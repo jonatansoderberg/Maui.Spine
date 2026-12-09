@@ -1,7 +1,7 @@
 # Plan: out of the box, what nine apps taught Spine
 
 **Started:** 2026-12-09
-**Last updated:** 2026-12-09, after the rest of H2 (#936). Every step that was decided is merged; the issue or issues are in each row. **Done (37):** A1 to A7, A9, B1, B2, B5, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (30), each needing a decision on its shape before it can be built:** A8, A11, B3, B4, B6, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
+**Last updated:** 2026-12-09, after A8 (#1006). Every step that was decided is merged; the issue or issues are in each row. **Done (38):** A1 to A9, B1, B2, B5, C1 to C3, C6, C7, D1, D3, D8, E2, E3, E5, E6, E8, E9, F1, F2, F6, F8, G1, G3, G5, G6, H1 to H4. **Partly done (3):** A10 (the release tooling is shipped, no app has released with it), B7 (the Showcase's grids are right; the report to dotnet/maui is drafted in `issues/937-maui-report-draft.md` and not posted), C8 (first half). **Parked (2):** D4, F10. **Proposal (29), each needing a decision on its shape before it can be built:** A11, B3, B4, B6, C4, C5, C9, C10, D2 (its colour discs are done), D5 to D7, D9 to D13, E1, E4, E7, F3 to F5, F7, F9, G2, G4, H5, H6. Nothing here was built for Windows, and little was run on Android or the Mac: see "Verification backlog" **Released** as 0.261209.1836 on 2026-12-09: the first Windows build of all of it was the release workflow's, and it passed. All eleven app repositories were moved to 0.261209.1836 and merged on 2026-12-09, following [Upgrading](../wiki/upgrading.md).
 **Roadmap issue:** #924
 
 Nine apps are built on Spine: AI:Dash, HOME:Dash, Glukos, Orientera, Hockeymatch, Almanacka, Home, TV:Dash and
@@ -32,7 +32,7 @@ AL = Almanacka, HO = Home, TV = TV:Dash, FM = Spine.FileManager, SC = the Showca
 | A5 | `AppTitle` and tray tooltip default to the app's name | `AppTitle` repeats `<ApplicationTitle>` in every app; the tooltip repeats `AppTitle` | Default from `AppInfo.Name`; tooltip defaults to `AppTitle` | Done (#934) |
 | A6 | The version scheme ships with Spine | `Version.props` copied into each repo and drifting: HO and HM 37 lines behind, HD 16, GL lacks the targets, FM still on `0.1`; the build-date maths with a hard-coded epoch is pasted from the wiki | The props and targets as build assets of a small package; `SpineAppInfo.Version` / `BuildDate` at run time | Done (#989: `Plugin.Maui.Spine.Versioning`, whose build files are `Version.props` and which has `SpineAppInfo.Version`, `BuildDate` and `BuildDateText`; the repository's root `Version.props` is gone) |
 | A7 | SVG files and `EnableSvg` | An embed glob per app; `SvgImageSource.EnableSvg="True"` beside `Svg` (OR 26 uses, HO 10, AL 5) although the code attaches by itself; `svg.md` says it is required | Embed `Resources/**/*.svg` by default (opt-out); fix the doc | Done (#941: `Resources\Svg` only; the `EnableSvg` docs are in #925) |
-| A8 | Push installs itself | `SpinePushNotifications.Install()` in each app's `Program.cs`; Release builds signed for development fail every push until `SpinePushNotificationsEnvironment` is set (GL) | Install from the module initializer; default the environment from the signing entitlement | Proposal |
+| A8 | Push installs itself | `SpinePushNotifications.Install()` in each app's `Program.cs`; Release builds signed for development fail every push until `SpinePushNotificationsEnvironment` is set (GL) | Install from the module initializer; default the environment from the signing entitlement | Done (#1006: the build reads the provisioning profile the SDK picked, the app its embedded profile; the property still wins) |
 | A9 | A project template | Each app started from the MAUI template and then undid parts of it: `Styles.xaml` 436 to 516 lines with one real change (AD, HD, TV, SC), scene delegate, `PrivacyInfo`, Info.plist keys, Android accent overlay, Material 3 | `dotnet new spine-app` and `spine-page`, built from the Showcase's skeleton | Done (#1000): `Plugin.Maui.Spine.Templates` with `spine-app` (`--tabs`, `--framework`, `--applicationId`; `templates/spine-app`, the reference app of H4 with a project around it) and `spine-page` (`--kind region\|sheet\|tab`, `--namespace`). Proven from the packed file: .NET 10 app built for iOS, Android and Mac Catalyst and run on the iOS simulator, tabs app on .NET 11 built and run on iOS. Windows never built; Android and the Mac not run |
 | A10 | Release tooling | `ci/release.sh` identical in 4 repos, `release.yml` templated | A reusable workflow or a tool package; apps keep `release.conf` | In progress (#1002), shipped but not proven: `ci/app-release.sh` and the reusable workflow `.github/workflows/app-release.yml`, with `docs/wiki/app-release.md`; the ids one developer's copy had as defaults are settings (`~/.config/spine/release.conf` on the Mac), and `--dry-run` checks without building. Syntax and dry runs checked. No app has switched and nothing was uploaded through it: the first real TestFlight and Play upload is the proof still owed, and the step is done when one app has released that way |
 | A11 | Dark launch screen | Own storyboard, colour set and `values-night` (OR, GL) | `SpineSplashColor` / `SpineSplashDarkColor` build properties | Proposal |
@@ -201,6 +201,11 @@ Decided by the owner on 2026-12-09, one question at a time:
   step.
 - **H3, D8: the string store remembers the chosen language,** as the theme service remembers the theme; "follow
   the system" clears it. The Showcase and the settings convention get a Language row.
+- **A8: both halves are automatic** (2026-12-09). The generated module initializer installs the remote-notification
+  delegate methods, and the APNs environment follows what the app is signed with, at build time and in what the
+  app reports. `SpinePushNotificationsEnvironment` still wins when an app sets it. Built in #1006: the SDK's
+  `_DistributionType` says `Any` for a profile it found by itself, so the build reads `aps-environment` from the
+  profile the SDK names instead.
 
 ## Open questions
 
@@ -291,6 +296,7 @@ All seventeen branches merged together build the Showcase for iOS with no errors
 | B2, C3 | The four-attribute page wrapper and `DefaultSpineRowStyleOptions` in `Styles.xaml` |
 | D1 | `AlertAsync` / `ConfirmAsync` helpers and the `Windows[0].Page` lookups |
 | D2, A6 | `AboutPage.*`, the version and build-date code, `Version.props` |
+| A8 | `SpinePushNotifications.Install()` in `Program.cs`; `SpinePushNotificationsEnvironment` in the project file and in build scripts |
 | A9 | Nothing in an existing app; a new app starts without the MAUI template's `Styles.xaml`, `Colors.xaml` and fonts |
 | A10 | `ci/release.sh` and the two jobs of `release.yml`, once one app has released through the shared ones |
 

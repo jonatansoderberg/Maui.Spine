@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<IsPackable>false</IsPackable>
+		<RootNamespace>Plugin.Maui.Spine.PushNotifications.Tests</RootNamespace>
+	</PropertyGroup>
+
+	<!--
+		Plugin.Maui.Spine.PushNotifications targets only MAUI platforms, which a net10.0 test cannot reference.
+		The provisioning profile reader has no platform types, so it is compiled in here directly.
+	-->
+	<ItemGroup>
+		<Compile Include="..\..\src\Plugin.Maui.Spine.PushNotifications\Apple\ProvisioningProfile.cs" Link="ProvisioningProfile.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="xunit" />
+		<PackageReference Include="xunit.runner.visualstudio" />
+	</ItemGroup>
+
+</Project>

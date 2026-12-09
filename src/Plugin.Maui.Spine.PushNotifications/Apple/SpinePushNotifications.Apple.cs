@@ -7,7 +7,7 @@ using UIKit;
 namespace Plugin.Maui.Spine.PushNotifications;
 
 /// <summary>
-/// The one call Spine.PushNotifications needs before the app starts, on iOS and Mac Catalyst.
+/// Adds the remote-notification delegate methods to the app's <c>AppDelegate</c>, on iOS and Mac Catalyst.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,6 +16,13 @@ namespace Plugin.Maui.Spine.PushNotifications;
 /// <c>UIApplication.Main</c>: UIKit reads which callbacks the delegate implements when the delegate
 /// is assigned, and that is inside <c>UIApplication.Main</c>.
 /// </para>
+/// <para>
+/// An app built on <c>Plugin.Maui.Spine</c> writes nothing for this: the module initializer Spine generates
+/// in the app runs before <c>Main</c> and installs them. <c>SpinePushNotificationsAppDelegate</c> in the project
+/// file names a delegate class that is not called <c>AppDelegate</c>, and
+/// <c>SpinePushNotificationsInstall=false</c> leaves the call to the app.
+/// </para>
+/// <para>An app without <c>Plugin.Maui.Spine</c>, or one that turned the automatic call off, calls it itself:</para>
 /// <code>
 /// static void Main(string[] args)
 /// {
@@ -42,9 +49,12 @@ public static unsafe class SpinePushNotifications
 
     private static readonly List<string> _notInstalled = [];
 
+    private static bool _installed;
+
     /// <summary>
-    /// Adds the remote-notification delegate methods to the app's <c>AppDelegate</c> class. Call from
-    /// <c>Main</c>, before <c>UIApplication.Main</c>.
+    /// Adds the remote-notification delegate methods to the app's <c>AppDelegate</c> class, before
+    /// <c>UIApplication.Main</c>. Spine's generated module initializer calls it for the app; a second call
+    /// does nothing.
     /// </summary>
     /// <param name="appDelegateClassName">
     /// The Objective-C name of the delegate class. The template's is <c>AppDelegate</c>, which is the
@@ -53,6 +63,7 @@ public static unsafe class SpinePushNotifications
     public static void Install(string appDelegateClassName = "AppDelegate")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(appDelegateClassName);
+        if (_installed) return;
 
         var cls = objc_lookUpClass(appDelegateClassName);
         if (cls == IntPtr.Zero)
@@ -61,6 +72,37 @@ public static unsafe class SpinePushNotifications
                 $"Spine.PushNotifications: no Objective-C class named '{appDelegateClassName}'. Pass the name the app's " +
                 "delegate is registered under, and call Install() before UIApplication.Main.");
         }
+
+        AddMethods(cls);
+    }
+
+    /// <summary>
+    /// What the module initializer Spine generates in the app calls: <see cref="Install"/>, except that a missing
+    /// delegate class is said on the console and does not stop the app, which may have none by that name on purpose.
+    /// </summary>
+    /// <param name="appDelegateClassName">The Objective-C name of the delegate class.</param>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public static void InstallAtStartup(string appDelegateClassName)
+    {
+        if (_installed) return;
+
+        var cls = string.IsNullOrWhiteSpace(appDelegateClassName) ? IntPtr.Zero : objc_lookUpClass(appDelegateClassName);
+        if (cls == IntPtr.Zero)
+        {
+            Console.WriteLine(
+                $"[Spine] Push: no Objective-C class named '{appDelegateClassName}' when the app started, so no device token " +
+                "will arrive. Name the app's delegate class with <SpinePushNotificationsAppDelegate> in the project file, or set " +
+                "<SpinePushNotificationsInstall>false</SpinePushNotificationsInstall> and call SpinePushNotifications.Install() " +
+                "before UIApplication.Main.");
+            return;
+        }
+
+        AddMethods(cls);
+    }
+
+    private static void AddMethods(IntPtr cls)
+    {
+        _installed = true;
 
         Add(cls, "application:didRegisterForRemoteNotificationsWithDeviceToken:", "v@:@@",
             (IntPtr)(delegate* unmanaged<IntPtr, IntPtr, IntPtr, IntPtr, void>)&OnRegistered);

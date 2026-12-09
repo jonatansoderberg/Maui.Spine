@@ -78,7 +78,27 @@ tokens are turned on, whichever of the two registers first.
 | `UseHandler<T>()` | | The app's `IPushNotificationHandler`, see [The handler](#the-handler) |
 | `Windows.RemoteId` | none | What WNS needs, see [Windows](#windows) |
 
-### One line on Apple platforms
+### The delegate methods on Apple platforms
+
+MAUI's lifecycle API has no hooks for the remote-notification delegate methods, so Spine adds them
+to the `AppDelegate` class at runtime. It has to happen before `UIApplication.Main`, because UIKit
+reads which callbacks the delegate implements when the delegate is assigned, which is inside
+`UIApplication.Main`.
+
+An app built on `Plugin.Maui.Spine` writes nothing for it. The module initializer Spine generates in the
+app runs before `Main` and adds them, when the build has remote push (on the Mac: when a provisioning
+profile is named, see [Apple](#apple)).
+
+| Property | Default | |
+|---|---|---|
+| `SpinePushNotificationsAppDelegate` | `AppDelegate` | The Objective-C name of the app's delegate class, when it is registered under another (`[Register("…")]`) |
+| `SpinePushNotificationsInstall` | `true` | `false` leaves the call to the app |
+
+If no class has that name when the app starts, the app runs on without remote push and says so on the
+console: `[Spine] Push: no Objective-C class named '…' when the app started`.
+
+An app without `Plugin.Maui.Spine`, or one that set `SpinePushNotificationsInstall` to `false`, makes the
+call itself. A second call does nothing, so an app that still has the line loses nothing:
 
 ```csharp
 // Platforms/iOS/Program.cs
@@ -88,11 +108,6 @@ static void Main(string[] args)
     UIApplication.Main(args, null, typeof(AppDelegate));
 }
 ```
-
-MAUI's lifecycle API has no hooks for the remote-notification delegate methods, so Spine adds them
-to the `AppDelegate` class at runtime. It has to happen before `UIApplication.Main`, because UIKit
-reads which callbacks the delegate implements when the delegate is assigned — which is inside
-`UIApplication.Main`.
 
 If the app already implements one of those methods, Spine leaves it alone, logs a warning naming the
 selector, and lists it in `SpinePushNotifications.NotInstalled`. Call the matching forwarder from your own
@@ -468,14 +483,26 @@ Here the halves are furthest apart, and Spine does not pretend otherwise.
 2. **APNs key.** Keys → **+** → tick **Apple Push Notifications service** → download the `.p8`. It
    can only be downloaded once. Note the Key ID and the Team ID; one key covers every app in the
    team, both environments and all push types.
-3. **Entitlements.** Spine's build contributes `aps-environment` — `development` in Debug,
-   `production` otherwise, overridable with `SpinePushNotificationsEnvironment`. An app that owns its own
+3. **Entitlements.** Spine's build contributes `aps-environment`. An app that owns its own
    entitlements file keeps it, and the build then tells you which key to add. It also adds the
    `remote-notification` background mode, which lets a silent push wake the app, to `Info.plist`
    beside the modes the app declares itself and the `fetch` that Spine.Widgets adds.
-4. **Environment matters.** A debug build on a device gets a sandbox token, TestFlight and the App
-   Store get production tokens, and one never works against the other. The app reports which it got,
-   so the server picks the right host.
+4. **The environment follows the signing.** A token from a build signed with a development profile
+   only works against the APNs sandbox, and one from an Ad Hoc, TestFlight or App Store build only
+   against production. Which it is depends on the provisioning profile, not on Debug or Release, so
+   Spine reads it there:
+   - **The build** looks up the profile the SDK picked and writes its `aps-environment` into the
+     entitlements, for the app and for the [widget extension](widgets.md) when it takes push. A Release
+     build signed with a development profile therefore builds, where it used to stop with MT7137. The
+     build log says which it chose (`Spine: the APNs environment is …`, at normal verbosity). With no
+     profile to read (the simulator, or a build from Windows that signs on a paired Mac) the value is
+     `development` for Debug and `production` otherwise.
+   - **The app** reads the profile embedded in its bundle and reports that environment with its
+     registration, so the server picks the right host. An iOS app without an embedded profile came from
+     TestFlight or the App Store and reports production; the simulator reports the sandbox.
+
+   `SpinePushNotificationsEnvironment` (`development` or `production`) in the project file overrides both,
+   for a signing setup Spine cannot see. Most apps leave it unset.
 5. **Mac Catalyst:** set `EnableCodeSigning=true` even in Debug, or no permission prompt appears. Remote push also needs a provisioning profile that grants it, named with `CodesignProvision`: the push entitlement is restricted on the Mac, and an app signed with it but without such a profile does not launch. So Spine writes `aps-environment` for Catalyst only when a profile is named. Without one the app gets local notifications, and skips the APNs registration it could not complete.
 
 ### Android

@@ -12,6 +12,16 @@
 		The same initializer names the app's own assembly, where UseSpine() looks for pages, so the
 		app does not call options.AddAssembly for it.
 
+		A package that has to run something before the app's Main declares it beside its module:
+
+		  <SpineModuleStartup Include="Plugin.Maui.Spine.PushNotifications"
+		                      Call="Plugin.Maui.Spine.PushNotifications.SpinePushNotifications.InstallAtStartup"
+		                      Arguments="&quot;AppDelegate&quot;" />
+
+		Call is a static method, Arguments its argument list as C# (optional). The same initializer calls it,
+		after the registrations are handed over. It runs when the app's assembly is first used, which on iOS
+		is before UIApplication.Main: nothing of MAUI exists yet, so only what cannot wait belongs there.
+
 		Only modules whose assembly is among the resolved references are written, so a declaration
 		imported for a package the app does not compile against is ignored. Only an app is given the
 		file (a library that references Spine would otherwise register every module a second time);
@@ -63,6 +73,8 @@
 			<_SpineReferencedAssembly Include="@(ReferencePath->'%(Filename)')" />
 			<_SpineUnreferencedModule Include="@(SpineModule)" Exclude="@(_SpineReferencedAssembly)" />
 			<_SpineModule Include="@(SpineModule)" Exclude="@(_SpineUnreferencedModule)" />
+			<_SpineUnreferencedStartup Include="@(SpineModuleStartup)" Exclude="@(_SpineReferencedAssembly)" />
+			<_SpineModuleStartup Include="@(SpineModuleStartup)" Exclude="@(_SpineUnreferencedStartup)" />
 		</ItemGroup>
 
 		<PropertyGroup>
@@ -90,6 +102,7 @@
 			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent){" />
 			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent)$(_SpineIndent)global::Plugin.Maui.Spine.Extensions.SpineModules.SetAppAssembly(typeof(SpineModuleRegistrations).Assembly)%3B" />
 			<_SpineModulesLine Include="@(_SpineModuleRegister->'$(_SpineIndent)$(_SpineIndent)$(_SpineIndent)global::Plugin.Maui.Spine.Extensions.SpineModules.Add(static builder => global::%(Identity)(builder))%3B')" />
+			<_SpineModulesLine Include="@(_SpineModuleStartup->'$(_SpineIndent)$(_SpineIndent)$(_SpineIndent)global::%(Call)(%(Arguments))%3B')" />
 			<_SpineModulesLine Include="$(_SpineIndent)$(_SpineIndent)}" />
 			<_SpineModulesLine Include="$(_SpineIndent)}" />
 			<_SpineModulesLine Include="}" />
