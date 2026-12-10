@@ -16,8 +16,14 @@ builder.UseSpine(options =>
     options.MacOS.ShowTrayIcon = true;                 // menu-bar icon
     options.MacOS.TrayIconSvg = "app_tray.svg";
     options.MacOS.CloseToBackground = true;            // closing hides the window; quit from the menu
+    options.MacOS.InitialWidth = 900;                  // the window's size at the first start
+    options.MacOS.InitialHeight = 700;
+    options.MacOS.MinWidth = 400;                      // the smallest the window can be made
+    options.MacOS.MinHeight = 400;
 });
 ```
+
+The tray icon, its tooltip, close-to-background and the window's sizes can be set once for Windows and the Mac instead: see [Both desktops at once](#both-desktops-at-once-optionsdesktop).
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -25,14 +31,63 @@ builder.UseSpine(options =>
 | `UnifiedTitleBar` | `bool` | `true` | Puts a region page's header bar in the title bar row, after the window buttons. `false` gives the window its title bar with the header bar under it. See [One row: the header bar in the title bar](#one-row-the-header-bar-in-the-title-bar) |
 | `FitWindowToContent` | `bool` | `false` | Once at launch, when the first page's content does not fit, the window takes the size the page suggests for its width. See [Window sizes from the content](#window-sizes-from-the-content) |
 | (page) `SuggestWindowSizes` | `ViewModelBase` override | none | Window sizes offered when the header bar is right-clicked. See [Window sizes from the content](#window-sizes-from-the-content) |
-| `ShowTrayIcon` | `bool` | `false` | Shows an icon in the menu bar, with the app's [shortcuts](shortcuts.md) as its menu |
-| `TrayIconSvg` | `string?` | `null` | Embedded SVG for the menu-bar icon, drawn as a template image |
+| `ShowTrayIcon` | `bool` | `false` | Shows an icon in the menu bar, with the app's [shortcuts](shortcuts.md) as its menu. Not set, it is `options.Desktop.ShowTrayIcon` |
+| `TrayIconSvg` | `string?` | `null` | Embedded SVG for the menu-bar icon, drawn as a template image. Not set, it is `options.Desktop.TrayIconSvg` |
 | `TrayIconPath` | `string` | `""` | A file path for the icon instead of an SVG |
-| `TrayIconTooltip` | `string` | `""` | Tooltip on the menu-bar icon |
+| `TrayIconTooltip` | `string` | `""` | Tooltip on the menu-bar icon. Empty, it is `options.Desktop.TrayIconTooltip`, and without that the app's name |
+| `InitialWidth`, `InitialHeight` | `int?` | `null` | The window's size at the first start, in the app's points. `null` takes `options.Desktop.InitialWidth` / `InitialHeight`, and without those the size macOS gives a new window. See [The window's first and smallest size](#the-windows-first-and-smallest-size) |
+| `MinWidth`, `MinHeight` | `int?` | `null` | The smallest the window can be made. `null` takes `options.Desktop.MinWidth` / `MinHeight`, and without those (or with 0) macOS' own minimum |
 | `InDockWhileOpen` | `bool` | `false` | A menu-bar app (`LSUIElement`) is in the Dock and Cmd+Tab while its window is open, and back in the menu bar only when `CloseToBackground` hides the window |
-| `CloseToBackground` | `bool` | `false` | The close button hides the window instead of quitting; pair it with `ShowTrayIcon` |
+| `CloseToBackground` | `bool` | `false` | The close button hides the window instead of quitting; pair it with `ShowTrayIcon`. Not set, it is `options.Desktop.CloseToBackground` |
 
 An app that lives in the menu bar also sets `LSUIElement` to `true` in `Platforms/MacCatalyst/Info.plist`, so it has no Dock icon. macOS lists only apps with a Dock icon in Cmd+Tab, so such an app can't be reached with Cmd+Tab either. `options.MacOS.InDockWhileOpen = true` switches the app's activation policy with its window: regular (Dock and Cmd+Tab) while the window is open, accessory (menu bar only) once the close button hides it, and regular again when the menu bar icon brings it back. The Dock shows the app's icon meanwhile, so give it one.
+
+---
+
+## Both desktops at once: `options.Desktop`
+
+An app for Windows and the Mac sets what the two share once, under `options.Desktop`:
+
+```csharp
+builder.UseSpine(options =>
+{
+    options.Desktop.ShowTrayIcon = true;          // the Windows tray and the Mac's menu bar
+    options.Desktop.TrayIconSvg = "app_tray.svg";
+    options.Desktop.TrayIconTooltip = "My App";
+    options.Desktop.CloseToBackground = true;     // closing hides the window on both
+    options.Desktop.InitialWidth = 900;           // the size at the first start
+    options.Desktop.InitialHeight = 700;
+    options.Desktop.MinWidth = 400;               // the smallest the window can be made
+    options.Desktop.MinHeight = 400;
+});
+```
+
+| `options.Desktop` | Type | Not set (`null`) |
+|---|---|---|
+| `Backdrop` | `WindowBackdrop?` | Windows `Mica`, Mac `None` |
+| `FitWindowToContent` | `bool?` | false |
+| `ShowTrayIcon` | `bool?` | false |
+| `TrayIconSvg` | `string?` | no SVG; the platform's `TrayIconPath` if it has one |
+| `TrayIconTooltip` | `string?` | the app's name |
+| `CloseToBackground` | `bool?` | false |
+| `InitialWidth`, `InitialHeight` | `int?` | Windows 500 by 800; the Mac keeps the size macOS gives a new window |
+| `MinWidth`, `MinHeight` | `int?` | the platform's own minimum |
+
+**The platform's own option wins when it is set.** `options.Windows.CloseToBackground = false` under a desktop that says true leaves Windows closing as usual, and `options.MacOS.InitialWidth` / `InitialHeight` give the Mac another first size than Windows. A platform option the app never assigned takes the desktop's value; an empty tooltip or SVG name counts as not set. Options only one desktop has stay where they were (`Windows.StartInBackground`, `Windows.PersistWindowPosition`, `MacOS.InDockWhileOpen`, `TrayIconPath`).
+
+Sizes are in the points the app lays out in, on both.
+
+### The window's first and smallest size
+
+macOS remembers a window by itself: an app that is quit and started again opens its window with the size and place it was closed with (measured with the Showcase: resized, quit from the menu, started again, same frame; a process that is killed does not save the frame). So an initial size on the Mac can only mean the first start:
+
+- **`InitialWidth` / `InitialHeight` are applied once**: the first time the app starts with them, and the first time after their values change (Spine keeps the applied size in the app's preferences). At every other start the window is where the user left it. Windows restores its window too (`Windows.PersistWindowPosition`, on by default).
+- Both must be set; one alone does nothing. The window keeps its top left corner and is kept inside its screen.
+- UIKit places the scene's window once more right after it first comes on screen and a size given before that is lost, so Spine gives it 0.3 seconds later: on that one start the window is seen at macOS' size for a moment.
+- **`MinWidth` / `MinHeight`** go to MAUI's `Window.MinimumWidth` / `MinimumHeight` (UIKit's size restrictions) and to the AppKit window. Spine sets the AppKit minimum itself because UIKit passed on a smaller one in an app scaled to match iPad: 400 points asked for became 238 AppKit points, which is 309 of the app's, where 308 AppKit points is right. Spine puts its value back whenever the window is adopted again.
+- Sizes are in the app's points. In an app scaled to match iPad those are 77 % of AppKit's ([AppKit and UIKit measure in different points](#appkit-and-uikit-measure-in-different-points)), so a 900 by 700 window measures 693 by 539 in a window list or a screen picture at 1x.
+
+A page can still suggest sizes from its content: [Window sizes from the content](#window-sizes-from-the-content).
 
 ---
 

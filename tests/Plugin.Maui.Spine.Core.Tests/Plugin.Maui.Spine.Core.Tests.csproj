@@ -37,6 +37,7 @@
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\PageEdges.cs" Link="PageEdges.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\BottomBarDefault.cs" Link="BottomBarDefault.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\SheetDetent.cs" Link="SheetDetent.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\DesktopSetting.cs" Link="DesktopSetting.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

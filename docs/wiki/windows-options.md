@@ -30,16 +30,55 @@ builder.UseSpine(options =>
 });
 ```
 
+An app that also runs on the Mac sets the tray icon, its tooltip, close-to-background and the window's sizes once, under `options.Desktop`: see [Both desktops at once](#both-desktops-at-once-optionsdesktop).
+
+---
+
+## Both desktops at once: `options.Desktop`
+
+An app for Windows and the Mac sets what the two share once, under `options.Desktop`:
+
+```csharp
+builder.UseSpine(options =>
+{
+    options.Desktop.ShowTrayIcon = true;          // the Windows tray and the Mac's menu bar
+    options.Desktop.TrayIconSvg = "app_icon.svg";
+    options.Desktop.TrayIconTooltip = "My App";
+    options.Desktop.CloseToBackground = true;     // closing hides the window on both
+    options.Desktop.InitialWidth = 900;           // the size at the first start
+    options.Desktop.InitialHeight = 700;
+    options.Desktop.MinWidth = 400;               // the smallest the window can be made
+    options.Desktop.MinHeight = 400;
+});
+```
+
+| `options.Desktop` | Type | Not set (`null`) |
+|---|---|---|
+| `Backdrop` | `WindowBackdrop?` | Windows `Mica`, Mac `None` |
+| `FitWindowToContent` | `bool?` | false |
+| `ShowTrayIcon` | `bool?` | false |
+| `TrayIconSvg` | `string?` | no SVG; the platform's `TrayIconPath` if it has one |
+| `TrayIconTooltip` | `string?` | the app's name |
+| `CloseToBackground` | `bool?` | false |
+| `InitialWidth`, `InitialHeight` | `int?` | Windows 500 by 800; the Mac keeps the size macOS gives a new window |
+| `MinWidth`, `MinHeight` | `int?` | the platform's own minimum |
+
+**The platform's own option wins when it is set.** `options.Windows.CloseToBackground = false` under a desktop that says true leaves Windows closing as usual, and `options.MacOS.InitialWidth` / `InitialHeight` give the Mac another first size than Windows. A platform option the app never assigned takes the desktop's value; an empty tooltip or SVG name counts as not set. Options only one desktop has stay where they were (`Windows.StartInBackground`, `Windows.PersistWindowPosition`, `MacOS.InDockWhileOpen`, `TrayIconPath`).
+
+Sizes are in the points the app lays out in, on both.
+
+On the Mac the initial size means the first start only, as here with `PersistWindowPosition`: [macOS options](macos-options.md#the-windows-first-and-smallest-size) has the details.
+
 ---
 
 ## Window size and position
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `InitialWidth` | `int` | `500` | Initial window width in effective pixels (scaled with the display, as MAUI's sizes are) |
-| `InitialHeight` | `int` | `800` | Initial window height in effective pixels |
-| `MinWidth` | `int` | `0` | Minimum window width in effective pixels (0 = no minimum) |
-| `MinHeight` | `int` | `0` | Minimum window height in effective pixels (0 = no minimum) |
+| `InitialWidth` | `int` | `500` | Initial window width in effective pixels (scaled with the display, as MAUI's sizes are). Not set, it is `options.Desktop.InitialWidth` |
+| `InitialHeight` | `int` | `800` | Initial window height in effective pixels. Not set, it is `options.Desktop.InitialHeight` |
+| `MinWidth` | `int` | `0` | Minimum window width in effective pixels (0 = no minimum). Not set, it is `options.Desktop.MinWidth` |
+| `MinHeight` | `int` | `0` | Minimum window height in effective pixels (0 = no minimum). Not set, it is `options.Desktop.MinHeight` |
 | `PersistWindowPosition` | `bool` | `true` | The window opens where it was closed, at the size it had. `false` opens it at `StartupPosition` every time |
 | `StartupPosition` | `WindowStartupPosition` | `Center` | Where the window opens on first run |
 
@@ -79,11 +118,11 @@ none. Tab then goes to the first button with its rectangle, as in Windows' own a
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `ShowInTaskbar` | `bool` | `true` | Whether the window appears in the taskbar and Alt+Tab |
-| `ShowTrayIcon` | `bool` | `false` | Show a system-tray icon |
-| `TrayIconSvg` | `string?` | `null` | SVG filename (e.g. `"app_icon.svg"`) rendered at runtime (the main package brings `Plugin.Maui.Spine.Svg`). Takes precedence over `TrayIconPath` when set |
+| `ShowTrayIcon` | `bool` | `false` | Show a system-tray icon. Not set, it is `options.Desktop.ShowTrayIcon` |
+| `TrayIconSvg` | `string?` | `null` | SVG filename (e.g. `"app_icon.svg"`) rendered at runtime (the main package brings `Plugin.Maui.Spine.Svg`). Takes precedence over `TrayIconPath` when set. Not set, it is `options.Desktop.TrayIconSvg` |
 | `TrayIconPath` | `string` | `"Resources/Raw/light_theme.ico"` | Path to a pre-built tray icon (relative to app package). Used when `TrayIconSvg` is null |
-| `TrayIconTooltip` | `string` | `""` | Tooltip text when hovering the tray icon |
-| `CloseToBackground` | `bool` | `false` | Hide the window instead of exiting when closed |
+| `TrayIconTooltip` | `string` | `""` | Tooltip text when hovering the tray icon. Empty, it is `options.Desktop.TrayIconTooltip` |
+| `CloseToBackground` | `bool` | `false` | Hide the window instead of exiting when closed. Not set, it is `options.Desktop.CloseToBackground` |
 | `StartInBackground` | `bool` | `false` | Start with the window hidden, only the tray icon (needs `ShowTrayIcon`) |
 
 ### Starting in the tray

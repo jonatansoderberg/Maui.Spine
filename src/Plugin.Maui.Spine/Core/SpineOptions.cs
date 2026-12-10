@@ -329,17 +329,26 @@ public sealed class SpineOptions
     /// </summary>
     public sealed class WindowsPlatformOptions
     {
-        /// <summary>Initial window width in effective pixels (points, scaled with the display). Used as the default size on first run.</summary>
-        public int InitialWidth { get; set; } = 500;
+        internal int? InitialWidthSet, InitialHeightSet, MinWidthSet, MinHeightSet;
+        internal bool? CloseToBackgroundSet, ShowTrayIconSet;
 
-        /// <summary>Initial window height in effective pixels (points, scaled with the display). Used as the default size on first run.</summary>
-        public int InitialHeight { get; set; } = 800;
+        /// <summary>
+        /// Initial window width in effective pixels (points, scaled with the display). Used as the default size on first run.
+        /// Not set, it is <see cref="DesktopOptions.InitialWidth"/>, and without that 500.
+        /// </summary>
+        public int InitialWidth { get => InitialWidthSet ?? 500; set => InitialWidthSet = value; }
 
-        /// <summary>Minimum window width in effective pixels. 0 means no minimum.</summary>
-        public int MinWidth { get; set; } = 0;
+        /// <summary>
+        /// Initial window height in effective pixels (points, scaled with the display). Used as the default size on first run.
+        /// Not set, it is <see cref="DesktopOptions.InitialHeight"/>, and without that 800.
+        /// </summary>
+        public int InitialHeight { get => InitialHeightSet ?? 800; set => InitialHeightSet = value; }
 
-        /// <summary>Minimum window height in effective pixels. 0 means no minimum.</summary>
-        public int MinHeight { get; set; } = 0;
+        /// <summary>Minimum window width in effective pixels. 0 means no minimum. Not set, it is <see cref="DesktopOptions.MinWidth"/>.</summary>
+        public int MinWidth { get => MinWidthSet ?? 0; set => MinWidthSet = value; }
+
+        /// <summary>Minimum window height in effective pixels. 0 means no minimum. Not set, it is <see cref="DesktopOptions.MinHeight"/>.</summary>
+        public int MinHeight { get => MinHeightSet ?? 0; set => MinHeightSet = value; }
 
         /// <summary>When false the window is hidden from the taskbar and Alt+Tab switcher.</summary>
         public bool ShowInTaskbar { get; set; } = true;
@@ -347,8 +356,9 @@ public sealed class SpineOptions
         /// <summary>
         /// When true, closing the window hides it to the background instead of exiting.
         /// Intended to be used together with a tray icon to restore the window.
+        /// Not set, it is <see cref="DesktopOptions.CloseToBackground"/>.
         /// </summary>
-        public bool CloseToBackground { get; set; } = false;
+        public bool CloseToBackground { get => CloseToBackgroundSet ?? false; set => CloseToBackgroundSet = value; }
 
         /// <summary>
         /// When true, the app starts with its window hidden, as <see cref="CloseToBackground"/> leaves it: only the
@@ -375,22 +385,23 @@ public sealed class SpineOptions
         /// <summary>
         /// When true, a system tray icon is shown. Pair with <see cref="CloseToBackground"/> to
         /// allow the user to restore or exit the app from the tray.
+        /// Not set, it is <see cref="DesktopOptions.ShowTrayIcon"/>.
         /// </summary>
-        public bool ShowTrayIcon { get; set; } = false;
+        public bool ShowTrayIcon { get => ShowTrayIconSet ?? false; set => ShowTrayIconSet = value; }
 
         /// <summary>
         /// Short SVG file name (e.g. <c>"app_icon.svg"</c>) used to generate the tray icon
         /// at runtime via <c>ISvgIconService</c>. The SVG must be an embedded resource in one
         /// of the assemblies registered via <see cref="SpineOptions.AddAssembly"/>.
         /// Takes precedence over <see cref="TrayIconPath"/>
-        /// when set.
+        /// when set. Not set, it is <see cref="DesktopOptions.TrayIconSvg"/>.
         /// </summary>
         public string? TrayIconSvg { get; set; }
 
         /// <summary>Icon path for the tray icon (relative to the app package).</summary>
         public string TrayIconPath { get; set; } = "Resources/Raw/light_theme.ico";
 
-        /// <summary>Tooltip text shown when hovering over the tray icon.</summary>
+        /// <summary>Tooltip text shown when hovering over the tray icon. Empty, it is <see cref="DesktopOptions.TrayIconTooltip"/>.</summary>
         public string TrayIconTooltip { get; set; } = string.Empty;
 
         /// <summary>When true, the window is always displayed on top of other windows.</summary>
@@ -483,10 +494,76 @@ public sealed class SpineOptions
         /// <see cref="MacOSPlatformOptions.FitWindowToContent"/> can only turn it on). <see langword="null"/> (default) is false.
         /// </summary>
         public bool? FitWindowToContent { get; set; }
+
+        /// <summary>
+        /// Shows the app's icon in the Windows tray and in the Mac's menu bar, unless the platform's own
+        /// <c>ShowTrayIcon</c> is set. Pair it with <see cref="CloseToBackground"/>. <see langword="null"/> (default) is false.
+        /// </summary>
+        public bool? ShowTrayIcon { get; set; }
+
+        /// <summary>
+        /// The tray and menu-bar icon: the short name of an SVG embedded in one of the assemblies registered with
+        /// <see cref="SpineOptions.AddAssembly"/> (<c>"app_icon.svg"</c>), unless the platform's own
+        /// <c>TrayIconSvg</c> is set. Windows draws it for the light and the dark taskbar; the Mac shows it as a
+        /// template image.
+        /// </summary>
+        public string? TrayIconSvg { get; set; }
+
+        /// <summary>
+        /// The text shown when the pointer rests on the tray or menu-bar icon, unless the platform's own
+        /// <c>TrayIconTooltip</c> is set. Without any, the app's name.
+        /// </summary>
+        public string? TrayIconTooltip { get; set; }
+
+        /// <summary>
+        /// Closing the window hides it and leaves the app running, on Windows and on the Mac, unless the platform's
+        /// own <c>CloseToBackground</c> is set. Meant for an app with a tray icon. <see langword="null"/> (default) is false.
+        /// </summary>
+        public bool? CloseToBackground { get; set; }
+
+        /// <summary>
+        /// The window's width the first time the app starts, in points, unless the platform's own
+        /// <c>InitialWidth</c> is set. After that the window opens at the size the user left it: both Windows
+        /// (<see cref="WindowsPlatformOptions.PersistWindowPosition"/>) and macOS remember it.
+        /// <see langword="null"/> (default) is 500 on Windows and the system's own size on the Mac. Give it together
+        /// with <see cref="InitialHeight"/>.
+        /// </summary>
+        public int? InitialWidth { get; set; }
+
+        /// <summary>The window's height the first time the app starts, in points. See <see cref="InitialWidth"/>.</summary>
+        public int? InitialHeight { get; set; }
+
+        /// <summary>
+        /// The narrowest the window can be made, in points, unless the platform's own <c>MinWidth</c> is set.
+        /// <see langword="null"/> (default) and 0 leave the platform's own minimum.
+        /// </summary>
+        public int? MinWidth { get; set; }
+
+        /// <summary>The lowest the window can be made, in points. See <see cref="MinWidth"/>.</summary>
+        public int? MinHeight { get; set; }
     }
 
     /// <summary>Settings that apply to the app's window on every desktop: Windows and Mac Catalyst.</summary>
     public DesktopOptions Desktop { get; } = new DesktopOptions();
+
+    // What each desktop applies: its own option when the app set it, else the desktop's, else the platform's default.
+    internal bool WindowsShowTrayIcon => DesktopSetting.Resolve(Windows.ShowTrayIconSet, Desktop.ShowTrayIcon, false);
+    internal bool WindowsCloseToBackground => DesktopSetting.Resolve(Windows.CloseToBackgroundSet, Desktop.CloseToBackground, false);
+    internal string? WindowsTrayIconSvg => DesktopSetting.Resolve(Windows.TrayIconSvg, Desktop.TrayIconSvg) is { Length: > 0 } svg ? svg : null;
+    internal string WindowsTrayIconTooltip => DesktopSetting.Resolve(Windows.TrayIconTooltip, Desktop.TrayIconTooltip);
+    internal int WindowsInitialWidth => DesktopSetting.Resolve(Windows.InitialWidthSet, Desktop.InitialWidth, 500);
+    internal int WindowsInitialHeight => DesktopSetting.Resolve(Windows.InitialHeightSet, Desktop.InitialHeight, 800);
+    internal int WindowsMinWidth => DesktopSetting.Resolve(Windows.MinWidthSet, Desktop.MinWidth, 0);
+    internal int WindowsMinHeight => DesktopSetting.Resolve(Windows.MinHeightSet, Desktop.MinHeight, 0);
+
+    internal bool MacShowTrayIcon => DesktopSetting.Resolve(MacOS.ShowTrayIconSet, Desktop.ShowTrayIcon, false);
+    internal bool MacCloseToBackground => DesktopSetting.Resolve(MacOS.CloseToBackgroundSet, Desktop.CloseToBackground, false);
+    internal string? MacTrayIconSvg => DesktopSetting.Resolve(MacOS.TrayIconSvg, Desktop.TrayIconSvg) is { Length: > 0 } svg ? svg : null;
+    internal string MacTrayIconTooltip => DesktopSetting.Resolve(MacOS.TrayIconTooltip, Desktop.TrayIconTooltip);
+    internal int? MacInitialWidth => DesktopSetting.Resolve(MacOS.InitialWidth, Desktop.InitialWidth);
+    internal int? MacInitialHeight => DesktopSetting.Resolve(MacOS.InitialHeight, Desktop.InitialHeight);
+    internal int MacMinWidth => DesktopSetting.Resolve(MacOS.MinWidth, Desktop.MinWidth, 0);
+    internal int MacMinHeight => DesktopSetting.Resolve(MacOS.MinHeight, Desktop.MinHeight, 0);
 
     /// <summary>The backdrop Windows applies: its own option, the desktop's, or Mica.</summary>
     internal WindowBackdrop WindowsBackdrop => Windows.Backdrop ?? Desktop.Backdrop ?? WindowBackdrop.Mica;
@@ -591,16 +668,40 @@ public sealed class SpineOptions
         /// When true, a menu-bar (tray) icon is shown in the macOS status bar.
         /// Pair with <see cref="CloseToBackground"/> to allow the user to restore
         /// or exit the app from the menu bar.
+        /// Not set, it is <see cref="DesktopOptions.ShowTrayIcon"/>.
         /// </summary>
-        public bool ShowTrayIcon { get; set; } = false;
+        public bool ShowTrayIcon { get => ShowTrayIconSet ?? false; set => ShowTrayIconSet = value; }
 
         /// <summary>
         /// When true, closing the window hides it instead of terminating the application.
         /// Intended to be used together with a tray icon to restore the window.
+        /// Not set, it is <see cref="DesktopOptions.CloseToBackground"/>.
         /// </summary>
-        public bool CloseToBackground { get; set; } = false;
+        public bool CloseToBackground { get => CloseToBackgroundSet ?? false; set => CloseToBackgroundSet = value; }
 
-        /// <summary>Tooltip text shown when hovering over the menu-bar icon.</summary>
+        internal bool? ShowTrayIconSet, CloseToBackgroundSet;
+
+        /// <summary>
+        /// The window's width the first time the app starts, in points; <see langword="null"/> (default) takes
+        /// <see cref="DesktopOptions.InitialWidth"/>, and without that the size macOS gives a new window. macOS
+        /// reopens a window at the size the user left it, so the option decides the first start only (and the
+        /// first start after the option's value changes). Give it together with <see cref="InitialHeight"/>.
+        /// </summary>
+        public int? InitialWidth { get; set; }
+
+        /// <summary>The window's height the first time the app starts, in points. See <see cref="InitialWidth"/>.</summary>
+        public int? InitialHeight { get; set; }
+
+        /// <summary>
+        /// The narrowest the window can be made, in points; <see langword="null"/> (default) takes
+        /// <see cref="DesktopOptions.MinWidth"/>, and without that (or with 0) macOS' own minimum.
+        /// </summary>
+        public int? MinWidth { get; set; }
+
+        /// <summary>The lowest the window can be made, in points. See <see cref="MinWidth"/>.</summary>
+        public int? MinHeight { get; set; }
+
+        /// <summary>Tooltip text shown when hovering over the menu-bar icon. Empty, it is <see cref="DesktopOptions.TrayIconTooltip"/>.</summary>
         public string TrayIconTooltip { get; set; } = string.Empty;
 
         /// <summary>
@@ -608,7 +709,7 @@ public sealed class SpineOptions
         /// at runtime via <c>ISvgIconService</c>. The SVG must be an embedded resource in one
         /// of the assemblies registered via <see cref="SpineOptions.AddAssembly"/>.
         /// Rendered as a PDF template image so macOS handles light/dark automatically.
-        /// Takes precedence over <see cref="TrayIconPath"/> when set.
+        /// Takes precedence over <see cref="TrayIconPath"/> when set. Not set, it is <see cref="DesktopOptions.TrayIconSvg"/>.
         /// </summary>
         public string? TrayIconSvg { get; set; }
 

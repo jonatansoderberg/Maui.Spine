@@ -361,7 +361,9 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         //        WindowsUI.Color.FromArgb(255, 255, 30, 30)); // match your app
         //}
 
-        var windowsOptions = _services.GetRequiredService<SpineOptions>().Windows;
+        // Tray icon, close to background and the window's sizes: Windows' own option when set, else options.Desktop.
+        var spineOptions = _services.GetRequiredService<SpineOptions>();
+        var windowsOptions = spineOptions.Windows;
         var appTitle = _services.GetRequiredService<SpineOptions>().AppTitle;
 
         _winuiWindow = winuiWindow;
@@ -390,8 +392,8 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         // --- Window manager (WinUIEx) ---
         _windowManager = WinUIEx.WindowManager.Get(winuiWindow);
 
-        if (windowsOptions.MinWidth > 0)  _windowManager.MinWidth  = windowsOptions.MinWidth;
-        if (windowsOptions.MinHeight > 0) _windowManager.MinHeight = windowsOptions.MinHeight;
+        if (spineOptions.WindowsMinWidth > 0)  _windowManager.MinWidth  = spineOptions.WindowsMinWidth;
+        if (spineOptions.WindowsMinHeight > 0) _windowManager.MinHeight = spineOptions.WindowsMinHeight;
         _windowManager.IsAlwaysOnTop  = windowsOptions.IsAlwaysOnTop;
         _windowManager.IsMaximizable  = windowsOptions.IsMaximizable;
         _windowManager.IsMinimizable  = windowsOptions.IsMinimizable;
@@ -408,7 +410,7 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         // The options are effective pixels, as MinWidth and MinHeight are; AppWindow sizes in the display's pixels.
         var dpiScale = NativeMethods.GetDpiForWindow(hWnd) / 96.0;
         if (dpiScale <= 0) dpiScale = 1;
-        _appWindow.Resize(new SizeInt32((int)Math.Round(windowsOptions.InitialWidth * dpiScale), (int)Math.Round(windowsOptions.InitialHeight * dpiScale)));
+        _appWindow.Resize(new SizeInt32((int)Math.Round(spineOptions.WindowsInitialWidth * dpiScale), (int)Math.Round(spineOptions.WindowsInitialHeight * dpiScale)));
         _appWindow.Move(CalculateStartupPosition(_appWindow, windowsOptions.StartupPosition));
 
         if (windowsOptions.PersistWindowPosition)
@@ -442,7 +444,7 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         // --- Taskbar / close behaviour ---
         _appWindow.IsShownInSwitchers = windowsOptions.ShowInTaskbar;
 
-        if (windowsOptions.CloseToBackground)
+        if (spineOptions.WindowsCloseToBackground)
         {
             _appWindow.Closing += (s, args) =>
             {
@@ -455,21 +457,21 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         // did not open it, so the window stays hidden until they do, which shows it through the single instance.
         if (Environment.GetCommandLineArgs().Contains("-RegisterProcessAsComServer", StringComparer.OrdinalIgnoreCase))
             StartHiddenForCom(winuiWindow, hWnd);
-        else if (windowsOptions.StartInBackground && windowsOptions.ShowTrayIcon)
+        else if (windowsOptions.StartInBackground && spineOptions.WindowsShowTrayIcon)
             StartHidden(winuiWindow, hWnd);
 
         // --- Tray icon ---
-        if (windowsOptions.ShowTrayIcon)
+        if (spineOptions.WindowsShowTrayIcon)
         {
-            var tooltipText = string.IsNullOrEmpty(windowsOptions.TrayIconTooltip)
+            var tooltipText = string.IsNullOrEmpty(spineOptions.WindowsTrayIconTooltip)
                 ? appTitle
-                : windowsOptions.TrayIconTooltip;
+                : spineOptions.WindowsTrayIconTooltip;
 
             string iconPath;
-            if (!string.IsNullOrEmpty(windowsOptions.TrayIconSvg)
+            if (!string.IsNullOrEmpty(spineOptions.WindowsTrayIconSvg)
                     && _services.GetService<ISvgIconService>() is { } iconService)
             {
-                _svgTrayIcon = iconService.FromEmbeddedSvg(windowsOptions.TrayIconSvg);
+                _svgTrayIcon = iconService.FromEmbeddedSvg(spineOptions.WindowsTrayIconSvg);
                 var currentSvgTheme = GetSystemSvgTheme();
                 iconPath = _svgTrayIcon.GetWindowsIconFilePath(currentSvgTheme);
                 // Pre-generate the opposite theme so the first switch is instant
@@ -534,7 +536,7 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
                 args.Flyout = flyout;
             };
 
-            if (!windowsOptions.CloseToBackground)
+            if (!spineOptions.WindowsCloseToBackground)
                 mauiWindow.Destroying += (_, _) => { _trayIcon?.Dispose(); _trayIcon = null; };
 
             if (_svgTrayIcon is not null)
