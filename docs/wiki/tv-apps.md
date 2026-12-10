@@ -140,7 +140,7 @@ lessons:
 
 ## What should move into Spine
 
-Looked at after the app's first month, from the code it had to write itself. The first three rows are in Spine since the release after 0.261209.1836:
+Looked at after the app's first month, from the code it had to write itself. The first three rows are in Spine since 0.261210.1909:
 
 | In the app | Spine's part | What to do |
 |---|---|---|
