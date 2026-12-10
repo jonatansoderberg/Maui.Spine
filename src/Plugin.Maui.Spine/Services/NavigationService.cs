@@ -339,6 +339,16 @@ internal sealed class NavigationService : INavigationService
     }
 
     /// <inheritdoc/>
+    public async Task CloseSheetAsync()
+    {
+        if (_host.ActiveRegionViewModel is not { Presentation: NavigationPresentation.Sheet } sheet)
+            return;
+
+        if (await sheet.CloseSheetAsync())
+            await _host.WhenSheetClosed;
+    }
+
+    /// <inheritdoc/>
     public Task<MenuAction?> ShowActionsAsync(ActionSheet sheet, View? anchor = null)
     {
         ArgumentNullException.ThrowIfNull(sheet);

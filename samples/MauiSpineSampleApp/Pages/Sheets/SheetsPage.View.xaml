@@ -65,6 +65,26 @@
             </Example.Code>
         </Example>
 
+        <Example Title="A flow in a sheet"
+                 Summary="A sheet page opened from a sheet is the next page of the same sheet, with a back button. CloseAsync on it goes back a page; CloseSheetAsync closes the sheet from any page, and returns when the sheet has gone. Each page is told when it appears and when it disappears, however the sheet is closed.">
+            <VerticalStackLayout Spacing="8">
+                <Button Text="Start the flow" Command="{Binding ShowFlowCommand}" />
+                <Label Text="{Binding FlowLog}" Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" AutomationId="FlowLog" />
+            </VerticalStackLayout>
+            <Example.Code>
+                // On the flow's last page
+                [RelayCommand]
+                private Task Done() =&gt; _navigation.CloseSheetAsync();
+
+                public override Task OnDisappearingAsync(
+                    NavigationDirection navigationDirection)
+                {
+                    // Back to step 1, or the sheet closed
+                    return Task.CompletedTask;
+                }
+            </Example.Code>
+        </Example>
+
         <Example Title="Confirm and cancel in the header"
                  Summary="An editing sheet confirms with a checkmark and cancels with an X, as page actions in the sheet's header bar, in the same place at every height. The role picks the icon; the text is what a screen reader says.">
             <Button Text="Edit notifications" Command="{Binding ShowEditSheetCommand}" />

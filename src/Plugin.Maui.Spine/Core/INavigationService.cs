@@ -94,6 +94,15 @@ public interface INavigationService
     Task CloseAsync();
 
     /// <summary>
+    /// Closes the open sheet with every page in it, from whichever page of it is showing, without a result: the
+    /// "Done" of a flow whose later pages were opened in the sheet, where <see cref="CloseAsync"/> would go back
+    /// one page. The showing page's <see cref="ViewModelBase.OnCloseRequestedAsync"/> may refuse, as for the
+    /// sheet's close button. Completes when the sheet has gone, so a page can be opened right after it; does
+    /// nothing when no sheet is open.
+    /// </summary>
+    Task CloseSheetAsync();
+
+    /// <summary>
     /// Shows <paramref name="sheet"/> as the platform's own action sheet and waits for a pick: a
     /// <c>UIAlertController</c> action sheet on iOS and Mac Catalyst, a Material bottom sheet on
     /// Android, a <c>MenuFlyout</c> on Windows. The picked row's command runs, with the row's

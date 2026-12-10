@@ -1,0 +1,13 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Sheets.FlowStepSheetPage"
+    x:TypeArguments="FlowStepSheetPageViewModel"
+    x:DataType="FlowStepSheetPageViewModel">
+
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="12">
+        <Label Text="The last page. Done closes the sheet from here; the back button goes to step 1." />
+        <Button Text="Done" Command="{Binding DoneCommand}" />
+    </VerticalStackLayout>
+
+</SpinePage>
