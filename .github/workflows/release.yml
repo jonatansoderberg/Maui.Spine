@@ -91,11 +91,22 @@ jobs:
         # One file at a time: NuGet on Windows does not expand a wildcard in a forward-slash path.
         # The matching .snupkg beside each package goes with it. Twenty minutes for one package: the
         # default five ran out twice on the 26 MB Symbols.Tool (0.261130.1688), which left that version
-        # on nuget.org without the packages after it.
+        # on nuget.org without the packages after it. A package that is refused does not stop the ones after
+        # it either: the step pushes them all and fails at the end with the names of those that did not go.
         run: |
+          failed=()
           for package in artifacts/packages/*.nupkg; do
-            dotnet nuget push "$package" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate --timeout 1200
+            dotnet nuget push "$package" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate --timeout 1200 \
+              || failed+=("$(basename "$package")")
           done
+          if [ ${#failed[@]} -gt 0 ]; then
+            {
+              echo "### Not pushed to nuget.org"
+              printf -- '- `%s`\n' "${failed[@]}"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::${#failed[@]} package(s) not pushed to nuget.org: ${failed[*]}"
+            exit 1
+          fi
 
       - name: GitHub release
         env:
