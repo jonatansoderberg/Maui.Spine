@@ -190,6 +190,11 @@ public partial class MainPageViewModel : SampleViewModel
     // For checks from a script: SPINE_SHOWCASE_PAGE opens the sample with that title (or "Settings") when the app
     // starts, and SPINE_SHOWCASE_THEME (Light, Dark, System) sets the theme first. On the simulator:
     // SIMCTL_CHILD_SPINE_SHOWCASE_PAGE=Rows xcrun simctl launch booted se.cosmomedia.spineshowcase
+    // On the Mac: open -n --env SPINE_SHOWCASE_PAGE=Rows "Spine Showcase.app"
+    // SPINE_SHOWCASE_DO then runs steps on that page, separated by semicolons, so a check needs no clicks:
+    // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact), close, back,
+    // scroll:700 (the page's scroll view, in points) and scrollend. For example
+    // SPINE_SHOWCASE_DO="wait:2;sheet:Fit;wait:3;theme:Dark;wait:3;close" while a script takes pictures.
     private static string? _startPage = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_PAGE");
 
     public override async Task OnAppearingAsync(NavigationDirection navigationDirection)
@@ -212,6 +217,64 @@ public partial class MainPageViewModel : SampleViewModel
             await OpenSettings();
         else if (_all.FirstOrDefault(i => i.Title.Equals(title, StringComparison.OrdinalIgnoreCase)) is { Open: { } open })
             await open(_navigation);
+
+        if (Environment.GetEnvironmentVariable("SPINE_SHOWCASE_DO") is { Length: > 0 } script)
+            _ = RunScriptAsync(script);
+    }
+
+    private async Task RunScriptAsync(string script)
+    {
+        foreach (var step in script.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var parts = step.Split(':', 2);
+            var arg = parts.Length > 1 ? parts[1] : "";
+            try
+            {
+                switch (parts[0])
+                {
+                    case "wait":
+                        await Task.Delay(TimeSpan.FromSeconds(double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture)));
+                        break;
+                    case "theme":
+                        IPlatformApplication.Current!.Services.GetRequiredService<IThemeService>().Current =
+                            Enum.TryParse<AppTheme>(arg, true, out var t) ? t : AppTheme.Unspecified;
+                        break;
+                    case "sheet":
+                        _ = arg switch
+                        {
+                            "Fit" => _navigation.NavigateToAsync<Sheets.FitSheetPage>(),
+                            "Edit" => _navigation.NavigateToAsync<Sheets.EditSheetPage>(),
+                            "Login" => _navigation.NavigateToAsync<Sheets.LoginSheetPage>(),
+                            "Detents" => _navigation.NavigateToAsync<SamplePage>(),
+                            "Blurred" => _navigation.NavigateToAsync<SimpleBottomSheetPage>(),
+                            _ => _navigation.NavigateToAsync<SmallSheetPage>(),
+                        };
+                        break;
+                    case "close":
+                        await _navigation.CloseAsync();
+                        break;
+                    case "back":
+                        await _navigation.BackAsync();
+                        break;
+                    case "scroll":
+                        foreach (var window in Application.Current!.Windows)
+                            foreach (var element in ((IVisualTreeElement)window).GetVisualTreeDescendants())
+                                if (element is ScrollView { IsVisible: true } sv && sv.ContentSize.Height > sv.Height + 40)
+                                    _ = sv.ScrollToAsync(0, double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture), false);
+                        break;
+                    case "scrollend":
+                        foreach (var window in Application.Current!.Windows)
+                            foreach (var element in ((IVisualTreeElement)window).GetVisualTreeDescendants())
+                                if (element is ScrollView { IsVisible: true } scroll && scroll.ContentSize.Height > scroll.Height + 40)
+                                    _ = scroll.ScrollToAsync(0, scroll.ContentSize.Height, false);
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"[ShowcaseScript] {step}: {e.Message}");
+            }
+        }
     }
 
     [RelayCommand]
