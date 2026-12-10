@@ -25,27 +25,27 @@ of it is layout and navigation; the last section says what of it should move int
 
 ## Navigation
 
-- **Everything the remote can land on is a focusable view.** MAUI's `Border` is not focusable on Android; the app
-  maps its handler (`BorderHandler` with `Focusable = true`) into `FocusTile`, a Border that takes focus, raises
-  `TileFocusChanged`, runs a `Command` on OK and a `LongPressCommand` on a held OK, and draws its own focus: a white
-  ring, a scale of a few percent for pills, a blue glow that pulses (a `Shadow` set at construction with opacity 0 and
-  lit on focus — a shadow set for the first time on a focused view re-wraps the platform view and drops the focus).
-- **Put the remote somewhere at once.** A page gets its first focus in `Loaded` when its rows exist already, or in
-  the list's `ChildAdded` when they arrive later; without it the first key press goes nowhere.
-- **Give the focus back after navigation.** Back from a sub-page or a system page must land on the tile the remote
-  left; the app keeps the last focused tile per page and restores it 150 ms after the view model's `OnAppearing`
-  (`FocusTile.RestoreOn`), which is after Android has settled its own focus.
+- **Everything the remote can land on is a focusable view.** `KeyFocus.IsFocusable="True"` on any view
+  ([Remote and keyboard focus](key-focus.md)) makes it a stop for the D-pad with a ring and an optional scale, and OK
+  runs its `Tap.Command`. A look beyond the ring is the app's: a blue glow that pulses hangs on the view's `Focused`
+  and `Unfocused` (a `Shadow` set at construction with opacity 0 and lit on focus — a shadow set for the first time
+  on a focused view re-wraps the platform view and drops the focus). A held OK is still the platform view's `LongClick`.
+- **Put the remote somewhere at once, and give the focus back after navigation.** Spine does both: a page that
+  appears gets the focus where it was, else on its `KeyFocus.IsInitial` view, else on its first focusable view,
+  150 ms after its appearing, which is after Android has settled its own focus. Rows that arrive later are focused
+  by the page when they arrive (the list's `ChildAdded`); without it the first key press goes nowhere.
 - **Rebuilding a list drops the focus.** `BindableLayout.Move` recreates rows; a reorder swaps the rows' contents
   instead, so the focused row stays the focused row.
 - **Scroll by section, minimally.** Android scrolls a focused view into sight by itself; a page whose rows are
-  sections (apps, scenes, continue watching) scrolls just far enough, a moment later, for the whole section with its
-  heading to be in view, and never further. Header tiles scroll the page to the top.
+  sections (apps, scenes, continue watching) marks each with `KeyFocus.IsSection="True"` and scrolls just far enough,
+  a moment later, for the whole section with its heading to be in view, and never further. Header tiles scroll the
+  page to the top.
 - **Keys before focus.** A page that needs the D-pad for itself (moving a row up and down instead of the focus; a
-  popup that must keep the remote inside it) registers a handler that `MainActivity.DispatchKeyEvent` offers every key
-  before Android's focus search sees it (`KeyRouter`). Consuming Up and Down while a popup is open keeps the focus
+  popup that must keep the remote inside it) overrides `OnKey` on the page, which gets every key before Android's
+  focus search sees it, with no code in `MainActivity`. Consuming Up and Down while a popup is open keeps the focus
   from escaping to the page behind it.
-- **Back on a home screen does nothing**, and a popup takes Back to close itself before the home page swallows it, so
-  the router runs ahead of that rule.
+- **Back on a home screen does nothing**, and a popup takes Back to close itself before the home page swallows it.
+  Back is not offered to `OnKey` (Android does not always send it as a key); it goes through the page's back handling.
 - **An `Entry` on a television opens the keyboard.** Keep typing out of the main flow; where it must exist, give it
   focus only on OK, never on the popup's opening.
 - **The system takes some keys away.** Home is handled by the system before the app (an accessibility service with
@@ -140,13 +140,13 @@ lessons:
 
 ## What should move into Spine
 
-Looked at after the app's first month, from the code it had to write itself:
+Looked at after the app's first month, from the code it had to write itself. The first three rows are in Spine since the release after 0.261209.1836:
 
 | In the app | Spine's part | What to do |
 |---|---|---|
-| `FocusTile`: a focusable Border with ring, glow, pulse, OK and long-press commands, focus restore | nothing for the D-pad yet | A `FocusTile` (or `Tile`) control in `Plugin.Maui.Spine`, with the handler mapping, `TileFocusChanged`, the restore helper and the three focus looks as properties. The most reused piece: every page has it. |
-| `KeyRouter` + the `DispatchKeyEvent` override | nothing | A `SpinePage.OnKey` hook (Android TV, also Mac Catalyst keyboards) offered before the focus search, so a page or an overlay takes keys without the app touching `MainActivity`. |
-| Section-wise scrolling (`KeepSectionInView`) | regions scroll under bars ([Regions](regions.md#scrolling-under-a-bar)) | A `ScrollView` helper that keeps a focused view's section in view, minimally, a moment after Android's own scroll. |
+| `FocusTile`: a focusable Border with ring, glow, pulse, OK and long-press commands, focus restore | done in part: `KeyFocus` ([Remote and keyboard focus](key-focus.md)) has the focusable view, the ring, the scale, the first focus and the restore | The app's tile keeps its glow, its pulse and the long press, on top of `KeyFocus` and `Tap.Command`; its handler mapping, `TileFocusChanged` and `RestoreOn` go. |
+| `KeyRouter` + the `DispatchKeyEvent` override | done: `SpinePage.OnKey` | The router and the override go; a page or an overlay's page overrides `OnKey`. Android only so far. |
+| Section-wise scrolling (`KeepSectionInView`) | done: `KeyFocus.IsSection` | The page's own scroll code goes; each section is marked. |
 | `GlassPill` (Skia liquid glass) | `Materials` (blur, Liquid Glass on iOS 26) and `glass-buttons` | Give Materials a Skia-drawn glass for Android and the television, with the pill's parameters; the app's pill is the reference look. |
 | `SettingsRow` + its templates (badge, title, line, value, toggle, chevron) | `settings-pages.md`'s `Menu` / `Status` rows | A television variant of the settings rows: focusable, 52 points, the badge colours by kind, OK steps a value; the convention page gets a "television" section. |
 | The 960 by 540 frame, no safe area, margins inside the scroll content | `regions.md` (page margin, scrolling under a bar) | A "television" section in the page pattern, with the rules above. |

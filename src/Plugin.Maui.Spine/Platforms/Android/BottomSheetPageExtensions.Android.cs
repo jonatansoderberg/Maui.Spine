@@ -125,6 +125,7 @@ internal static class BottomSheetPageExtensions
         await MainThread.InvokeOnMainThreadAsync(() =>
         {
             dialog = new SpineBottomSheetDialog(activity, CanDismissAsync, HandleBackAsync, tcs);
+            Extensions.KeyFocus.Attach(dialog.Window);
 
             // ── Overlay ──────────────────────────────────────────────────────────
             // The blur is drawn in the page's own window: the sheet's dialog is a window of its own,

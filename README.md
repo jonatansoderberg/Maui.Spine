@@ -295,6 +295,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Charts](docs/wiki/charts.md) | `LineChart`, `RingChart`, `BarChart` and `ColumnChart` for dashboards; `ChartScroller` to scroll a chart back through its history |
 | [DataGrid](docs/wiki/data-grid.md) | Row grid on `CollectionView`: Wide/Narrow layouts, sorting, grouping, swipe actions, a row context menu, load more, pull-to-refresh |
 | [Loading states](docs/wiki/loading-states.md) | `TaskState` and `StateView`: loading, error with retry, empty and content from one load that lives with the page |
+| [Remote and keyboard focus](docs/wiki/key-focus.md) | `KeyFocus`: a ring on any view for a D-pad or a keyboard, first focus and restore, `OnKey` on the page, sections kept in view (Android) |
 | [Small helpers](docs/wiki/small-helpers.md) | XAML expressions in place of `Not` and `HasText` converters, `PlatformValue.IsDesktop`, a `Poll` that follows the clock, and `Setting<T>` over the preferences |
 | [Shimmer and Skeleton](docs/wiki/shimmer.md) | Skeleton loading that follows the theme and Reduce Motion; `Skeleton.IsActive` turns a real layout into its own skeleton |
 | [Highlight](docs/wiki/highlight.md) | Edge, Pulse, Sheen, Trace and Breathe on any view, drawn by the platform's compositor: once, a number of times, forever or until tapped, once per install with a key, still under Reduce Motion |

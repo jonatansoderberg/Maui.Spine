@@ -1,0 +1,117 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Remote.KeyFocusPage"
+    x:TypeArguments="KeyFocusPageViewModel"
+    x:DataType="KeyFocusPageViewModel"
+    BackgroundColor="{AppThemeBinding Light={x:Static SpineSection.PageBackgroundLight}, Dark={x:Static SpineSection.PageBackgroundDark}}">
+
+    <SpinePage.Resources>
+        <Style x:Key="Tile" TargetType="Border">
+            <Setter Property="KeyFocus.IsFocusable" Value="True" />
+            <Setter Property="KeyFocus.Scale" Value="1.06" />
+            <Setter Property="WidthRequest" Value="150" />
+            <Setter Property="HeightRequest" Value="96" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E4E4EA, Dark=#2C2C2E}" />
+        </Style>
+        <Style x:Key="TileText" TargetType="Label">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="VerticalOptions" Value="End" />
+        </Style>
+        <Style x:Key="Heading" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Margin" Value="{x:Static HeaderBarConstants.PagePadding}" />
+        </Style>
+    </SpinePage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="0,12,0,0">
+
+            <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="6">
+                <Label Text="{Binding Status}" FontSize="15" />
+                <Label Text="{Binding LastKey, StringFormat='Last key the page saw: {0}'}" FontSize="13" Opacity="0.6" />
+            </VerticalStackLayout>
+
+            <!-- A section: the focus on any of its tiles scrolls the heading into view with it. -->
+            <VerticalStackLayout KeyFocus.IsSection="True" Spacing="4">
+                <Label Text="TILES" Style="{StaticResource Heading}" />
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="12" Padding="{PagePadding Top=8, Bottom=8}">
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="Films">
+                            <Label Text="Films" Style="{StaticResource TileText}" />
+                        </Border>
+                        <!-- The first focus of the page. -->
+                        <Border Style="{StaticResource Tile}" KeyFocus.IsInitial="True" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="Series">
+                            <Label Text="Series (first focus)" Style="{StaticResource TileText}" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="Music">
+                            <Label Text="Music" Style="{StaticResource TileText}" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="Photos">
+                            <Label Text="Photos" Style="{StaticResource TileText}" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout KeyFocus.IsSection="True" Spacing="4">
+                <Label Text="THE PAGE TAKES KEYS" Style="{StaticResource Heading}" />
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="12" Padding="{PagePadding Top=8, Bottom=8}">
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding ToggleSideKeysCommand}">
+                            <Label Text="{Binding VolumeTitle}" Style="{StaticResource TileText}" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding OpenPageCommand}">
+                            <Label Text="Another page" Style="{StaticResource TileText}" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding OpenSheetCommand}">
+                            <Label Text="A sheet" Style="{StaticResource TileText}" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout KeyFocus.IsSection="True" Spacing="4">
+                <Label Text="THE RING" Style="{StaticResource Heading}" />
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="12" Padding="{PagePadding Top=8, Bottom=8}">
+                        <Border Style="{StaticResource Tile}" KeyFocus.RingColor="White" KeyFocus.RingThickness="4" BackgroundColor="#2B3A67"
+                                Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="the white ring">
+                            <Label Text="White, 4 thick" TextColor="White" Style="{StaticResource TileText}" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" KeyFocus.Scale="1" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="the still tile">
+                            <Label Text="No scale" Style="{StaticResource TileText}" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" StrokeShape="Ellipse" WidthRequest="96" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="the round one">
+                            <Label Text="Round" HorizontalOptions="Center" VerticalOptions="Center" FontSize="15" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" KeyFocus.ShowRing="False" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="the one without a ring">
+                            <Label Text="No ring, scale only" Style="{StaticResource TileText}" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout KeyFocus.IsSection="True" Spacing="4">
+                <Label Text="FURTHER DOWN" Style="{StaticResource Heading}" />
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="12" Padding="{PagePadding Top=8, Bottom=8}">
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="Settings">
+                            <Label Text="Settings" Style="{StaticResource TileText}" />
+                        </Border>
+                        <Border Style="{StaticResource Tile}" Tap.Command="{Binding OpenCommand}" Tap.CommandParameter="Help">
+                            <Label Text="Help" Style="{StaticResource TileText}" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</SpinePage>
