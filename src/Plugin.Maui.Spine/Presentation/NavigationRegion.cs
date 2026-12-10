@@ -334,6 +334,13 @@ internal sealed partial class NavigationRegion : ContentView
     internal static Thickness SystemBarInsetsFor(ViewModelBase vm, ISystemInsetsProvider provider, bool region)
     {
         var insets = provider.SystemBarInsets;
+#if IOS
+        // The tab bar slides away by its transform and stays in the tab's safe area: a page that hides it ends above
+        // the home indicator, not above a bar that is not there (107 points of empty ground on an iPhone). Android
+        // gives the region the window's foot when the bar goes (PlatformSetTabBarHidden).
+        if (vm.HidesTabBar && provider is TabInsetsProvider tab)
+            insets.Bottom = tab.WindowInsets.Bottom;
+#endif
 #if MACCATALYST
         vm.InTitleBarRow = false;
         if (provider is SystemInsetsProvider mac && Unified(vm, mac, region))

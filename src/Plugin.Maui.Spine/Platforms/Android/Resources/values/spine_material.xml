@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The colours Spine gives Material's colour roles on Android (docs/wiki/theming.md, "Android's Material colours").
+        The accent is the app's colorAccent, the MAUI template's name for it: an app sets colorAccent in
+        Platforms/Android/Resources/values/colors.xml (and values-night for a dark accent), or overrides spine_accent.
+        spine_on_accent is the colour on a filled accent (a switch's thumb, a filled button's text): white unless
+        the app overrides it, as a light accent such as yellow needs black.
+        The surfaces are neutral greys, so no Material baseline lilac shows on tab bars, sheets, menus or dialogs.
+    -->
+    <color name="spine_accent">@color/colorAccent</color>
+    <color name="spine_on_accent">#FFFFFF</color>
+
+    <color name="spine_surface">#FFFFFF</color>
+    <color name="spine_surface_dim">#DEDEDE</color>
+    <color name="spine_surface_bright">#FFFFFF</color>
+    <color name="spine_surface_container_lowest">#FFFFFF</color>
+    <color name="spine_surface_container_low">#F7F7F7</color>
+    <color name="spine_surface_container">#F2F2F2</color>
+    <color name="spine_surface_container_high">#ECECEC</color>
+    <color name="spine_surface_container_highest">#E6E6E6</color>
+    <color name="spine_on_surface">#1C1C1E</color>
+    <color name="spine_on_surface_variant">#5E5E63</color>
+    <color name="spine_outline">#8E8E93</color>
+    <color name="spine_outline_variant">#D1D1D6</color>
+    <color name="spine_inverse_surface">#313133</color>
+    <color name="spine_inverse_on_surface">#F2F2F2</color>
+    <color name="spine_container">#E5E5EA</color>
+
+    <style name="Spine.ThemeOverlay.Material" parent="">
+        <item name="colorPrimary">@color/spine_accent</item>
+        <item name="colorOnPrimary">@color/spine_on_accent</item>
+        <item name="colorSecondary">@color/spine_accent</item>
+        <item name="colorOnSecondary">@color/spine_on_accent</item>
+        <item name="colorTertiary">@color/spine_accent</item>
+        <item name="colorOnTertiary">@color/spine_on_accent</item>
+        <item name="colorAccent">@color/spine_accent</item>
+        <item name="colorControlActivated">@color/spine_accent</item>
+        <item name="android:colorAccent">@color/spine_accent</item>
+        <item name="android:colorControlActivated">@color/spine_accent</item>
+
+        <item name="colorPrimaryContainer">@color/spine_container</item>
+        <item name="colorOnPrimaryContainer">@color/spine_on_surface</item>
+        <item name="colorSecondaryContainer">@color/spine_container</item>
+        <item name="colorOnSecondaryContainer">@color/spine_on_surface</item>
+        <item name="colorTertiaryContainer">@color/spine_container</item>
+        <item name="colorOnTertiaryContainer">@color/spine_on_surface</item>
+
+        <item name="android:colorBackground">@color/spine_surface</item>
+        <item name="colorOnBackground">@color/spine_on_surface</item>
+        <item name="colorSurface">@color/spine_surface</item>
+        <item name="colorSurfaceDim">@color/spine_surface_dim</item>
+        <item name="colorSurfaceBright">@color/spine_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/spine_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/spine_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/spine_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/spine_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/spine_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/spine_surface_container_highest</item>
+        <item name="colorOnSurface">@color/spine_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/spine_on_surface_variant</item>
+        <item name="colorOutline">@color/spine_outline</item>
+        <item name="colorOutlineVariant">@color/spine_outline_variant</item>
+        <item name="colorSurfaceInverse">@color/spine_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/spine_inverse_on_surface</item>
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+</resources>

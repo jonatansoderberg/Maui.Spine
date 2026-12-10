@@ -592,6 +592,15 @@ public sealed class SpineOptions
         /// How <see cref="Extensions.Haptics"/> plays on Android. Defaults to <see cref="AndroidHapticEngine.View"/>.
         /// </summary>
         public AndroidHapticEngine HapticEngine { get; set; } = AndroidHapticEngine.View;
+
+        /// <summary>
+        /// Lays Spine's Material colours over the app's Android theme when an activity is created: the accent roles
+        /// (<c>colorPrimary</c>, <c>colorSecondary</c>, <c>colorControlActivated</c> and the rest) from the app's
+        /// <c>colorAccent</c>, and neutral grey surfaces, so no Material baseline lilac or MAUI template indigo shows on
+        /// tab bars, sheets, menus, dialogs, switches or pickers. Default <see langword="true"/>.
+        /// <see langword="false"/> leaves the app's own theme as it is.
+        /// </summary>
+        public bool MaterialColours { get; set; } = true;
     }
 
     /// <summary>Android-specific settings.</summary>

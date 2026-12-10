@@ -302,6 +302,10 @@ public class SpineRow : ContentView
     // Under the title on Android: a preference's summary.
     Label? _valueBelow;
     ContentView? _accessory;
+    // A text field accessory that has no room beside the title, under the title instead.
+    ContentView? _accessoryBelow;
+    // The title has no room beside the value or the text field: they move under it (CheckRoom).
+    bool _valueCrowded, _accessoryCrowded;
     Border? _status;
     Image? _statusGlyph;
     // The detail's line: the status dot (SpineRowStyleOptions.StatusAsDot) and the detail.
@@ -329,7 +333,7 @@ public class SpineRow : ContentView
     {
         // LineHeight set here and not left to the app: an app's implicit Label style with a taller line
         // height (1.35 in one of the apps) opened a gap between the title and the detail the platform's rows do not have.
-        _title = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
+        _title = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2, LineHeight = 1 };
         _text = new VerticalStackLayout { VerticalOptions = LayoutOptions.Center, Spacing = 1, Children = { _title } };
 
         _grid = new Grid
@@ -350,6 +354,7 @@ public class SpineRow : ContentView
 
         Content = _grid;
         Semantic.SetMerge(this, true);
+        _grid.SizeChanged += (_, _) => CheckRoom();
 
         ApplyContent();
         Repaint();
@@ -425,8 +430,11 @@ public class SpineRow : ContentView
     {
         if (_valueBelow is not null)
             return _valueBelow;
-        _valueBelow = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
-        _text.Add(_valueBelow);
+        _valueBelow = new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2, LineHeight = 1 };
+        if (_accessoryBelow is not null)
+            _text.Insert(_text.IndexOf(_accessoryBelow), _valueBelow);
+        else
+            _text.Add(_valueBelow);
         PaintValue(RowStyle);
         return _valueBelow;
     }
@@ -471,6 +479,15 @@ public class SpineRow : ContentView
         // A button's size comes with its style, which may arrive after the accessory.
         _accessory.MeasureInvalidated += (_, _) => ApplyAccessoryMargin(RowStyle);
         return _accessory;
+    }
+
+    ContentView MakeAccessoryBelow()
+    {
+        if (_accessoryBelow is not null)
+            return _accessoryBelow;
+        _accessoryBelow = new ContentView { Margin = new Thickness(0, 6, 0, 2) };
+        _text.Add(_accessoryBelow);
+        return _accessoryBelow;
     }
 
     Border MakeStatusMark()
@@ -561,7 +578,7 @@ public class SpineRow : ContentView
         // A marquee is a Skia canvas of its own, costly on Windows: the detail is a label until its text does not fit.
         _detail = RollsDetail && _detailOverflows
             ? new AnimatedLabel()
-            : new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 1, LineHeight = 1 };
+            : new Label { LineBreakMode = LineBreakMode.TailTruncation, MaxLines = 2, LineHeight = 1 };
         if (_detail is Label)
             _detail.SizeChanged += OnDetailSizeChanged;
         Grid.SetColumn(_detail, 1);
@@ -662,7 +679,7 @@ public class SpineRow : ContentView
         var value = !string.IsNullOrEmpty(Value) ? Value : FindPicker(Menu)?.Selected?.Title;
         var hasValue = !string.IsNullOrEmpty(value);
         var below = ValuePlacement == SpineRowValuePlacement.Below
-            || (ValuePlacement == SpineRowValuePlacement.Auto && IsAndroid);
+            || (ValuePlacement == SpineRowValuePlacement.Auto && (IsAndroid || _valueCrowded));
 
         // Windows Settings shows a menu's choice in a combo box rather than as a value with a chevron.
         var dropDown = Menu is not null && !IsAndroid && style.MenuAsDropDown;
@@ -703,11 +720,70 @@ public class SpineRow : ContentView
         ApplyHeight();
     }
 
+    static bool IsTextField(IView view) => view switch
+    {
+        InputView => true,
+        Layout layout => layout.Any(IsTextField),
+        ContentView { Content: { } content } => IsTextField(content),
+        _ => false,
+    };
+
+    // The title is never cut, nor wrapped, for a value or a text field at the end of the row: when the three do not fit
+    // on one line, the value moves under the title (as Android places it anyway), and a text field too if it still
+    // does not fit. The room they share is the same wherever they sit, so the answer does not flip with the move.
+    void CheckRoom()
+    {
+        if (_grid.Width <= 0 || _text.Width <= 0 || string.IsNullOrEmpty(_title.Text) || _title.Handler is null)
+            return;
+
+        var style = RowStyle;
+        var room = _text.Width
+            + (_value is { IsVisible: true } ? _value.Width + _value.Margin.Left : 0)
+            + (_accessory is { IsVisible: true } ? _accessory.Width + _accessory.Margin.Left : 0)
+            + (_accessoryBelow is { IsVisible: true } && EndView is VisualElement below ? Natural(below) + style.Spacing : 0);
+
+        var title = Natural(_title);
+        var valueText = !string.IsNullOrEmpty(Value) ? Value : FindPicker(Menu)?.Selected?.Title;
+        var movable = ValuePlacement == SpineRowValuePlacement.Auto && !IsAndroid && !string.IsNullOrEmpty(valueText);
+        var value = movable ? style.Spacing + NaturalValue(style) : 0;
+        var field = EndView is VisualElement end && IsTextField(end) ? style.Spacing + Natural(end) : 0;
+
+        var valueCrowded = movable && title + value + field > room + 0.5;
+        var accessoryCrowded = field > 0 && title + field > room + 0.5;
+
+        if (valueCrowded == _valueCrowded && accessoryCrowded == _accessoryCrowded)
+            return;
+
+        _valueCrowded = valueCrowded;
+        _accessoryCrowded = accessoryCrowded;
+
+        // Not inside the layout pass that reported the size.
+        Dispatcher.Dispatch(() =>
+        {
+            ApplyAccessory();
+            ApplyContent();
+        });
+    }
+
+    static double Natural(VisualElement view) =>
+        view.WidthRequest > 0 ? view.WidthRequest : view.Measure(double.PositiveInfinity, double.PositiveInfinity).Width;
+
+    // The value's one-line width in the value's font: from the trailing label while it is there, else from the label
+    // under the title, which shows it in the detail's size.
+    double NaturalValue(SpineRowStyleOptions style)
+    {
+        if (_value is { IsVisible: true, Handler: not null })
+            return Natural(_value);
+        if (_valueBelow is { IsVisible: true, Handler: not null } && style.DetailFontSize > 0)
+            return Natural(_valueBelow) * style.ValueFontSize / style.DetailFontSize;
+        return 0;
+    }
+
     // Material 3 list items grow from 56 to 72 dp with a second line; iOS rows keep one height.
     void ApplyHeight()
     {
         var style = RowStyle;
-        var twoLines = _valueBelow is { IsVisible: true } || _detail is VisualElement { IsVisible: true };
+        var twoLines = _valueBelow is { IsVisible: true } || _detail is VisualElement { IsVisible: true } || _accessoryBelow is { IsVisible: true };
         _grid.MinimumHeightRequest = twoLines ? style.TwoLineMinimumHeight : style.MinimumHeight;
     }
 
@@ -775,13 +851,36 @@ public class SpineRow : ContentView
         if (_watchedSwitch is not null)
             _watchedSwitch.Toggled += OnSwitchToggled;
 
-        if (EndView is not null || _accessory is not null)
+        var below = _accessoryCrowded && EndView is not null && IsTextField(EndView);
+        if (below)
         {
-            var view = MakeAccessory();
-            if (view.Content != EndView)
-                view.Content = EndView;
-            view.IsVisible = EndView is not null;
-            ApplyAccessoryMargin(RowStyle);
+            // Out of the row's slot first: a view has one parent.
+            if (_accessory is not null && _accessory.Content == EndView)
+                _accessory.Content = null;
+            var under = MakeAccessoryBelow();
+            if (under.Content != EndView)
+                under.Content = EndView;
+            under.IsVisible = true;
+            if (_accessory is not null)
+                _accessory.IsVisible = false;
+        }
+        else
+        {
+            if (_accessoryBelow is not null)
+            {
+                if (_accessoryBelow.Content is not null)
+                    _accessoryBelow.Content = null;
+                _accessoryBelow.IsVisible = false;
+            }
+
+            if (EndView is not null || _accessory is not null)
+            {
+                var view = MakeAccessory();
+                if (view.Content != EndView)
+                    view.Content = EndView;
+                view.IsVisible = EndView is not null;
+                ApplyAccessoryMargin(RowStyle);
+            }
         }
 
         ApplyCommand();
