@@ -109,7 +109,7 @@ app.MapPost("/races/{id}/story", async (string id, HttpRequest request, IAIFeatu
 
 ### Who the caller is
 
-`IdentifyAsync` uses `SpineAIOptions.Identify` when it is set. The default is:
+`IdentifyAsync` uses `SpineAIServerOptions.Identify` when it is set. The default is:
 
 1. **The authenticated user's `sub`**, or their name identifier: `AICaller.SignedIn`.
 2. **The `Spine-Installation` header**: `AICaller.Installation`.

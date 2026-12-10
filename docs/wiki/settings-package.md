@@ -61,7 +61,7 @@ The sheet reads `about.md` from the app package (`Resources/Raw/about.md`), or `
 
 ## Options
 
-`UseSpine()` has registered the package, so a call of the app's own is only for options, after `UseSpine()`:
+`UseSpine()` has registered the package, so a call of the app's own is only for options, before or after `UseSpine()`:
 
 ```csharp
 builder.UseSpine().UseSpineSettings(options => options.AppName = "My App");

@@ -7,8 +7,6 @@ dotnet add package Plugin.Maui.Spine
 ```
 
 ```csharp
-using Plugin.Maui.Spine.Extensions;
-
 builder
     .UseMauiApp<App>()
     .UseSpine(options =>

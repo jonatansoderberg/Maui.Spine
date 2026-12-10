@@ -82,8 +82,6 @@ dotnet add package Plugin.Maui.Spine
 Call `UseSpine` on the `MauiAppBuilder`:
 
 ```csharp
-using Plugin.Maui.Spine.Extensions;
-
 public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
@@ -98,7 +96,7 @@ public static class MauiProgram
 }
 ```
 
-Spine finds the pages in the app's own assembly, and the title in the Windows title bar and in a tray icon's tooltip is the app's name (`ApplicationTitle` in the project file). Pass `options => …` to change a default: `options.AddAssembly(typeof(SomePage).Assembly)` adds a library with pages of its own, and `options.AppTitle` sets another title than the app's name.
+`UseSpine` needs no `using`: the package adds it to the project's global usings ([Packages](packages.md#usings)). Spine finds the pages in the app's own assembly, and the title in the Windows title bar and in a tray icon's tooltip is the app's name (`ApplicationTitle` in the project file). Pass `options => …` to change a default: `options.AddAssembly(typeof(SomePage).Assembly)` adds a library with pages of its own, and `options.AppTitle` sets another title than the app's name.
 
 `UseSpine` also registers every other Spine package the app references — Widgets, PushNotifications, AnimatedLabel and the rest — so they need no call of their own. Call a package's `UseXxx(o => …)` only to change its options; before or after `UseSpine` both work. See [Packages → Registration](packages.md#registration).
 

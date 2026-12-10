@@ -55,7 +55,7 @@ Apple's product ids are reverse-DNS and unique across the account; Play's are sh
 ## The client
 
 ```csharp
-builder.UseSpinePurchases<AppPurchase, AppProduct, AppCredit>(o => o     // after UseSpine(); drop AppCredit without credits
+builder.UseSpinePurchases<AppPurchase, AppProduct, AppCredit>(o => o     // once, before or after UseSpine(); drop AppCredit without credits
     .UseRevenueCat(r => { r.AppleApiKey = cfg["RevenueCat:Apple"]; r.GoogleApiKey = cfg["RevenueCat:Google"]; })   // public appl_/goog_ keys
     // or .UseTestStore(t => t.Price(AppProduct.ProYearly, 249).Period(AppProduct.ProYearly, StorePeriod.Year)) while there are no keys
     .Credits(c => c.Server = new Uri("https://api.example.se/purchases"))
