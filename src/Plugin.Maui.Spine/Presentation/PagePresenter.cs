@@ -25,11 +25,14 @@ internal sealed partial class PagePresenter : Grid
     internal const double TitleEdgePadding = 8;
 
     /// <summary>
-    /// What the title keeps free on a side of the bar with no action: the page margin with glass buttons and on Windows,
-    /// so a left-aligned title lines up with the page's content, otherwise <see cref="TitleEdgePadding"/>.
+    /// What the title keeps free on a side of the bar with no action: the page margin with glass buttons, on Android
+    /// (Material 3's top app bar starts its title 16 dp in without a navigation icon) and on Windows, so a left-aligned
+    /// title lines up with the page's content; otherwise <see cref="TitleEdgePadding"/>.
     /// </summary>
     internal static double EmptySideInset =>
-        PageActionView.UseGlassHeaderActions || OperatingSystem.IsWindows() ? HeaderBarConstants.PageMargin : TitleEdgePadding;
+        PageActionView.UseGlassHeaderActions || OperatingSystem.IsAndroid() || OperatingSystem.IsWindows()
+            ? HeaderBarConstants.PageMargin
+            : TitleEdgePadding;
 
     private Label? _titleLabel;
     private readonly Image _titleIcon;
@@ -974,9 +977,9 @@ internal class ActionsToTitleSlotsConverter(Func<object?>? page = null) : IMulti
             ? Binding.DoNothing
             : new Thickness(Reserve(values, 0), 0, Reserve(values, 1), 0);
 
-    // With glass buttons, and on Windows, a side without an action keeps the page margin, so a left-aligned title
-    // starts where the page's content and the buttons' edges do, as a UINavigationBar's does and as a WinUI title bar's
-    // title, 16 points in, does.
+    // With glass buttons, on Android and on Windows, a side without an action keeps the page margin, so a left-aligned
+    // title starts where the page's content and the buttons' edges do, as a UINavigationBar's does, as Material 3's top
+    // app bar's does and as a WinUI title bar's title, 16 points in, does.
     private static double Reserve(object[] values, int index) =>
         values.Length > index && values[index] is double slot && slot > 0
             ? slot + HeaderBarConstants.TitleActionGap
