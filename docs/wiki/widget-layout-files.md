@@ -30,7 +30,7 @@ public sealed record ScoreModel(string Home, string Away, int HomeGoals, int Awa
 LiveActivityLayout layout = ScoreLayout.Build(model);   // written by the generator
 ```
 
-Any project that references `Plugin.Maui.Spine.Common` (directly or through another Spine package) compiles its `*.layout.xml`. The class is the file's name and `Layout`, in the model's namespace; `Class="MyApp.Layouts.Score"` names it yourself. `<SpineLayouts>false</SpineLayouts>` turns the files off. The package carries an XSD (`build/spine-layout.xsd`) for completion in editors that read one.
+Any project that references `Plugin.Maui.Spine.Common` (directly or through another Spine package) compiles its `*.layout.xml`. The class is the file's name and `Layout`, in the model's namespace; `Class="MyApp.Layouts.Score"` names it yourself. A project with no layout file, a server that references the package for its types say, gets neither the generator nor the files: the package looks for a `*.layout.xml` in the project folder or among the project's own `AdditionalFiles` first. `<SpineLayouts>false</SpineLayouts>` turns the search of the folder off; a layout file the project adds to `AdditionalFiles` itself is still compiled. The package carries an XSD (`build/spine-layout.xsd`) for completion in editors that read one.
 
 A project that references Spine's projects instead of its packages adds the generator and the files itself (`tests/Plugin.Maui.Spine.Layouts.Tests` does the same, keeping the assembly reference because it also tests the generator):
 

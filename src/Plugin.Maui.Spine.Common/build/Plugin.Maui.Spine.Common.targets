@@ -22,11 +22,32 @@
 		Layout files (*.layout.xml) for the source generator in this package, with the project's *.resources.xml and its
 		strings documents (Resources/Strings/strings.xml, strings.sv.xml), which {Loc …} is checked against. Turn it off
 		with <SpineLayouts>false</SpineLayouts>; add strings kept elsewhere as AdditionalFiles named strings*.xml.
+
+		Only a project with layout files gets them: one in its folder, or one it has added to AdditionalFiles itself.
+		A server that references this package for its types has none, and is given neither the files nor, in
+		_SpineSkipLayoutGenerator below, the generator.
 	-->
-	<ItemGroup Condition="'$(SpineLayouts)' != 'false'">
+	<ItemGroup>
+		<_SpineLayoutFile Include="**\*.layout.xml" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" Condition="'$(SpineLayouts)' != 'false'" />
+		<!-- "reading.layout.xml" has the file name "reading.layout", whose extension is ".layout". -->
+		<_SpineAdditionalFileName Include="@(AdditionalFiles->'%(Filename)')" />
+		<_SpineLayoutFile Include="@(_SpineAdditionalFileName->WithMetadataValue('Extension', '.layout'))" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(SpineLayouts)' != 'false' And '@(_SpineLayoutFile)' != ''">
 		<AdditionalFiles Include="**\*.layout.xml;**\*.resources.xml;**\Strings\strings.xml;**\Strings\strings.*.xml"
 						 Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);@(AdditionalFiles)" />
 	</ItemGroup>
+
+	<!-- Asked again at build time, so a layout file another target added to AdditionalFiles keeps the generator. -->
+	<Target Name="_SpineSkipLayoutGenerator" BeforeTargets="CoreCompile">
+		<ItemGroup>
+			<_SpineLayoutInput Include="@(AdditionalFiles)" Condition="$([System.String]::Copy('%(Identity)').EndsWith('.layout.xml', System.StringComparison.OrdinalIgnoreCase))" />
+		</ItemGroup>
+		<ItemGroup Condition="'@(_SpineLayoutInput)' == ''">
+			<Analyzer Remove="@(Analyzer)" Condition="'%(Filename)' == 'Plugin.Maui.Spine.Layouts.Generator'" />
+		</ItemGroup>
+	</Target>
 
 	<!--
 		The APNs environment (aps-environment) is shared by Plugin.Maui.Spine.PushNotifications and the widget
