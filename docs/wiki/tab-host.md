@@ -126,7 +126,7 @@ A page that is a place of its own rather than part of the tab, such as Settings,
 public partial class SettingsPage { public SettingsPage() => InitializeComponent(); }
 ```
 
-The bar slides out as the page is pushed and back as it is popped or swiped away; a page pushed on top of it that also hides the bar keeps it away. `options.RegionDefaults.HidesTabBar` sets it for every region page. Outside the tab host it does nothing.
+The bar slides out as the page is pushed and back as it is popped or swiped away; a page pushed on top of it that also hides the bar keeps it away. The page's bottom inset is then the window's own (the home indicator, the gesture bar), so its last row ends 24 points above that and not above a bar that is not there. `options.RegionDefaults.HidesTabBar` sets it for every region page. Outside the tab host it does nothing.
 
 ## Badges
 
@@ -171,7 +171,7 @@ Spine's explicit safe-area contract extends into tabs: the **bottom inset a tab 
 
 - `PageEdges.All` (default): content is padded above the bar — nothing to do. A page whose scroll view reaches its bottom edge scrolls under the bar by itself, its last row 24 points clear of it ([Scrolling under a bar](regions.md#scrolling-under-a-bar)).
 - Excluding `Bottom`: content renders behind the bar. A scrolling page needs nothing: it runs under the bar by default (`ScrollUnderBottomBar`), also when `TabDefaults.SafeAreaEdges` leaves only `Bottom` out; a page that sets any other edges itself turns that default off. Exclude `Bottom` yourself only for content that is not a scroll view and should draw behind the bar, and offset it via `SafeAreaInsets` exactly as for system bars.
-- With the on-screen keyboard up, the tab's content ends above the keyboard, which covers the tab bar; see [The on-screen keyboard](regions.md#the-on-screen-keyboard).
+- With the on-screen keyboard up, the tab's content ends above the keyboard, which covers the tab bar; see [The on-screen keyboard](regions.md#the-on-screen-keyboard). On Android, where the window shrinks above the keyboard, Spine hides the Material bar while the keyboard is up and fades it back when it goes, so the bar does not ride on the keys.
 
 On Android the opaque Material bar owns the bottom edge and content lays out above it; the same page code works unchanged.
 

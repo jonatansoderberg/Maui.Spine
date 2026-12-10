@@ -29,6 +29,10 @@ internal partial class SpineTabbedHostPage
 
             ApplyStyle(bottomNav);
             ApplyTabBarInset();
+
+            // The bar stays beside the content, which the window resizes above the keyboard: without this it rode on
+            // the keyboard between the list and the keys, where iOS hides it.
+            bottomNav.ViewTreeObserver?.AddOnGlobalLayoutListener(new KeyboardWatcher(this, bottomNav));
         }
 
         WatchTheme();
@@ -43,7 +47,18 @@ internal partial class SpineTabbedHostPage
     /// </remarks>
     partial void PlatformSetTabBarHidden(bool hidden)
     {
-        if (_bottomNav is not { } bar)
+        _pageHidesTabBar = hidden;
+        ApplyTabBarHidden();
+    }
+
+    // Why the bar is away: a page (a lightbox, HidesTabBar) or the keyboard. It comes back when neither holds.
+    private bool _pageHidesTabBar, _keyboardHidesTabBar;
+
+    private void ApplyTabBarHidden()
+    {
+        var hidden = _pageHidesTabBar || _keyboardHidesTabBar;
+
+        if (_bottomNav is not { } bar || hidden == _tabBarHidden)
             return;
 
         var content = TabContent(bar);
@@ -89,6 +104,24 @@ internal partial class SpineTabbedHostPage
 
     private int? _contentBottomMargin;
     private bool _tabBarHidden;
+
+    private sealed class KeyboardWatcher(SpineTabbedHostPage host, Android.Views.View bar)
+        : Java.Lang.Object, ViewTreeObserver.IOnGlobalLayoutListener
+    {
+        public void OnGlobalLayout()
+        {
+            if (AndroidX.Core.View.ViewCompat.GetRootWindowInsets(bar) is not { } insets)
+                return;
+
+            var up = insets.IsVisible(AndroidX.Core.View.WindowInsetsCompat.Type.Ime());
+            if (up == host._keyboardHidesTabBar)
+                return;
+
+            host._keyboardHidesTabBar = up;
+            // Not inside the layout pass that reported it.
+            bar.Post(host.ApplyTabBarHidden);
+        }
+    }
 
     /// <summary>The container the tabs' pages are shown in, beside the bar.</summary>
     private static Android.Views.View? TabContent(Android.Views.View bar)
