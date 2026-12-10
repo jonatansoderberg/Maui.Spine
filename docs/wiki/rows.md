@@ -18,7 +18,7 @@ iOS, Android, Mac Catalyst and Windows. Taps and rows are the same on each; what
 
 ## Setup
 
-Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. A detail that does not fit rolls, drawn with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseSpineAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
+Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. A detail that rolls (`DetailMarquee`, off by default) is drawn with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseSpineAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
 
 XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (assembly `Plugin.Maui.Spine`), `SpineRow` in `Plugin.Maui.Spine.Controls` (assembly `Plugin.Maui.Spine.Controls.Rows`). Neither needs a prefix; the build declares both (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
@@ -52,10 +52,10 @@ XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (ass
 | `IconSource` | A picture in the icon's place, drawn as it is: no tint and no badge, at the icon's size (`IconSize`). For a club's crest, a person's photo or a service's logo. Wins over `Icon` while set; the row keeps its icon column, so its text and the separator above it line up with the rows around it |
 | `IconBackground` | A fill behind the icon, which turns white: a 30-point rounded square on iOS (22 points with the Mac idiom), a 40 dp circle on Android. Windows draws no badge (`ShowIconBadges`): a 20-point glyph in the text colour, as its Settings. `null`, the default, is no badge: the row's icon is a grey glyph. A colour is for the few rows that have one of their own ([Settings pages](settings-pages.md#icons-and-their-colours)) |
 | `Title`, `Detail` | Two lines; the detail is smaller and secondary |
-| `DetailMarquee` | Whether a detail that does not fit rolls instead of being cut with an ellipsis. `null` (default) = what `DetailMarquee` in `SpineRowStyleOptions` says, which is to roll; `False` cuts this row's detail. See [Long details](#long-details) |
+| `DetailMarquee` | Whether a detail longer than two lines rolls on one line instead of being cut after its second line. `null` (default) = what `DetailMarquee` in `SpineRowStyleOptions` says, which is not to roll. See [Long details](#long-details) |
 | `IsToggled` | Makes the row a switch row: a `Switch` at its end, on when this is `true`, flipped by a tap anywhere on the row. Binds two-way. `null` (default) = not a switch row |
 | `Value` | Secondary text: the current choice, or the value of a key/value row |
-| `ValuePlacement` | `Auto` (default) = under the title on Android (a preference's summary), at the end elsewhere; `Trailing`, `Below` |
+| `ValuePlacement` | `Auto` (default) = under the title on Android (a preference's summary), at the end elsewhere, and under the title there too when title and value do not fit on one line; `Trailing`, `Below` |
 | `IsSelected` | `null` (default) = not a choice; `true` shows a check mark in the accent colour, `false` leaves its place empty |
 | `Accessory` | Any view at the end: a button, a badge, a colour well, or a `Switch` of the app's own (see [Switch rows](#switch-rows)) |
 | `Menu` | A `MenuItems` the row opens on a tap with the platform's pop-up menu; the row shows its picker's choice as the value and ends in an up-and-down chevron |
@@ -91,21 +91,29 @@ A switch row with a `Command` of its own runs the command on a tap of the row an
 
 ### Long details
 
-A `Detail` that is wider than its room rolls: to its end, a pause, back, a pause. Nothing needs setting. A detail that fits is a plain label and stays one; the rolling label, a Skia canvas of its own, is made only for the rows whose text overflowed, when it does.
+A long title or `Detail` wraps to a second line and is cut with an ellipsis after it, so it reads in a still picture and at every text size. The row grows for the second line.
+
+A value or a text field at the end of the row never takes the title's room. When the title, the value and the field do not fit on one line, the value moves under the title (where Android puts it anyway), and a text field (`Entry`, `Editor`) in `Accessory` moves under it too if the title still has no room, at the field's own width. Rotate the phone or make the text smaller and they move back. A switch, a button or a picker keeps its place.
 
 ```xml
-<!-- this row: cut with an ellipsis instead -->
-<SpineRow Title="Calendars" Detail="{Binding CalendarNames}" DetailMarquee="False" />
-
-<!-- every row of the app, in App.xaml -->
-<SpineRowStyleOptions x:Key="DefaultSpineRowStyleOptions" DetailMarquee="False" />
+<!-- iPhone, large text: "Version" on its own line, "0.261210.142 (494268)" under it -->
+<SpineRow Title="Version" Value="{Binding Version}" />
 ```
 
-The three levels, first that speaks: the row's own `DetailMarquee`, `DetailMarquee` of the row's style options (its own `StyleOptions`, else the app's `DefaultSpineRowStyleOptions`), and rolling.
+A detail can roll on one line instead (to its end, a pause, back, a pause), as rows did by default before 2026-12-10:
 
-- **Reduce Motion** (Remove animations on Android; `ReducedMotion.IsOn`) cuts every detail with an ellipsis, whatever the row or the options say, and they roll again when it goes off.
-- **Several at once.** Every long detail in view rolls at the same time: in step on iOS in the Showcase, not quite in step on Android. Three of them are the liveliest thing on a settings page. For a list where most details are long, `DetailMarquee="False"` in the options, or shorter details, is calmer.
-- **Windows.** Every rolling detail is a Skia canvas that redraws while it rolls. What that costs with many in view has not been measured (the default was chosen and looked at on iOS and Android); an app that sees it in a Windows list turns it off in the options.
+```xml
+<!-- this row -->
+<SpineRow Title="Calendars" Detail="{Binding CalendarNames}" DetailMarquee="True" />
+
+<!-- every row of the app, in App.xaml -->
+<SpineRowStyleOptions x:Key="DefaultSpineRowStyleOptions" DetailMarquee="True" />
+```
+
+The three levels, first that speaks: the row's own `DetailMarquee`, `DetailMarquee` of the row's style options (its own `StyleOptions`, else the app's `DefaultSpineRowStyleOptions`), and not rolling. A rolling detail is a plain label until its text overflows, and a Skia canvas from then on.
+
+- **Reduce Motion** (Remove animations on Android; `ReducedMotion.IsOn`) stops every rolling detail, whatever the row or the options say.
+- **In a still picture** a rolling detail is text cut at both ends, and it keeps its size when the text size grows. That is why it is off by default.
 
 The chevron is the header bar's back glyph (`HeaderBarConstants.BackGlyph`) turned around, so both arrows in an app are the same shape, drawn with a heavier stroke like the system's `chevron.forward` (`GlyphLineWidthScale`); in a right-to-left layout it points left. A `Menu` row's up-and-down chevron is drawn a quarter heavier, as it is smaller, unless `MenuGlyphLineWidthScale` gives it a weight of its own, and an icon without a badge has `IconLineWidthScale`.
 
