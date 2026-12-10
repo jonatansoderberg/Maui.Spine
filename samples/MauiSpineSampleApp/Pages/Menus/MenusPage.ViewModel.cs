@@ -20,6 +20,18 @@ public partial class MenusPageViewModel : SampleViewModel
 
     public MenusPageViewModel()
     {
+        // The title names what the page shows, and its menu switches between the choices.
+        Title = "Living room";
+        TitleMenu =
+        [
+            new MenuPicker(PickRoomCommand)
+            {
+                new MenuAction("Living room") { IsChecked = true },
+                new MenuAction("Kitchen"),
+                new MenuAction("The guest room above the old garage"),
+            },
+        ];
+
         SortMenu =
         [
             new MenuPicker(SortCommand)
@@ -51,6 +63,9 @@ public partial class MenusPageViewModel : SampleViewModel
         _videos.PropertyChanged += (_, _) => Summarize();
         Summarize();
     }
+
+    [RelayCommand]
+    private void PickRoom(MenuAction room) => Title = room.Title;
 
     [RelayCommand]
     private void Sort(MenuAction action) => Sorted = $"Sorted by {action.Title.ToLowerInvariant()}";

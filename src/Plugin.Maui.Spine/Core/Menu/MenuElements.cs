@@ -21,6 +21,18 @@ public sealed class MenuItems : ObservableCollection<MenuElement>
 
     /// <summary>A menu with <paramref name="items"/>.</summary>
     public MenuItems(IEnumerable<MenuElement> items) : base(items) { }
+
+    /// <summary>Whether the menu would show a row: an action, or a submenu or picker with one, that is visible.</summary>
+    internal bool HasVisibleRow => HasVisible(this);
+
+    private static bool HasVisible(IEnumerable<MenuElement> elements) => elements.Any(element => element switch
+    {
+        MenuAction action => action.IsVisible,
+        SubMenu subMenu => subMenu.IsVisible && HasVisible(subMenu.Items),
+        MenuSection section => HasVisible(section.Items),
+        MenuPicker picker => picker.Items.Any(static a => a.IsVisible),
+        _ => false,
+    });
 }
 
 /// <summary>One tappable row.</summary>

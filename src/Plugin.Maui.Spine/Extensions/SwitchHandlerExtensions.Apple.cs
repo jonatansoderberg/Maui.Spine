@@ -24,6 +24,7 @@ public static partial class SpineExtensions
             handlers.AddHandler<Presentation.WheelTimePicker, Presentation.WheelTimePickerHandler>();
             handlers.AddHandler<Presentation.SearchField.Bar, Presentation.SearchField.BarHandler>();
             handlers.AddHandler<MaterialContainer, MaterialContainerHandler>();
+            handlers.AddHandler<Presentation.HeaderBarView, Presentation.HeaderBarViewHandler>();
         });
 
         SwitchHandler.Mapper.AppendToMapping("SpineInstantSwitch", static (handler, _) =>

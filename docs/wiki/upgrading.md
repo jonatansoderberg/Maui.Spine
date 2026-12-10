@@ -12,6 +12,10 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
+| Delete in the app | Spine does it |
+|---|---|
+| A header action that only switches what the page shows (a `PageAction` with a picker menu of devices, accounts or mailboxes beside the title) and the code that keeps its check in step with the title. | `TitleMenu` on the page's view model: the title ends in a chevron and opens the menu, the large title too ([Menus](menus.md#on-the-page-title)). |
+
 ## 0.261210.1930
 
 | Delete in the app | Spine does it |

@@ -449,8 +449,49 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
 
     private bool _isChromeHidden;
 
-    // A bar that has given way to a search lies over the field that took its place.
-    void UpdateInputTransparent() => InputTransparent = _isChromeHidden || !IsHeaderBarVisible || SearchProgress > 0;
+    private Grid? _buttonGrid;
+    private bool _passesTitleTaps;
+
+    /// <summary>
+    /// Whether a tap between the actions goes on to the page's title row, where a title with a menu is a button. The bar
+    /// lies over the title; otherwise it takes those taps itself.
+    /// </summary>
+    public bool PassesTitleTaps
+    {
+        get => _passesTitleTaps;
+        set
+        {
+            if (_passesTitleTaps == value)
+                return;
+
+            _passesTitleTaps = value;
+            UpdateInputTransparent();
+        }
+    }
+
+    // A bar that has given way to a search lies over the field that took its place. A bar over a title with a menu
+    // takes only its buttons' taps: its button row lets the rest through, and on Apple platforms the bar's own view
+    // does too (HeaderBarPlatformView). An Android view group takes no tap of its own, and an input-transparent one
+    // would drop its buttons' taps as well. Windows needs neither: a panel without a background lets clicks through
+    // its empty space.
+    void UpdateInputTransparent()
+    {
+        var off = _isChromeHidden || !IsHeaderBarVisible || SearchProgress > 0;
+#if IOS || MACCATALYST
+        var barPasses = _passesTitleTaps;
+#else
+        var barPasses = false;
+#endif
+        CascadeInputTransparent = off || !barPasses;
+        InputTransparent = off || barPasses;
+
+        if (_buttonGrid is not null)
+        {
+            var passes = _passesTitleTaps && !OperatingSystem.IsWindows();
+            _buttonGrid.CascadeInputTransparent = !passes;
+            _buttonGrid.InputTransparent = passes;
+        }
+    }
 
     public bool IsTitleBarVisible
     {
@@ -879,7 +920,7 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
         _primaryPageActionView.VisibilityChanged += UpdatePrimaryActionVisibility;
         _secondaryPageActionView.VisibilityChanged += UpdateSecondaryActionVisibility;
 
-        var buttonGrid = new Grid()
+        var buttonGrid = _buttonGrid = new Grid()
         {
             //BackgroundColor = Colors.Pink.WithAlpha(0.5f),
             ColumnDefinitions =

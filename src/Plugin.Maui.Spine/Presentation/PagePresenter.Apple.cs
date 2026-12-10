@@ -219,6 +219,41 @@ internal sealed partial class PagePresenter
         _edgeContainer = null;
         _edgeScrollView = null;
     }
+
+    // UIKit dims a bar button's title while the finger is on it; the title of a menu does the same. The menu opening
+    // ends the touch, and the title comes back as the menu grows out of it.
+    partial void ConnectTitleMenuTarget(Button target)
+    {
+        UIButton? connected = null;
+
+        target.HandlerChanged += (_, _) =>
+        {
+            if (connected is not null)
+            {
+                connected.TouchDown -= OnDown;
+                connected.TouchDragEnter -= OnDown;
+                connected.TouchDragExit -= OnUp;
+                connected.TouchUpInside -= OnUp;
+                connected.TouchUpOutside -= OnUp;
+                connected.TouchCancel -= OnUp;
+            }
+
+            connected = target.Handler?.PlatformView as UIButton;
+            if (connected is null)
+                return;
+
+            connected.TouchDown += OnDown;
+            connected.TouchDragEnter += OnDown;
+            connected.TouchDragExit += OnUp;
+            connected.TouchUpInside += OnUp;
+            connected.TouchUpOutside += OnUp;
+            connected.TouchCancel += OnUp;
+        };
+
+        void OnDown(object? sender, EventArgs e) => SetTitlePressed(true);
+
+        void OnUp(object? sender, EventArgs e) => SetTitlePressed(false);
+    }
 }
 
 #endif

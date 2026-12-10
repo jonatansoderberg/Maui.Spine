@@ -59,6 +59,16 @@ public abstract partial class ViewModelBase : ObservableObject
     [ObservableProperty]
     public partial double TitleIconLineWidthScale { get; set; } = 1;
 
+    /// <summary>
+    /// A menu the page's title opens, as iOS's navigation title menu and a Material top app bar's dropdown do: the title,
+    /// in the header bar and as a <see cref="Presentation.HeaderBarLargeTitle"/>, ends in a small chevron, and a tap on
+    /// either opens the platform's own menu at the title. A <see cref="MenuPicker"/> in it checks the current row, so the
+    /// title can name what the page shows ("Living room") and the menu switch between the choices. Null, the default, or a
+    /// menu without a visible row leaves the title as it is.
+    /// </summary>
+    [ObservableProperty]
+    public partial MenuItems? TitleMenu { get; set; }
+
     /// <summary>Controls whether the native window title bar is shown (desktop only).</summary>
     [ObservableProperty]
     public partial bool IsTitleBarVisible { get; set; }

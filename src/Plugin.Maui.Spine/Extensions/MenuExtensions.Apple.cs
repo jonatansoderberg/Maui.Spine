@@ -87,7 +87,7 @@ public static partial class SpineExtensions
         MenuObservers.Add(button, new MenuObserver(items, Build));
     }
 
-    static UIMenu BuildMenu(IElementHandler handler, VisualElement owner, IEnumerable<MenuElement> elements, object? parameter = null) =>
+    internal static UIMenu BuildMenu(IElementHandler handler, VisualElement owner, IEnumerable<MenuElement> elements, object? parameter = null) =>
         UIMenu.Create(string.Empty, null, UIMenuIdentifier.None, UIMenuOptions.DisplayInline, BuildChildren(handler, owner, elements, parameter));
 
     static UIMenuElement[] BuildChildren(IElementHandler handler, VisualElement owner, IEnumerable<MenuElement> elements, object? parameter)

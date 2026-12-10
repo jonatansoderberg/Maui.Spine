@@ -62,6 +62,47 @@ PageActions.Add(new PageAction("Sort", sortMenu) { MenuShowsSelection = true });
 A `PageAction` built with a menu has no command; the menu is its action. With
 `MenuShowsSelection` a text action takes the picked row's title.
 
+## On the page title
+
+```csharp
+Title = "Living room";
+TitleMenu =
+[
+    new MenuPicker(PickRoomCommand)
+    {
+        new MenuAction("Living room") { IsChecked = true },
+        new MenuAction("Kitchen"),
+    },
+];
+
+[RelayCommand]
+private void PickRoom(MenuAction room) => Title = room.Title;
+```
+
+`ViewModelBase.TitleMenu` puts a menu on the page's title, as iOS 26's navigation title menu and
+the dropdown on an Android top app bar do. The title ends in a small downward chevron, and a tap
+on the title or the chevron opens the platform's own menu there, as for
+[a header-bar action](#on-a-header-bar-action). A page with a `HeaderBarLargeTitle` gets the chevron
+on the large title too, and whichever of the two titles shows opens the menu. It is for a page that
+switches between things of one kind (devices, accounts, mailboxes): a `MenuPicker` checks the one
+shown, and its command renames the page.
+
+- The chevron is in the title's colour (the theme's, `HeaderBarForeground` or the photo's tint),
+  about half as tall as the title's capitals and as heavy as its letters. A long title is cut
+  before it; the chevron always shows.
+- The press state is the platform's: the title dims on iOS and the Mac, Android ripples.
+- A screen reader finds one button named after the title, in place of the title's text. TalkBack
+  names its action "Show menu" (`Spine.TitleMenu.Open`).
+- `null`, the default, an empty menu, or one whose rows are all hidden leaves the title as it is,
+  with no view added. The menu is observable: hide its last row and the chevron goes.
+- On the Mac a title in the window's title bar row opens the menu there as well.
+- While a large title shows, the bar's title is faded out and takes no taps; the large title does.
+- Under a floating header (`Overlay`, a large title or a scroll edge background) the bar of a page
+  with a title menu lets a tap between its buttons through to the title row, so a tap on the empty
+  part of the bar reaches the content under it rather than stopping at the bar.
+- Windows: the bar's title opens a `MenuFlyout`; a `HeaderBarLargeTitle` shows no chevron and opens
+  no menu there.
+
 ## On a button in the page
 
 ```xml
