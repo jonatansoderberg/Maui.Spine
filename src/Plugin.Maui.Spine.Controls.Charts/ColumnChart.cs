@@ -295,6 +295,8 @@ public sealed class ColumnChart : ChartView, IScrollableChart
         var dark = Application.Current?.RequestedTheme != AppTheme.Light;
         var selected = SelectedIndex;
         var valueTexts = new List<RectF>();
+        // Where the last axis label drawn ends: a label that would overlap it is left out.
+        var labelEnd = float.NegativeInfinity;
         // Along time the columns run past the edges, and are cut off there.
         if (along is not null)
         {
@@ -350,14 +352,25 @@ public sealed class ColumnChart : ChartView, IScrollableChart
                 valueTexts.Add(new RectF(left - 3, y + 2, width + 6, LabelHeight - 4));
             }
 
-            if (Labels is { } names && i < names.Count)
+            if (Labels is { } names && i < names.Count && names[i] is { Length: > 0 } name)
             {
+                // At its own width, centred on its column and kept inside the chart: a slot is narrower than "30" when
+                // a month has a column a day, and a label drawn into its slot was cut to one character.
                 var strong = selected >= 0 ? i == selected : HighlightLast && i == count - 1;
-                canvas.Font = new Microsoft.Maui.Graphics.Font(FontFamily, strong ? FontWeights.Bold : FontWeights.Regular);
-                canvas.FontSize = 11;
-                canvas.FontColor = strong ? (dark ? Microsoft.Maui.Graphics.Colors.White : Microsoft.Maui.Graphics.Colors.Black) : SpineColors.SecondaryText(dark ? AppTheme.Dark : AppTheme.Light);
-                canvas.DrawString(names[i], slotLeft, top + height + 4, slotWidth, LabelHeight,
-                    HorizontalAlignment.Center, VerticalAlignment.Center);
+                var font = new Microsoft.Maui.Graphics.Font(FontFamily, strong ? FontWeights.Bold : FontWeights.Regular);
+                const float size = 11;
+                var width = canvas.GetStringSize(name, font, size).Width + 2;
+                var centre = slotLeft + slotWidth / 2;
+                var left = Math.Clamp(centre - width / 2, rect.X, Math.Max(rect.X, rect.Right - referenceRoom - width));
+                if (left >= labelEnd + 2 || strong)
+                {
+                    canvas.Font = font;
+                    canvas.FontSize = size;
+                    canvas.FontColor = strong ? (dark ? Microsoft.Maui.Graphics.Colors.White : Microsoft.Maui.Graphics.Colors.Black) : SpineColors.SecondaryText(dark ? AppTheme.Dark : AppTheme.Light);
+                    canvas.DrawString(name, left, top + height + 4, width, LabelHeight,
+                        HorizontalAlignment.Center, VerticalAlignment.Center);
+                    labelEnd = left + width;
+                }
             }
         }
 
