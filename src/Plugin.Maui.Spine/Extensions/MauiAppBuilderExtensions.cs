@@ -18,7 +18,8 @@ public static partial class SpineExtensions
     /// Registers the Spine navigation framework with the MAUI application.
     /// Call this from <c>MauiProgram.cs</c> before <c>builder.Build()</c>.
     /// It also registers every other Spine package the app references (see <see cref="SpineModules"/>);
-    /// a package's own <c>UseXxx</c> call is needed only to change its options.
+    /// a package's own <c>UseSpineXxx</c> call is needed only to change its options, before or after this one.
+    /// Call it once: a second call is ignored, with a line in the console.
     /// </summary>
     /// <param name="builder">The <see cref="MauiAppBuilder"/> to configure.</param>
     /// <param name="configure">
@@ -35,6 +36,16 @@ public static partial class SpineExtensions
     /// </example>
     public static MauiAppBuilder UseSpine(this MauiAppBuilder builder, Action<SpineOptions>? configure = null)
     {
+        // A second call would register every service twice. Its options cannot join the first call's either: that
+        // call has read them already (platform setup, page discovery, shortcuts, strings).
+        if (builder.Services.Any(static d => d.ServiceType == typeof(SpineOptions) && !d.IsKeyedService))
+        {
+            Console.WriteLine(configure is null
+                ? "[Spine] UseSpine() is called twice. The second call is ignored."
+                : "[Spine] UseSpine() is called twice. The second call and its options are ignored: set them in the first call.");
+            return builder;
+        }
+
         var options = new SpineOptions();
         configure?.Invoke(options);
         Haptics.Options = options;
