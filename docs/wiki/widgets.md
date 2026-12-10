@@ -624,7 +624,13 @@ A provider with nothing to decide can leave `IWidgetLinkHandler` out and let the
 .UseSpineWidgets(options => options.OpenWith<HomePage>())
 ```
 
-A provider that also implements `IWidgetLinkHandler` is called on the main thread when the app is opened that way, cold start included, and wins over the option:
+With neither, the link goes to the app's [link routes](links.md) as `/widget/<kind>`, with the link's query values:
+
+```csharp
+builder.UseSpine(options => options.Links.OpenWith<CompetitionPage, int>("/widget/next-event", link => link.Get<int>("competition")));
+```
+
+A provider that also implements `IWidgetLinkHandler` is called on the main thread when the app is opened that way, cold start included, and wins over both:
 
 ```csharp
 public Task OnWidgetOpenedAsync(WidgetLink link) =>
@@ -1179,7 +1185,7 @@ The same C# tree renders on Android without changes; the difference is what the 
 | `W.Button` | A `PendingIntent` broadcast to the widget's receiver, which runs the handler in the app's process |
 | `RemoteSource` | Fetched by the receiver at the refresh alarm and cached beside the app's document |
 | Background runs | An alarm to a receiver of the package, booked when the app stops and after each run |
-| `IWidgetLinkHandler` | Called from `OnCreate` (cold start) or `OnNewIntent` (warm), exactly as on iOS |
+| `IWidgetLinkHandler` | Called at a cold start and while the app runs, exactly as on iOS: the link comes in through Spine's [link service](links.md) |
 
 The receivers run in the app's own process, so there is no shared container and no separate memory budget; the timeline documents live under the app's files directory.
 

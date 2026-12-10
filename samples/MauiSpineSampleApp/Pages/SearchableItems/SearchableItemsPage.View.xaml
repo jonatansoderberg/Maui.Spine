@@ -47,6 +47,7 @@
         <Example Title="Store an id, not the data"
                  Summary="The parameter is kept as JSON and read back when the result is tapped, maybe by a newer version of the app. Pass the id the page loads from. A parameter that cannot be stored throws when it is indexed, not when the result is tapped.">
             <Label Text="A result whose page is gone, or whose stored parameter no longer fits, is logged, removed from the index, and the app opens as usual." FontSize="15" />
+            <Label Text="A link opens the same page: spineshowcase://room/kitchen, from the route /room/{id} in options.Links." FontSize="15" />
             <Example.Code>
                 // The parameter's JSON comes back to a page that may have changed since.
                 NavigationTarget.To&lt;RoomPage, RoomId&gt;(new RoomId("kitchen"))

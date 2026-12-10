@@ -35,6 +35,10 @@ public static class MauiProgram
             .UseSpine(options =>
             {
                 options.Shortcuts.UseHandler<ShortcutHandler>();
+                // Links (docs/wiki/links.md): spineshowcase://room/kitchen, a notification's route "room/kitchen" and
+                // ISpineLinks.OpenAsync("/room/kitchen") all open the room's page; spineshowcase://sample/Rows a sample.
+                options.Links.OpenWith<Pages.SearchableItems.RoomPage, Pages.SearchableItems.RoomId>("/room/{id}", link => new(link.Get<string>("id")));
+                options.Links.Map("/sample/{title}", link => Pages.MainPageViewModel.OpenSampleAsync(link.Get<string>("title")));
                 options.Theme.UseTokens<LightTokens, DarkTokens>();
                 options.RegionDefaults.IsTitleBarVisible = false;
                 options.RegionDefaults.IsHeaderBarVisible = true;

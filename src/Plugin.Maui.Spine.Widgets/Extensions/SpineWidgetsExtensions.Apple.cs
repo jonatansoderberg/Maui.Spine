@@ -53,21 +53,7 @@ public static partial class SpineWidgetsExtensions
                 DrainActions(Services());
                 ReconcileActivities(Services());
             });
-
-            ios.OpenUrl((_, url, _) => HandleLink(url));
-            ios.SceneOpenUrl((_, contexts) =>
-            {
-                var handled = false;
-                foreach (var context in contexts)
-                    handled |= HandleLink(context.Url);
-                return handled;
-            });
         }));
-
-        static bool HandleLink(Foundation.NSUrl url) =>
-            url.AbsoluteString is { } value
-            && Uri.TryCreate(value, UriKind.Absolute, out var uri)
-            && TryHandleLink(Services(), uri);
     }
 
     // The language the app shows, ISpineStrings.Culture, for the extension to write the system's times in. Widgets are

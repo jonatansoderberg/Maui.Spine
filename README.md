@@ -225,6 +225,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | **Search** | `[PageSearch]` on a string property: a search field with the header bar, in a row below it or at its trailing end on iPad and Mac, kept in step with the property | [Search](docs/wiki/search.md) |
 | **Shortcuts** | OS dock/jump-list/tray menu integration | [Shortcuts](docs/wiki/shortcuts.md) |
 | **Searchable items** | The app's content in Spotlight (and as shortcuts on Android); a tapped result opens its page with a typed parameter, also from a cold start | [Searchable items](docs/wiki/searchable-items.md) |
+| **Links** | Custom-scheme and app links on every platform from a scheme and hosts named once; one table of routes (`/game/{id:int}`) for them, a notification's route and a widget's link; a link at a cold start waits for the first page | [Links](docs/wiki/links.md) |
 | **Menu buttons** | A button or header action that opens the platform's own menu: sections, pickers, submenus, toggles, destructive rows | [Menu buttons](docs/wiki/menus.md) |
 | **Context menus** | A long press or right click on any view opens the system's context menu, lifted with its shape on iOS; one shared menu for every row of a list | [Context menus](docs/wiki/menus.md#context-menus) |
 | **Code field** | A short code typed into one cell per character, in groups: the numeric keyboard and iOS's one-time code for digits, misread characters read right, a tap to fix one, and cells that pulse, light up or shake as the code is checked | [Code field](docs/wiki/code-field.md) |
@@ -262,6 +263,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Search](docs/wiki/search.md) | `[PageSearch]` and `PageSearch`: the field with the header bar, its placement per platform, `IsActive` and `IsVisible` from code, the search key's command |
 | [Shortcuts](docs/wiki/shortcuts.md) | App shortcuts and tray menu |
 | [Searchable items](docs/wiki/searchable-items.md) | Spotlight and searchable items that open a page |
+| [Links](docs/wiki/links.md) | `SpineLinkScheme`, `SpineLinkHost`, `options.Links`: routes, typed parameters, what the build writes and what the app hosts |
 | [Windows Platform Options](docs/wiki/windows-options.md) | Window size, tray, single-instance, title bar |
 | [macOS Platform Options](docs/wiki/macos-options.md) | Translucent window, menu bar, and what goes wrong in a Mac app |
 | [Spine on a television](docs/wiki/tv-apps.md) | Layout and D-pad navigation for an Android TV app, from one built on Spine |

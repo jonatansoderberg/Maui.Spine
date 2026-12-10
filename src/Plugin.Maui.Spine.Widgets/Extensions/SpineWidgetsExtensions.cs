@@ -45,6 +45,9 @@ public static partial class SpineWidgetsExtensions
             services.AddSingleton(new SpineBackgroundTaskRegistration(WidgetsTask, () => options.BackgroundRefreshInterval,
                 static (services, _, cancellationToken) => RunBackgroundRefreshAsync(services, cancellationToken)));
 
+            // A widget's link comes in with every other link, through Plugin.Maui.Spine's link service.
+            services.AddSingleton<ISpineLinkHandler, WidgetLinks>();
+
             ConfigurePlatform(builder, options);
         }
 
@@ -191,9 +194,15 @@ public static partial class SpineWidgetsExtensions
         controls.RefreshAllAsync().SafeFireAndForget(e => logger.LogError(e, "Background control refresh failed."));
     }
 
+    private sealed class WidgetLinks(IServiceProvider services) : ISpineLinkHandler
+    {
+        public bool TryHandle(Uri link) => link.Scheme is not ("http" or "https") && TryHandleLink(services, link);
+    }
+
     /// <summary>
     /// Routes <c>&lt;ApplicationId&gt;://widget/&lt;kind&gt;</c> to the provider's
-    /// <see cref="IWidgetLinkHandler"/>. Returns <see langword="false"/> when the URL is not a widget link.
+    /// <see cref="IWidgetLinkHandler"/>, or opens the page the options name. Returns <see langword="false"/> when
+    /// the URL is not a widget link, or when neither is there and the app's link routes are to take it.
     /// </summary>
     internal static bool TryHandleLink(IServiceProvider services, Uri url)
     {
@@ -211,13 +220,14 @@ public static partial class SpineWidgetsExtensions
 
         if (!typeof(IWidgetLinkHandler).IsAssignableFrom(providerType))
         {
-            // No handler of its own: open the page the options name, if any.
-            if (services.GetRequiredService<SpineWidgetsOptions>().OpenPage is { } page)
-            {
-                MainThread.BeginInvokeOnMainThread(() =>
-                    SetRoot(services.GetRequiredService<INavigationService>(), page)
-                        .SafeFireAndForget(e => logger.LogError(e, "Opening {Page} from widget \"{Kind}\" failed.", page.Name, kind)));
-            }
+            // No handler of its own: open the page the options name. With neither, the link is the app's routes'
+            // to take, as /widget/<kind> (UseSpine(o => o.Links…)).
+            if (services.GetRequiredService<SpineWidgetsOptions>().OpenPage is not { } page)
+                return false;
+
+            MainThread.BeginInvokeOnMainThread(() =>
+                SetRoot(services.GetRequiredService<INavigationService>(), page)
+                    .SafeFireAndForget(e => logger.LogError(e, "Opening {Page} from widget \"{Kind}\" failed.", page.Name, kind)));
 
             return true;
         }

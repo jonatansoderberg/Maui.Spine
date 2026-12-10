@@ -201,6 +201,16 @@ public partial class MainPageViewModel : SampleViewModel
     // SPINE_SHOWCASE_DO="wait:2;sheet:Fit;wait:3;theme:Dark;wait:3;close" while a script takes pictures.
     private static string? _startPage = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_PAGE");
 
+    /// <summary>Opens the sample with that title, or the settings; a title no sample has does nothing.</summary>
+    public static Task OpenSampleAsync(string title)
+    {
+        var navigation = IPlatformApplication.Current!.Services.GetRequiredService<INavigationService>();
+
+        return title.Equals("Settings", StringComparison.OrdinalIgnoreCase)
+            ? navigation.NavigateToAsync<Settings.ShowcaseSettingsPage>()
+            : SampleIndex.FirstOrDefault(i => i.Title.Equals(title, StringComparison.OrdinalIgnoreCase)) is { Open: { } open } ? open(navigation) : Task.CompletedTask;
+    }
+
     public override async Task OnAppearingAsync(NavigationDirection navigationDirection)
     {
         await base.OnAppearingAsync(navigationDirection);
@@ -217,10 +227,7 @@ public partial class MainPageViewModel : SampleViewModel
         // After this page's own arrival is over: a page opened in the middle of it does not take touches.
         await Task.Delay(600);
 
-        if (title.Equals("Settings", StringComparison.OrdinalIgnoreCase))
-            await OpenSettings();
-        else if (_all.FirstOrDefault(i => i.Title.Equals(title, StringComparison.OrdinalIgnoreCase)) is { Open: { } open })
-            await open(_navigation);
+        await OpenSampleAsync(title);
 
         if (Environment.GetEnvironmentVariable("SPINE_SHOWCASE_DO") is { Length: > 0 } script)
             _ = RunScriptAsync(script);

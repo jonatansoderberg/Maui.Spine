@@ -194,6 +194,12 @@
 		<SpineWidgetsLiveActivitySmall>true</SpineWidgetsLiveActivitySmall>
 	</PropertyGroup>
 
+	<!-- Links: spineshowcase://room/kitchen opens the app; the routes are options.Links in MauiProgram.
+	     A host whose https links open the app would be <SpineLinkHost Include="example.com" /> (docs/wiki/links.md). -->
+	<PropertyGroup>
+		<SpineLinkScheme>spineshowcase</SpineLinkScheme>
+	</PropertyGroup>
+
 	<!-- Widgets: the kinds below become a WidgetKit extension on iOS and Mac Catalyst; the providers are the [Widget] classes in Widgets\. -->
 	<ItemGroup>
 		<SpineWidget Include="sample" DisplayName="Spine sample" Description="A data-driven widget rendered from a tree the app builds." Families="Small,Medium" />

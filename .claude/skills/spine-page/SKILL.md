@@ -123,6 +123,13 @@ Both at once: implement both interfaces and call `NavigateToWithResultAsync<TPag
 ### Found from the platform's search
 
 A page with a parameter can be opened from Spotlight (iOS, Mac) or a shortcut (Android): inject `ISearchIndex` and `await searchIndex.UpsertAsync(new SearchableItem(Id: $"room-{id}", Title: name, Target: NavigationTarget.To<RoomPage, RoomId>(new RoomId(id)), Description: summary, Icon: "kitchen", Keywords: ["…"]))`; `RemoveAsync(id)` takes it away. A tapped result is opened with `ShowAsync<TPage, TParam>`, also on a cold start (over the root page). The parameter is stored as JSON and read back later, maybe by a newer app version: pass a small serialisable id, not the loaded data; one that cannot round-trip throws from `UpsertAsync`. A result whose page or parameter type no longer fits is logged and removed. `[Searchable(Description = …, Icon = …, Keywords = […])]` on a page makes it a fixed entry, indexed at startup, opened without a parameter. Windows has no index (`IsSupported` is false). See docs/wiki/searchable-items.md.
+### Opened by a link
+
+A link that opens the app (`myapp://game/42`, `https://example.com/game/42`), a notification's route and a widget's link
+reach a page through one route in `MauiProgram`: `options.Links.OpenWith<GamePage, int>("/game/{id:int}")`, or
+`options.Links.Map(pattern, (link, services) => …)` with `link.Get<T>(name)` / `link.GetOrDefault(name, fallback)` for
+query values. A handler runs before any guard; never log a link. See `docs/wiki/links.md`.
+
 ### Action sheets
 
 For a choice that needs no page, ask for the platform's action sheet and await the pick: `var picked = await _navigation.ShowActionsAsync(new ActionSheet("Night sprint", "optional message") { Actions = [new("Share", "share.svg", ShareCommand), new("Remove", "delete.svg", RemoveCommand) { IsDestructive = true }] });`. The rows are `MenuAction`s (Title, Icon, Command, CommandParameter, IsDestructive, IsEnabled, IsVisible); the picked row's command runs, then the task returns the row, or `null` on cancel. `ActionSheet.CommandParameter` goes to rows without their own (one set of rows for every list item); pass `anchor: button` so iPad points the popover at it (iOS 26 grows the sheet out of it on the iPhone too) — from XAML `CommandParameter="{Binding Source={RelativeSource Self}}"`. iOS: `UIAlertController` with a Cancel row (`CancelText`); Android: a Material bottom sheet; Windows: a `MenuFlyout`. A menu that belongs to a button or a row is `MenuButton.Items`/`PageAction.Menu`/`ContextMenu.Items` instead.

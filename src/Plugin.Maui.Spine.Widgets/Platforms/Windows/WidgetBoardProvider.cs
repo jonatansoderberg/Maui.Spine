@@ -42,8 +42,9 @@ internal sealed partial class WidgetBoardProvider : IWidgetProvider
                 keybd_event(VkMenu, 0, KeyEventFKeyUp, 0);
                 SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(native));
             }
-        if (Uri.TryCreate(link, UriKind.Absolute, out var url))
-            Extensions.SpineWidgetsExtensions.TryHandleLink(services, url);
+        // With every other link: the provider's handler or the options' page first, then the app's routes.
+        if (services.GetService(typeof(global::Plugin.Maui.Spine.Common.ISpineLinks)) is global::Plugin.Maui.Spine.Common.ISpineLinks links)
+            _ = links.OpenAsync(link, global::Plugin.Maui.Spine.Common.SpineLinkSource.Url);
     }
 
     public static WidgetBoardProvider Instance { get; } = new();

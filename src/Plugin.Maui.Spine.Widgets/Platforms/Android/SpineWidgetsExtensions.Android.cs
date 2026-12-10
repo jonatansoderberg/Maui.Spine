@@ -7,8 +7,6 @@ namespace Plugin.Maui.Spine.Widgets.Extensions;
 
 public static partial class SpineWidgetsExtensions
 {
-    private const string HandledExtra = "plugin.maui.spine.widgets.HANDLED";
-
     static partial void ConfigurePlatform(MauiAppBuilder builder, SpineWidgetsOptions options)
     {
         builder.Services.AddSingleton<IWidgetPlatform, NativeWidgetPlatform>();
@@ -20,11 +18,6 @@ public static partial class SpineWidgetsExtensions
             {
                 if (activity is SpineWidgetLinkActivity) return;
                 if (state is null) RefreshAllInBackground(Services());
-                HandleLink(activity.Intent);
-            });
-            android.OnNewIntent((activity, intent) =>
-            {
-                if (activity is not SpineWidgetLinkActivity) HandleLink(intent);
             });
             // Same as iOS at foreground: the notification the user swiped away may have gone while the app was not running.
             android.OnResume(activity =>
@@ -44,13 +37,5 @@ public static partial class SpineWidgetsExtensions
 
         static IServiceProvider Services() => IPlatformApplication.Current?.Services
             ?? throw new InvalidOperationException("The MAUI application has not started.");
-
-        // The intent is re-delivered on every recreation of the activity, so a handled link is marked on it.
-        static void HandleLink(Intent? intent)
-        {
-            if (intent?.Data?.ToString() is not { } value || intent.GetBooleanExtra(HandledExtra, false)) return;
-            if (Uri.TryCreate(value, UriKind.Absolute, out var url) && TryHandleLink(Services(), url))
-                intent.PutExtra(HandledExtra, true);
-        }
     }
 }

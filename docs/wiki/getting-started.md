@@ -212,6 +212,7 @@ and `MainPage.ViewModel.cs` are compiled as they are and shown under `MainPage.c
 | Face ID, fingerprint or Windows Hello before a page or a command | [Biometrics](biometrics.md) |
 | App shortcuts & tray icon | [Shortcuts](shortcuts.md) |
 | Spotlight and searchable items | [Searchable items](searchable-items.md) |
+| Links that open the app, a notification's route, a widget's link | [Links](links.md) |
 | Windows desktop options | [Windows Platform Options](windows-options.md) |
 | macOS (Mac Catalyst) options and pitfalls | [macOS Platform Options](macos-options.md) |
 | Custom page transitions | [Custom Transitions](custom-transitions.md) |

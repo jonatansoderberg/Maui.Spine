@@ -45,7 +45,8 @@ public sealed class MyPushHandler(INavigationService navigation) : IPushNotifica
 
     public async Task OnOpenedAsync(PushMessage message, string? action)          // main thread, host ready
     {
-        if (message.Route is { } route) await Navigate(route);                  // the app maps routes to typed navigation
+        // Nothing for message.Route when the app maps link routes: Spine follows it after this returns,
+        // through UseSpine(o => o.Links.OpenWith<ItemPage, int>("/item/{id:int}")). See docs/wiki/links.md.
     }
 
     public Task OnActionAsync(PushMessage message, string action, string? text) => …;   // a button that does not open the app
