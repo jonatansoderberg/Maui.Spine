@@ -124,7 +124,7 @@ internal sealed partial class ContextMenuState : IDisposable
     public object? Parameter => ContextMenu.GetCommandParameter(_view);
 
     /// <summary>Whether a long press opens a menu right now: the view is enabled and has a visible row.</summary>
-    public bool CanOpen => _view.IsEnabled && Items is { } items && HasVisibleRow(items);
+    public bool CanOpen => _view.IsEnabled && Items is { HasVisibleRow: true };
 
     public void Refresh()
     {
@@ -177,15 +177,6 @@ internal sealed partial class ContextMenuState : IDisposable
         _connected = false;
         DisconnectPlatform();
     }
-
-    static bool HasVisibleRow(IEnumerable<MenuElement> elements) => elements.Any(element => element switch
-    {
-        MenuAction action => action.IsVisible,
-        SubMenu subMenu => subMenu.IsVisible && HasVisibleRow(subMenu.Items),
-        MenuSection section => HasVisibleRow(section.Items),
-        MenuPicker picker => picker.Items.Any(static a => a.IsVisible),
-        _ => false,
-    });
 
     partial void ConnectPlatform(object platformView);
 

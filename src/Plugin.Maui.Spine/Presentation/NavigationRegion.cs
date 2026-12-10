@@ -650,7 +650,7 @@ internal sealed partial class NavigationRegion : ContentView
     {
         if (e.PropertyName is nameof(ViewModelBase.HeaderBarMode) or nameof(ViewModelBase.ScrollEdgeProgress)
             or nameof(ViewModelBase.EffectiveHeaderBarBackground) or nameof(ViewModelBase.SearchLayout)
-            or nameof(ViewModelBase.SearchProgress) or nameof(ViewModelBase.ShowsTitleBar))
+            or nameof(ViewModelBase.SearchProgress) or nameof(ViewModelBase.ShowsTitleBar) or nameof(ViewModelBase.TitleMenu))
             ApplyHeaderPage();
     }
 
@@ -661,6 +661,7 @@ internal sealed partial class NavigationRegion : ContentView
         _frameActionView.OverContent = page?.HeaderBarMode == HeaderBarMode.Overlay;
         _frameActionView.Search = page is { SearchLayout: SearchLayout.Trailing } ? page.Search : null;
         _frameActionView.SearchProgress = page?.SearchProgress ?? 0;
+        _frameActionView.PassesTitleTaps = page?.TitleMenu is not null;
 
         // A transparent bar never draws a background, so its buttons keep their container.
         _frameActionView.BackgroundProgress = page is not null && page.EffectiveHeaderBarBackground != HeaderBarBackground.Transparent

@@ -308,6 +308,7 @@ The bar's title is a `Label` with the platform's own title typography: 17 points
 - Spine looks the key up when a header bar's title is created, in the application's resources and the dictionaries merged into them. A page's own resources are not searched.
 - `TextColor` in the style has no effect. The title is black or white with the theme, or the page's `HeaderBarForeground`.
 - The large title is not styled by this key: `HeaderBarLargeTitle` has the platform's large-title size and weight.
+- A title can open a menu: set `TitleMenu` on the page's view model and the title, the bar's and the large one, ends in a chevron and opens the platform's menu on a tap ([Menus](menus.md#on-the-page-title)).
 
 ### Scroll edge
 

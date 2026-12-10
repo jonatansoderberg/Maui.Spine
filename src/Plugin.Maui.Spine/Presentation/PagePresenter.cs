@@ -38,6 +38,14 @@ internal sealed partial class PagePresenter : Grid
     private readonly Image _titleIcon;
     private readonly TitleSlotLayout _titleBar;
 
+    // The page's TitleMenu: a chevron after the title and a button over both that opens the menu. Made the first time a
+    // page has one, and hidden (so not measured) on a page without.
+    private Image? _titleChevron;
+    private Button? _titleMenuTarget;
+    private MenuItems? _titleMenu;
+    private MenuObserver? _titleMenuObserver;
+    private bool _titlePressed;
+
     /// <summary>The row the page's title sits in, part of the page; a lightbox fades it with its other chrome.</summary>
     internal View TitleBar => _titleBar;
 
@@ -146,11 +154,19 @@ internal sealed partial class PagePresenter : Grid
             {
                 ApplyTitleRowHeight();
                 ApplyTitleIcon();
+                ApplyTitleMenuShown();
             }
             else if (e.PropertyName == nameof(Opacity))
+            {
                 _titleIcon.Opacity = _titleLabel.Opacity;
-            else if (e.PropertyName is nameof(Label.FontSize) or nameof(Label.TextColor))
+                if (_titleChevron is not null)
+                    _titleChevron.Opacity = _titleLabel.Opacity;
+            }
+            else if (e.PropertyName is nameof(Label.FontSize) or nameof(Label.TextColor) or nameof(Label.FontAttributes))
+            {
                 ApplyTitleIcon();
+                ApplyTitleChevron();
+            }
         };
 
         _titleLabel.HandlerChanged += (_, _) => ApplyResources();
@@ -296,6 +312,7 @@ internal sealed partial class PagePresenter : Grid
         if (ReferenceEquals(page, _page))
         {
             ApplyPageLayout();
+            ApplyTitleMenu();
             return;
         }
 
@@ -308,6 +325,7 @@ internal sealed partial class PagePresenter : Grid
             page.PropertyChanged += OnPagePropertyChanged;
 
         ApplyPageLayout();
+        ApplyTitleMenu();
     }
 
     private void OnPagePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -324,6 +342,10 @@ internal sealed partial class PagePresenter : Grid
             UpdateSystemScrollEdge();
         else if (e.PropertyName is nameof(ViewModelBase.FormattedTitle))
             ApplyTitleText();
+        else if (e.PropertyName is nameof(ViewModelBase.TitleMenu))
+            ApplyTitleMenu();
+        else if (e.PropertyName is nameof(ViewModelBase.Title) && _titleMenuTarget is not null)
+            SemanticProperties.SetDescription(_titleMenuTarget, _page?.Title);
         else if (e.PropertyName is nameof(ViewModelBase.TitleIcon) or nameof(ViewModelBase.TitleIconColor) or nameof(ViewModelBase.TitleIconLineWidthScale))
             ApplyTitleIcon();
         else if (e.PropertyName is nameof(ViewModelBase.SearchProgress))
@@ -363,6 +385,118 @@ internal sealed partial class PagePresenter : Grid
             SvgImageSource.SetSvg(_titleIcon, svg);
         _titleIcon.Opacity = _titleLabel.Opacity;
     }
+
+    private void ApplyTitleMenu()
+    {
+        var menu = _page?.TitleMenu;
+        if (!ReferenceEquals(menu, _titleMenu))
+        {
+            _titleMenuObserver?.Dispose();
+            _titleMenuObserver = null;
+            _titleMenu = menu;
+            if (menu is not null)
+                _titleMenuObserver = new MenuObserver(menu, ApplyTitleMenuShown);
+        }
+
+        ApplyTitleMenuShown();
+    }
+
+    // A title with a menu with a visible row ends in a chevron, and a button over the two opens the menu: the
+    // platform's own, through MenuButton, anchored at the title. The title row lets taps through under a floating
+    // header; the button takes them all the same. The button is what a screen reader finds, under the title's name.
+    private void ApplyTitleMenuShown()
+    {
+        if (_titleLabel is null)
+            return;
+
+        var shown = _titleLabel.IsVisible && _titleMenu is { HasVisibleRow: true };
+        if (!shown && _titleMenuTarget is null)
+            return;
+
+        var target = _titleMenuTarget ??= CreateTitleMenuTarget();
+        _titleChevron!.IsVisible = shown;
+        target.IsVisible = shown;
+        MenuButton.SetItems(target, shown ? _titleMenu : null);
+        SemanticProperties.SetDescription(target, _page?.Title);
+        _titleBar.CascadeInputTransparent = !shown;
+
+        if (shown)
+            AutomationProperties.SetIsInAccessibleTree(_titleLabel, false);
+        else
+            _titleLabel.ClearValue(AutomationProperties.IsInAccessibleTreeProperty);
+
+        _titlePressed = false;
+        ApplyTitleChevron();
+        ApplyCollapse();
+    }
+
+    private Button CreateTitleMenuTarget()
+    {
+        _titleChevron = new Image { IsVisible = false, InputTransparent = true };
+        AutomationProperties.SetIsInAccessibleTree(_titleChevron, false);
+        SvgImageSource.SetRoundLineEnds(_titleChevron, true);
+        SvgImageSource.SetPadding(_titleChevron, Thickness.Zero);
+
+        // No look of its own: an empty style keeps the app's implicit Button style (a filled background, a minimum
+        // height) off it, and the title and the chevron under it are what shows.
+        var target = new Button
+        {
+            IsVisible = false,
+            Style = new Style(typeof(Button)),
+            BackgroundColor = Colors.Transparent,
+            BorderWidth = 0,
+            Padding = Thickness.Zero,
+            MinimumHeightRequest = 0,
+            MinimumWidthRequest = 0,
+            CornerRadius = TitleMenuTargetCornerRadius,
+        };
+
+        _titleBar.Chevron = _titleChevron;
+        _titleBar.MenuTarget = target;
+        _titleBar.Add(_titleChevron);
+        _titleBar.Add(target);
+        ConnectTitleMenuTarget(target);
+        return target;
+    }
+
+    /// <summary>The corners of the title's press highlight where the platform draws one (Android's ripple).</summary>
+    private const int TitleMenuTargetCornerRadius = 12;
+
+    /// <summary>Gives the title's menu button the platform's press state: iOS and the Mac dim the title, Android ripples.</summary>
+    partial void ConnectTitleMenuTarget(Button target);
+
+    private void SetTitlePressed(bool pressed)
+    {
+        if (_titlePressed == pressed)
+            return;
+
+        _titlePressed = pressed;
+        ApplyCollapse();
+    }
+
+    // The chevron is drawn in the title's colour, about half as tall as its capitals and as heavy as its letters.
+    private void ApplyTitleChevron()
+    {
+        if (_titleLabel is null || _titleChevron is not { IsVisible: true } chevron)
+            return;
+
+        var font = _titleLabel.FontSize > 0 ? _titleLabel.FontSize : PlatformTitleFontSize;
+        var size = TitleMenuChevron.Size(font);
+        chevron.WidthRequest = size.Width;
+        chevron.HeightRequest = size.Height;
+        var colour = _titleLabel.TextColor ?? Colors.Black;
+        SvgImageSource.SetLightTintColor(chevron, colour);
+        SvgImageSource.SetDarkTintColor(chevron, colour);
+        SvgImageSource.SetLineWidthScale(chevron, TitleMenuChevron.LineWidthScale(font, _titleLabel.FontAttributes));
+        if (SvgImageSource.GetSvg(chevron) != TitleMenuChevron.Glyph)
+            SvgImageSource.SetSvg(chevron, TitleMenuChevron.Glyph);
+        chevron.Opacity = _titleLabel.Opacity;
+        _titleBar.ChevronGap = TitleMenuChevron.Gap(font);
+        UpdateTitleMenuTarget();
+    }
+
+    /// <summary>Brings the menu button's press state in line with the title's colour; Android only.</summary>
+    partial void UpdateTitleMenuTarget();
 
     private void ApplyTitleText()
     {
@@ -468,7 +602,16 @@ internal sealed partial class PagePresenter : Grid
         if (edge > 0 && _barBackground.Opacity == 0)
             ApplyBarBackgroundColor();
 
-        _titleLabel!.Opacity = (_page is { LargeTitle: true } or { HeaderBarTitleCollapses: true } ? _page.HeaderBarCollapseProgress : 1) * Math.Max(1 - (_page?.SearchProgress ?? 0), SearchTitleOpacity);
+        var titleOpacity = (_page is { LargeTitle: true } or { HeaderBarTitleCollapses: true } ? _page.HeaderBarCollapseProgress : 1) * Math.Max(1 - (_page?.SearchProgress ?? 0), SearchTitleOpacity);
+        _titleLabel!.Opacity = _titlePressed ? titleOpacity * TitleMenuChevron.PressedOpacity : titleOpacity;
+
+        // A title on its way in or out (under a large title, behind a search) is not a button yet.
+        if (_titleMenuTarget is { } target)
+        {
+            target.Opacity = titleOpacity;
+            target.InputTransparent = titleOpacity < 0.5;
+        }
+
         _barBackground.IsVisible = solid;
         _barBackground.Opacity = edge;
         ApplySystemScrollEdgeRest();
@@ -872,12 +1015,26 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
     /// <summary>The room between the title's text and its icon's box; the room around the icon's glyph adds to it.</summary>
     internal const double IconSpacing = 0;
 
+    /// <summary>The chevron of a title with a menu, laid out after the text and the icon.</summary>
+    internal View? Chevron { get; set; }
+
+    /// <summary>The button that opens a title's menu, over the text, the icon and the chevron.</summary>
+    internal View? MenuTarget { get; set; }
+
+    /// <summary>The room between the title's text (or icon) and the chevron.</summary>
+    internal double ChevronGap { get; set; }
+
+    /// <summary>How far the menu's button reaches past the title and the chevron, and how tall it is at most.</summary>
+    private const double TargetOutset = 6, TargetMaxHeight = 48;
+
     private Size _icon;
+    private Size _chevron;
 
     Size ILayoutManager.Measure(double widthConstraint, double heightConstraint)
     {
         _natural = Size.Zero;
         _icon = Size.Zero;
+        _chevron = Size.Zero;
 
         if (Count == 0 || this[0] is not IView child || child.Visibility != Visibility.Visible)
             return Size.Zero;
@@ -887,9 +1044,13 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
         _natural = child.Measure(double.PositiveInfinity, heightConstraint);
         if (Icon is { } icon)
             _icon = icon.Measure(double.PositiveInfinity, double.PositiveInfinity);
+        if (VisibleChevron is { } chevron)
+            _chevron = chevron.Measure(double.PositiveInfinity, double.PositiveInfinity);
+        if (MenuTarget is IView { Visibility: Visibility.Visible } target)
+            target.Measure(double.PositiveInfinity, double.PositiveInfinity);
 
         var width = double.IsInfinity(widthConstraint)
-            ? _natural.Width + IconRoom + Slots.HorizontalThickness
+            ? _natural.Width + TrailingRoom + Slots.HorizontalThickness
             : widthConstraint;
 
         return new Size(width, _natural.Height);
@@ -898,7 +1059,14 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
     // The page's title icon, when it has one to show (PagePresenter's second child).
     private IView? Icon => Count > 1 && this[1] is IView { Visibility: Visibility.Visible } icon ? icon : null;
 
+    private IView? VisibleChevron => Chevron is IView { Visibility: Visibility.Visible } chevron ? chevron : null;
+
     private double IconRoom => Icon is null ? 0 : IconSpacing + _icon.Width;
+
+    private double ChevronRoom => VisibleChevron is null ? 0 : ChevronGap + _chevron.Width;
+
+    // What follows the title's text and stays when the text is truncated.
+    private double TrailingRoom => IconRoom + ChevronRoom;
 
     Size ILayoutManager.ArrangeChildren(Rect bounds)
     {
@@ -908,34 +1076,49 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
         var mirrored = Math.Max(Slots.Left, Slots.Right);
         var centredRoom = bounds.Width - (2 * mirrored);
         var isCentred = this[0] is Label { HorizontalTextAlignment: TextAlignment.Center };
-        var iconRoom = IconRoom;
+        var trailing = TrailingRoom;
 
         // A centred title stays put, as a navigation bar's does: it keeps its own width in the
         // middle of the bar, so an action that grows or shrinks beside it (even inside an
         // animation) does not change its frame, and it is truncated rather than pushed aside
-        // when it no longer fits. With an icon, the title and the icon are centred together,
-        // and the title gives way first.
+        // when it no longer fits. With an icon or a menu's chevron, the title and those are
+        // centred together, and the title gives way first.
         // Before the title is measured its natural width is 0: a frame of that width would be a
         // point that the title then grows out of.
         var (left, width) = isCentred
             ? _natural.Width > 0
-                ? CentredFrame(bounds.Width, Math.Min(_natural.Width + iconRoom, centredRoom))
+                ? CentredFrame(bounds.Width, Math.Min(_natural.Width + trailing, centredRoom))
                 : (mirrored, centredRoom)
             : (Slots.Left, bounds.Width - Slots.HorizontalThickness);
-        var textWidth = iconRoom > 0 && _natural.Width > 0 ? Math.Min(_natural.Width, width - iconRoom) : width - iconRoom;
+        var textWidth = trailing > 0 && _natural.Width > 0 ? Math.Min(_natural.Width, width - trailing) : width - trailing;
 
         child.Arrange(new Rect(bounds.X + left, bounds.Y, Math.Max(0, textWidth), bounds.Height));
 
         // Centred on the title's text: the label's own row, above the padding and margin that keep it as tall as the bar.
-        if (Icon is { } icon && this[0] is Label label)
+        var label = this[0] as Label;
+        var textTop = label is null ? 0 : label.Margin.Top + label.Padding.Top;
+        var textHeight = bounds.Height - (label is null ? 0 : label.Margin.VerticalThickness + label.Padding.VerticalThickness);
+        var start = bounds.X + left;
+        var end = start + Math.Max(0, textWidth);
+
+        if (Icon is { } icon && label is not null)
         {
-            var textTop = label.Margin.Top + label.Padding.Top;
-            var textHeight = bounds.Height - label.Margin.VerticalThickness - label.Padding.VerticalThickness;
-            icon.Arrange(new Rect(
-                bounds.X + left + Math.Max(0, textWidth) + IconSpacing,
-                bounds.Y + textTop + ((textHeight - _icon.Height) / 2),
-                _icon.Width,
-                _icon.Height));
+            icon.Arrange(new Rect(end + IconSpacing, bounds.Y + textTop + ((textHeight - _icon.Height) / 2), _icon.Width, _icon.Height));
+            end += IconSpacing + _icon.Width;
+        }
+
+        if (VisibleChevron is { } chevron)
+        {
+            chevron.Arrange(new Rect(end + ChevronGap, bounds.Y + textTop + ((textHeight - _chevron.Height) / 2), _chevron.Width, _chevron.Height));
+            end += ChevronGap + _chevron.Width;
+        }
+
+        if (MenuTarget is IView { Visibility: Visibility.Visible } target)
+        {
+            var height = Math.Min(textHeight, TargetMaxHeight);
+            var x = Math.Max(bounds.X, start - TargetOutset);
+            var right = Math.Min(bounds.Right, end + TargetOutset);
+            target.Arrange(new Rect(x, bounds.Y + textTop + ((textHeight - height) / 2), Math.Max(0, right - x), height));
         }
 
         return bounds.Size;

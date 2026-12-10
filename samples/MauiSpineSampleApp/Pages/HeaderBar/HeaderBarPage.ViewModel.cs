@@ -17,7 +17,10 @@ public partial class HeaderBarPageViewModel : SampleViewModel
 
     public IReadOnlyList<ChoiceGroup> Groups { get; }
 
-    readonly ChoiceGroup _layout, _largeTitle, _background, _foreground, _glass, _statusBar;
+    readonly ChoiceGroup _layout, _largeTitle, _titleMenu, _background, _foreground, _glass, _statusBar;
+
+    // The title's menu while the Title menu chip is on: a pick renames the page.
+    readonly MenuItems _titleMenuItems;
 
     public HeaderBarPageViewModel()
     {
@@ -31,6 +34,22 @@ public partial class HeaderBarPageViewModel : SampleViewModel
         [
             new("Off", "The title sits in the bar.", () => LargeTitle = false),
             new("On", "The page opens on a large title that collapses into the bar as it scrolls. Top-level pages, as in Mail and Settings.", () => LargeTitle = true),
+        ]);
+
+        _titleMenuItems =
+        [
+            new MenuPicker(PickTitleCommand)
+            {
+                new MenuAction("Header bar") { IsChecked = true },
+                new MenuAction("Inbox"),
+                new MenuAction("Archive"),
+            },
+        ];
+
+        _titleMenu = new("Title menu",
+        [
+            new("Off", "The title is only text.", () => TitleMenu = null),
+            new("On", "The title ends in a chevron, and a tap on it, or on the large title, opens a menu there. A pick renames the page.", () => TitleMenu = _titleMenuItems),
         ]);
 
         _background = new("Background",
@@ -62,8 +81,11 @@ public partial class HeaderBarPageViewModel : SampleViewModel
             new("Dark", "Black clock and icons, for a light photo at the top.", () => StatusBarStyle = StatusBarStyle.DarkContent),
         ]);
 
-        Groups = [_layout, _largeTitle, _background, _foreground, _glass, _statusBar];
+        Groups = [_layout, _largeTitle, _titleMenu, _background, _foreground, _glass, _statusBar];
     }
+
+    [RelayCommand]
+    private void PickTitle(MenuAction title) => Title = title.Title;
 
     [RelayCommand]
     private Task ShowOptions() => ShowOptionsAsync("Header bar", [.. Groups]);
@@ -80,7 +102,7 @@ public partial class HeaderBarPageViewModel : SampleViewModel
     {
         base.OnPropertyChanged(e);
 
-        if (e.PropertyName is nameof(HeaderBarMode) or nameof(LargeTitle) or nameof(HeaderBarBackground)
+        if (e.PropertyName is nameof(HeaderBarMode) or nameof(LargeTitle) or nameof(TitleMenu) or nameof(HeaderBarBackground)
             or nameof(EffectiveHeaderBarBackground) or nameof(HeaderBarForeground) or nameof(HeaderBarGlass) or nameof(StatusBarStyle))
             Sync();
     }
@@ -93,6 +115,7 @@ public partial class HeaderBarPageViewModel : SampleViewModel
 
         _layout.Select(HeaderBarMode == HeaderBarMode.Overlay ? 1 : 0);
         _largeTitle.Select(LargeTitle ? 1 : 0);
+        _titleMenu.Select(TitleMenu is null ? 0 : 1);
         _background.Select((int)HeaderBarBackground);
         _foreground.Select(HeaderBarForeground is null ? 0 : 1);
         _glass.Select((int)HeaderBarGlass);
@@ -136,6 +159,9 @@ public partial class HeaderBarPageViewModel : SampleViewModel
 
             if (LargeTitle)
                 code.Append("\n\n<CollectionView>\n  <CollectionView.Header>\n    <HeaderBarLargeTitle />\n  </CollectionView.Header>");
+
+            if (TitleMenu is not null)
+                code.Append("\n\nTitleMenu =\n[\n  new MenuPicker(PickTitleCommand)\n  {\n    new MenuAction(\"Header bar\") { IsChecked = true },\n    new MenuAction(\"Inbox\"),\n    new MenuAction(\"Archive\"),\n  },\n];");
 
             if (HeaderBarMode == HeaderBarMode.Overlay)
                 code.Append("\n\n// The page keeps clear what it wants:\n// SafeArea.ScrollInset=\"Top\" on a list, or\n// SafeAreaInsets.Top from the view model.");

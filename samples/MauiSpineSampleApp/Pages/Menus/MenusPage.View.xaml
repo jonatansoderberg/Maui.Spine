@@ -7,6 +7,26 @@
 
     <SampleLayout Packages="Plugin.Maui.Spine, Plugin.Maui.Spine.Svg.Icons">
 
+        <Example Title="A menu on the title"
+                 Summary="Give the page a title menu and its title ends in a chevron; a tap on the title opens the platform's own menu there. For a page that shows one of several things, a home, an account or a room, and switches between them.">
+            <Label Text="Tap the title at the top: the picker checks the room shown, and a pick renames the page. The third room is too long for the bar; the title truncates, the chevron stays." FontSize="15" />
+            <Example.Code>
+                Title = "Living room";
+                TitleMenu =
+                [
+                    new MenuPicker(PickRoomCommand)
+                    {
+                        new MenuAction("Living room") { IsChecked = true },
+                        new MenuAction("Kitchen"),
+                        new MenuAction("The guest room above the old garage"),
+                    },
+                ];
+
+                [RelayCommand]
+                private void PickRoom(MenuAction room) => Title = room.Title;
+            </Example.Code>
+        </Example>
+
         <Example Title="A menu in the header"
                  Summary="Give a header action a menu instead of a command, and it opens the platform's own menu. On iOS 26 the glass button morphs into it.">
             <Label Text="The palette button at the top right is one: a titled section with a picker, and a submenu for the accent." FontSize="15" />

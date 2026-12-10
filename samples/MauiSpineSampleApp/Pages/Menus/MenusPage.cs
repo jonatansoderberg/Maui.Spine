@@ -1,4 +1,5 @@
 namespace MauiSpineSampleApp.Pages.Menus;
 
-[NavigableRegion(Title = "Menu buttons")]
+// No title of its own: the view model's title names the room its title menu picked.
+[NavigableRegion]
 public partial class MenusPage { public MenusPage() => InitializeComponent(); }
