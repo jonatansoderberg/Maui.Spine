@@ -84,7 +84,9 @@ The attribute kind decides the verb: region pages **push**, sheet pages **presen
 | `NavigateToAsync<TPage>()`, `TPage` is `[NavigableTab]` | Switches to that tab. Stack state of every tab is preserved. A tab page can never be pushed. |
 | `SwitchToTabAsync<TPage>()` | Explicit, intention-revealing tab switch. Runtime-validated to target a `[NavigableTab]` page. |
 | `SwitchToTabAsync(Type)` | The same for a tab known only at run time, such as one read from `ActiveTab`. Guards run as for any tab switch. |
-| `ActiveTab` | The root page type of the tab shown now, or `null` without a tab host. Read it before leaving for another tab to come back to the same one later. |
+| `SwitchToTabAsync<TPage, TParam>(param)` | Switches to the tab and hands its root page's view model the parameter (`OnNavigationParameterAsync`), also when the tab is already shown. See [Opening another tab with something to show](#opening-another-tab-with-something-to-show). |
+| `ReturnToTabAsync()` / `CanReturnToTab` | Back to the tab that the last switch made in code left, with its stack as it was. |
+| `ActiveTab` | The root page type of the tab shown now, or `null` without a tab host. |
 | Re-selecting the active tab in the bar | Pops that tab's stack to root (iOS convention). Already at root → `OnTabReselectedAsync()` is raised on the root's ViewModel for scroll-to-top handling. |
 | `BackAsync()` / header back / back-swipe | Pops the active tab's stack only. |
 | Android system back at a tab root | `TabRootBackBehavior.SwitchToFirstTab` (default) or `LeaveApp`. |
@@ -93,6 +95,39 @@ The attribute kind decides the verb: region pages **push**, sheet pages **presen
 | `SetRootAsync<TPage>()`, `TPage` is a non-tab page | Replaces the whole tab host with a plain root region (logout → login), and a later tab-rooted `SetRootAsync` swaps the tab host back in. |
 
 Tabs are **realized lazily**: a tab's region and root page are created on first selection, then kept alive — instant switching with preserved scroll positions, no startup cost for unvisited tabs.
+
+### Opening another tab with something to show
+
+A page in one tab often wants another tab to show something: a race's page that shows the race on the map tab, a list row that opens the calendar tab on its day. Switch with a parameter, and the tab's root page gets it the way a pushed page does ([Navigation parameters](navigation-parameters.md)):
+
+```csharp
+// From anywhere, in any tab:
+await _navigation.SwitchToTabAsync<MapPage, MapTarget>(new MapTarget(race.Id));
+
+// MapPage is [NavigableTab] and INavigableWithParameter<MapTarget>; its view model:
+public Task OnNavigationParameterAsync(MapTarget target) => ShowAsync(target);
+```
+
+The parameter arrives after the switch, also when the map tab is already the one shown, and each time it is sent: the tab's root page lives on between switches, so treat the parameter as "show this now", not as the page's one start value.
+
+Spine remembers the tab the switch left, so the page that was switched to can offer a way back without being handed one:
+
+```csharp
+// In the map tab's view model
+public override Task OnAppearingAsync(NavigationDirection navigationDirection)
+{
+    BackToRace.IsVisible = _navigation.CanReturnToTab;
+    return base.OnAppearingAsync(navigationDirection);
+}
+
+[RelayCommand]
+private Task Return() => _navigation.ReturnToTabAsync();
+```
+
+- The way back is to the tab left by the **last switch made in code**: `SwitchToTabAsync` in any form, or `NavigateToAsync` to a tab page. The tab comes back with its stack as it was, so the race's page is still there.
+- It holds **while the tab that was switched to is shown**, and **once**. When the user picks another tab in the bar, `CanReturnToTab` is `false` there; back in the tab that was switched to, it is `true` again until it is used or code switches somewhere else.
+- `ReturnToTabAsync` returns `false` when there is no way back or a guard refuses the switch.
+- A switch to the tab already shown changes nothing about the way back.
 
 ### Lifecycle
 

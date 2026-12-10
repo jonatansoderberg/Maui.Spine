@@ -15,6 +15,15 @@ public enum SearchPlacement
 
     /// <summary>A row below the header bar, on every platform (Windows' title bar included).</summary>
     Top,
+
+    /// <summary>
+    /// Behind a search button in the header bar. At rest the page shows no field, only the button, at the trailing
+    /// end of the bar after the page's own actions. Pressing it starts the search: the field takes the header bar's
+    /// place with the platform's way out of it (a round X on iOS, a back arrow on Android), or opens from the
+    /// button at the trailing end of the bar on iPad and the Mac; when the search ends the button is back. On
+    /// Windows, whose search is a field in the title bar, this is <see cref="Automatic"/>.
+    /// </summary>
+    Button,
 }
 
 /// <summary>

@@ -273,6 +273,7 @@ public abstract partial class ViewModelBase : ObservableObject
         if (newValue is not null)
             newValue.PropertyChanged += OnSearchPropertyChanged;
 
+        SyncSearchButton();
         SearchInPlace = newValue is { IsVisible: true, ShownForSearch: true };
         OnSearchLayoutChanged();
     }
@@ -323,12 +324,68 @@ public abstract partial class ViewModelBase : ObservableObject
             else if (!search.IsVisible && _searchAnimations == 0)
                 SearchInPlace = false;
 
+            SyncSearchButton();
             OnSearchLayoutChanged();
         }
         else if (e.PropertyName is nameof(PageSearch.Placement))
+        {
+            SyncSearchButton();
             OnSearchLayoutChanged();
+        }
         else if (e.PropertyName is nameof(PageSearch.IsActive))
             OnPropertyChanged(nameof(SearchHidesHeaderBar));
+    }
+
+    private PageAction? _searchButton;
+
+    /// <summary>
+    /// Keeps the header bar's search button for a search with <see cref="SearchPlacement.Button"/>: the field is
+    /// hidden at rest, the button starts the search, and it is shown whenever the field is not. With
+    /// <paramref name="last"/> the button goes after the page's other actions, so it is the innermost of the
+    /// trailing buttons and the field on iPad and the Mac opens where it was.
+    /// </summary>
+    internal void SyncSearchButton(bool last = false)
+    {
+        // Windows has its field in the title bar, where there is no button to put it behind.
+        if (Search is not { Placement: SearchPlacement.Button } search || OperatingSystem.IsWindows())
+        {
+            if (_searchButton is not { } button)
+                return;
+
+            _searchButton = null;
+            PageActions.Remove(button);
+
+            if (Search is { IsVisible: false, IsActive: false } shown)
+                shown.IsVisible = true;
+
+            return;
+        }
+
+        if (_searchButton is null)
+        {
+            _searchButton = new PageAction(null, new CommunityToolkit.Mvvm.Input.RelayCommand(StartSearch))
+            {
+                Icon = "search.svg",
+                Description = Common.SpineStrings.Current["Spine.Header.Search"],
+            };
+            PageActions.Add(_searchButton);
+
+            // After the button is there: hiding the field comes back here through its change.
+            if (search is { IsVisible: true, IsActive: false })
+                search.IsVisible = false;
+        }
+        else if (last && PageActions.IndexOf(_searchButton) is var index && index >= 0 && index < PageActions.Count - 1)
+        {
+            PageActions.Move(index, PageActions.Count - 1);
+        }
+
+        _searchButton.IsVisible = !search.IsVisible;
+    }
+
+    private void StartSearch()
+    {
+        if (Search is { } search)
+            search.IsActive = true;
     }
 
     // The row below the bar changes the top inset of a page under a floating header.
@@ -524,6 +581,12 @@ public abstract partial class ViewModelBase : ObservableObject
     /// </remarks>
     private bool _appeared;
 
+    /// <summary>The page's own <see cref="SpinePage{TViewModel}.OnAppearing"/> and <see cref="SpinePage{TViewModel}.OnDisappearing"/>.</summary>
+    internal event Action<NavigationDirection>? ViewAppearing;
+
+    /// <inheritdoc cref="ViewAppearing"/>
+    internal event Action<NavigationDirection>? ViewDisappearing;
+
     /// <summary>
     /// Announces the appearing, unless this page has already been told.
     /// </summary>
@@ -534,6 +597,7 @@ public abstract partial class ViewModelBase : ObservableObject
 
         _appeared = true;
         BeginLifetime();
+        ViewAppearing?.Invoke(navigationDirection);
 
         return OnAppearingAsync(navigationDirection);
     }
@@ -551,6 +615,8 @@ public abstract partial class ViewModelBase : ObservableObject
         // sheet dismissed, another tab), as UIKit does with a search controller's view controller.
         if (Search is { IsActive: true } search)
             search.IsActive = false;
+
+        ViewDisappearing?.Invoke(navigationDirection);
 
         return OnDisappearingAsync(navigationDirection);
     }

@@ -6,7 +6,7 @@ public sealed record Town(string Name, string County);
 
 public partial class SearchPageViewModel(INavigationService navigation) : SampleViewModel
 {
-    private static readonly Town[] AllTowns =
+    internal static readonly Town[] AllTowns =
     [
         new("Arvika", "Värmland"), new("Borås", "Västra Götaland"), new("Enköping", "Uppsala"),
         new("Eskilstuna", "Södermanland"), new("Falun", "Dalarna"), new("Gävle", "Gävleborg"),
@@ -109,6 +109,28 @@ public partial class SearchPageViewModel(INavigationService navigation) : Sample
 
     [RelayCommand]
     private Task OpenSheet() => navigation.NavigateToAsync<SearchSheetPage>();
+
+    [RelayCommand]
+    private Task OpenButtonPage() => navigation.NavigateToAsync<SearchButtonPage>();
+}
+
+public partial class SearchButtonPageViewModel : SampleViewModel
+{
+    // Placement = Button: no field at rest, a search button in the header bar, and the field in the bar's place
+    // while a search goes on.
+    [PageSearch(Placeholder = "Search towns", Placement = SearchPlacement.Button)]
+    [ObservableProperty]
+    public partial string Query { get; set; } = "";
+
+    partial void OnQueryChanged(string value)
+    {
+        Towns = string.IsNullOrWhiteSpace(value)
+            ? SearchPageViewModel.AllTowns
+            : SearchPageViewModel.AllTowns.Where(t => t.Name.Contains(value.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
+    }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<Town> Towns { get; private set; } = SearchPageViewModel.AllTowns;
 }
 
 public partial class SearchSheetPageViewModel : SearchPageViewModel

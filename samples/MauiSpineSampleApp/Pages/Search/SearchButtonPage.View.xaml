@@ -1,0 +1,28 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Search.SearchButtonPage"
+    x:TypeArguments="SearchButtonPageViewModel"
+    x:DataType="SearchButtonPageViewModel">
+
+    <CollectionView ItemsSource="{Binding Towns}" SafeArea.PageMargin="True">
+        <CollectionView.Header>
+            <Label Text="The search is behind the button in the header bar. Press it and the field takes the bar's place; end the search and the button is back."
+                   Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" Padding="0,12" />
+        </CollectionView.Header>
+        <CollectionView.EmptyView>
+            <Label Text="No town matches." FontSize="15" Opacity="0.6" HorizontalTextAlignment="Center" Margin="0,24" />
+        </CollectionView.EmptyView>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="Town">
+                <ContentView Padding="0,8">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding Name}" FontSize="17" />
+                        <Label Text="{Binding County}" FontSize="13" Opacity="0.6" />
+                    </VerticalStackLayout>
+                </ContentView>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+
+</SpinePage>

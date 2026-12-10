@@ -24,6 +24,7 @@
                     <SpineRow Title="Clear from code" Detail="Query = &quot;&quot;" Command="{Binding ClearCommand}" />
                     <SpineRow Title="Submitted" Value="{Binding Submitted}" />
                     <SpineRow Title="Open as a sheet" Command="{Binding OpenSheetCommand}" />
+                    <SpineRow Title="Behind a button" Detail="Placement = SearchPlacement.Button: a search button in the header bar" ShowChevron="True" Command="{Binding OpenButtonPageCommand}" />
                 </SpineSection>
                 <Label Text="{Binding CountText}" FontSize="13" Opacity="0.6" Margin="0,4,0,0" />
             </VerticalStackLayout>

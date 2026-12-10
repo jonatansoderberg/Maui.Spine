@@ -33,7 +33,8 @@ internal static class SearchLayoutRules
     internal static SearchLayout Resolve(
         SearchPlacement placement, bool inSheet, bool headerBar, bool titleBarShown, bool titleBarHostsPage, bool trailing)
     {
-        var automatic = placement is SearchPlacement.Automatic && !inSheet;
+        // A field behind a button goes where an automatic one does once it is shown.
+        var automatic = placement is not SearchPlacement.Top && !inSheet;
 
         if (automatic && titleBarShown && titleBarHostsPage)
             return SearchLayout.TitleBar;
