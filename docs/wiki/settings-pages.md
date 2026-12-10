@@ -130,6 +130,15 @@ Glyphs come from `Plugin.Maui.Spine.Svg.Icons`: `Delete.svg` for deleting and re
 An app with more than one language has a Language row in the Display section, under the theme: a `Menu` row with
 "Same as the system" first, then each language under its own name ("English", "Svenska"), which is not translated.
 
+[`LanguageRow`](settings-package.md#languagerow) of `Plugin.Maui.Spine.Settings` is that row, with nothing in the view model, and [`ThemeRow`](settings-package.md#themerow) is the theme row above it:
+
+```xml
+<ThemeRow />
+<LanguageRow Languages="en,sv" />
+```
+
+Written by hand it is a `Menu` row and a picker:
+
 ```xml
 <SpineRow Icon="Globe.svg" Title="{String Settings.Language}" Menu="{Binding LanguageMenu}" />
 ```
@@ -155,7 +164,15 @@ shows, so that it follows the language.
 
 ## About
 
-The last section but the delete section, with the header "About". It always has the same three rows, in this order:
+The last section but the delete section, with the header "About". It always has the same three rows, in this order. [`AboutSection`](settings-package.md#aboutsection) of `Plugin.Maui.Spine.Settings` draws the section with the About row, its sheet and the Version row, and takes the app's own rows between them:
+
+```xml
+<AboutSection>
+    <SpineRow Icon="Mail.svg" Title="{String Settings.Feedback}" Command="{Binding SendFeedbackCommand}" />
+</AboutSection>
+```
+
+Written by hand:
 
 ```xml
 <SpineSection Header="{String Settings.About}">
@@ -196,4 +213,4 @@ A release build can pin the build id with `-p:BuildId=<n>`. The widget and notif
 
 [The reference app](reference-app.md#the-settings-page) has the smallest page that follows this convention, with its three files in full: appearance, language and the version. It is in the Showcase under **Reference app**.
 
-The Showcase's own settings page (`ShowcaseSettingsPage`, the gear on its start page) has a Display section with the appearance and the language as menu rows, an Accent section with an Accent row whose `ColorWell` opens the system's picker on iOS and the Mac (elsewhere the row shows the accent's name) over the accents as `ColorSwatches`, and the About section: an About sheet from `Resources/Raw/about.md` (`about.sv.md` in Swedish), feedback as an issue on GitHub (the Showcase is open source, so it has no mail address to write to) and the version with the day of its build. Its texts are `Settings.*` keys in `Resources/Strings/strings.xml` and `strings.sv.xml`, the page's title included. Its **Rows** page has a section of menu rows, status marks and a destructive row.
+The Showcase's own settings page (`ShowcaseSettingsPage`, the gear on its start page) has a Display section with the appearance and the language as menu rows (`ThemeRow` and `LanguageRow`), an `AboutSection`, an Accent section with an Accent row whose `ColorWell` opens the system's picker on iOS and the Mac (elsewhere the row shows the accent's name) over the accents as `ColorSwatches`, and the About section: an About sheet from `Resources/Raw/about.md` (`about.sv.md` in Swedish), feedback as an issue on GitHub (the Showcase is open source, so it has no mail address to write to) and the version with the day of its build. Its texts are `Settings.*` keys in `Resources/Strings/strings.xml` and `strings.sv.xml`, the page's title included. Its **Rows** page has a section of menu rows, status marks and a destructive row.

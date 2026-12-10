@@ -7,14 +7,13 @@
 
     <SpineForm>
         <SpineSection Header="{String Settings.Display}">
-            <SpineRow Icon="Theme.svg" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
-            <SpineRow Icon="Globe.svg" Title="{String Settings.Language}" Menu="{Binding LanguageMenu}" />
+            <!-- Plugin.Maui.Spine.Settings: the theme menu, and the language menu with "Same as the system" first. -->
+            <ThemeRow />
+            <LanguageRow Languages="en,sv" />
         </SpineSection>
 
-        <SpineSection Header="{String Settings.About}">
-            <SpineRow Icon="Tag.svg" Title="{String Settings.Version}"
-                      Value="{Binding Version}" Detail="{Binding BuildDate}" />
-        </SpineSection>
+        <!-- "About MyApp" opens Resources/Raw/about.md as a sheet; the Version row shows the build's version. -->
+        <AboutSection />
     </SpineForm>
 
 </SpinePage>

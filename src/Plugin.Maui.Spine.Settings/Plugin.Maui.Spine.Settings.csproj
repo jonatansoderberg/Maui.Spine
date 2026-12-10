@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>$(SpineMauiTargetFrameworks)</TargetFrameworks>
+		<AssemblyName>Plugin.Maui.Spine.Settings</AssemblyName>
+		<RootNamespace>Plugin.Maui.Spine.Settings</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Description>The parts every settings page of a Spine app has: an About sheet that shows the app's about.md (or about.&lt;language&gt;.md) as markdown, an About section with the row that opens it and the version row, a theme row (System, Light, Dark) and a language row with "Same as the system" first.</Description>
+		<PackageTags>$(PackageTags);settings;about;theme;language;version</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Plugin.Maui.Spine\Plugin.Maui.Spine.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Common\Plugin.Maui.Spine.Common.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Controls.Rows\Plugin.Maui.Spine.Controls.Rows.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Controls.Markdown\Plugin.Maui.Spine.Controls.Markdown.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Versioning\Plugin.Maui.Spine.Versioning.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\Strings\*.xml" WithCulture="false" />
+		<!-- The rows' icons, copies of the icon set's, so the package needs no icon package; prefixed so an app's own icons never shadow them. -->
+		<EmbeddedResource Include="Resources\Svg\*.svg" />
+	</ItemGroup>
+
+	<!-- Declares the package's XAML namespace to the app; see Plugin.Maui.Spine's build\Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<None Include="build\**" Pack="true" PackagePath="build\;buildTransitive\" />
+	</ItemGroup>
+
+</Project>

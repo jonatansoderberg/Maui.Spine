@@ -7,8 +7,9 @@
 
     <SpineForm>
         <SpineSection Header="{String Settings.Display}">
-            <SpineRow Icon="theme.svg" Title="{String Settings.Appearance}" Menu="{Binding ThemeMenu}" />
-            <SpineRow Icon="globe.svg" Title="{String Settings.Language}" Menu="{Binding LanguageMenu}" />
+            <!-- Plugin.Maui.Spine.Settings: the theme and language menus, and the About section below. -->
+            <ThemeRow />
+            <LanguageRow Languages="en,sv" />
         </SpineSection>
 
         <SpineSection Header="{String Settings.Accent}">
@@ -26,14 +27,11 @@
                            SelectionChangedCommand="{Binding PickAccentCommand}" />
         </SpineSection>
 
-        <SpineSection Header="{String Settings.About}">
-            <SpineRow Icon="info.svg" Title="{String Settings.AboutApp}"
-                      Command="{Binding OpenAboutCommand}" />
+        <!-- "About Spine Showcase" opens the About sheet (Resources/Raw/about.md), then the app's own row, then Version. -->
+        <AboutSection>
             <SpineRow Icon="externallink.svg" Title="{String Settings.Feedback}"
                       Command="{Binding SendFeedbackCommand}" />
-            <SpineRow Icon="tag.svg" Title="{String Settings.Version}"
-                      Value="{Binding Version}" Detail="{Binding BuildDate}" />
-        </SpineSection>
+        </AboutSection>
     </SpineForm>
 
 </SpinePage>

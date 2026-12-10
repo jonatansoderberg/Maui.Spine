@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings culture="sv">
+  <s key="Spine.Settings.About">Om</s>
+  <s key="Spine.Settings.AboutApp">Om {0}</s>
+  <s key="Spine.Settings.Version">Version</s>
+  <s key="Spine.Settings.Appearance">Utseende</s>
+  <s key="Spine.Settings.Theme.System">System</s>
+  <s key="Spine.Settings.Theme.Light">Ljust</s>
+  <s key="Spine.Settings.Theme.Dark">Mörkt</s>
+  <s key="Spine.Settings.Language">Språk</s>
+  <s key="Spine.Settings.Language.System">Samma som systemet</s>
+</strings>

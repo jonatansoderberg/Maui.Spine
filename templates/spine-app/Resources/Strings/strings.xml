@@ -23,12 +23,4 @@
 
   <s key="Settings.Title">Settings</s>
   <s key="Settings.Display">Display</s>
-  <s key="Settings.Appearance">Appearance</s>
-  <s key="Settings.Theme.System">System</s>
-  <s key="Settings.Theme.Light">Light</s>
-  <s key="Settings.Theme.Dark">Dark</s>
-  <s key="Settings.Language">Language</s>
-  <s key="Settings.Language.System">Same as the system</s>
-  <s key="Settings.About">About</s>
-  <s key="Settings.Version">Version</s>
 </strings>
