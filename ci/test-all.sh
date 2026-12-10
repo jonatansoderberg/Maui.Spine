@@ -89,6 +89,23 @@ RESULTS="artifacts/test-results"
 rm -rf "$RESULTS"
 mkdir -p "$RESULTS"
 
+# The package tables in the docs are written from the project files; one that is out of date fails here as it
+# does in a release (ci/package-tables.py). Not when only some projects were asked for.
+check_package_tables() {
+    local python
+    python="$(command -v python || command -v python3 || true)"
+    [ -n "$python" ] || return 0
+    echo "==> package tables"
+    if "$python" ci/package-tables.py --check > "$RESULTS/package-tables.log" 2>&1; then
+        ROWS+=("Package tables (docs)|passed||||")
+    else
+        cat "$RESULTS/package-tables.log"
+        [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=Package tables out of date::run python3 ci/package-tables.py and commit the result"
+        FAILED+=("package-tables")
+        ROWS+=("Package tables (docs)|FAILED||||")
+    fi
+}
+
 counter() {
     sed -n 's/.*<Counters[^>]*[[:space:]]'"$2"'="\([0-9]*\)".*/\1/p' "$1" | head -1
 }
@@ -98,6 +115,8 @@ FAILED=()
 TOTAL_PASSED=0
 TOTAL_FAILED=0
 TOTAL_SKIPPED=0
+
+[ ${#ONLY[@]} -eq 0 ] && check_package_tables
 
 for project in "${PROJECTS[@]}"; do
     name="$(basename "$project" .csproj)"
