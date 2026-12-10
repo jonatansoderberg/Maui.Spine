@@ -41,6 +41,9 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
           restore-keys: nuget-${{ runner.os }}-
 
+      # The package tables in the docs against the project files, before the long build.
+      - run: python ci/package-tables.py --check
+
       - run: dotnet workload install maui
 
       - name: Version

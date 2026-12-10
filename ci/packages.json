@@ -1,0 +1,377 @@
+{
+  "implied": [
+    "Microsoft.Maui.Controls"
+  ],
+  "purposes": {
+    "CommunityToolkit.Mvvm": "Source-generated MVVM (`[ObservableProperty]`, `[RelayCommand]`)",
+    "Plugin.Maui.Spine.Svg": "SVG image support for page action icons",
+    "Plugin.Maui.Spine.Core": "Theme tracking, the accent, style options, Reduce Motion and values per platform, shared with the control packages",
+    "Plugin.Maui.Spine.Common": "Contracts shared with the other packages and the server, and the string store",
+    "AsyncAwaitBestPractices": "Safe fire-and-forget async helpers",
+    "WinUIEx": "Windows only: window chrome, size and position",
+    "Microsoft.WindowsAppSDK": "Windows only: window chrome, size and position"
+  },
+  "packages": [
+    {
+      "package": "Plugin.Maui.Spine",
+      "group": "Core",
+      "what": "Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing, theme and string stores",
+      "readme": "Navigation, sheets, tab host, header bar, glass buttons, shortcuts, Windows windowing"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Core",
+      "group": "Core",
+      "what": "What the controls share, without navigation: theme tracking and the accent (`SpineTheme`, `SpineAccent`), `SpineStyleOptions`, `ReducedMotion`, `PlatformValue`, and the [design tokens](design-tokens.md) (`SpineColors`, `SpineStyles`, `SpineMetrics`) with the [button styles](buttons.md). The main package forwards its types, so an app with the main package installs nothing extra and changes no `using`",
+      "readme": "What the controls share, without navigation: theme tracking, the accent, style options, Reduce Motion (a dependency of the main package; all that Calendar, Charts, Markdown, Shimmer, MeshBackground and AnimatedLabel need)"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Svg",
+      "group": "Core",
+      "what": "Embedded SVG image sources, icon services, SVG-to-icon for tray and window icons",
+      "readme": "Embedded SVG image sources and icon services (a dependency of the main package)"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Svg.Icons",
+      "group": "Core",
+      "what": "261 ready-made SVG icons, resolved by file name once referenced",
+      "depends": "found by `.Svg` at startup",
+      "graph": "loaded by Svg at startup"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Versioning",
+      "group": "Core",
+      "what": "[The app's version set by the build](versioning.md), `major.yyMMdd.revision` and a build id, and `SpineAppInfo.Version` / `BuildDate` to show it",
+      "readme": "The app's version set by the build, `major.yyMMdd.revision` and a build id, and `SpineAppInfo` to show it; needs no other Spine package",
+      "depends": "no other Spine package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.HeroCollectionView",
+      "group": "Controls",
+      "what": "`CollectionView` with a collapsing hero header"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.AnimatedLabel",
+      "group": "Controls",
+      "what": "Marquee and fade label on SkiaSharp; rolling numbers; metal with a glint and a leading icon",
+      "readme": "Marquee and fade label on SkiaSharp",
+      "graph": "not the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Calendar",
+      "group": "Controls",
+      "what": "Month calendar with swipe navigation, year and decade pickers, week numbers and days marked from your own source",
+      "graph": "not the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.DataGrid",
+      "group": "Controls",
+      "what": "Responsive row grid on `CollectionView` with layouts, sorting, grouping and swipe actions",
+      "readme": "Responsive row grid: named layouts, sorting, grouping, swipe actions, load more"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Charts",
+      "group": "Controls",
+      "what": "[`LineChart`, `RingChart`, `BarChart` and `ColumnChart`](charts.md) for dashboards, and `ChartScroller` to scroll a chart back through its history",
+      "readme": "`RingChart`, `BarChart`, `ColumnChart` and `LineChart` for dashboards, and `ChartScroller` to scroll a chart back through its history",
+      "graph": "not the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Shimmer",
+      "group": "Controls",
+      "what": "Skeleton loading: `Shimmer` over placeholders, `Skeleton.IsActive` on real layouts",
+      "readme": "Skeleton loading: a shimmer over placeholders, `Skeleton.IsActive` on real layouts",
+      "graph": "not the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.MeshBackground",
+      "group": "Controls",
+      "what": "`MeshBackground`: mesh gradients from the accent, a preset or your own colours, drifting slowly",
+      "readme": "`MeshBackground`: mesh gradients (accent, Aurora, Sunset or your own colours) that drift slowly behind glass",
+      "graph": "not the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Chat",
+      "group": "Controls",
+      "what": "Experimental. [`ChatView` and `ChatComposer`](chat.md): a conversation with any `IChatClient`",
+      "readme": "Experimental. `ChatView` and `ChatComposer`: a conversation with any `IChatClient`, answers streamed as markdown that follow the end, Stop, suggestions, tool cards"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Markdown",
+      "group": "Controls",
+      "what": "[`MarkdownView`](markdown.md): markdown on native views, rebuilt block by block while it streams",
+      "readme": "`MarkdownView`: markdown on native views (lists, code with Copy, quotes, tables, images), themed; a streamed answer rebuilds only its last block",
+      "graph": "not the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Avatar.Core",
+      "group": "Controls",
+      "what": "The core of [avatars](avatars.md) with no MAUI: the `.spineavatar` format 1.0 (safe reader, schemas, defaults, validation), the scheduler, the driver contract with a text driver, the canonical visemes, a glTF reader and rig",
+      "readme": "The core of avatars with no MAUI: the `.spineavatar` format, the scheduler, the driver contract and the canonical visemes (a dependency of `.Controls.Avatar`)"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Avatar",
+      "group": "Controls",
+      "what": "[`AvatarView`](avatars.md): animated characters and ambient visuals from `.spineavatar` files, drawn with SkiaSharp and SceneKit, driven by the app, by text or by a driver",
+      "readme": "`AvatarView`: animated characters and ambient visuals from `.spineavatar` files, driven by state, text or speech; built-in `bars` and `ring` that show sound in and out",
+      "frameworks": {
+        "plain": "the Skia renderer and the drivers, for tests and the `spine-avatar` tool",
+        "maui": "adding `AvatarView` and `UseSpineAvatar`"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Avatar.Voice",
+      "group": "Controls",
+      "what": "Experimental. `VoiceAvatarDriver`: an [`AvatarView`](avatars.md#with-a-voice-conversation) that follows a realtime [voice](voice.md) conversation",
+      "readme": "Experimental. `VoiceAvatarDriver`: an `AvatarView` that follows a realtime voice conversation (brings `.Controls.Avatar` and `.Voice`)",
+      "frameworks": {
+        "plain": "the driver, for tests"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Highlight",
+      "group": "Controls",
+      "what": "`Highlight.Kind` on any view (Edge, Pulse, Sheen, Trace, Breathe), `Highlight.Repeat` and `.Key`, `IHighlights`",
+      "readme": "`Highlight.Kind` on any view: a moving rim while a model works, rings that say tap here, a sweep, a running light or a breathing halo; once per install with a key"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Controls.Rows",
+      "group": "Controls",
+      "what": "`SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list (`ItemsSource`, `ItemTemplate`, `ItemCommand`)",
+      "readme": "`SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list with `ItemsSource`"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Settings",
+      "group": "Controls",
+      "what": "The parts every settings page has: `ThemeRow` (System, Light, Dark), `LanguageRow` (\"Same as the system\" first), `AboutSection` (the About row, the app's own rows, the Version row) and `AboutSheet` (the app's `about.md` as markdown) ([The settings package](settings-package.md))",
+      "readme": "The parts every settings page has: `ThemeRow` (System, Light, Dark), `LanguageRow` (\"Same as the system\" first), `AboutSection` (the About row, the app's own rows, the Version row) and `AboutSheet` (the app's `about.md` as markdown) ([The settings package](docs/wiki/settings-package.md))"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Barcodes",
+      "group": "Controls",
+      "what": "QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes; `LightGridReader` for a code shown by lamps ([experimental](#experimental))",
+      "readme": "QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes such as 12 × 12",
+      "frameworks": {
+        "plain": "encoding, `LightGridReader`",
+        "maui": "adding `BarcodeView`"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Scanner.Core",
+      "group": "Controls",
+      "what": "`BarcodeScannerView`, without the main package; Vision on Apple, ML Kit on Android. `.Scanner` forwards its types",
+      "readme": "The camera view behind it, `BarcodeScannerView`, without the main package (a dependency of `.Scanner`)",
+      "graph": "not the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Scanner",
+      "group": "Controls",
+      "what": "Camera scanning in a Spine app: the `BarcodeScannerPage` sheet and `IBarcodeScanner`, which opens it and returns the code",
+      "readme": "Camera barcode scanning in a Spine app: a scan sheet and `IBarcodeScanner`, including codes shown by a grid of lamps"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Images",
+      "group": "Controls",
+      "what": "Every `UriImageSource` through a memory and disk cache, decoded at the view's size; `IImageCache`; BlurHash placeholders. Its `net10.0` build holds only the disk cache",
+      "readme": "Remote images that keep a list light: memory and disk cache, decoding at the view's size off the main thread, prefetching, BlurHash placeholders",
+      "frameworks": {
+        "plain": "the disk cache only, for tests"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Widgets",
+      "group": "Outside the window",
+      "what": "Home-screen widgets and Live Activities from C#"
+    },
+    {
+      "package": "Plugin.Maui.Spine.PushNotifications",
+      "group": "Outside the window",
+      "what": "Push and local notifications"
+    },
+    {
+      "package": "Plugin.Maui.Spine.BackgroundTasks",
+      "group": "Outside the window",
+      "what": "`[BackgroundTask]` classes on BGTaskScheduler (iOS) and JobScheduler (Android), a timer while the app runs elsewhere",
+      "readme": "`[BackgroundTask]` classes run by BGTaskScheduler and JobScheduler while the app is closed",
+      "graph": "runs Widgets' refresh through Common"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Authentication",
+      "group": "Security",
+      "what": "[Sign-in in the app](authentication.md): `ISpineAuth`, Sign in with Apple's sheet, email and password, `[RequiresSignIn]`, the `HttpClient` handler",
+      "readme": "Sign-in against the app's own server: Sign in with Apple's sheet, email and password in a ready-made sheet, any OpenID Connect provider in the system browser, `[RequiresSignIn]` on a page or a command, refresh tokens in secure storage, an `HttpClient` handler",
+      "frameworks": {
+        "plain": "the server client, the session and the `HttpClient` handler, for tests",
+        "maui": "adding `o.AddAuthentication`, the sheet, `[RequiresSignIn]` and Apple"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Authentication.Google",
+      "group": "Security",
+      "what": "[Sign in with Google](authentication.md#sign-in-with-google): Credential Manager on Android, the broker elsewhere",
+      "readme": "Sign in with Google: Credential Manager's sheet on Android, the server's broker in the browser elsewhere"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Authentication.Microsoft",
+      "group": "Security",
+      "what": "[Sign in with Microsoft](authentication.md#sign-in-with-microsoft): MSAL with the broker, via the Spine server or directly",
+      "readme": "Sign in with Microsoft through MSAL and the broker (Authenticator, Company Portal, WAM), via the Spine server or straight to an Entra-protected API"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Authentication.Passkeys",
+      "group": "Security",
+      "what": "[Passkeys](authentication.md#passkeys) through the platform's sheet, iOS, Mac Catalyst and Windows",
+      "readme": "Passkeys through the platform's own sheet: sign-in, sign-up, \"Add a passkey\" and AutoFill; iOS, Mac Catalyst and Windows"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Biometrics.Core",
+      "group": "Security",
+      "what": "[`IBiometricAuth`](biometrics.md#without-the-main-package): the platform's prompt (Face ID, Touch ID, fingerprint, Windows Hello), in an app with or without the main package. Brings `Xamarin.AndroidX.Biometric` on Android",
+      "readme": "The biometric prompt alone (`IBiometricAuth`), for an app without the main package"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Biometrics",
+      "group": "Security",
+      "what": "`IUnlock`, `[RequiresUnlock]`, `Unlock.Command`, the app lock and `[PrivacyShield]`, on `IBiometricAuth`",
+      "readme": "Face ID, Touch ID, fingerprint and Windows Hello; `[RequiresUnlock]` on a page or a command, an app lock and `[PrivacyShield]`"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Purchases",
+      "group": "Security",
+      "what": "`IAppPurchases` with the app's own purchase and product enums, `[RequiresPurchase]`, `Purchase.Command`, `{PurchaseActive}`, the paywall sheet, `PurchasesSection` and the test store (`ITestStore`). The real store comes from an adapter",
+      "readme": "Subscriptions and one-time purchases: `IAppPurchases` with the app's own purchase and product enums, `[RequiresPurchase]` on a page or a command, the paywall sheet and a test store; the real store comes from an adapter"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Purchases.RevenueCat",
+      "group": "Security",
+      "what": "The RevenueCat store for Purchases (`o.UseRevenueCat(…)`) on iOS, Mac Catalyst and Android. Brings `Plugin.RevenueCat`",
+      "readme": "The RevenueCat store for Purchases (`o.UseRevenueCat(…)`) on iOS, Mac Catalyst and Android"
+    },
+    {
+      "package": "Plugin.Maui.Spine.AI.Functions",
+      "group": "AI",
+      "what": "Experimental. [Functions](ai-server.md#functions) the model calls, declared once for the app and the server: the side each runs on, the caller's context hidden from the model, the log of every call. No MAUI or ASP.NET Core",
+      "readme": "Experimental. Functions the model calls, declared once for the app and the server: on the device, on the server or either in an order, with the caller's context hidden from the model, every call logged"
+    },
+    {
+      "package": "Plugin.Maui.Spine.AI",
+      "group": "AI",
+      "what": "Experimental. [AI in the app](ai-client.md): one `IChatClient` per named feature, on the device or the server, with fallback and on-device usage; the app's functions for on-device models and server features; generated images from the server on any `Image`",
+      "readme": "Experimental. One `IChatClient` per named feature: on the device first (Apple Intelligence), then the app's server, streamed; no keys in the app; off, budget and rate limits in one shape; the app's functions for on-device models and server features; generated images from the server on any `Image`",
+      "frameworks": {
+        "plain": "the server client, the fallback chain and the meter, for tests and non-MAUI clients",
+        "maui": "adding `UseSpineAI`"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Speech",
+      "group": "AI",
+      "what": "[Speech](speech.md): text-to-speech with the installed voices and their quality, and each word as the voice reaches it",
+      "readme": "Text-to-speech with the installed voices and their quality, and each word as the voice reaches it",
+      "frameworks": {
+        "plain": "the utterance, the queue every engine shares and the choice of a voice, for tests",
+        "maui": "adding the engines and `UseSpineSpeech`"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Voice",
+      "group": "AI",
+      "what": "Experimental. [Voice](voice.md): spoken conversations with a realtime model (`IVoiceSession`) on the full-duplex audio engine with the platform's echo cancellation; functions in the app or forwarded to the server",
+      "readme": "Experimental. Spoken conversations with a realtime model on the app's server (`IVoiceSession`: barge-in, transcript for `ChatView`, functions in the app or on the server, no key in the app) on an audio engine with the platform's echo cancellation, levels and 24 bands each way (iOS and Mac Catalyst first)",
+      "frameworks": {
+        "plain": "the meter, the queue, the resampler and the shared engine, for tests",
+        "maui": "adding the platform engines and `UseSpineVoice`"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Common",
+      "group": "Server",
+      "what": "Contracts shared by app and server, the string store, `BlurHash` and the widget layout generator; no MAUI",
+      "readme": "Contracts shared by app and server, and the string store; no MAUI"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server",
+      "group": "Server",
+      "what": "The push backend for ASP.NET Core and Azure Functions"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.Authentication",
+      "group": "Server",
+      "what": "[Sign-in on the server](authentication-server.md): ID tokens checked, own access and refresh tokens, email and password, account deletion",
+      "readme": "Sign-in on the server: Apple, Google, Microsoft and OpenID Connect ID tokens checked, email and password with codes and lockout, the app's own access tokens and rotating refresh tokens, account deletion that revokes Apple's tokens"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.Purchases",
+      "group": "Server",
+      "what": "The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, the subscriptions RevenueCat reports, and `IPurchaseLedger` for the app's endpoints. In memory or Azure Tables",
+      "readme": "The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, and `IPurchaseLedger` for the app's endpoints; in memory or Azure Tables"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.AI",
+      "group": "Server",
+      "what": "Experimental. [AI on the server](ai-server.md): named features, metering, prices, budgets and limits on Microsoft.Extensions.AI; functions with the caller's context",
+      "readme": "Experimental. AI on the server: named features with the provider in configuration, every token priced, budgets and per-user limits, functions with the signed-in user's context, endpoints for ASP.NET Core and Azure Functions"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.AI.Assets",
+      "group": "Server",
+      "what": "**[Experimental](#experimental)** with messaging. [Generated assets](ai-assets.md): images from a Server.AI feature made once through messaging, archived in blob storage",
+      "readme": "Experimental with messaging. Generated images made once and served from blob storage: a lookup that orders what is missing, a queue handler that generates, checks and archives under a versioned path, failures visible to the app"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.Messaging",
+      "group": "Server",
+      "what": "**[Experimental](#experimental).** [Messaging](messaging.md): typed queues with routing, priority, scheduling, retries, large payloads and cleanup; in-memory transport",
+      "readme": "Experimental. Queues on the server: typed messages with routing, priority, scheduling, retries and failed messages, large payloads through blob storage, cleanup; handled in Azure Functions or a hosted pump"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.Messaging.AzureStorage",
+      "group": "Server",
+      "what": "**[Experimental](#experimental).** Storage Queues as the transport, and blob storage for payloads and failed messages",
+      "readme": "Experimental. Storage Queues as the transport, and blob storage for every transport's payloads and failed messages"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.Messaging.ServiceBus",
+      "group": "Server",
+      "what": "**[Experimental](#experimental).** Azure Service Bus as the transport",
+      "readme": "Experimental. Azure Service Bus as the transport: one topic, correlation filters, native scheduling"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Server.AzureFunctions",
+      "group": "Server",
+      "what": "The endpoints of the server packages (push, sign-in, purchases, AI) as Azure Functions on fixed routes: a Functions backend references it and writes no route functions ([Azure Functions](server-azure-functions.md))",
+      "readme": "The endpoints of the server packages (push, sign-in, purchases, AI) as Azure Functions on fixed routes: a Functions backend references it and writes no route functions ([Azure Functions](docs/wiki/server-azure-functions.md))"
+    },
+    {
+      "package": "Plugin.Maui.Spine.Avatar.Tool",
+      "group": "Tool",
+      "what": "The `spine-avatar` .NET tool for [`.spineavatar` files](avatars.md#making-a-package): inspect, validate (with the shipping profile), pack with rendered posters, strip `source/`, render sheets, report",
+      "readme": "The `spine-avatar` .NET tool: inspect, validate and pack `.spineavatar` files",
+      "depends": "of `.Controls.Avatar` its Skia renderers, from its `net10.0` build",
+      "graph": "a .NET tool, not a library; Controls.Avatar's net10.0 build",
+      "frameworks": {
+        "plain": "`dotnet tool install -g Plugin.Maui.Spine.Avatar.Tool`, command `spine-avatar`"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Symbols.Tool",
+      "group": "Tool",
+      "what": "The `spine-symbols` .NET tool: writes an app's own SVGs into an asset catalog as custom symbols, for the icon of a [Control Center control](widgets.md#controls) on iOS",
+      "readme": "The `spine-symbols` .NET tool: an app's own SVG as the icon of a Control Center control on iOS",
+      "graph": "a .NET tool, SkiaSharp and Svg.Skia only",
+      "frameworks": {
+        "plain": "`dotnet tool install -g Plugin.Maui.Spine.Symbols.Tool`, command `spine-symbols`"
+      }
+    },
+    {
+      "package": "Plugin.Maui.Spine.Templates",
+      "group": "Tool",
+      "what": "The `dotnet new` templates: `spine-app`, a small app from [the reference app](reference-app.md), and `spine-page`, the three files of a page ([Getting started](getting-started.md))",
+      "readme": "`dotnet new spine-app` and `dotnet new spine-page`: a small app and the three files of a page",
+      "depends": "content only; the app it creates references Spine at the package's own version",
+      "graph": "dotnet new templates, no assembly and no dependency",
+      "frameworks": {
+        "text": "None: a template package (`dotnet new install Plugin.Maui.Spine.Templates`). The app it creates targets .NET 10, or .NET 11 with `--framework net11.0`"
+      }
+    }
+  ]
+}
