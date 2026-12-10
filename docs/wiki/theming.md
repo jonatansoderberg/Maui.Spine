@@ -132,7 +132,10 @@ What it costs and where it stops:
 - A `Label` whose `TextColor` is set and later cleared goes back to the colour MAUI remembered when the label was
   made, which may be the other theme's.
 
-iOS and the Mac follow on their own.
+iOS and the Mac follow on their own, with one gap that Spine closes: MAUI hands a new `UserAppTheme` to the topmost
+view controller only. With a sheet open that is the sheet, and the page under it kept the old style for everything
+UIKit draws from its traits (a segmented control, a switch, the keyboard), also after the sheet had closed. At every
+theme change Spine gives each window's root view controller the style as well.
 
 ## Android background
 

@@ -335,6 +335,27 @@ internal partial class NavigationRegionViewModel : ObservableObject
     }
 
     /// <summary>
+    /// The sheet this region is in has gone: its showing page disappears, which ends its polls, its subscriptions
+    /// and its <see cref="ViewModelBase.PageLifetime"/>, and a page under it that still waits for a result gets
+    /// the cancelled one a dismissal gives. The sheet's first page is not swept: the one who opened the sheet
+    /// watches for its dismissal.
+    /// </summary>
+    internal void SendSheetClosed()
+    {
+        foreach (var view in _stack.SkipLast(1))
+        {
+            if (view.BindingContext is not ViewModelBase { PendingResult: { } pending } waiting)
+                continue;
+
+            waiting.PendingResult = null;
+            pending.TrySetResult(null);
+            waiting.OnDismissedAsync().SafeFireAndForget();
+        }
+
+        InvokeOnDisappearing(NavigationDirection.Back);
+    }
+
+    /// <summary>
     /// Pops the topmost page off the navigation stack and plays the back transition.
     /// Calls <see cref="ViewModelBase.OnBackRequestedAsync"/> first and aborts if it returns <see langword="false"/>.
     /// </summary>

@@ -194,7 +194,7 @@ public partial class MainPageViewModel : SampleViewModel
     // On Android (a Debug build): adb shell am start -n se.cosmomedia.spineshowcase/<activity> --es page Rows
     // (and --es do "…", --es theme Dark), since adb cannot set an app's environment.
     // SPINE_SHOWCASE_DO then runs steps on that page, separated by semicolons, so a check needs no clicks:
-    // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact), about (the About sheet), close, back,
+    // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact, Flow, FlowStep), about (the About sheet), close, closesheet (the sheet with every page in it), styles (prints the UIKit style, Light or Dark, of each window's view controllers and segmented controls), back,
     // scroll:700 (the page's scroll view, in points), scrollend, statelist (the loading states' list page) with
     // state:Empty (EmptyText, Error, RefreshError, List) or statetour (each of them for six seconds) and quit; on the Mac also closewindow (the window's
     // close button) and window (prints the app's AppKit windows: number, frame and minimum size). For example
@@ -210,6 +210,17 @@ public partial class MainPageViewModel : SampleViewModel
             ? navigation.NavigateToAsync<Settings.ShowcaseSettingsPage>()
             : SampleIndex.FirstOrDefault(i => i.Title.Equals(title, StringComparison.OrdinalIgnoreCase)) is { Open: { } open } ? open(navigation) : Task.CompletedTask;
     }
+
+#if IOS || MACCATALYST
+    private static void PrintSegmentedStyles(UIKit.UIView view)
+    {
+        if (view is UIKit.UISegmentedControl)
+            Console.WriteLine($"[ShowcaseScript] style UISegmentedControl {view.TraitCollection.UserInterfaceStyle}");
+
+        foreach (var subview in view.Subviews)
+            PrintSegmentedStyles(subview);
+    }
+#endif
 
     public override async Task OnAppearingAsync(NavigationDirection navigationDirection)
     {
@@ -270,6 +281,8 @@ public partial class MainPageViewModel : SampleViewModel
                         _ = arg switch
                         {
                             "Fit" => _navigation.NavigateToAsync<Sheets.FitSheetPage>(),
+                            "Flow" => _navigation.NavigateToAsync<Sheets.FlowSheetPage>(),
+                            "FlowStep" => _navigation.NavigateToAsync<Sheets.FlowStepSheetPage>(),
                             "Edit" => _navigation.NavigateToAsync<Sheets.EditSheetPage>(),
                             "Login" => _navigation.NavigateToAsync<Sheets.LoginSheetPage>(),
                             "Detents" => _navigation.NavigateToAsync<SamplePage>(),
@@ -282,6 +295,21 @@ public partial class MainPageViewModel : SampleViewModel
                         break;
                     case "close":
                         await _navigation.CloseAsync();
+                        break;
+#if IOS || MACCATALYST
+                    case "styles":
+                        foreach (var scene in UIKit.UIApplication.SharedApplication.ConnectedScenes)
+                            foreach (var window in (scene as UIKit.UIWindowScene)?.Windows ?? [])
+                            {
+                                for (var controller = window.RootViewController; controller is not null; controller = controller.PresentedViewController)
+                                    Console.WriteLine($"[ShowcaseScript] style {controller.GetType().Name} {controller.TraitCollection.UserInterfaceStyle}");
+
+                                PrintSegmentedStyles(window);
+                            }
+                        break;
+#endif
+                    case "closesheet":
+                        await _navigation.CloseSheetAsync();
                         break;
                     case "back":
                         await _navigation.BackAsync();

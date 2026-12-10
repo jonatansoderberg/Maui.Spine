@@ -304,6 +304,32 @@ Sheets support their own navigation stack. You can push another sheet (or region
 private async Task ShowNextStep() => await _navigation.NavigateToAsync<NextStepPage>();
 ```
 
+A sheet page opened from a sheet is the next page of the same sheet, with a back button in place of the X. On such a page `CloseAsync` goes back one page, as the back button does.
+
+### Closing a flow
+
+`CloseSheetAsync` closes the sheet with every page in it, from whichever page is showing: the "Done" of a flow.
+
+```csharp
+// On the flow's last page
+[RelayCommand]
+private async Task Done()
+{
+    await _navigation.CloseSheetAsync();
+    await _navigation.NavigateToAsync<ReceiptPage>();
+}
+```
+
+| Call | On the sheet's only page | On a later page of the sheet |
+|---|---|---|
+| `CloseAsync()` | closes the sheet | goes back one page |
+| `BackAsync()` | closes the sheet | goes back one page |
+| `CloseSheetAsync()` | closes the sheet | closes the sheet |
+
+- It returns when the sheet has gone, so a page opened on the next line does not land in a sheet that is still closing. With no sheet open it does nothing.
+- The showing page's `OnCloseRequestedAsync` may refuse, as it may for the X and a swipe ([Dismiss guard](#dismiss-guard)); the sheet then stays.
+- A page of the flow that waits for a result (`NavigateToWithResultAsync`) gets the cancelled outcome, and its `OnDismissedAsync` runs.
+
 ---
 
 ## Dismiss guard
@@ -339,7 +365,8 @@ public partial class OptionsPageViewModel : ViewModelBase
 
     public override Task OnDisappearingAsync(NavigationDirection navigationDirection)
     {
-        // Called just before the sheet closes
+        // Called when another page of the sheet covers this one, and when the sheet has closed:
+        // by its X, a swipe, a tap outside it, CloseAsync, CloseSheetAsync or ReturnAsync
         return base.OnDisappearingAsync(navigationDirection);
     }
 
@@ -357,6 +384,8 @@ public partial class OptionsPageViewModel : ViewModelBase
     }
 }
 ```
+
+A sheet's page lives as a region page does: `Poll`, `WhileVisible` and `PageLifetime` ([Regions](regions.md#work-that-lives-with-the-page)) start when it appears and stop when it disappears, so a sheet that has closed does no more work.
 
 ---
 

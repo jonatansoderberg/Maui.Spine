@@ -91,9 +91,9 @@ internal sealed class BottomSheetCoordinator : IDisposable
                 await bottomSheetTask;
                 IsSheetActive = false;
 
-                // The keyboard went with the sheet; its page's search ends with it too.
-                if (vm.CurrentRegionViewModel?.Search is { IsActive: true } search)
-                    MainThread.BeginInvokeOnMainThread(() => search.IsActive = false);
+                // However the sheet went (its close button, a swipe, a tap outside, a call), its page is told. The
+                // keyboard went with the sheet, and the page's search ends with its disappearing.
+                vm.SendSheetClosed();
 
                 closed.TrySetResult();
 #else

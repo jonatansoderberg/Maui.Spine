@@ -93,7 +93,13 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
 
         CopyTokens();
 
-        _handler = (_, _) => Announce();
+        _handler = (_, _) =>
+        {
+#if IOS || MACCATALYST
+            ApplyWindowStyle();
+#endif
+            Announce();
+        };
         app.RequestedThemeChanged += _handler;
     }
 
@@ -115,6 +121,33 @@ internal sealed class ThemeService(SpineOptions options) : IThemeService
         ApplyColors();
         ThemeTracker.Reset();
     }
+
+#if IOS || MACCATALYST
+    // MAUI gives a new UserAppTheme to the topmost view controller only. With a sheet up that is the sheet, and the
+    // page under it keeps the old style for everything UIKit draws from its traits (a segmented control, a switch,
+    // the keyboard), also after the sheet has closed. Every window's root gets the style here.
+    private void ApplyWindowStyle()
+    {
+        var style = _app?.UserAppTheme switch
+        {
+            AppTheme.Dark => UIKit.UIUserInterfaceStyle.Dark,
+            AppTheme.Light => UIKit.UIUserInterfaceStyle.Light,
+            _ => UIKit.UIUserInterfaceStyle.Unspecified,
+        };
+
+        foreach (var scene in UIKit.UIApplication.SharedApplication.ConnectedScenes)
+        {
+            if (scene is not UIKit.UIWindowScene windowScene)
+                continue;
+
+            foreach (var window in windowScene.Windows)
+            {
+                if (window.RootViewController is { } root && root.OverrideUserInterfaceStyle != style)
+                    root.OverrideUserInterfaceStyle = style;
+            }
+        }
+    }
+#endif
 
     private void Announce()
     {

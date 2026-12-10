@@ -120,6 +120,8 @@ if (result is { IsSuccess: true, Value: { } picked }) …
 
 Both at once: implement both interfaces and call `NavigateToWithResultAsync<TPage, TParam, TResult>(param)`.
 
+A sheet page opened from a sheet is the next page of that sheet: `CloseAsync` and `BackAsync` go back one page there. `_navigation.CloseSheetAsync()` closes the sheet from any of its pages (the "Done" of a flow) and returns when it has gone. A sheet's page gets `OnDisappearingAsync` when the sheet closes, however it closes.
+
 ### Found from the platform's search
 
 A page with a parameter can be opened from Spotlight (iOS, Mac) or a shortcut (Android): inject `ISearchIndex` and `await searchIndex.UpsertAsync(new SearchableItem(Id: $"room-{id}", Title: name, Target: NavigationTarget.To<RoomPage, RoomId>(new RoomId(id)), Description: summary, Icon: "kitchen", Keywords: ["…"]))`; `RemoveAsync(id)` takes it away. A tapped result is opened with `ShowAsync<TPage, TParam>`, also on a cold start (over the root page). The parameter is stored as JSON and read back later, maybe by a newer app version: pass a small serialisable id, not the loaded data; one that cannot round-trip throws from `UpsertAsync`. A result whose page or parameter type no longer fits is logged and removed. `[Searchable(Description = …, Icon = …, Keywords = […])]` on a page makes it a fixed entry, indexed at startup, opened without a parameter. Windows has no index (`IsSupported` is false). See docs/wiki/searchable-items.md.

@@ -1,0 +1,13 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Sheets.FlowSheetPage"
+    x:TypeArguments="FlowSheetPageViewModel"
+    x:DataType="FlowSheetPageViewModel">
+
+    <VerticalStackLayout Padding="{x:Static HeaderBarConstants.PagePadding}" Spacing="12">
+        <Label Text="The first page of a flow. The next one opens in this sheet, with a way back." />
+        <Button Text="Next" Command="{Binding NextCommand}" />
+    </VerticalStackLayout>
+
+</SpinePage>

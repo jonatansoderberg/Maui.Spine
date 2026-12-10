@@ -541,6 +541,9 @@ public abstract partial class ViewModelBase : ObservableObject
     /// <summary>Announces the disappearing, which begins the next appearance.</summary>
     internal Task SendDisappearingAsync(NavigationDirection navigationDirection)
     {
+        if (!_appeared)
+            return Task.CompletedTask;
+
         _appeared = false;
         EndLifetime();
 
@@ -562,6 +565,11 @@ public abstract partial class ViewModelBase : ObservableObject
     /// </remarks>
     internal void ForgetAppearance()
     {
+        // A sheet's page has been told already when its sheet closed; ending its lifetime again would run its
+        // unsubscribes twice.
+        if (!_appeared)
+            return;
+
         _appeared = false;
         EndLifetime();
     }
