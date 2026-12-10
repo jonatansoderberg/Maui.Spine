@@ -4,7 +4,9 @@ A **guard** asks something before Spine shows a page or runs a command: an unloc
 
 The main package, `Plugin.Maui.Spine`, has the mechanism and no guard of its own. Packages bring their guards: `Plugin.Maui.Spine.Biometrics` brings `[RequiresUnlock]` ([Biometrics](biometrics.md)), and `Plugin.Maui.Spine.Authentication` brings `[RequiresSignIn]` (#519). You can also write your own.
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. Two things differ between them: what a user's tap on a guarded tab does ([Guarding a page](#guarding-a-page)), and `SpineScreen.ExcludeFromCapture`, which does nothing on iOS and Mac Catalyst ([The whole screen](#the-whole-screen)).
 
 ## Guarding a page
 

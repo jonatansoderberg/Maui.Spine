@@ -15,6 +15,10 @@ They live in `Plugin.Maui.Spine.Core`, which the main package brings. In XAML th
 </Border>
 ```
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows, each with values of its own: the tables under [Colours](#colours), [Text styles](#text-styles) and [Measures](#measures) have a column per platform.
+
 ## Colours
 
 | Key | In C# | Is | iOS and the Mac (light, dark) | Android | Windows |

@@ -4,6 +4,10 @@
 signal that fires once the palette is in place, and a repaint hook for views that colour
 themselves in code.
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. Where a platform differs: how a plain control looks, and what Spine does on Android and on iOS and the Mac for it to follow a theme change ([Plain MAUI controls](#plain-maui-controls)); the window's background on Android ([Android background](#android-background)); and the launch screen's dark colour, which was not looked at on Windows ([The launch screen](#the-launch-screen)).
+
 ## The user's choice
 
 ```csharp
@@ -76,8 +80,7 @@ A tab bar follows with `SelectedColorKey = "Accent"`.
 
 Native colours that come from the platform theme rather than from MAUI properties (Android's
 Material `colorPrimary`, which tints the radio button circle and the text cursor) are fixed at
-build time: give them the default accent in `Platforms/Android/Resources/values/colors.xml`. The
-sample's Theme page shows a picker of Apple's system colours.
+build time: give them the default accent in `Platforms/Android/Resources/values/colors.xml`.
 
 ## Plain MAUI controls
 
@@ -321,3 +324,7 @@ The header bar title, page action buttons and the Android status bar icons follo
 their own, and the page action text buttons follow the accent. The title's font comes from the app's
 `HeaderBarTitle` style; see [Regions](regions.md#the-titles-style). The tab bar follows the theme on Android (Material colours re-read from the activity theme) and
 on every platform where its style uses keys.
+
+## Sample
+
+The sample's Theme page shows a picker of Apple's system colours.

@@ -2,10 +2,6 @@
 
 > **Experimental.** No app has used messaging yet, so its API may change between releases. A project that uses it accepts that with `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`; without it the build stops on the first use. See [Experimental](packages.md#experimental).
 
-```bash
-dotnet add package Plugin.Maui.Spine.Server.Messaging.AzureStorage   # or .ServiceBus
-```
-
 Server work that is slow, expensive or can wait goes on a queue: a generated image, a mail, an import, a call to another service. One or more Azure Functions, or a pump in the ASP.NET Core host, handles it. Spine messaging gives the app a typed publisher and typed handlers, and does the rest:
 
 - **Large payloads** are gzipped, and go to blob storage when they are still too large for the queue.
@@ -26,9 +22,15 @@ The same declaration runs on three transports:
 
 Every transport keeps its state in blob storage: large payloads, failed messages and markers. An Azure Functions app always has a storage account, so this costs nothing extra.
 
----
+## Platforms
+
+Server packages for `net10.0` ([Target frameworks](packages.md#target-frameworks)). The handlers run in an Azure Functions app, or in a pump in an ASP.NET Core host or a worker service ([Running the handlers](#running-the-handlers)).
 
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Server.Messaging.AzureStorage   # or .ServiceBus
+```
 
 Declare messaging once, in a method the publishing host and every handling host share (a class library, as in the sample). Storage Queues route on the publishing side, so the publisher must know the subscribers.
 
@@ -97,8 +99,6 @@ A declaration that cannot work is refused when the host starts, with a message t
 - a subscriber of a type that is not registered
 - two queues with the same name
 - a subscriber name Azure would reject
-
----
 
 ## Publishing
 
@@ -354,7 +354,21 @@ At startup the host creates:
 | Dead letters | Functions' `-poison` queue | Built-in dead-letter queue |
 | Local | Azurite | The emulator (Docker) |
 
-## Throughput
+## Testing
+
+`UseInMemory()` runs the same declaration in the process, so tests need no storage. Give it a `FakeTimeProvider` to move scheduled messages and retries along. `InMemoryTransport.Peek(lane)` shows what is queued.
+
+The repository's integration tests run against Azurite and the Service Bus emulator when they answer on their usual ports:
+
+```bash
+docker run -d -p 10000-10002:10000-10002 mcr.microsoft.com/azure-storage/azurite
+```
+
+The Service Bus emulator needs its SQL container and a config file; Microsoft's [emulator installer](https://github.com/Azure/azure-service-bus-emulator-installer) sets both up. On Apple silicon, use `mcr.microsoft.com/azure-sql-edge` as the SQL image.
+
+## Background
+
+### Throughput
 
 `ThroughputTests` publishes 10,000 small messages in batches and handles them with one pump of 32 handlers. It runs on one Mac, against the local emulators, with `SPINE_MESSAGING_THROUGHPUT=1`:
 
@@ -370,18 +384,6 @@ At startup the host creates:
 - The emulators set the pace. Azurite slows as a queue grows, and the Service Bus emulator keeps its state in SQL.
 - The cloud services are much faster, and Functions scale out across instances.
 - Measure there before sizing.
-
-## Testing
-
-`UseInMemory()` runs the same declaration in the process, so tests need no storage. Give it a `FakeTimeProvider` to move scheduled messages and retries along. `InMemoryTransport.Peek(lane)` shows what is queued.
-
-The repository's integration tests run against Azurite and the Service Bus emulator when they answer on their usual ports:
-
-```bash
-docker run -d -p 10000-10002:10000-10002 mcr.microsoft.com/azure-storage/azurite
-```
-
-The Service Bus emulator needs its SQL container and a config file; Microsoft's [emulator installer](https://github.com/Azure/azure-service-bus-emulator-installer) sets both up. On Apple silicon, use `mcr.microsoft.com/azure-sql-edge` as the SQL image.
 
 ## Sample
 

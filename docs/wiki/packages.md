@@ -322,11 +322,11 @@ Some features depend on the platform or the device. Spine answers the question t
 
 | Feature | Supported | Enabled now |
 |---|---|---|
-| [Motion](motion.md#availability) | `Motion.IsSupported` | `Motion.IsEnabled` (not under Reduce Motion) |
-| [Haptics](haptics.md#availability) | `Haptics.IsSupported` | |
-| [Materials](materials.md#availability) | `Material.IsSupported(MaterialKind)` | |
-| [Scanner](barcodes.md#availability) | `BarcodeScannerView.IsSupported` | `IsTorchSupported` per camera, once it runs |
-| [Search index](searchable-items.md#platform-behavior) | `ISearchIndex.IsSupported` | |
+| [Motion](motion.md#platforms) | `Motion.IsSupported` | `Motion.IsEnabled` (not under Reduce Motion) |
+| [Haptics](haptics.md#platforms) | `Haptics.IsSupported` | |
+| [Materials](materials.md#platforms) | `Material.IsSupported(MaterialKind)` | |
+| [Scanner](barcodes.md#platforms) | `BarcodeScannerView.IsSupported` | `IsTorchSupported` per camera, once it runs |
+| [Search index](searchable-items.md#platforms) | `ISearchIndex.IsSupported` | |
 | [Widgets](widgets.md#platforms) | `IWidgetService.IsSupported` | |
 | [Live Activities](widgets.md#platforms) | `ILiveActivityService.IsSupported` | `ILiveActivityService.AreActivitiesEnabled` |
 | [Controls](widgets.md#platforms) | `IControlService.IsSupported` | |

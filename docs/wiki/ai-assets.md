@@ -2,10 +2,6 @@
 
 > **Experimental.** Generated assets are built on [messaging](messaging.md), which no app has used yet; the API of both may change between releases. A project that uses them accepts that with `<NoWarn>$(NoWarn);SPINEMESSAGING001</NoWarn>`. See [Experimental](packages.md#experimental).
 
-```bash
-dotnet add package Plugin.Maui.Spine.Server.AI.Assets
-```
-
 Generated images are slow (tens of seconds) and cost money, so they should be made once, kept, and served from storage. `Plugin.Maui.Spine.Server.AI.Assets` does that for any image feature of [AI on the server](ai-server.md). The work goes through [Messaging](messaging.md):
 
 ```
@@ -18,7 +14,15 @@ handler: the app's prompt → the feature's IImageGenerator (metered, budgeted) 
 
 The lookup never waits for a model. The app shows a placeholder and asks again after `Retry-After`.
 
+## Platforms
+
+A server package: a plain `net10.0` library with a framework reference to ASP.NET Core, hosted by an ASP.NET Core app or by Azure Functions; [Setup](#setup) has both.
+
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Server.AI.Assets
+```
 
 Three registrations, in every host that orders or makes images. The messaging declaration is usually shared with the Functions app (see [Messaging](messaging.md)).
 

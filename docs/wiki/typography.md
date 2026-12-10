@@ -2,7 +2,15 @@
 
 Two attached properties on `Label` that MAUI has no equivalent for: OpenType features such as tabular digits, and a cap-height trim that centres capital letters in a pill or circle. Both are in `Plugin.Maui.Spine` and need no extra package.
 
----
+## Platforms
+
+| Platform | `Text.FontFeatures` | `Text.TrimToCapHeight` |
+|---|---|---|
+| iOS, Mac Catalyst | Supported | Supported |
+| Android | Supported | Supported |
+| Windows | Every named feature except `StylisticSet6` and up; other tags are ignored | Does nothing |
+
+How each platform does it is under the two properties below.
 
 ## `Text.FontFeatures` — OpenType features
 
@@ -36,8 +44,6 @@ Names are not case-sensitive. The tags are the ones CSS `font-feature-settings` 
 
 Before this, equal-width digits meant shipping a second copy of the font with `tnum` baked in, or a handler that swapped in the system font.
 
----
-
 ## `Text.TrimToCapHeight` — capitals on the centre line
 
 ```xml
@@ -55,8 +61,6 @@ A label's box is the font's line box: ascender to descender. Capital letters onl
 How far it moves depends on the font. The platform fonts are drawn to sit close to centred, so on SF Pro the shift is under a point at 24 pt; a font with a lopsided line box, such as Josefin Sans (a short ascender over a deep descender), moves about a tenth of the font size.
 
 Meant for short all-caps or initials text. Text with descenders ("gy") will sit a little high, since the trim centres the capitals, not the whole glyph run.
-
----
 
 ## Sample
 

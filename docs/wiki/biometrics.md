@@ -16,6 +16,19 @@ An unlock protects the user interface, not data at rest. Secrets bound to biomet
 
 The prompt itself, `IBiometricAuth`, is in `Plugin.Maui.Spine.Biometrics.Core`, which this package brings. An app without the main package can use it on its own: see [Without the main package](#without-the-main-package).
 
+## Platforms
+
+| | Prompt | Falls back to | Needs |
+|---|---|---|---|
+| iOS, iPadOS | Face ID, Touch ID or Optic ID (`LAContext`) | The passcode | `NSFaceIDUsageDescription` in `Info.plist`. The build stops until it is there. Set `<SpineBiometricsCheckFaceIdUsage>false</SpineBiometricsCheckFaceIdUsage>` to skip the check. |
+| Mac Catalyst | Touch ID | The Mac password | Nothing |
+| Android 6.0+ | `BiometricPrompt` (fingerprint or face, class 2 or better) | PIN, pattern or password | Nothing. The AndroidX Biometric library declares `USE_BIOMETRIC`. |
+| Windows | Windows Hello, for the app's own window | The Hello PIN | Nothing |
+
+There is no `IsSupported`: `IBiometricAuth.GetAvailabilityAsync()` says what the device offers (see [In code](#in-code)).
+
+## Setup
+
 ```bash
 dotnet add package Plugin.Maui.Spine.Biometrics
 ```
@@ -31,7 +44,14 @@ builder.UseSpineBiometrics(o =>
 });
 ```
 
----
+On iOS, add the Face ID usage text to `Info.plist`; [Platforms](#platforms) lists what each platform needs:
+
+```xml
+<key>NSFaceIDUsageDescription</key>
+<string>Unlocks your private pages with Face ID.</string>
+```
+
+Without the key, iOS ends an app that asks for Face ID. If the check is skipped and the key is still missing, the unlock returns `NotAvailable` and logs why, instead of the app being ended.
 
 ## A page behind an unlock
 
@@ -198,25 +218,9 @@ public class LoginViewModel(IBiometricAuth biometrics)
 
 `AuthenticateAsync` never throws for a refusal. `new BiometricOptions { AllowDeviceCredential = false }` asks for a face or a finger only, without the passcode to fall back on; `Title` sets the prompt's title on Android. In a Spine app `UseSpine()` registers the package; calling `UseSpineBiometricAuth()` as well does no harm.
 
-The platform needs below are the same: the Face ID usage text on iOS comes with this package.
+The platform needs under [Platforms](#platforms) are the same: the Face ID usage text on iOS comes with this package.
 
-## Platforms
-
-| | Prompt | Falls back to | Needs |
-|---|---|---|---|
-| iOS, iPadOS | Face ID, Touch ID or Optic ID (`LAContext`) | The passcode | `NSFaceIDUsageDescription` in `Info.plist`. The build stops until it is there. Set `<SpineBiometricsCheckFaceIdUsage>false</SpineBiometricsCheckFaceIdUsage>` to skip the check. |
-| Mac Catalyst | Touch ID | The Mac password | Nothing |
-| Android 6.0+ | `BiometricPrompt` (fingerprint or face, class 2 or better) | PIN, pattern or password | Nothing. The AndroidX Biometric library declares `USE_BIOMETRIC`. |
-| Windows | Windows Hello, for the app's own window | The Hello PIN | Nothing |
-
-```xml
-<key>NSFaceIDUsageDescription</key>
-<string>Unlocks your private pages with Face ID.</string>
-```
-
-Without the key, iOS ends an app that asks for Face ID. If the check is skipped and the key is still missing, the unlock returns `NotAvailable` and logs why, instead of the app being ended.
-
-### Testing in the simulator
+## Testing in the simulator
 
 In the iOS Simulator, turn on **Features › Face ID › Enrolled**. Then use **Matching Face** or **Non-matching Face** when the prompt shows.
 

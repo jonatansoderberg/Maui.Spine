@@ -9,6 +9,10 @@ Two layouts for what MAUI's own leave out. Both are in the main package (`Plugin
 
 For rows of the same kind that scroll, use a `CollectionView`; these two lay out every child at once and are for tens of items, not thousands.
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows: the two are MAUI layouts with no platform code of their own. Dragging a card to a new place in a `MasonryLayout` is not on every platform: see [Reorder](reorder.md#bindable-layouts).
+
 ## MasonryLayout
 
 As many columns as fit at `MinColumnWidth` or wider, at most `MaxColumns`. Each child goes to the column that is shortest at that moment, so cards of different heights leave no holes. The columns share the width equally, and the order follows the reading direction.
@@ -41,7 +45,7 @@ As many columns as fit at `MinColumnWidth` or wider, at most `MaxColumns`. Each 
 - The page margin goes on the layout as `Padding`, so the `ScrollView` reaches the page's sides ([Regions](regions.md#lists-inside-the-page-margin)).
 - A child that is not visible takes no place.
 - `WidthFor(columns)` is how wide the layout must be for that number of columns, with its padding and a little slack. A desktop page uses it for the window sizes it suggests ([macOS options](macos-options.md#window-sizes-from-the-content), [Windows options](windows-options.md#window-sizes-from-the-content)).
-- `Reorder.Mode` lets the user drag a card to a new place, as in a list ([Reorder](reorder.md#bindable-layouts); iOS and Mac Catalyst for now).
+- `Reorder.Mode` lets the user drag a card to a new place, as in a list ([Reorder](reorder.md#bindable-layouts); iOS, Mac Catalyst and Windows, not Android: `Reorder.IsSupportedOnLayouts`).
 
 ## WrapLayout
 
@@ -68,7 +72,7 @@ Children at their own size, side by side, onto a new line when the next one does
 - A wrapping `FlexLayout` in the same place measures taller than its lines and leaves an empty band under them: 102 points for two lines of 48-point swatches on an iPhone, where `WrapLayout` is 96.
 - A child wider than the layout gets a line of its own, and one that is not visible takes no place.
 
-## In the Showcase
+## Sample
 
 - **Masonry** (`samples/MauiSpineSampleApp/Pages/Masonry`): cards in one to three columns, with options for the column width, the number of columns and the spacing, and drag to reorder.
 - **Rows** (`samples/MauiSpineSampleApp/Pages/Rows`): colour swatches in a `WrapLayout` inside a section.

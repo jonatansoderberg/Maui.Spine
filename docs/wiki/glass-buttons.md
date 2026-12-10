@@ -9,8 +9,6 @@ Part of the main package, `Plugin.Maui.Spine`.
 </p>
 <p align="center"><sub>The sample's Liquid Glass page on iOS 26</sub></p>
 
----
-
 ## Platforms
 
 | Platform | Result |
@@ -23,15 +21,11 @@ Part of the main package, `Plugin.Maui.Spine`.
 
 `Glass.IsSupported` is true where the glass shows (iOS 26 and Mac Catalyst 26, and later). Everywhere else the first glass style set writes one line to the console, `[Spine] Glass.Style does nothing on this platform: …`, once for the app and not per button.
 
----
-
-## Registration
+## Setup
 
 None. `UseSpine()` registers the handler mapping, and `Glass.Style` needs no prefix in XAML, like `SvgImageSource.Svg` (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
----
-
-## XAML usage
+## A glass button
 
 ```xml
 <!-- a text button -->
@@ -52,8 +46,6 @@ None. `UseSpine()` registers the handler mapping, and `Glass.Style` needs no pre
 
 From C#: `Glass.SetStyle(button, GlassStyle.Regular)`.
 
----
-
 ## `GlassStyle`
 
 | Value | Surface | Foreground |
@@ -66,8 +58,6 @@ From C#: `Glass.SetStyle(button, GlassStyle.Regular)`.
 | `Transient` | Nothing at rest; regular glass materialises while the button is pressed or a pointer is over it (the Mac, an iPad with a trackpad). For a toolbar's icon, or one floating on rich content that should not read as a control until touched | The button's `TextColor` |
 
 Apple's guidance: glass is for the controls that float over content (navigation, a floating action), not for buttons inside the content, and never glass on top of glass. Use `Clear` only over visually rich backgrounds.
-
----
 
 ## What the glass takes over
 
@@ -84,8 +74,6 @@ Apple's guidance: glass is for the controls that float over content (navigation,
 
 Setting `Glass.Style` back to `None` at runtime restores the normal button.
 
----
-
 ## The header bar
 
 On iOS 26 and Mac Catalyst 26, Spine's header bar renders its back button and page actions as glass, the way a `UINavigationBar` shows its items. This is on by default and switched off in `UseSpine`:
@@ -97,15 +85,11 @@ builder.UseSpine(options =>
 });
 ```
 
----
-
 ## Do not
 
 - Do **not** rely on `CornerRadius` or a gradient `Background` for a glass button; the glass draws its own capsule.
 - Do **not** stack a glass button on another glass surface.
 - Do **not** expect the platform look to change on Android or Windows: the attribute is a no-op there by design, so the same page can carry it for every platform.
-
----
 
 ## Sample
 

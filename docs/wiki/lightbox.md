@@ -4,7 +4,29 @@ A lightbox shows photos full screen on black, as Photos does: swipe sideways bet
 
 It is a page of its own kind, `[NavigableLightbox]`, with a `Lightbox` on it. Both are part of the main package, `Plugin.Maui.Spine`.
 
----
+## Platforms
+
+| | iOS / Mac Catalyst | Android | Windows |
+|---|---|---|---|
+| Pages | A paging `UIScrollView` | A `RecyclerView` with a `PagerSnapHelper` | A `FlipView` |
+| Zoom | A `UIScrollView` per photo | An `ImageView` with a matrix: pinch, double tap, pan, fling | A `ScrollViewer` per photo |
+| Open and close | Zoom from and into the thumbnail | Zoom from and into the thumbnail | Fade |
+| Drag down to close | Yes | Yes | — |
+| Share / Save | Share sheet / Photos | Share sheet / MediaStore | — |
+| Tab bar | Slides away | Goes, and fades back | — |
+
+## Setup
+
+What **Save** needs of the app:
+
+- **iOS and Mac Catalyst** ask for add-only access the first time. The app needs `NSPhotoLibraryAddUsageDescription` in its Info.plist; without it Spine leaves the button out and prints a `[Spine] Lightbox:` line once.
+
+  ```xml
+  <key>NSPhotoLibraryAddUsageDescription</key>
+  <string>Saves the photo you are looking at to your library.</string>
+  ```
+
+- **Android** writes to `Pictures/` through MediaStore, which needs no permission from Android 10. The button is not offered before that.
 
 ## A lightbox page
 
@@ -92,33 +114,12 @@ private Task ShowInfo() => ...;
 Turn the built-in ones off on the attribute: `[NavigableLightbox(Share = false, Save = false)]`.
 
 - **Share** writes the photo showing to a file and opens the system's share sheet with it; on iOS the sheet shows the photo and its caption at the top, and has "Save Image".
-- **Save** adds the photo showing to the photo library: a tick and a success haptic when it is in, an alert when it could not be saved.
-  - **iOS and Mac Catalyst** ask for add-only access the first time. The app needs `NSPhotoLibraryAddUsageDescription` in its Info.plist; without it Spine leaves the button out and prints a `[Spine] Lightbox:` line once.
-
-    ```xml
-    <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>Saves the photo you are looking at to your library.</string>
-    ```
-
-  - **Android** writes to `Pictures/` through MediaStore, which needs no permission from Android 10. The button is not offered before that.
+- **Save** adds the photo showing to the photo library: a tick and a success haptic when it is in, an alert when it could not be saved. What it needs of the app is under [Setup](#setup).
 
 ## In a tab, and in a sheet
 
 - **In a tab**, the tab bar goes while the lightbox is in front and comes back as it closes.
 - **From a sheet**, the same page covers the whole screen, the sheet too, as a photo opened from a sheet does in the system's own apps. It opens out of the thumbnail in the sheet, and the drag down, the X and the system back close it back into it, with the sheet still up. Nothing changes in the app: open it with `NavigateToAsync` from the sheet's view model as from any page.
-
----
-
-## Platforms
-
-| | iOS / Mac Catalyst | Android | Windows |
-|---|---|---|---|
-| Pages | A paging `UIScrollView` | A `RecyclerView` with a `PagerSnapHelper` | A `FlipView` |
-| Zoom | A `UIScrollView` per photo | An `ImageView` with a matrix: pinch, double tap, pan, fling | A `ScrollViewer` per photo |
-| Open and close | Zoom from and into the thumbnail | Zoom from and into the thumbnail | Fade |
-| Drag down to close | Yes | Yes | — |
-| Share / Save | Share sheet / Photos | Share sheet / MediaStore | — |
-| Tab bar | Slides away | Goes, and fades back | — |
 
 ## Sample
 

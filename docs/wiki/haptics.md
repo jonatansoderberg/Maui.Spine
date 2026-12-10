@@ -1,14 +1,16 @@
 # Haptics
 
-Spine's haptics are semantic. You name what happened, such as a success, a warning, an error, a changed selection or an impact, and the platform decides how it feels. They play through the platform's own generators, so they follow the user's system haptics setting:
+Spine's haptics are semantic. You name what happened, such as a success, a warning, an error, a changed selection or an impact, and the platform decides how it feels.
+
+The haptics are part of the main package, `Plugin.Maui.Spine`, and nothing needs to be registered.
+
+## Platforms
+
+They play through the platform's own generators, so they follow the user's system haptics setting:
 
 - **iOS:** `UINotificationFeedbackGenerator`, `UISelectionFeedbackGenerator` and `UIImpactFeedbackGenerator`.
 - **Android:** `View.PerformHapticFeedback`, or `VibrationEffect` if you opt in (see [Android: two engines](#android-two-engines)).
 - **Mac Catalyst and Windows:** nothing plays. The calls are safe on these platforms and do nothing.
-
-The haptics are part of the main package, `Plugin.Maui.Spine`, and nothing needs to be registered.
-
-## Availability
 
 `Haptics.IsSupported` says whether this device can play haptics at all, so an app can hide a haptics setting where it would do nothing:
 

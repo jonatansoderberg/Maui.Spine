@@ -2,6 +2,8 @@
 
 Three pieces for picking a colour or a time the way the platform's own settings do. All are in the main package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`); `UseSpine()` registers what needs registering. The rows in the examples are from `Plugin.Maui.Spine.Controls.Rows` ([Rows](rows.md)).
 
+## Platforms
+
 | | iOS, Mac Catalyst | Android, Windows |
 |---|---|---|
 | `ColorWell` | iOS's colour well (`UIColorWell`'s look), drawn by Spine | the same |

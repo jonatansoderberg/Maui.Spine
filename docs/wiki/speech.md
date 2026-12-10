@@ -1,14 +1,6 @@
 # Speech
 
-```bash
-dotnet add package Plugin.Maui.Spine.Speech
-```
-
 `Plugin.Maui.Spine.Speech` reads text aloud with the platform's voices and says where it is: when the audio starts, each word as the voice reaches it, the position, and how it ended. That is what a caption that highlights the word being spoken needs, and what an avatar needs to move its mouth with the voice. It also writes speech down and renders the voices to audio, for a voice conversation that plays through its own engine.
-
-```csharp
-builder.UseSpine();   // or builder.UseSpineSpeech() in an app without Spine
-```
 
 ```csharp
 public sealed class ReaderViewModel(ISpineSpeech speech)
@@ -22,6 +14,27 @@ public sealed class ReaderViewModel(ISpineSpeech speech)
         IsReading = false;
     }
 }
+```
+
+## Platforms
+
+| | iOS, Mac Catalyst | Android | Windows |
+|---|---|---|---|
+| Reading aloud, `ISpineSpeech` ([Voices](#voices), [Utterances](#utterances)) | Supported | Supported; the words from Android 8, on engines that report them | Supported |
+| [Writing speech down](#writing-speech-down), `ISpineSpeechRecognizer` | Supported | Not yet: `IsSupported` is `false` | Not yet: `IsSupported` is `false` |
+| [Rendering to audio](#rendering-to-audio), `ISpineSpeechRenderer` | Supported | Not yet: `IsSupported` is `false` | Not yet: `IsSupported` is `false` |
+| [A voice from the server](#a-voice-from-the-server), `ServerSpeech` | Supported | Supported | `IsSupported` is `false` and an utterance fails |
+
+`ISpineSpeech`, `ISpineSpeechRecognizer` and `ISpineSpeechRenderer` each have an `IsSupported`.
+
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Speech
+```
+
+```csharp
+builder.UseSpine();   // or builder.UseSpineSpeech() in an app without Spine
 ```
 
 ## Voices

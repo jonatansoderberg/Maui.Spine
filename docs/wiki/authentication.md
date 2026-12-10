@@ -1,9 +1,5 @@
 # Sign-in in the app
 
-```bash
-dotnet add package Plugin.Maui.Spine.Authentication
-```
-
 `Plugin.Maui.Spine.Authentication` signs the user in against the app's own server, which runs [`Plugin.Maui.Spine.Server.Authentication`](authentication-server.md), or directly at an OpenID Connect provider ([without a Spine server](#without-a-spine-server)):
 - Sign in with Apple's own sheet on iOS and Mac Catalyst, and email and password in a ready-made sheet.
 - Sign-in in the system browser: any provider the server brokers, and Apple on Android and Windows.
@@ -16,9 +12,26 @@ dotnet add package Plugin.Maui.Spine.Authentication
 
 The design is in [the proposal](../proposals/spine-authentication.md), §5.1–§5.3.
 
----
+## Platforms
+
+Built for iOS, Android, Mac Catalyst and Windows, and for `net10.0` without the sheet (the server client, the session and the `HttpClient` handler, for tests). What each way to sign in uses:
+
+| Way in | iOS and Mac Catalyst | Android | Windows |
+|---|---|---|---|
+| Apple | Apple's own sheet | The browser | The browser |
+| Email and password | The sign-in sheet | The sign-in sheet | The sign-in sheet |
+| [Browser sign-in](#browser-sign-in) | `ASWebAuthenticationSession` | Custom Tabs | The default browser and a loopback address |
+| [Google](#sign-in-with-google) | The browser | Credential Manager's sheet; the browser without it | The browser |
+| [Microsoft](#sign-in-with-microsoft) | MSAL with the broker on iOS; Spine's browser layer on Mac Catalyst | MSAL with the broker | MSAL with WAM |
+| [Passkeys](#passkeys) | iOS and Mac Catalyst 16 or later | Not yet (#601) | Windows 10 1903 or later |
+
+Android, Windows and Mac Catalyst are only compiled so far, not run: [Limits](#limits) has what was run where.
 
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Authentication
+```
 
 ```csharp
 builder.UseSpine(o => o.AddAuthentication(a =>
@@ -343,6 +356,19 @@ if (await auth.GetPictureAsync() is { } picture)
 
 With `a.LinkPushNotifications = true` and `Plugin.Maui.Spine.PushNotifications` referenced, the device registers with the signed-in user's access token. It registers again on every sign-in and sign-out, as long as the app sets no `AuthorizationHeader` of its own. The server takes the user from the token (`SpinePushNotificationsServerOptions.UserId`), so `PushTarget.User(id)` reaches the devices the user is signed in on. The link is off by default (Q11).
 
+## Limits
+
+Not verified yet:
+
+- Sign in with Apple's sheet on a device. It ran in the iOS simulator with a real Apple ID: the sheet, the server's check against Apple's keys, the names and the email. Apple's token revocation at account deletion needs the Sign in with Apple key on the server and is not run.
+- Android, Windows and Mac Catalyst at run time: they are only compiled. The iOS simulator ran sign-up, the code, `[RequiresSignIn]` on a page and on a command, a call through the handler, sign-out, and a restart that kept the session.
+- The browser sign-in ran in the iOS simulator against a local OpenID Connect stub, without a Spine server: cancel, sign-in, a restart that kept the session, a refresh and a revocation at sign-out. The brokered flow ran only in tests, against a real `Server.Authentication` broker with the browser stubbed. Not run yet: a real provider (Google, Apple through the broker, Auth0 or Entra), Custom Tabs and the callback activity on Android (the merged manifest was checked), and the Windows loopback.
+- Sign in with Microsoft on Android, Windows (WAM) and Mac Catalyst, and with Microsoft Authenticator installed.
+- Sign in with Google's Credential Manager on Android. The broker ran against the real Google in the iOS simulator: the sign-in, the code traded at Google, the picture, the names and the verified email.
+- The push link with a real push token.
+- Passkeys (#522) ran on the owner's iPhone and in the iPhone 17 simulator against the Showcase server in Azure: a new account with a passkey, sign-out, sign-in with "Sign in with a passkey", and on the iPhone sign-in through AutoFill's suggestion above the email field. Not run yet: "Add a passkey" to an account and removing one on a device, and Mac Catalyst.
+- Linking (#575) ran in the iOS simulator against the Showcase server: a password account, Apple linked from the Sign-in page and unlinked, the last login refused, and after an unlink a new Apple sign-in through "Is this your first time here?" and "I've signed in before" with the password, ending with one account with both. Linking Google and Microsoft from the app ran only in tests, through the sheet's path and the browser broker.
+
 ## Sample
 
 The Showcase's Sign-in page runs against the Showcase server's `/auth` on `http://localhost:5100`, whose email codes are written to its log. It shows:
@@ -354,14 +380,3 @@ The Showcase's Sign-in page runs against the Showcase server's `/auth` on `http:
 Passkeys are offered only in a build with `-p:SpinePasskeyDomain=spine-showcase-e41ddd.azurewebsites.net`, against the Showcase server in Azure (`-p:SpineSampleServer=https://spine-showcase-e41ddd.azurewebsites.net/`), whose association file names the Showcase. The Sign-in page then has "Add a passkey".
 
 Sign in with Apple is offered only in a build with `-p:SpineSignInWithApple=true`, which adds the entitlement; a profile for the Showcase's App ID must then have the capability, as `Spine Showcase Development` does. The simulator needs an Apple ID signed in under Settings. Google is offered only in a build with `-p:SpineGoogleServerClientId=<the Web client's id>`, because it needs a Google Cloud project: the Showcase server reads `Auth:Google:WebClientId` and `Auth:Google:WebClientSecret`, and the Android client needs the debug key's SHA-1. Without Sign in with Apple, that build sets `AppleNotRequired`. The Showcase's callback scheme is `se.cosmomedia.spineshowcase`.
-
-## Not verified yet
-
-- Sign in with Apple's sheet on a device. It ran in the iOS simulator with a real Apple ID: the sheet, the server's check against Apple's keys, the names and the email. Apple's token revocation at account deletion needs the Sign in with Apple key on the server and is not run.
-- Android, Windows and Mac Catalyst at run time: they are only compiled. The iOS simulator ran sign-up, the code, `[RequiresSignIn]` on a page and on a command, a call through the handler, sign-out, and a restart that kept the session.
-- The browser sign-in ran in the iOS simulator against a local OpenID Connect stub, without a Spine server: cancel, sign-in, a restart that kept the session, a refresh and a revocation at sign-out. The brokered flow ran only in tests, against a real `Server.Authentication` broker with the browser stubbed. Not run yet: a real provider (Google, Apple through the broker, Auth0 or Entra), Custom Tabs and the callback activity on Android (the merged manifest was checked), and the Windows loopback.
-- Sign in with Microsoft on Android, Windows (WAM) and Mac Catalyst, and with Microsoft Authenticator installed.
-- Sign in with Google's Credential Manager on Android. The broker ran against the real Google in the iOS simulator: the sign-in, the code traded at Google, the picture, the names and the verified email.
-- The push link with a real push token.
-- Passkeys (#522) ran on the owner's iPhone and in the iPhone 17 simulator against the Showcase server in Azure: a new account with a passkey, sign-out, sign-in with "Sign in with a passkey", and on the iPhone sign-in through AutoFill's suggestion above the email field. Not run yet: "Add a passkey" to an account and removing one on a device, and Mac Catalyst.
-- Linking (#575) ran in the iOS simulator against the Showcase server: a password account, Apple linked from the Sign-in page and unlinked, the last login refused, and after an unlink a new Apple sign-in through "Is this your first time here?" and "I've signed in before" with the password, ending with one account with both. Linking Google and Microsoft from the app ran only in tests, through the sheet's path and the browser broker.

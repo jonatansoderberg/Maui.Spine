@@ -2,12 +2,6 @@
 
 `SegmentedControl` is a row of mutually exclusive choices, drawn by the platform. `TopTabs` puts one over the content of the picked tab, for in-page sections such as Class / Club / Me. Both are in the main package, `Plugin.Maui.Spine` (namespace `Plugin.Maui.Spine.Presentation`), and are registered by `UseSpine()`.
 
-| Platform | Building block |
-|---|---|
-| iOS / iPadOS / Mac Catalyst | `UISegmentedControl` (glass on iOS 26, drawn by UIKit) |
-| Android | Material 3 segmented buttons: a `MaterialButtonToggleGroup` of outlined buttons with a check mark on the picked one |
-| Windows | `SelectorBar` |
-
 <p align="center">
   <img src="images/segmented-control.png" width="260" alt="Segmented controls on the iPhone: text segments, icon segments filling the width and as wide as their content">
   <img src="images/top-tabs.png" width="260" alt="Top tabs in dark mode: Class, Club and Me over a results list">
@@ -18,6 +12,20 @@
   <img src="images/segmented-control-android.png" width="420" alt="The same segmented controls on Android: Material segmented buttons with a check mark and the accent tone on the picked segment, a filled segment and a disabled one">
 </p>
 <p align="center"><sub>Android: Material 3 segmented buttons in the app's accent</sub></p>
+
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows, each with the platform's own control:
+
+| Platform | Building block |
+|---|---|
+| iOS / iPadOS / Mac Catalyst | `UISegmentedControl` (glass on iOS 26, drawn by UIKit) |
+| Android | Material 3 segmented buttons: a `MaterialButtonToggleGroup` of outlined buttons with a check mark on the picked one |
+| Windows | `SelectorBar` |
+
+- **Accessibility:** each platform's own: UIKit's for `UISegmentedControl`; on Android every segment is a checkable button in a single-selection group; `SelectorBar`'s automation peers on Windows. An icon segment is announced by its `Title`.
+- **Right to left:** the segments follow the view's `FlowDirection` on every platform, and on Apple the icon of a segment with a title moves to the trailing side.
+- **Dynamic Type:** UIKit draws segment titles at a fixed size; a segment with an icon and a title uses the same size.
 
 ## SegmentedControl
 
@@ -127,10 +135,8 @@ partial void OnRangeIndexChanged(int value) =>
 - **Header bar:** unless the page sets `HeaderBar.ScrollSource` itself, `TopTabs` points it at the first `ScrollView` or `CollectionView` of the tab showing, so a large title or a scroll edge follows the visible list. A tab's list built after the page was set up gets the page's `ScrollInset`, as the page's first list does.
 - `SelectedSegmentColor` and `BarMargin` (default the page margin at the sides, 8 above and below) style the bar; `SelectionChanged` is raised like the control's.
 
-`TopTabs` is a plain composition of a `SegmentedControl` and the tab contents. Switching is instant, as it is between segments on iOS; there is no swipe between tabs yet.
+`TopTabs` is a plain composition of a `SegmentedControl` and the tab contents. Switching is instant, as it is between segments on iOS.
 
-## Platform notes
+## Limits
 
-- **Accessibility:** each platform's own: UIKit's for `UISegmentedControl`; on Android every segment is a checkable button in a single-selection group; `SelectorBar`'s automation peers on Windows. An icon segment is announced by its `Title`.
-- **Right to left:** the segments follow the view's `FlowDirection` on every platform, and on Apple the icon of a segment with a title moves to the trailing side.
-- **Dynamic Type:** UIKit draws segment titles at a fixed size; a segment with an icon and a title uses the same size.
+- There is no swipe between tabs yet.

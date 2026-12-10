@@ -2,17 +2,20 @@
 
 **Shortcuts** let users launch common app actions from outside the app: the menu on the app icon (Android, iOS), the jump list (Windows) and the tray menu (Windows, Mac). Each can have an icon, drawn from an SVG, and a subtitle.
 
----
-
-## Concepts
-
 | Term | Description |
 |---|---|
 | `SpineShortcut` | A record representing one shortcut: an `Id`, a `Title`, an optional `ShowInTray` flag, `Icon` and `Subtitle` |
 | `IShortcutBuilder` | Fluent builder used at startup to declare shortcuts before the DI container is fully built |
 | `IShortcutHandler` | Your handler class — declares shortcuts statically and handles invocations at runtime via DI |
 
----
+## Platforms
+
+| Platform | Where shortcuts appear |
+|---|---|
+| Android | App long-press menu (app shortcuts) |
+| iOS | Home Screen quick actions: touch and hold the app icon |
+| Windows | Jump list + tray context menu (when tray is enabled) |
+| Mac Catalyst | Tray menu (when tray is enabled) |
 
 ## 1. Implement `IShortcutHandler`
 
@@ -45,8 +48,6 @@ public class ShortcutHandler(INavigationService _navigation) : IShortcutHandler
 
 **Localized titles:** `Configure` runs inside `UseSpine`, before the app's [string documents](strings.md) are loaded, so `ISpineStrings` cannot look a title up there; it would return the key. Pass the key instead, `builder.Add(id: "settings", title: "Menu.Settings")`. Spine looks a title that is a key up when it builds the menu-bar or tray menu, and again when the culture changes. The last item, Quit, is `Spine.Tray.Quit`.
 
----
-
 ## 2. Register the handler in `MauiProgram.cs`
 
 ```csharp
@@ -56,8 +57,6 @@ builder.UseSpine(options =>
     options.Shortcuts.UseHandler<ShortcutHandler>();
 });
 ```
-
----
 
 ## 3. Icons and subtitles (optional)
 
@@ -81,8 +80,6 @@ The home screen draws a shortcut's icon, not the app, so the icon has to be an i
 - iOS draws the icon as a **template**, in the menu's own colour, so a single-colour SVG is what fits. Android shows it in the launcher's circle.
 - The **subtitle** is a second line on iOS and the long label on Android, which the Pixel launcher does not show.
 - The tray menus draw the same SVG at run time, as a template in the menu's colour, so they need only the embedded SVG, not the declaration.
-
----
 
 ## 4. Enable the tray icon on Windows and Mac (optional)
 
@@ -108,9 +105,15 @@ A shortcut declared with `showInTray: false` stays out of the menu but keeps its
 </p>
 <p align="center"><sub>The sample's tray menu on Mac Catalyst: the SVG status item, the <code>settings</code> shortcut, and Exit</sub></p>
 
----
+## Keeping `Configure` side-effect-free
 
-## `IShortcutBuilder.Add` parameters
+Because `Configure` is called before the DI container is ready, it must not access services or the database. Use only literal values: an id, and a title or the string key of one (see **Localized titles** above).
+
+Runtime navigation belongs in `InvokeAsync`, which is resolved from DI and has full access to injected services. Use `ShowAsync` rather than `NavigateToAsync` there: a shortcut used twice, or while its page is already open, then goes back to that page instead of stacking another copy (see [Showing a page from outside the app](regions.md#showing-a-page-from-outside-the-app)).
+
+## Reference
+
+### `IShortcutBuilder.Add` parameters
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -119,22 +122,3 @@ A shortcut declared with `showInTray: false` stays out of the menu but keeps its
 | `showInTray` | `bool` | `true` | Whether the shortcut is in the tray menu (Windows) and the menu-bar status item's menu (Mac) |
 | `icon` | `string?` | `null` | An SVG by name (`qrcode`, `figure.run`); declare it with `<SpineShortcutIcon>` |
 | `subtitle` | `string?` | `null` | A second line on iOS; the long label on Android |
-
----
-
-## Platform behavior
-
-| Platform | Where shortcuts appear |
-|---|---|
-| Android | App long-press menu (app shortcuts) |
-| iOS | Home Screen quick actions: touch and hold the app icon |
-| Windows | Jump list + tray context menu (when tray is enabled) |
-| Mac Catalyst | Tray menu (when tray is enabled) |
-
----
-
-## Keeping `Configure` side-effect-free
-
-Because `Configure` is called before the DI container is ready, it must not access services or the database. Use only literal values: an id, and a title or the string key of one (see **Localized titles** above).
-
-Runtime navigation belongs in `InvokeAsync`, which is resolved from DI and has full access to injected services. Use `ShowAsync` rather than `NavigateToAsync` there: a shortcut used twice, or while its page is already open, then goes back to that page instead of stacking another copy (see [Showing a page from outside the app](regions.md#showing-a-page-from-outside-the-app)).

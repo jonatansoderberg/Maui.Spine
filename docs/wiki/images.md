@@ -1,6 +1,12 @@
 # Remote images
 
-`Plugin.Maui.Spine.Images` keeps a list of remote photos light. Once the package is installed, every `UriImageSource` an `Image` shows goes through it, with no change to the markup:
+`Plugin.Maui.Spine.Images` keeps a list of remote photos light. Once the package is installed, every `UriImageSource` an `Image` shows goes through it, with no change to the markup.
+
+![BlurHash placeholders while the photos load, and the photos](images/images-blurhash.png)
+
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. What the package does on each, beside MAUI on its own:
 
 | | MAUI 10 on its own | With `Plugin.Maui.Spine.Images` |
 |---|---|---|
@@ -9,9 +15,7 @@
 | **Windows** | Nothing cached; a new `HttpClient` per image; decoded at full size | A disk cache, one `HttpClient`, decoded at the view's size |
 | **Everywhere** | — | `IImageCache` (prefetch, check, clear, a PNG for a widget) and BlurHash placeholders |
 
-![BlurHash placeholders while the photos load, and the photos](images/images-blurhash.png)
-
----
+The Windows code is compiled, not run ([Limits](#limits)).
 
 ## Setup
 
@@ -31,8 +35,6 @@ builder.UseSpineImages(options =>
 ```
 
 In XAML the package's types need no prefix; the build declares the namespace (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
-
----
 
 ## Placeholders: `ImageOptions.BlurHash`
 
@@ -65,8 +67,6 @@ bool ok = BlurHash.IsValid(hash);
 
 Many image services (Unsplash, Mastodon) deliver a ready-made BlurHash with each image.
 
----
-
 ## Decoding at the view's size: `ImageOptions.Downsample`
 
 On by default on iOS, Mac Catalyst and Windows (Android's Glide always does it). The box an image is decoded for is the view's requested size, else its laid-out size, else the screen; an image whose size comes from its layout waits for that layout, one pass, as Glide does. `Aspect` decides how much of the box the image must cover (`AspectFill` covers it, `AspectFit` fits inside it), and an image is never decoded larger than it is.
@@ -78,8 +78,6 @@ Turn it off for an image that must keep every pixel, such as one to zoom into:
 ```xml
 <Image Source="{Binding FullSizeUrl}" ImageOptions.Downsample="False" />
 ```
-
----
 
 ## `IImageCache`
 
@@ -105,8 +103,6 @@ On iOS, Mac Catalyst and Windows the files live in `spine-images` under `FileSys
 
 On Android the cache is Glide's, which MAUI already loads every `UriImageSource` through. A prefetch asks Glide for exactly what MAUI asks for (an `android.net.Uri` of the source's original string), so the view finds it: verified with the emulator in flight mode.
 
----
-
 ## Pictures for widgets and Live Activities
 
 A widget or Live Activity runs in another process and only shows pictures the app has stored for it. It does not share the image cache: an LRU cache may be trimmed by the system while a widget still shows its picture. Give the widget its own copy, at the size it shows:
@@ -122,9 +118,9 @@ await widgets.RefreshAsync<GamesWidget>();
 
 See [Widgets](widgets.md#images) for the asset store: ids are file names and are never deleted, so use a fixed set of ids per team or slot.
 
----
+## Background
 
-## Measured
+### Measured
 
 The Showcase's **Remote images** page: 200 photos of 1600 × 1200 pixels from picsum.photos (fixed ids, the first 200 of `picsum.photos/v2/list`) in a three-column grid of 118-point cells, on the iPhone 17 Pro simulator, a Debug build (the Mono interpreter, so every managed frame is slower than in Release). A harness walked the grid from the first row to the last at 10 rows a second, 6.7 seconds, and counted frames: 60 Hz is about 400. The same build ran with MAUI's own `UriImageSourceService` for comparison.
 
@@ -137,8 +133,6 @@ The Showcase's **Remote images** page: 200 photos of 1600 × 1200 pixels from pi
 | Spine.Images, from its disk cache | 270–281 | 339–344 | 118–119 MB | 146–148 MB |
 
 MAUI decodes each photo at 1600 × 1200 (7.7 MB of pixels) on the main thread when the cell first draws; Spine.Images decodes it at 472 × 354 (0.7 MB) on a background thread. A second launch showed every photo from disk: no request reached the network. What is left of the hitches with Spine.Images is the grid creating its cells, as the first row shows.
-
----
 
 ## Limits
 

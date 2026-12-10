@@ -1,16 +1,13 @@
 # Voice
 
-```bash
-dotnet add package Plugin.Maui.Spine.Voice
-dotnet add package Plugin.Maui.Spine.Controls.Avatar  # AvatarView, to draw it
-```
-
 A spoken conversation with a realtime model has two parts:
 
 - **The voice session (`IVoiceSession`)** gets a short-lived token from the app's server and connects to the provider (for GPT-Live, it connects to the server's relay instead), cuts the answer off when the user talks over it, keeps a transcript, and runs the functions the model calls: in the app, or on the server with the user's sign-in.
 - **The audio engine (`IVoiceAudio`) under it** runs the microphone and the speaker at the same time, with the platform's echo cancellation. Without it the model hears its own answer and interrupts itself.
 
 The provider's key never reaches the app. A conversation with any chat model, such as Claude, is a [pipeline](#a-pipeline-any-chat-model) instead: the user written down, the chat model's answer read aloud, each part on the device or the server. **`AvatarView`** (Spine.Controls.Avatar) draws the conversation, the sound in and out: see [Drawing the conversation](#drawing-the-conversation).
+
+## Platforms
 
 | Platform | Engine | State |
 |---|---|---|
@@ -19,7 +16,34 @@ The provider's key never reaches the app. A conversation with any chat model, su
 | Android | `AudioRecord` with the voice-communication source and an `AudioTrack` on its session, `AcousticEchoCanceler` and `NoiseSuppressor` where the device has them | Runs in the emulator (#562); a phone's numbers are still to come |
 | Windows | Communications audio category | Coming in #563 |
 
-On Windows the engine says so when started: `VoiceAudioException` with `VoiceAudioProblem.Unavailable`. On Android the app declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` in its manifest (without the first the engine fails with `NotConfigured`; without the second the system refuses the communication mode silently, so the device's own echo canceller stays off) and the engine asks for the microphone itself; it runs while the app is visible, the microphone foreground service for the background being a follow-up.
+On Windows the engine says so when started: `VoiceAudioException` with `VoiceAudioProblem.Unavailable`. `IVoiceAudio.IsSupported` answers before that: `true` on iOS, Mac Catalyst and Android, `false` on Windows. The engine on Apple is described under [How it works on Apple](#how-it-works-on-apple), its numbers under [Measured](#measured), and what a pipeline lacks on Windows and Android under [Limits](#limits).
+
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Voice
+dotnet add package Plugin.Maui.Spine.Controls.Avatar  # AvatarView, to draw it
+```
+
+`UseSpine()` registers the package once it is referenced (`UseSpineVoice()` without Spine). Each conversation gets its own engine:
+
+```csharp
+var audio = services.GetRequiredService<IVoiceAudio>();   // transient: one per conversation
+```
+
+The app supplies the microphone's usage text. Without it the engine fails at start with a message naming the key, rather than ending the app:
+
+```xml
+<!-- Platforms/iOS/Info.plist and Platforms/MacCatalyst/Info.plist -->
+<key>NSMicrophoneUsageDescription</key>
+<string>Talk to the assistant.</string>
+```
+
+On Android the app declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS` in its manifest (without the first the engine fails with `NotConfigured`; without the second the system refuses the communication mode silently, so the device's own echo canceller stays off) and the engine asks for the microphone itself; it runs while the app is visible, the microphone foreground service for the background being a follow-up.
+
+- **Mac Catalyst:** the package contributes `com.apple.security.device.audio-input`. An app with its own `Entitlements.plist` adds the key there, and the build says so if it is missing.
+- **Playback only:** `new VoiceAudioOptions { Input = false }` opens no microphone: no permission prompt, no usage text needed, no echo cancellation or convergence, and the playback audio category (spoken audio). [`ServerSpeech`](speech.md#a-voice-from-the-server) plays a server voice that way.
+- **Background audio:** off by default. With `<SpineVoiceBackground>true</SpineVoiceBackground>` the package adds the iOS `audio` background mode, so a conversation that started in the foreground goes on with the screen locked. Apple reviews it.
 
 ## A voice session
 
@@ -118,26 +142,6 @@ Seen against the Showcase server on the Mac on 2026-10-20, with Swedish speech (
 - 23 s of session cost $0.019 for the voice and $0.0003 for the backend. The relay recorded both and gave back the rest of the minute it had reserved.
 - GPT-Live sent 22.7 s of audio over 23.7 s, nearly all of it silence (exact zeros, or peaks of 8 at most). The relay keeps silence off the phone's connection.
 
-## Setup
-
-`UseSpine()` registers the package once it is referenced (`UseSpineVoice()` without Spine). Each conversation gets its own engine:
-
-```csharp
-var audio = services.GetRequiredService<IVoiceAudio>();   // transient: one per conversation
-```
-
-The app supplies the microphone's usage text. Without it the engine fails at start with a message naming the key, rather than ending the app:
-
-```xml
-<!-- Platforms/iOS/Info.plist and Platforms/MacCatalyst/Info.plist -->
-<key>NSMicrophoneUsageDescription</key>
-<string>Talk to the assistant.</string>
-```
-
-- **Mac Catalyst:** the package contributes `com.apple.security.device.audio-input`. An app with its own `Entitlements.plist` adds the key there, and the build says so if it is missing.
-- **Playback only:** `new VoiceAudioOptions { Input = false }` opens no microphone: no permission prompt, no usage text needed, no echo cancellation or convergence, and the playback audio category (spoken audio). [`ServerSpeech`](speech.md#a-voice-from-the-server) plays a server voice that way.
-- **Background audio:** off by default. With `<SpineVoiceBackground>true</SpineVoiceBackground>` the package adds the iOS `audio` background mode, so a conversation that started in the foreground goes on with the screen locked. Apple reviews it.
-
 ## In the middle of a chat
 
 `ConnectAsync(feature, conversation)` connects in the middle of a typed conversation:
@@ -178,7 +182,6 @@ await voice.ConnectAsync("Claude", chat.Messages);   // a pipeline's name instea
 - **Hanging up on goodbye.** With `EndsOnGoodbye`, each answer offers the chat Spine's built-in `end_conversation` (`SpineAIFunctions.EndConversation`) as the app's own function (`ChatOptions.Tools`), and the call ends with `VoiceSessionEnd.Goodbye` once the farewell has played and 0.7 s of quiet has passed, as with Realtime. The microphone is not listened to meanwhile. A Spine.AI server feature offers it to its model whenever the app does, with no declaration and no `Functions` entry. Turning `EndsOnGoodbye` off during the farewell cancels it, and the call goes on.
 - **Time limit:** `MaxMinutes`, the app's own; no server reserves a pipeline's minutes. The call ends with `VoiceSessionEnd.TimeLimit`.
 - **Timings** are logged at Debug under `Plugin.Maui.Spine.Voice`: the turn, the words, the chat's first words and functions, each sentence's first audio and a cut-off. A chat that answers no text is a warning (a reasoning model can spend its whole output limit thinking; turn reasoning off or raise `MaxOutputTokens`).
-- **Not yet:** the device's parts on Windows (#563), and the Android recognizer and renderer of a pipeline.
 
 ## A conversation
 
@@ -269,14 +272,6 @@ edge.Intensity = () => voice.UpdateFrame().OutputLevel;
 // edge.Dispose() fades it out
 ```
 
-## How it works on Apple
-
-- **One engine for both directions.** The microphone and the answer go through one `AVAudioEngine`, with voice processing on its input node, and the answer is rendered by an `AVAudioSourceNode` in the same engine. Apple's echo canceller only removes what it knows is playing; a player of its own, even with the session in voice-chat mode, is not cancelled.
-- **The session.** It is `.playAndRecord`, in voice-chat mode with voice processing and the default mode without it. Measuring showed that voice-chat mode alone already suppresses the echo, which hid it from a measurement "without echo cancellation".
-- **Resampling.** The device's rates (often 48 kHz) are converted to the provider's by the package's own streaming windowed-sinc resampler, both ways.
-- **Recovery.** When the hardware configuration changes (voice processing comes on, a headset is plugged in), the engine is started again. When media services are reset, it is rebuilt. Interruptions pause and resume it. Notifications are handled on the main thread, and no exception leaves an audio callback, which would end the app.
-- **A Mac that refuses voice processing.** If the voice-processing unit fails to start, the engine starts without it and logs a warning. `IsVoiceProcessingOn` is then `false`.
-
 ## Live tests
 
 `tests/Plugin.Maui.Spine.Voice.LiveTests` runs every session kind against the real models, as the app runs it. The user asks "Vad är klockan?", which only the app's `show_time` knows, then says goodbye, and the session must end on its own. The kinds covered are typed chat through the server (with ChatView's `end_conversation`), Realtime, GPT-Live through the relay, and a Claude pipeline.
@@ -291,7 +286,17 @@ OPENAI_API_KEY=… ANTHROPIC_API_KEY=… dotnet test tests/Plugin.Maui.Spine.Voi
 
 The session's log and states go to the test output (`--logger "console;verbosity=detailed"`). Run them after a change to a session, the relay or the functions.
 
-## Measured
+## Background
+
+### How it works on Apple
+
+- **One engine for both directions.** The microphone and the answer go through one `AVAudioEngine`, with voice processing on its input node, and the answer is rendered by an `AVAudioSourceNode` in the same engine. Apple's echo canceller only removes what it knows is playing; a player of its own, even with the session in voice-chat mode, is not cancelled.
+- **The session.** It is `.playAndRecord`, in voice-chat mode with voice processing and the default mode without it. Measuring showed that voice-chat mode alone already suppresses the echo, which hid it from a measurement "without echo cancellation".
+- **Resampling.** The device's rates (often 48 kHz) are converted to the provider's by the package's own streaming windowed-sinc resampler, both ways.
+- **Recovery.** When the hardware configuration changes (voice processing comes on, a headset is plugged in), the engine is started again. When media services are reset, it is rebuilt. Interruptions pause and resume it. Notifications are handled on the main thread, and no exception leaves an audio callback, which would end the app.
+- **A Mac that refuses voice processing.** If the voice-processing unit fails to start, the engine starts without it and logs a warning. `IsVoiceProcessingOn` is then `false`.
+
+### Measured
 
 The Showcase's **Voice lab** page plays 14 seconds of Swedish speech through the engine's own player while the microphone records, once without echo cancellation and once with it. It reports the median level of 100 ms windows, so someone talking does not skew it, plus the loudest window, the room, the latency and the CPU. The results go to `voice-lab.json` in the app's data, and each take to a WAV file beside it.
 
@@ -307,3 +312,13 @@ iPhone 16 Pro, iOS 27.0.1, Debug build, phone on a table, 2026-10-15:
 - **Latency.** The latency from the loudspeaker to the microphone, from the cross-correlation without echo cancellation, came out as 71 to 161 ms, and the correlation is unreliable in a noisy room.
 - **CPU.** It was 50–60 % of one core in a Debug build, which runs the interpreter on iOS. A Release build has not been measured yet.
 - **Mac Catalyst** (built-in speakers and microphone): voice processing came on, but the echo barely rose above the room (−39.6 against −38.5 dBFS), so the 7 dB removed says little.
+
+## Limits
+
+In [a pipeline](#a-pipeline-any-chat-model):
+
+- **Not yet:** the device's parts on Windows (#563), and the Android recognizer and renderer of a pipeline.
+
+## Sample
+
+The Showcase's **Voice lab** page measures the engine: see [Measured](#measured).

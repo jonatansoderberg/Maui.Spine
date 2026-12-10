@@ -1,17 +1,11 @@
 # AnimatedLabel
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.AnimatedLabel
-```
-
 `Plugin.Maui.Spine.Controls.AnimatedLabel` provides a SkiaSharp-based label control that automatically scrolls (marquee) when the text is wider than the available space. It includes configurable scroll speed, pause duration, fade effects, text-change animations, and numbers that roll like an odometer.
 
 <p align="center">
   <img src="images/animated-label-and-page-actions.png" width="260" alt="Two AnimatedLabels scrolling text that does not fit">
 </p>
 <p align="center"><sub>The two dark labels are AnimatedLabels; the text scrolls when it is wider than the label</sub></p>
-
----
 
 ## Platforms
 
@@ -22,9 +16,11 @@ dotnet add package Plugin.Maui.Spine.Controls.AnimatedLabel
 | iOS | ✅ Supported |
 | Mac Catalyst | ✅ Supported, exercised less than iOS |
 
----
+## Setup
 
-## Registration
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.AnimatedLabel
+```
 
 With `UseSpine()` nothing is needed: it registers the package, including the SkiaSharp renderers the control draws with. An app without Spine calls `UseSpineAnimatedLabel()` in its `MauiProgram.cs` builder chain; calling it next to `UseSpine()` is harmless.
 
@@ -36,9 +32,9 @@ builder
     .UseSpineAnimatedLabel();   // only in an app without UseSpine()
 ```
 
----
+> Make sure `Plugin.Maui.Spine.Controls` is included in your global XAML namespace or add an explicit `xmlns` for the namespace.
 
-## XAML usage
+## A label that scrolls
 
 ```xml
 <AnimatedLabel
@@ -50,20 +46,6 @@ builder
     PauseAtEndsMs="1500"
     HeightRequest="24" />
 ```
-
-> Make sure `Plugin.Maui.Spine.Controls` is included in your global XAML namespace or add an explicit `xmlns` for the namespace.
-
----
-
-## How it works
-
-1. The label measures the text width against the control width.
-2. If the text overflows by more than `ScrollThresholdDp`, a marquee animation starts automatically — the text scrolls from end to start and back, pausing at each end for `PauseAtEndsMs`.
-3. When `EnableFadeOnTextChange` is `true`, the control cross-fades between the old and new text over `FadeDurationMs`.
-4. Fade edges on the left and right mask text that is about to scroll in or out of view. The width of these edges is controlled by `FadeEdgeWidthDp`.
-5. With Reduce Motion (Remove animations on Android) turned on, the text stands still at its start, clipped where the label ends, and scrolls again when the setting goes off.
-
----
 
 ## Rolling numbers
 
@@ -82,8 +64,6 @@ With `Mode="RollingNumber"` the label is meant for a score, a count or a clock. 
 - **Width.** The label fills the width it is given and draws the number in it, so something placed after the number (a unit, a trend arrow) does not follow the number's end on its own. The same is true of a number used as a [shared element](transitions.md#what-to-tag). In both cases, give the label a `WidthRequest` of its text's width, plus a little room in proportion to `FontSize` for glyph ink that reaches past the last digit. Widen it at once and narrow it only after `RollDurationMs`, so the wider value rolling away is not cut off. The label does not report its text's width, so measure the text as the label lays it out: every digit in a cell as wide as the widest digit, other characters at their own width.
 
 A change that comes while a roll is still running starts a new roll from the latest value.
-
----
 
 ## Metal and a glint
 
@@ -107,11 +87,23 @@ A change that comes while a roll is still running starts a new roll from the lat
 - **`CharacterSpacing`**, in points, spaces capitals out as a `Label`'s does. Uppercase the text yourself; there is no `TextTransform`.
 - Icon, metal and spacing are for `Marquee` mode. A rolling number draws its digits as before.
 
-The Showcase's AnimatedLabel page has gold, silver and bronze rows with every option.
+## Tips
 
----
+- Set `EnableScrolling="False"` if you only want the fade-on-change effect without marquee scrolling.
+- Use `ScrollSpeedDpPerSecond` and `PauseAtEndsMs` together to control the feel — a lower speed with a longer pause gives a gentler effect.
+- The control renders via SkiaSharp (`SKCanvasView`), so it does not participate in the standard MAUI label layout. It sets its own `HeightRequest` from `FontSize` (`FontSize × 1.45 + 4`, or the icon's size + 4 when that is taller), again whenever the font or the icon changes, so a `HeightRequest` of your own does not last. It fills the width it is given.
 
-## Property reference
+## Background
+
+1. The label measures the text width against the control width.
+2. If the text overflows by more than `ScrollThresholdDp`, a marquee animation starts automatically — the text scrolls from end to start and back, pausing at each end for `PauseAtEndsMs`.
+3. When `EnableFadeOnTextChange` is `true`, the control cross-fades between the old and new text over `FadeDurationMs`.
+4. Fade edges on the left and right mask text that is about to scroll in or out of view. The width of these edges is controlled by `FadeEdgeWidthDp`.
+5. With Reduce Motion (Remove animations on Android) turned on, the text stands still at its start, clipped where the label ends, and scrolls again when the setting goes off.
+
+## Reference
+
+### AnimatedLabel
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -141,16 +133,8 @@ The Showcase's AnimatedLabel page has gold, silver and bronze rows with every op
 | `SheenIntervalMs` | `int` | `8000` | Time from one sweep to the next (ms) |
 | `SheenDurationMs` | `int` | `900` | How long one sweep takes (ms) |
 
----
-
-## Tips
-
-- Set `EnableScrolling="False"` if you only want the fade-on-change effect without marquee scrolling.
-- Use `ScrollSpeedDpPerSecond` and `PauseAtEndsMs` together to control the feel — a lower speed with a longer pause gives a gentler effect.
-- The control renders via SkiaSharp (`SKCanvasView`), so it does not participate in the standard MAUI label layout. It sets its own `HeightRequest` from `FontSize` (`FontSize × 1.45 + 4`, or the icon's size + 4 when that is taller), again whenever the font or the icon changes, so a `HeightRequest` of your own does not last. It fills the width it is given.
-
----
-
 ## Sample
 
 The Showcase's **AnimatedLabel** page (`samples/MauiSpineSampleApp/Pages/Marquee`) has long text that scrolls beside short text that stays, new text that fades in, numbers that roll and the metal fills.
+
+The Showcase's AnimatedLabel page has gold, silver and bronze rows with every option.

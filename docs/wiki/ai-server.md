@@ -1,16 +1,18 @@
 # AI on the server
 
-```bash
-dotnet add package Plugin.Maui.Spine.Server.AI
-```
-
-`Plugin.Maui.Spine.Server.AI` lets a Spine app's backend use language and image models with the provider as configuration. Every token and image is counted and priced. Budgets and per-user limits stop runaway cost. It is a plain `net10.0` library with a framework reference to ASP.NET Core, so a Minimal API and an Azure Functions isolated worker can both host it. It does not reference `Plugin.Maui.Spine.Server`, so an app with AI and no push pulls in no Firebase.
+`Plugin.Maui.Spine.Server.AI` lets a Spine app's backend use language and image models with the provider as configuration. Every token and image is counted and priced. Budgets and per-user limits stop runaway cost. It does not reference `Plugin.Maui.Spine.Server`, so an app with AI and no push pulls in no Firebase.
 
 There is no model abstraction of Spine's own. [Microsoft.Extensions.AI](https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai) is the contract: a feature is an `IChatClient` or an `IImageGenerator`, and a provider is the vendor's own adapter. Spine adds what sits around them: named features, metering, prices, budgets, limits and endpoints. The design is in [the proposal](../proposals/spine-ai.md), §3–§5. The app half is [`Plugin.Maui.Spine.AI`](ai-client.md), which calls exposed features and falls back between the device and the server.
 
----
+## Platforms
+
+It is a plain `net10.0` library with a framework reference to ASP.NET Core, so a Minimal API and an Azure Functions isolated worker can both host it. [Azure Functions](#azure-functions) has the functions, and [Limits](#limits) what has not been checked there.
 
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Server.AI
+```
 
 ```csharp
 builder.Services.AddSpineAI(builder.Configuration.GetSection("Ai"), ai =>
@@ -578,10 +580,14 @@ public sealed class AiFunctions
 }
 ```
 
+## Limits
+
 Server-sent events stream through the Functions host one update at a time. This was checked under Aspire with the Functions Core Tools; a run on Azure has not been checked yet.
 
 ## Sample
 
 The Showcase server (`samples/MauiSpineSampleApp.Server`) registers a `demo` provider that needs no key, plus Anthropic and OpenAI. Its `send.http` has requests for an exposed feature (JSON and streamed), a feature the server owns, a picture, a realtime voice token (`Voice`, open to any caller), and the report. `Assistant` and `Voice` list two functions from `samples/MauiSpineSampleApp.Shared`, which the Showcase shares: `get_my_bookings` runs on the server with the signed-in user, and `show_time` runs on the phone or the server. The demo provider calls a function it is given when the question asks for one ("bokning", "klockan"), so the round trip runs without a key.
 
-Images that should be made once and kept, rather than per call, go through [Generated assets](ai-assets.md).
+## See also
+
+- [Generated assets](ai-assets.md): images that should be made once and kept, rather than per call

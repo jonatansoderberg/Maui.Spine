@@ -1,9 +1,5 @@
 # Widgets and Live Activities
 
-```bash
-dotnet add package Plugin.Maui.Spine.Widgets
-```
-
 Spine widgets let an app build a **home-screen widget**, a **Live Activity** and a **Control Center control or Quick Settings tile** from C#, with no Xcode project, no app-specific Swift and no Android platform code. The app builds a small view tree, Spine serializes it, and a generic native renderer draws it — with SwiftUI in a widget extension on iOS and the Mac, with `RemoteViews` in the app's own process on Android, as an Adaptive Card on the Windows widget board.
 
 The reasoning behind the design — why C# cannot run inside a WidgetKit extension, and why a serialized tree is the answer — is in the [Spine.Widgets proposal](../proposals/spine-widgets.md).
@@ -13,8 +9,6 @@ The reasoning behind the design — why C# cannot run inside a WidgetKit extensi
   <img src="images/widget-gallery-medium.png" width="200" alt="The medium family in the widget gallery">
 </p>
 <p align="center"><sub>The sample widget, built from a C# tree: a timer, a progress bar and a button that runs without opening the app</sub></p>
-
----
 
 ## Platforms
 
@@ -54,11 +48,13 @@ What every one of them can show is the [tree vocabulary](#the-tree): stacks, tex
 
 On Android the smallest declared family is the widget's minimum size and the largest its maximum; from Android 12 the launcher picks the tree for the size the user resized to. A kind that declares **only** accessory families still appears in the Android picker, as a 2×2 widget drawing its first tree — so declare a lock-screen-only kind knowing that, or give it a home-screen tree too. On the Windows widget board a kind offers the sizes of its families and always medium, where the board adds a new widget; `WindowsFamilies` chooses them instead (see [Windows](#windows)).
 
----
-
 ## Setup
 
 ### 1. Reference and register
+
+```bash
+dotnet add package Plugin.Maui.Spine.Widgets
+```
 
 ```csharp
 builder
@@ -93,7 +89,7 @@ The native side is generated from MSBuild items, not from the attribute — the 
 
 A WidgetKit bundle holds at most ten widgets and Spine reserves one for Live Activities, so nine `<SpineWidget>` items is the limit. Android has the same cap: the package carries nine fixed receivers and the build wires the items to them in declaration order.
 
-On iOS the items become the widget extension; on Android they become manifest entries and the picker's metadata (see [Android](#android)). The properties below are iOS-only except `SpineWidgetsLiveActivities`, `SpineWidgetsBackgroundRefresh`, `SpineWidgetsEnabled` and `SpineWidgetsWindowsClassId`.
+On iOS the items become the widget extension; on Android they become manifest entries and the picker's metadata (see [Android](#how-it-maps-on-android)). The properties below are iOS-only except `SpineWidgetsLiveActivities`, `SpineWidgetsBackgroundRefresh`, `SpineWidgetsEnabled` and `SpineWidgetsWindowsClassId`.
 
 | Property | Default | Meaning |
 |---|---|---|
@@ -182,6 +178,56 @@ Without either, macOS blocks the container ("Data Access Blocked") and the widge
 - A Release build is universal (arm64 and x64): each architecture's bundle is built and the SDK merges them. Spine gives both the same App Intents metadata before the merge, since the tool that writes it orders it differently on every run, and signs the merged extension, which the SDK does not.
 - Mac Catalyst debug builds register the extension when the app is opened. A build moved or rebuilt elsewhere may leave an old copy registered with the same bundle id; `pluginkit -m -A -D -v | grep <bundle id>` lists them.
 
+### Windows
+
+The same providers, timelines and layout files put the widgets on the Windows 11 widget board (Win+W). Nothing in the app's C# changes; the app has to be packaged.
+
+<p align="center">
+  <img src="images/widget-windows-board.png" width="300" alt="The sample widget on the Windows 11 widget board, medium size">
+</p>
+<p align="center"><sub>The Showcase's sample widget on the widget board: the same tree as on iOS and Android, drawn as an Adaptive Card</sub></p>
+
+The board shows widgets of **MSIX-packaged** apps only: it finds a provider in the package manifest and starts it through COM. An app built with `WindowsPackageType` `None` (unpackaged) gets no widgets and `IsSupported` is `false`.
+
+```xml
+<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+  <WindowsPackageType>MSIX</WindowsPackageType>
+  <PackageCertificateThumbprint>…</PackageCertificateThumbprint>
+  <AppxPackageSigningEnabled>true</AppxPackageSigningEnabled>
+</PropertyGroup>
+```
+
+The `<SpineWidget>` items need nothing more. A packaged build adds to the manifest MAUI generates, leaving `Platforms/Windows/Package.appxmanifest` as it is:
+
+- **A COM server class:** the app's own exe, started with `-RegisterProcessAsComServer`. The class id is derived from `ApplicationId`, so it stays the same from build to build; `SpineWidgetsWindowsClassId` sets another.
+- **The `com.microsoft.windows.widgets` app extension**, with one definition per item: its kind as the id, `DisplayName`, `Description`, and the board's sizes. They follow `Families`, plus medium, since the board adds a new widget at medium and greys out **Add widget** for one without it. `WindowsFamilies` chooses them instead:
+
+```xml
+<!-- A leaf drawn for a square: on the board at medium only, which is near square; its small is a low strip. -->
+<SpineWidget Include="today" Families="Small,AccessoryCircular" WindowsFamilies="Medium" />
+```
+
+  A `WindowsFamilies` without `Medium` builds with a warning, since the board cannot add that widget.
+- **The board's icon and screenshot** for the widget: the app's logo, or `PreviewImage` when the item has one, the same picture Android's picker shows.
+
+**Signing.** Windows installs an MSIX only when it trusts the certificate it is signed with. For the Store, Partner Center signs. For sideloading on your own machine, make a test certificate whose subject is the manifest's `Publisher`, and trust it once from an elevated PowerShell:
+
+```powershell
+$cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Spine Showcase Test" -KeyUsage DigitalSignature `
+  -FriendlyName "Spine Showcase widget test" -CertStoreLocation Cert:\CurrentUser\My `
+  -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+Export-Certificate -Cert $cert -FilePath SpineShowcaseTest.cer
+Import-Certificate -FilePath SpineShowcaseTest.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople   # elevated
+```
+
+Set `PackageCertificateThumbprint` to `$cert.Thumbprint`, preferably in `<project>.csproj.user`. Then install the package from `AppPackages\`:
+
+```powershell
+Add-AppxPackage .\AppPackages\<App>_<version>_x64_Debug_Test\<App>_<version>_x64_Debug.msix
+```
+
+**The version.** An MSIX version is four parts of at most 65535, so a packaged app's manifest gets `FileVersion` (`0.26.1123.1595`) from `Plugin.Maui.Spine.Versioning` instead of the app's `0.261123.1595`; see [versioning](versioning.md). Windows refuses to install a different build under the same version. A rebuild of the same commit needs `-p:SpineMsixVersion=0.26.1123.1596`.
+
 ### Build requirements
 
 - **macOS with Xcode for iOS and Mac Catalyst.** The extension and the bridge are compiled with `swiftc` during the iOS and Mac Catalyst builds (a few seconds); everything else is untouched. The Android build needs nothing beyond the SDK and runs on any host.
@@ -189,8 +235,6 @@ Without either, macOS blocks the container ("Data Access Blocked") and the widge
 - **App Store uploads** need `UIRequiredDeviceCapabilities` = `arm64` in the extension's Info.plist, or App Store Connect rejects the build with ITMS-90502 ("has a 64-bit architecture slice"). The build script writes it for iOS (not for Mac Catalyst); the push-notification service extension carries it too.
 - Only iOS and Mac Catalyst **inner** builds (those with a `RuntimeIdentifier`) run the native step. Design-time builds, other platforms and Windows hosts skip it entirely.
 - **Release builds carry the widgets' debug symbols.** The extension and the bridge are compiled with debug info, stripped, and their dSYMs — `SpineWidgets.appex.dSYM` and `SpineWidgetBridge.framework.dSYM` — land beside the app's in the archive, so a crash in a widget is symbolicated like one in the app.
-
----
 
 ## Building a widget
 
@@ -785,7 +829,19 @@ canvas.DrawText(day.Day.ToString(), 38, 52, SKTextAlign.Center, date, cut);   //
 - **`AccessoryCircular` is about 70–76 points across.** A single value, a short timer, an icon or a picture; render a picture at about 228 pixels square.
 - **Android has no lock-screen widgets.** The families are ignored there; see [Families](#families).
 
----
+### Picker preview
+
+Android's widget picker shows a preview of each widget. Without one it shows the app icon on an empty tile, and one app's widgets look the same there. Spine fills it two ways:
+
+- **Android 15 and later: the widget itself.** Each time a widget is drawn, including when the app builds its timeline and none is placed yet, Spine hands the entry that applies now, drawn for the smallest declared family, to `AppWidgetManager.setWidgetPreview`. There is nothing to set up. The system allows only a few calls per widget an hour. Spine therefore sends a preview only when its tree or surface has changed. When the system refuses one, it logs that once (`I SpineWidgets: … rate-limited …`) and tries again at the next update. A picture replaced under the same asset id is not a change: the preview keeps the old picture until the tree or the surface changes too. A countdown in the preview stands still.
+- **Below Android 15: a picture you supply.** `PreviewImage` on the item is copied to `res/drawable-nodpi/spine_widget_<n>_preview.png` and becomes `android:previewImage`. From Android 15 it shows only until the app has built the timeline once, which is between install and first launch. A path that does not exist fails the build.
+
+```xml
+<SpineWidget Include="sample" DisplayName="Spine sample" Families="Small,Medium"
+             PreviewImage="Widgets\Previews\sample.png" />
+```
+
+A screenshot of the widget, cropped to its tile with the corners transparent, is the natural picture. The main sample's is one, taken from the generated preview. Spine does not set `android:previewLayout`. Its only layout without the app's data is the empty surface, and on Android 12–14 a `previewLayout` takes precedence over `previewImage`.
 
 ## Live Activities
 
@@ -996,7 +1052,61 @@ Two more things worth designing in from the start:
 
 On Android there is no eight-hour limit and no tokens: a Live Update is reached through the app's own push handler, and one activity per kind is kept, so pushing a new one with the same kind replaces the old.
 
----
+### Live Updates
+
+A Live Activity on Android 16 is an ongoing notification in one of two presentations, `LiveActivityLayout.Android.Presentation`:
+
+| `LiveUpdatePresentation` | What shows | Promoted (chip in the status bar, top of the shade and lock screen) |
+|---|---|---|
+| `Template` | Android's own template, filled from the regions as in the table below, with the first `W.Sparkline` as the large icon | Yes, where the system and the user allow it (Android 16.1 and later) |
+| `Layout` | The `LockScreen` tree drawn as on iOS, by the widget renderer, on the notification's own surface, when the notification is expanded; collapsed it is the template's title, text and age | No: Android promotes only its own templates |
+| `Automatic` (default) | `Template` where `NotificationManager.canPostPromotedNotifications()` says it will be promoted, `Layout` otherwise | Where it can be |
+
+Android forbids custom views in a promoted notification ("custom notifications make consistent testing and UX difficult", in the Live Updates guide), so an app chooses between its own look and the chip. `Automatic` gives the chip where there is one, and the iOS look everywhere else (Android 16.0, Live Updates turned off for the app). `Layout` draws the tree everywhere; `Template` never does.
+
+In `Layout`, the expanded notification is the system's header (app icon, name, the age) over the tree, drawn straight on the notification: a card of `Background` inside the notification's own would be a notification in a notification, so `Background` and `SystemBackground` stay iOS only. The notification already insets its content to line up with the header's app name, so the tree's own padding (`padding` and `insets` on its root) is dropped, and the `W.Relative` or `W.Timer` the header counts is not drawn a second time in the tree. The notification is light or dark with the system, so give the tree semantic colors (`WidgetColor.Primary`, `Secondary`) rather than white: on iOS they resolve as in dark mode on a dark Lock Screen (Spine's translucent black, or a dark `Background`), so the same tree is white on black there. The rounded font, `.SingleLine` shrinking and a `W.Relative` written out ("för 2 minuter sedan") are iOS's: Android draws the default font and the age as a chronometer (`02:14`), which keeps counting while the app is not running.
+
+The same layout of one of the apps in each, on Android 17 (API 37) and 16.0:
+
+| `Template`, promoted (Android 17) | `Automatic` on Android 16.0: `Layout`, expanded |
+|---|---|
+| ![Template](images/live-updates/1-template-promoted-android17.png) | ![Layout, light](images/live-updates/2-layout-expanded-android16-light.png) |
+| **`Layout`, collapsed (Android 17)** | **`Layout` in dark mode (Android 16.0)** |
+| ![Layout collapsed](images/live-updates/3-layout-collapsed-android17.png) | ![Layout, dark](images/live-updates/4-layout-expanded-android16-dark.png) |
+| **The chip of a promoted `Template`** | |
+| ![Chip](images/live-updates/5-chip-statusbar-android17.png) | |
+
+In `Template` the regions map onto the notification template rather than being drawn as a tree:
+
+| Region | Becomes |
+|---|---|
+| `LockScreen` (and `ExpandedBottom`) | Title from the first headline or title text, content text from the next text; the first `W.Timer` or `W.Relative` becomes the header chronometer — counting down to `Until`, up from `Date` — and the first `W.Progress` the `ProgressStyle` bar in its color |
+| `CompactLeading` / `Minimal` / `ExpandedLeading` | The first `W.Icon` is the notification's small icon (the rasterized SVG), its color the accent — see below for where that ends up |
+| `CompactTrailing` | A `W.Text` there becomes the status-bar chip's text; a `W.Timer` leaves the chip to the system's chronometer |
+| `W.Sparkline` (the first, in `LockScreen` or `ExpandedBottom`) | The large icon, at 16:9 (the widest the template draws it), unless `Android.Icon` names one |
+| `Link` | The notification's tap, through the same activity as the widget |
+
+`staleAt` is not visualised on Android, and neither is a stack's box. In `Template`, `Background` is left out on purpose: Android promotes a notification only when it does not ask to be colorized (`Notification.hasPromotableCharacteristics`), so a colored Live Update would fall back to a plain notification. Below Android 16 `AreActivitiesEnabled` is `false` and `StartAsync` returns `null`; a plain ongoing notification would not be a Live Activity, so Spine does not pretend.
+
+**`CompactTrailing` is the one region that pulls in opposite directions.** On iOS it sits in the Dynamic Island, where a `W.Timer` or `W.Relative` claims every point offered and stretches the island — so a plain `W.Text` is the right answer there. On Android the same region becomes the status-bar chip, and a `W.Timer` is what hands the chip to the system's chronometer; a `W.Text` freezes it at whatever the app last wrote. One tree cannot be ideal for both. Use `W.Adaptive`, or build the two layouts separately, when the region matters on both platforms.
+
+**Say what the notification should say.** `LiveActivityLayout.Android` — `Title`, `Body`, `Chip`, `Icon` — is what the Live Update shows; anything left out is derived from the tree as before. A tree built for the Dynamic Island has no line that reads well as a title (the first `Title` text is a score, the next text one team's name) and no `W.Icon` to be its icon, so it is worth saying outright:
+
+```csharp
+Android = new LiveUpdateText(
+    Title: $"{home.ShortName} {score} {away.ShortName}",
+    Body: $"{period} · Skott {homeShots}–{awayShots}",
+    Chip: score,
+    Icon: home.LogoAsset),
+```
+
+`Icon` names an asset stored with `StoreAssetAsync`, drawn as the notification's large icon — the one picture the promoted template shows. Without it a `W.Sparkline` in the tree is drawn there, so a graph is still seen in `Template`.
+
+`MetricStyle` (Android 17) shows up to three metrics in a promoted notification, but not the large icon, so it would trade the graph for a second and third number; Spine does not use it yet.
+
+**An icon has no region of its own.** Android's promoted-ongoing template has no leading-image slot, so the notification row always shows the app icon; the tree's first `W.Icon` becomes the notification's *small icon*, and that surfaces in the status-bar chip, beside the `CompactTrailing` text. `ExpandedLeading` — a region you can draw into on iOS — therefore has no counterpart in the expanded notification. Anything that has to be legible there belongs in text.
+
+The build adds `POST_NOTIFICATIONS` and `POST_PROMOTED_NOTIFICATIONS` to the manifest when `SpineWidgetsLiveActivities` is on; the first is requested at `StartAsync`, the second is granted by the user's per-app Live Updates setting.
 
 ## Controls
 
@@ -1097,8 +1207,6 @@ if (await _controls.RequestAddAsync("goal-alerts")) { /* added, or already there
 
 On Android 13 and later this is the system's *"… wants to add the following tile to Quick Settings"* prompt; it must come from a button the user pressed while the app is in front. iOS has no such prompt and returns `false` — tell the user where Control Center's **+** is instead.
 
----
-
 ## Update budgets
 
 Three separate mechanisms decide what the user actually sees, and only one of them is budgeted. Designing against the wrong one is the single most common way a widget ends up looking broken.
@@ -1127,7 +1235,7 @@ Pick by the room the region has. **Lock screen and expanded** can carry a senten
 
 **`ago: true` is for how old something is, read at a glance**, such as the age of a reading. It says `now` right after the moment, then `2 minutes ago`, `3 hours ago`, `yesterday`, `3 days ago`, each rounded to the nearest unit. In Swedish that is `nu`, `för 2 minuter sedan`. It is drawn with SwiftUI's live reference format, the only live format with a word for under a minute; an app's own word such as "just now" cannot go into it. Before iOS 18 it is drawn as `W.Relative(date)`, and on Android as the counting-up clock.
 
-**`rounded: true` is the alternative without "ago"**: whole minutes, then hours and minutes, where the seconds are only noise but the minutes past the hour still count. Under a minute it says `0 minutes`. It is drawn with SwiftUI's live offset format, which writes the units' full names; iOS has no self-updating form with `min` or `h`. Before iOS 18 it is drawn as `W.Relative(date)`. Android draws it as the same counting-up clock as every `W.Relative` (see [Known gaps](#known-gaps)).
+**`rounded: true` is the alternative without "ago"**: whole minutes, then hours and minutes, where the seconds are only noise but the minutes past the hour still count. Under a minute it says `0 minutes`. It is drawn with SwiftUI's live offset format, which writes the units' full names; iOS has no self-updating form with `min` or `h`. Before iOS 18 it is drawn as `W.Relative(date)`. Android draws it as the same counting-up clock as every `W.Relative` (see [Known gaps on Android](#known-gaps-on-android)).
 
 **The system's times are in the app's language.** The widget extension has no localizations of its own, so iOS would write "secs" and "minutes" in English whatever the app shows. Spine writes the language the app shows, `ISpineStrings.Culture`, to the App Group at launch and whenever it changes, and the renderer writes the times in it. That works for any language, also one the app chooses in its own settings rather than the phone's, and widgets are redrawn when it changes. An activity takes the new language at its next update. Before the app has run, the renderer matches the app's `CFBundleLocalizations` against the user's languages, as iOS does for the app itself. The user's region still decides the formats. The result reads `1 min, 49 s` and `1 timme, 5 minuter` in Swedish, and `1 Min., 54 Sek.` and `1 Stunde und 5 Minuten` in German.
 
@@ -1145,8 +1253,6 @@ Live Activities have a different model: the app updates the content directly, as
 
 One caveat when the app fakes its clock (a demo mode, a time machine): timer nodes are drawn against the **device** clock, so a simulated date renders as a countdown that has already expired. That is the platform, not Spine.
 
----
-
 ## Real-time data
 
 Consider a widget showing a value a cloud API refreshes every five minutes. **The app alone cannot reach that interval on iOS**, for the widget or the activity. What works in this class of app is a **server** that polls and pushes; the app itself gets a handful of background runs per hour.
@@ -1158,204 +1264,6 @@ Consider a widget showing a value a cloud API refreshes every five minutes. **Th
 | Android widget | `Refresh(after)` runs the provider from an inexact alarm, in practice every 15 min or so under Doze; a foreground service can update freely | An FCM data message every 5 min; the service updates widget and Live Update at once |
 
 The plugin gives the app every piece of that: a [remote source](#remote-source) for the widget, [push tokens](#updating-by-push) for the activity, [background runs](#background-runs) to keep tokens fresh. What it cannot give is the server, and without one the honest options are a pre-computed timeline, the background runs, and system-drawn timers — which between them cover "next start", today's schedule, and a countdown, but not a live sensor reading.
-
----
-
-## Android
-
-The same C# tree renders on Android without changes; the difference is what the platform gives to draw with, and the section is here so nobody has to discover it in the emulator.
-
-### How it maps
-
-| Spine | Android |
-|---|---|
-| `<SpineWidget>` item | An `AppWidgetProvider` receiver in the manifest (one of nine the package carries), `appwidget-provider` metadata, the picker's name and description, and `PreviewImage` as `android:previewImage` — all generated into `obj/` by the build |
-| `WidgetFamily` | Launcher cells: `Small` 2×2, `Medium` 4×2, `Large` 4×4, `ExtraLarge` 5×4. The smallest declared is the minimum size; from Android 12 the launcher picks the tree for the size the user resized to. Accessory families have no counterpart and are ignored |
-| Stacks | `LinearLayout` / `FrameLayout`, nested with `RemoteViews.AddView`. The tree's root sits in a frame that centres it on both axes, as SwiftUI does; a stack fills the width, a root text or image narrower than the widget is centred |
-| `W.Text`, `W.Timer`, `W.Relative` | `TextView` and `Chronometer`; `LargeTitle` 28 sp, `Title` 22 sp, `Headline` 16 sp, `Body` 14 sp, `Caption` 12 sp |
-| `W.Icon` | The rasterized SVG as an `ImageView`, tinted through `setColorFilter` (see [Icons](#icons)) |
-| `WidgetColor` | Semantic colors resolve in the launcher's theme (light and dark) from Android 12; `Green` … `Blue` are the iOS system palette in both variants; hex is hex |
-| `WidgetTimeline.Background` | The root's rounded background drawable tinted through `setBackgroundTintList` from Android 12; `setBackgroundColor` below, which loses the corners |
-| `WidgetTimeline.Background(gradient)` / `BackgroundImage` | Bitmaps in views behind the tree, clipped by the root's outline from Android 12 |
-| `WidgetSurface` on an entry | The same three, taken from the entry that applies now instead of the timeline |
-| `.Padding` / `.Background` / `.CornerRadius` | `setViewPadding` (start and end swapped in a right-to-left language), `setBackgroundColor`, and from Android 12 `setViewOutlinePreferredRadius` with `setClipToOutline` |
-| `.Margin` | `setViewLayoutMargin` (start, top, end, bottom; a stack's spacing adds to the leading side) from Android 12; below, a frame padded by it (`spine_widget_margin`) |
-| `WidgetTimeline` entries | The entry that applies now is drawn, on its own surface when it has one; an inexact alarm redraws at the next entry's date, another runs the provider `Refresh(after)` the last one |
-| `OpenUrl` | A `PendingIntent` to a small activity in the package that forwards the URL to the app's own main activity; the scheme is registered on it by the build |
-| `W.Button` | A `PendingIntent` broadcast to the widget's receiver, which runs the handler in the app's process |
-| `RemoteSource` | Fetched by the receiver at the refresh alarm and cached beside the app's document |
-| Background runs | An alarm to a receiver of the package, booked when the app stops and after each run |
-| `IWidgetLinkHandler` | Called at a cold start and while the app runs, exactly as on iOS: the link comes in through Spine's [link service](links.md) |
-
-The receivers run in the app's own process, so there is no shared container and no separate memory budget; the timeline documents live under the app's files directory.
-
-### Picker preview
-
-Android's widget picker shows a preview of each widget. Without one it shows the app icon on an empty tile, and one app's widgets look the same there. Spine fills it two ways:
-
-- **Android 15 and later: the widget itself.** Each time a widget is drawn, including when the app builds its timeline and none is placed yet, Spine hands the entry that applies now, drawn for the smallest declared family, to `AppWidgetManager.setWidgetPreview`. There is nothing to set up. The system allows only a few calls per widget an hour. Spine therefore sends a preview only when its tree or surface has changed. When the system refuses one, it logs that once (`I SpineWidgets: … rate-limited …`) and tries again at the next update. A picture replaced under the same asset id is not a change: the preview keeps the old picture until the tree or the surface changes too. A countdown in the preview stands still.
-- **Below Android 15: a picture you supply.** `PreviewImage` on the item is copied to `res/drawable-nodpi/spine_widget_<n>_preview.png` and becomes `android:previewImage`. From Android 15 it shows only until the app has built the timeline once, which is between install and first launch. A path that does not exist fails the build.
-
-```xml
-<SpineWidget Include="sample" DisplayName="Spine sample" Families="Small,Medium"
-             PreviewImage="Widgets\Previews\sample.png" />
-```
-
-A screenshot of the widget, cropped to its tile with the corners transparent, is the natural picture. The main sample's is one, taken from the generated preview. Spine does not set `android:previewLayout`. Its only layout without the app's data is the empty surface, and on Android 12–14 a `previewLayout` takes precedence over `previewImage`.
-
-### Live Updates
-
-A Live Activity on Android 16 is an ongoing notification in one of two presentations, `LiveActivityLayout.Android.Presentation`:
-
-| `LiveUpdatePresentation` | What shows | Promoted (chip in the status bar, top of the shade and lock screen) |
-|---|---|---|
-| `Template` | Android's own template, filled from the regions as in the table below, with the first `W.Sparkline` as the large icon | Yes, where the system and the user allow it (Android 16.1 and later) |
-| `Layout` | The `LockScreen` tree drawn as on iOS, by the widget renderer, on the notification's own surface, when the notification is expanded; collapsed it is the template's title, text and age | No: Android promotes only its own templates |
-| `Automatic` (default) | `Template` where `NotificationManager.canPostPromotedNotifications()` says it will be promoted, `Layout` otherwise | Where it can be |
-
-Android forbids custom views in a promoted notification ("custom notifications make consistent testing and UX difficult", in the Live Updates guide), so an app chooses between its own look and the chip. `Automatic` gives the chip where there is one, and the iOS look everywhere else (Android 16.0, Live Updates turned off for the app). `Layout` draws the tree everywhere; `Template` never does.
-
-In `Layout`, the expanded notification is the system's header (app icon, name, the age) over the tree, drawn straight on the notification: a card of `Background` inside the notification's own would be a notification in a notification, so `Background` and `SystemBackground` stay iOS only. The notification already insets its content to line up with the header's app name, so the tree's own padding (`padding` and `insets` on its root) is dropped, and the `W.Relative` or `W.Timer` the header counts is not drawn a second time in the tree. The notification is light or dark with the system, so give the tree semantic colors (`WidgetColor.Primary`, `Secondary`) rather than white: on iOS they resolve as in dark mode on a dark Lock Screen (Spine's translucent black, or a dark `Background`), so the same tree is white on black there. The rounded font, `.SingleLine` shrinking and a `W.Relative` written out ("för 2 minuter sedan") are iOS's: Android draws the default font and the age as a chronometer (`02:14`), which keeps counting while the app is not running.
-
-The same layout of one of the apps in each, on Android 17 (API 37) and 16.0:
-
-| `Template`, promoted (Android 17) | `Automatic` on Android 16.0: `Layout`, expanded |
-|---|---|
-| ![Template](images/live-updates/1-template-promoted-android17.png) | ![Layout, light](images/live-updates/2-layout-expanded-android16-light.png) |
-| **`Layout`, collapsed (Android 17)** | **`Layout` in dark mode (Android 16.0)** |
-| ![Layout collapsed](images/live-updates/3-layout-collapsed-android17.png) | ![Layout, dark](images/live-updates/4-layout-expanded-android16-dark.png) |
-| **The chip of a promoted `Template`** | |
-| ![Chip](images/live-updates/5-chip-statusbar-android17.png) | |
-
-In `Template` the regions map onto the notification template rather than being drawn as a tree:
-
-| Region | Becomes |
-|---|---|
-| `LockScreen` (and `ExpandedBottom`) | Title from the first headline or title text, content text from the next text; the first `W.Timer` or `W.Relative` becomes the header chronometer — counting down to `Until`, up from `Date` — and the first `W.Progress` the `ProgressStyle` bar in its color |
-| `CompactLeading` / `Minimal` / `ExpandedLeading` | The first `W.Icon` is the notification's small icon (the rasterized SVG), its color the accent — see below for where that ends up |
-| `CompactTrailing` | A `W.Text` there becomes the status-bar chip's text; a `W.Timer` leaves the chip to the system's chronometer |
-| `W.Sparkline` (the first, in `LockScreen` or `ExpandedBottom`) | The large icon, at 16:9 (the widest the template draws it), unless `Android.Icon` names one |
-| `Link` | The notification's tap, through the same activity as the widget |
-
-`staleAt` is not visualised on Android, and neither is a stack's box. In `Template`, `Background` is left out on purpose: Android promotes a notification only when it does not ask to be colorized (`Notification.hasPromotableCharacteristics`), so a colored Live Update would fall back to a plain notification. Below Android 16 `AreActivitiesEnabled` is `false` and `StartAsync` returns `null`; a plain ongoing notification would not be a Live Activity, so Spine does not pretend.
-
-**`CompactTrailing` is the one region that pulls in opposite directions.** On iOS it sits in the Dynamic Island, where a `W.Timer` or `W.Relative` claims every point offered and stretches the island — so a plain `W.Text` is the right answer there. On Android the same region becomes the status-bar chip, and a `W.Timer` is what hands the chip to the system's chronometer; a `W.Text` freezes it at whatever the app last wrote. One tree cannot be ideal for both. Use `W.Adaptive`, or build the two layouts separately, when the region matters on both platforms.
-
-**Say what the notification should say.** `LiveActivityLayout.Android` — `Title`, `Body`, `Chip`, `Icon` — is what the Live Update shows; anything left out is derived from the tree as before. A tree built for the Dynamic Island has no line that reads well as a title (the first `Title` text is a score, the next text one team's name) and no `W.Icon` to be its icon, so it is worth saying outright:
-
-```csharp
-Android = new LiveUpdateText(
-    Title: $"{home.ShortName} {score} {away.ShortName}",
-    Body: $"{period} · Skott {homeShots}–{awayShots}",
-    Chip: score,
-    Icon: home.LogoAsset),
-```
-
-`Icon` names an asset stored with `StoreAssetAsync`, drawn as the notification's large icon — the one picture the promoted template shows. Without it a `W.Sparkline` in the tree is drawn there, so a graph is still seen in `Template`.
-
-`MetricStyle` (Android 17) shows up to three metrics in a promoted notification, but not the large icon, so it would trade the graph for a second and third number; Spine does not use it yet.
-
-**An icon has no region of its own.** Android's promoted-ongoing template has no leading-image slot, so the notification row always shows the app icon; the tree's first `W.Icon` becomes the notification's *small icon*, and that surfaces in the status-bar chip, beside the `CompactTrailing` text. `ExpandedLeading` — a region you can draw into on iOS — therefore has no counterpart in the expanded notification. Anything that has to be legible there belongs in text.
-
-The build adds `POST_NOTIFICATIONS` and `POST_PROMOTED_NOTIFICATIONS` to the manifest when `SpineWidgetsLiveActivities` is on; the first is requested at `StartAsync`, the second is granted by the user's per-app Live Updates setting.
-
-### Known gaps
-
-- `W.Relative` is a chronometer counting up (`03:12`), not "3 min ago" — `RemoteViews` has no system-drawn relative text, and a text the app computed would stand still. `rounded: true` and `ago: true` are drawn the same way.
-- `W.Spacer` only stretches inside a stack that is wider than its content; stacks are full-width, so the usual `HStack(text, Spacer(), timer)` works, a spacer in a nested vertical stack does not.
-- No custom fonts and no rounded design: `RemoteViews` cannot set a typeface.
-- A ZStack's layers and a VStack child with `HorizontalOptions` each sit in a thin frame whose gravity places them (`spine_widget_align_layer`, `spine_widget_align_row`): `RemoteViews` cannot set a child's `layout_gravity`, but it can set a `LinearLayout`'s gravity. A ZStack used to put its layers at the top left; it now centres them, as iOS does.
-- `W.Icon`'s `size` needs Android 12; below it an icon stays 20 dp.
-- `.CornerRadius` needs Android 12; below it a stack's background is square, and so is a widget's own `Background` — `RemoteViews` can neither clip nor tint there.
-- Stack spacing needs Android 12; below it children sit edge to edge.
-- Nine widget kinds, as on iOS.
-
----
-
-## Windows
-
-The same providers, timelines and layout files put the widgets on the Windows 11 widget board (Win+W). Nothing in the app's C# changes; the app has to be packaged.
-
-<p align="center">
-  <img src="images/widget-windows-board.png" width="300" alt="The sample widget on the Windows 11 widget board, medium size">
-</p>
-<p align="center"><sub>The Showcase's sample widget on the widget board: the same tree as on iOS and Android, drawn as an Adaptive Card</sub></p>
-
-### Setup
-
-The board shows widgets of **MSIX-packaged** apps only: it finds a provider in the package manifest and starts it through COM. An app built with `WindowsPackageType` `None` (unpackaged) gets no widgets and `IsSupported` is `false`.
-
-```xml
-<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-  <WindowsPackageType>MSIX</WindowsPackageType>
-  <PackageCertificateThumbprint>…</PackageCertificateThumbprint>
-  <AppxPackageSigningEnabled>true</AppxPackageSigningEnabled>
-</PropertyGroup>
-```
-
-The `<SpineWidget>` items need nothing more. A packaged build adds to the manifest MAUI generates, leaving `Platforms/Windows/Package.appxmanifest` as it is:
-
-- **A COM server class:** the app's own exe, started with `-RegisterProcessAsComServer`. The class id is derived from `ApplicationId`, so it stays the same from build to build; `SpineWidgetsWindowsClassId` sets another.
-- **The `com.microsoft.windows.widgets` app extension**, with one definition per item: its kind as the id, `DisplayName`, `Description`, and the board's sizes. They follow `Families`, plus medium, since the board adds a new widget at medium and greys out **Add widget** for one without it. `WindowsFamilies` chooses them instead:
-
-```xml
-<!-- A leaf drawn for a square: on the board at medium only, which is near square; its small is a low strip. -->
-<SpineWidget Include="today" Families="Small,AccessoryCircular" WindowsFamilies="Medium" />
-```
-
-  A `WindowsFamilies` without `Medium` builds with a warning, since the board cannot add that widget.
-- **The board's icon and screenshot** for the widget: the app's logo, or `PreviewImage` when the item has one, the same picture Android's picker shows.
-
-**Signing.** Windows installs an MSIX only when it trusts the certificate it is signed with. For the Store, Partner Center signs. For sideloading on your own machine, make a test certificate whose subject is the manifest's `Publisher`, and trust it once from an elevated PowerShell:
-
-```powershell
-$cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Spine Showcase Test" -KeyUsage DigitalSignature `
-  -FriendlyName "Spine Showcase widget test" -CertStoreLocation Cert:\CurrentUser\My `
-  -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
-Export-Certificate -Cert $cert -FilePath SpineShowcaseTest.cer
-Import-Certificate -FilePath SpineShowcaseTest.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople   # elevated
-```
-
-Set `PackageCertificateThumbprint` to `$cert.Thumbprint`, preferably in `<project>.csproj.user`. Then install the package from `AppPackages\`:
-
-```powershell
-Add-AppxPackage .\AppPackages\<App>_<version>_x64_Debug_Test\<App>_<version>_x64_Debug.msix
-```
-
-**The version.** An MSIX version is four parts of at most 65535, so a packaged app's manifest gets `FileVersion` (`0.26.1123.1595`) from `Plugin.Maui.Spine.Versioning` instead of the app's `0.261123.1595`; see [versioning](versioning.md). Windows refuses to install a different build under the same version. A rebuild of the same commit needs `-p:SpineMsixVersion=0.26.1123.1596`.
-
-### How it maps
-
-| Spine | Windows |
-|---|---|
-| `<SpineWidget>` item | A `Definition` in the manifest's widget extension, its sizes from `WindowsFamilies` or `Families`, always with medium unless `WindowsFamilies` leaves it out (see [Families](#families)) |
-| `WidgetFamily` | The board's sizes, one column wide: small a strip, medium near square, large tall. Each draws the family of its name; a timeline without it draws the nearest one, and one shared tree draws `W.Adaptive`'s entry for that family. The content is centred in the whole widget, as on iOS: the board's header takes 41 points at the top, so Spine leaves the same room under the content, and a root `W.Image` without a height is drawn as tall as the widget less the header's room at both ends |
-| The provider | `IWidgetProvider` from the Windows App SDK, served by the app's own process. If the app is not running, COM starts it with its window hidden: the window cannot take focus, which would close the board, and it shows once the user opens the app. A process the board started ends a minute after the board stops showing its widgets |
-| The tree | An Adaptive Card 1.5, sent with `WidgetManager.UpdateWidget`. A `VStack` is a container, an `HStack` a column set (a `Spacer` a stretching column), text a text block |
-| `WidgetTimeline` entries | The entry that applies now. While the process runs, a timer sends the next entry at its date; the board asks for the current one each time it shows the widget, so an entry that turned while the app was closed is drawn then |
-| `W.Icon`, `W.Ring`, `W.Progress`, `W.Sparkline` | Pictures drawn with Skia and carried in the card as data URIs, one per theme when the colour differs between light and dark |
-| `W.Image`, `BackgroundImage`, `WidgetSurface` | The stored picture as a data URI, at most 640 pixels on its long side; the surface's colour, gradient and picture are one picture behind the card |
-| `WidgetColor` on text | The card's named colours: `Secondary` subtle, `Accent` and `Blue` accent, `Green` good, `Red` attention, `Orange` and `Yellow` warning. A colour of the app's own becomes light or dark text, whichever it is nearer, chosen per theme for a pair |
-| `.Padding` / `.Background` / `.CornerRadius` | Columns and rows of the padding's size around the content; the colour as a picture behind the stack; `roundedCorners` |
-| `W.Timer`, `W.Relative` | Minutes (`42 min`), or hours and minutes (`1:05`), redrawn every minute while the board shows the widget |
-| `W.Button` | `Action.Execute`; the board calls the provider, which runs `IWidgetActionHandler` and rebuilds the widget, with the app's window still hidden |
-| `OpenUrl` | A tap on the widget: the provider brings the app's window forward and passes the link to `IWidgetLinkHandler`, or opens `OpenWith`'s page. No URL scheme is involved, since Windows asks *Did you mean to switch apps?* when the board opens one |
-| `RemoteSource` | Fetched by the app at each rebuild and at the refresh time while it runs, and cached as on Android |
-| `.On(WidgetPlatform.Windows, …)` | Overrides for the board, at the place `HomeScreen` and the family drawn |
-
-The app's process is also where every rebuild happens. Windows has no background refresh for a closed app, so a widget is rebuilt at launch, when the window is hidden, after a button, and on `RefreshAsync`. A timeline that covers the days ahead, as an almanac's does, keeps the widget right without any of them.
-
-### Known gaps
-
-- **Colours of text are names.** A card cannot draw text in an exact colour; draw a picture where the exact colour matters.
-- **No layers.** A `ZStack` whose bottom layer is a stored picture becomes a container with that picture behind the rest; any other `ZStack` draws its layers top to bottom.
-- **No margins.** `.Margin` is not drawn; padding is.
-- **Clocks count in minutes.** The board does not tick, so a timer shows minutes and is redrawn every minute while it is on screen.
-- **Sparklines are straight.** The line joins the points with straight segments, not the monotone curve of the other platforms.
-- **No Live Activities and no controls.** Windows has neither; the services say so (`AreActivitiesEnabled`, `IControlService.IsSupported`).
-- **The sizes and insets were measured** on Windows 11 build 26300 at 150 %: the board draws the card at the widget's full height, with 41 points above the content for its header and 5 below. A board that draws them otherwise leaves a margin under the surface, crops it, or moves the content off centre.
-
----
 
 ## Example: a tear-off calendar
 
@@ -1372,8 +1280,6 @@ An almanac app built on Spine shows today's page of a tear-off calendar — week
 | **A second kind** | The same page on a quiet gradient instead of the season's picture, for users who want less color — a second `<SpineWidget>` item and a second `[Widget]` class sharing the painter and the timeline code. |
 
 Nothing in it needs the app to run at midnight, and nothing in it needs a server.
-
----
 
 ## Best practice
 
@@ -1411,37 +1317,6 @@ Nothing in it needs the app to run at midnight, and nothing in it needs a server
 - A placeholder that looks like real data reads as a widget that works. Let a [remote source](#remote-source)'s fallback say it is a fallback, and show the age of data with `W.Relative`.
 - Read the log: Spine names a kind without a provider, an empty timeline, a refused start, a remote fetch that failed, and a tap with nowhere to go.
 
----
-
-## Limits
-
-What Spine widgets cannot do, and what to do instead.
-
-| Not possible | Why | Instead |
-|---|---|---|
-| Run C# when an entry turns, or when WidgetKit reloads | There is no .NET in the extension; iOS kills it at ~30 MB | Pre-compute entries; a [remote source](#remote-source) for content that changes while the app sleeps |
-| Update a widget more often than the platform allows | iOS budgets reloads at roughly 40–70 a day; Android's alarms are inexact | `W.Timer` / `W.Relative` for time; entries for known changes; a Live Activity for live values |
-| Delete a stored asset | No API for it | [Rotating slots](#rotating-slots) |
-| Custom fonts, shapes other than a ring, shadows, charts other than a sparkline | The vocabulary has to mean the same on SwiftUI and `RemoteViews` | [Pictures drawn by the app](#pictures-drawn-by-the-app) |
-| Fixed widths or heights on stacks | Not in the vocabulary | `W.Spacer()`, nested stacks, a `height` on `W.Image`, a picture |
-| More than nine widget kinds | WidgetKit holds ten per bundle and one is the Live Activity; Android carries nine receivers | One kind with several families, or `W.Adaptive` |
-| A configurable widget (the user picks a city, an account) | Spine's widgets are static configurations; there are no App Intent parameters | Separate kinds, or a setting in the app the provider reads |
-| A transparent widget on iOS | iOS draws its own opaque background under a clear one | Only on Android; on iOS the user's Clear appearance |
-| Colors on the Lock Screen | iOS draws accessories in one tint | White and alpha |
-| Lock-screen widgets on Android | Android has none | — |
-| Start a Live Activity from the background on iOS | ActivityKit starts one only in the foreground | Push-to-start from a server |
-| Keep a Live Activity longer than eight hours on iOS | The system ends it | Start a new one; see [Keeping one on screen around the clock](#keeping-one-on-screen-around-the-clock) |
-| Color a Live Update on Android | Android does not promote a colorized notification | `LiveUpdatePresentation.Layout`, which colors the tree's own text and graph (not a background) and gives up the chip |
-| Widgets on an unpackaged Windows app | The widget board knows only packaged apps (MSIX) | Package the app; see [Windows](#windows). The services are no-ops otherwise; check `IsSupported` |
-| A Live Activity on the Mac | ActivityKit does not exist on macOS | A widget, or a notification |
-| A control drawn from the tree vocabulary | A control is a fixed template, and iOS draws only symbols in one | `Title`, `Status`, `Icon` (an SVG, made a custom symbol), `Tint` |
-| A control with a parameter (the user picks which light) | Spine's controls are static; there is no configuration intent | One kind per choice |
-| Controls on the Mac or on Windows | Mac Catalyst apps have no Control Center controls; Windows has no equivalent | — |
-| A ticking clock on Windows | A card is a snapshot; nothing on the board counts | `W.Timer` and `W.Relative` are drawn in minutes and redrawn every minute while the board shows them |
-| Text in a colour of the app's own on Windows | A card names its colours (`accent`, `good`, `light`, `dark`…) | A fixed colour becomes the light or dark text it is nearest; a picture for an exact colour |
-
----
-
 ## Testing
 
 - **Launch the app once after installing.** It writes the first timeline and, on iOS, registers the extension; a widget placed before that shows a dash until the app has run.
@@ -1456,8 +1331,6 @@ What Spine widgets cannot do, and what to do instead.
 - **Android.** Place the widget from the launcher's widget picker; logcat's `SpineWidgets` tag has the receiver's messages. An emulator reaches a server on your machine through `adb reverse`.
 - **Windows.** Install the MSIX, open the board (Win+W), **+**, pick the app and the widget. The board starts the app by itself when it shows a widget and the app is not running; the process has no window, and ends a minute after the board stops showing its widgets. A tap on a button or on the widget reaches that process at once.
 - **Pictures.** Render the painter from a unit test or a console app and look at the PNG before building for a device.
-
----
 
 ## Troubleshooting
 
@@ -1487,11 +1360,109 @@ What Spine widgets cannot do, and what to do instead.
 | `0xe8008015` — *A valid provisioning profile for this executable was not found* | An older build, from before Spine embedded the extension's profile. The message names the app, but the bundle without a profile is the `.appex` inside it. |
 | `0xe8008014` — *The executable contains an invalid signature* | Usually a stale artefact from an interrupted or incremental build, often naming a framework such as `libSkiaSharp.framework`. `rm -rf bin obj` and build again. |
 
----
+## Background
 
-## Related
+### How it maps on Android
+
+The same C# tree renders on Android without changes; the difference is what the platform gives to draw with, and the section is here so nobody has to discover it in the emulator.
+
+| Spine | Android |
+|---|---|
+| `<SpineWidget>` item | An `AppWidgetProvider` receiver in the manifest (one of nine the package carries), `appwidget-provider` metadata, the picker's name and description, and `PreviewImage` as `android:previewImage` — all generated into `obj/` by the build |
+| `WidgetFamily` | Launcher cells: `Small` 2×2, `Medium` 4×2, `Large` 4×4, `ExtraLarge` 5×4. The smallest declared is the minimum size; from Android 12 the launcher picks the tree for the size the user resized to. Accessory families have no counterpart and are ignored |
+| Stacks | `LinearLayout` / `FrameLayout`, nested with `RemoteViews.AddView`. The tree's root sits in a frame that centres it on both axes, as SwiftUI does; a stack fills the width, a root text or image narrower than the widget is centred |
+| `W.Text`, `W.Timer`, `W.Relative` | `TextView` and `Chronometer`; `LargeTitle` 28 sp, `Title` 22 sp, `Headline` 16 sp, `Body` 14 sp, `Caption` 12 sp |
+| `W.Icon` | The rasterized SVG as an `ImageView`, tinted through `setColorFilter` (see [Icons](#icons)) |
+| `WidgetColor` | Semantic colors resolve in the launcher's theme (light and dark) from Android 12; `Green` … `Blue` are the iOS system palette in both variants; hex is hex |
+| `WidgetTimeline.Background` | The root's rounded background drawable tinted through `setBackgroundTintList` from Android 12; `setBackgroundColor` below, which loses the corners |
+| `WidgetTimeline.Background(gradient)` / `BackgroundImage` | Bitmaps in views behind the tree, clipped by the root's outline from Android 12 |
+| `WidgetSurface` on an entry | The same three, taken from the entry that applies now instead of the timeline |
+| `.Padding` / `.Background` / `.CornerRadius` | `setViewPadding` (start and end swapped in a right-to-left language), `setBackgroundColor`, and from Android 12 `setViewOutlinePreferredRadius` with `setClipToOutline` |
+| `.Margin` | `setViewLayoutMargin` (start, top, end, bottom; a stack's spacing adds to the leading side) from Android 12; below, a frame padded by it (`spine_widget_margin`) |
+| `WidgetTimeline` entries | The entry that applies now is drawn, on its own surface when it has one; an inexact alarm redraws at the next entry's date, another runs the provider `Refresh(after)` the last one |
+| `OpenUrl` | A `PendingIntent` to a small activity in the package that forwards the URL to the app's own main activity; the scheme is registered on it by the build |
+| `W.Button` | A `PendingIntent` broadcast to the widget's receiver, which runs the handler in the app's process |
+| `RemoteSource` | Fetched by the receiver at the refresh alarm and cached beside the app's document |
+| Background runs | An alarm to a receiver of the package, booked when the app stops and after each run |
+| `IWidgetLinkHandler` | Called at a cold start and while the app runs, exactly as on iOS: the link comes in through Spine's [link service](links.md) |
+
+The receivers run in the app's own process, so there is no shared container and no separate memory budget; the timeline documents live under the app's files directory.
+
+### How it maps on Windows
+
+| Spine | Windows |
+|---|---|
+| `<SpineWidget>` item | A `Definition` in the manifest's widget extension, its sizes from `WindowsFamilies` or `Families`, always with medium unless `WindowsFamilies` leaves it out (see [Families](#families)) |
+| `WidgetFamily` | The board's sizes, one column wide: small a strip, medium near square, large tall. Each draws the family of its name; a timeline without it draws the nearest one, and one shared tree draws `W.Adaptive`'s entry for that family. The content is centred in the whole widget, as on iOS: the board's header takes 41 points at the top, so Spine leaves the same room under the content, and a root `W.Image` without a height is drawn as tall as the widget less the header's room at both ends |
+| The provider | `IWidgetProvider` from the Windows App SDK, served by the app's own process. If the app is not running, COM starts it with its window hidden: the window cannot take focus, which would close the board, and it shows once the user opens the app. A process the board started ends a minute after the board stops showing its widgets |
+| The tree | An Adaptive Card 1.5, sent with `WidgetManager.UpdateWidget`. A `VStack` is a container, an `HStack` a column set (a `Spacer` a stretching column), text a text block |
+| `WidgetTimeline` entries | The entry that applies now. While the process runs, a timer sends the next entry at its date; the board asks for the current one each time it shows the widget, so an entry that turned while the app was closed is drawn then |
+| `W.Icon`, `W.Ring`, `W.Progress`, `W.Sparkline` | Pictures drawn with Skia and carried in the card as data URIs, one per theme when the colour differs between light and dark |
+| `W.Image`, `BackgroundImage`, `WidgetSurface` | The stored picture as a data URI, at most 640 pixels on its long side; the surface's colour, gradient and picture are one picture behind the card |
+| `WidgetColor` on text | The card's named colours: `Secondary` subtle, `Accent` and `Blue` accent, `Green` good, `Red` attention, `Orange` and `Yellow` warning. A colour of the app's own becomes light or dark text, whichever it is nearer, chosen per theme for a pair |
+| `.Padding` / `.Background` / `.CornerRadius` | Columns and rows of the padding's size around the content; the colour as a picture behind the stack; `roundedCorners` |
+| `W.Timer`, `W.Relative` | Minutes (`42 min`), or hours and minutes (`1:05`), redrawn every minute while the board shows the widget |
+| `W.Button` | `Action.Execute`; the board calls the provider, which runs `IWidgetActionHandler` and rebuilds the widget, with the app's window still hidden |
+| `OpenUrl` | A tap on the widget: the provider brings the app's window forward and passes the link to `IWidgetLinkHandler`, or opens `OpenWith`'s page. No URL scheme is involved, since Windows asks *Did you mean to switch apps?* when the board opens one |
+| `RemoteSource` | Fetched by the app at each rebuild and at the refresh time while it runs, and cached as on Android |
+| `.On(WidgetPlatform.Windows, …)` | Overrides for the board, at the place `HomeScreen` and the family drawn |
+
+The app's process is also where every rebuild happens. Windows has no background refresh for a closed app, so a widget is rebuilt at launch, when the window is hidden, after a button, and on `RefreshAsync`. A timeline that covers the days ahead, as an almanac's does, keeps the widget right without any of them.
+
+## Limits
+
+What Spine widgets cannot do, and what to do instead.
+
+| Not possible | Why | Instead |
+|---|---|---|
+| Run C# when an entry turns, or when WidgetKit reloads | There is no .NET in the extension; iOS kills it at ~30 MB | Pre-compute entries; a [remote source](#remote-source) for content that changes while the app sleeps |
+| Update a widget more often than the platform allows | iOS budgets reloads at roughly 40–70 a day; Android's alarms are inexact | `W.Timer` / `W.Relative` for time; entries for known changes; a Live Activity for live values |
+| Delete a stored asset | No API for it | [Rotating slots](#rotating-slots) |
+| Custom fonts, shapes other than a ring, shadows, charts other than a sparkline | The vocabulary has to mean the same on SwiftUI and `RemoteViews` | [Pictures drawn by the app](#pictures-drawn-by-the-app) |
+| Fixed widths or heights on stacks | Not in the vocabulary | `W.Spacer()`, nested stacks, a `height` on `W.Image`, a picture |
+| More than nine widget kinds | WidgetKit holds ten per bundle and one is the Live Activity; Android carries nine receivers | One kind with several families, or `W.Adaptive` |
+| A configurable widget (the user picks a city, an account) | Spine's widgets are static configurations; there are no App Intent parameters | Separate kinds, or a setting in the app the provider reads |
+| A transparent widget on iOS | iOS draws its own opaque background under a clear one | Only on Android; on iOS the user's Clear appearance |
+| Colors on the Lock Screen | iOS draws accessories in one tint | White and alpha |
+| Lock-screen widgets on Android | Android has none | — |
+| Start a Live Activity from the background on iOS | ActivityKit starts one only in the foreground | Push-to-start from a server |
+| Keep a Live Activity longer than eight hours on iOS | The system ends it | Start a new one; see [Keeping one on screen around the clock](#keeping-one-on-screen-around-the-clock) |
+| Color a Live Update on Android | Android does not promote a colorized notification | `LiveUpdatePresentation.Layout`, which colors the tree's own text and graph (not a background) and gives up the chip |
+| Widgets on an unpackaged Windows app | The widget board knows only packaged apps (MSIX) | Package the app; see [Windows](#windows). The services are no-ops otherwise; check `IsSupported` |
+| A Live Activity on the Mac | ActivityKit does not exist on macOS | A widget, or a notification |
+| A control drawn from the tree vocabulary | A control is a fixed template, and iOS draws only symbols in one | `Title`, `Status`, `Icon` (an SVG, made a custom symbol), `Tint` |
+| A control with a parameter (the user picks which light) | Spine's controls are static; there is no configuration intent | One kind per choice |
+| Controls on the Mac or on Windows | Mac Catalyst apps have no Control Center controls; Windows has no equivalent | — |
+| A ticking clock on Windows | A card is a snapshot; nothing on the board counts | `W.Timer` and `W.Relative` are drawn in minutes and redrawn every minute while the board shows them |
+| Text in a colour of the app's own on Windows | A card names its colours (`accent`, `good`, `light`, `dark`…) | A fixed colour becomes the light or dark text it is nearest; a picture for an exact colour |
+
+### Known gaps on Android
+
+- `W.Relative` is a chronometer counting up (`03:12`), not "3 min ago" — `RemoteViews` has no system-drawn relative text, and a text the app computed would stand still. `rounded: true` and `ago: true` are drawn the same way.
+- `W.Spacer` only stretches inside a stack that is wider than its content; stacks are full-width, so the usual `HStack(text, Spacer(), timer)` works, a spacer in a nested vertical stack does not.
+- No custom fonts and no rounded design: `RemoteViews` cannot set a typeface.
+- A ZStack's layers and a VStack child with `HorizontalOptions` each sit in a thin frame whose gravity places them (`spine_widget_align_layer`, `spine_widget_align_row`): `RemoteViews` cannot set a child's `layout_gravity`, but it can set a `LinearLayout`'s gravity. A ZStack used to put its layers at the top left; it now centres them, as iOS does.
+- `W.Icon`'s `size` needs Android 12; below it an icon stays 20 dp.
+- `.CornerRadius` needs Android 12; below it a stack's background is square, and so is a widget's own `Background` — `RemoteViews` can neither clip nor tint there.
+- Stack spacing needs Android 12; below it children sit edge to edge.
+- Nine widget kinds, as on iOS.
+
+### Known gaps on Windows
+
+- **Colours of text are names.** A card cannot draw text in an exact colour; draw a picture where the exact colour matters.
+- **No layers.** A `ZStack` whose bottom layer is a stored picture becomes a container with that picture behind the rest; any other `ZStack` draws its layers top to bottom.
+- **No margins.** `.Margin` is not drawn; padding is.
+- **Clocks count in minutes.** The board does not tick, so a timer shows minutes and is redrawn every minute while it is on screen.
+- **Sparklines are straight.** The line joins the points with straight segments, not the monotone curve of the other platforms.
+- **No Live Activities and no controls.** Windows has neither; the services say so (`AreActivitiesEnabled`, `IControlService.IsSupported`).
+- **The sizes and insets were measured** on Windows 11 build 26300 at 150 %: the board draws the card at the widget's full height, with 41 points above the content for its header and 5 below. A board that draws them otherwise leaves a margin under the surface, crops it, or moves the content off centre.
+
+## Sample
+
+Samples: `samples/MauiSpineSampleApp/Widgets/` (`SampleWidget.cs`, `CardWidget.cs`, `PushWidget.cs`, `RemoteWidget.cs`, `PictureWidget.cs`)
+
+## See also
 
 - [Human Interface Guidelines: Live Activities](https://developer.apple.com/design/human-interface-guidelines/live-activities) — what each presentation is for, and how much they can carry
 - [Apple Developer Forums: `.timer` text expands too much in a Live Activity](https://developer.apple.com/forums/thread/723316) — the width behaviour described above
 - [Spine.Widgets proposal](../proposals/spine-widgets.md) — the architecture, the platform survey, and the spike this grew out of
-- Samples: `samples/MauiSpineSampleApp/Widgets/` (`SampleWidget.cs`, `CardWidget.cs`, `PushWidget.cs`, `RemoteWidget.cs`, `PictureWidget.cs`)

@@ -4,6 +4,10 @@
 controls show. The app and the framework read it the same way, and the app overrides any key a
 control uses by defining that key itself.
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows, the same on all four.
+
 ## Documents
 
 The default source is XML, one document per culture, embedded in the app:
@@ -124,17 +128,6 @@ theme; `null` removes it. Turn storing off with `options.Strings.Persist = false
 
 A Language row for a settings page is in [Settings pages](settings-pages.md#language).
 
-## Resolution and fallback
-
-Providers are asked in order: the ones added with `options.Strings.AddProvider`, then the embedded
-documents of the registered assemblies, then each Spine package's defaults. For every provider the
-culture chain is walked (`sv-SE`, then `sv`, then the neutral document) before the next provider is
-asked, so an app's neutral text for a key still beats a package's translation of it. Resolved values
-are cached per culture; a cached lookup allocates nothing.
-
-A key no provider has resolves to the key itself, so it is visible on screen, and is reported once
-through `Missing` and the debug output.
-
 ## Other sources
 
 - `ResxStringProvider(MyResources.ResourceManager)` reads an existing `.resx`, so an app keeps
@@ -156,7 +149,24 @@ Every key Spine ships starts with `Spine.`, followed by the package's area (`Spi
 with a `Confirm` or `Cancel` role and no text of its own; `Spine.Tray.Quit` is the last item of the menu-bar or tray
 menu. A control package ships its defaults the same
 way and registers them with `SpineStrings.Current.AddDefaults(...)` from the control's static constructor, the first time one is created (this does not raise `Changed`); the
-app's own documents always win.
+app's own documents always win. Each package's keys are under [Keys by package](#keys-by-package).
+
+## Background
+
+### Resolution and fallback
+
+Providers are asked in order: the ones added with `options.Strings.AddProvider`, then the embedded
+documents of the registered assemblies, then each Spine package's defaults. For every provider the
+culture chain is walked (`sv-SE`, then `sv`, then the neutral document) before the next provider is
+asked, so an app's neutral text for a key still beats a package's translation of it. Resolved values
+are cached per culture; a cached lookup allocates nothing.
+
+A key no provider has resolves to the key itself, so it is visible on screen, and is reported once
+through `Missing` and the debug output.
+
+## Reference
+
+### Keys by package
 
 | Package | Keys |
 |---|---|

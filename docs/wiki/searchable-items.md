@@ -7,10 +7,6 @@
 </p>
 <p align="center"><sub>A room from the Showcase in Spotlight, with its SVG icon drawn on the accent</sub></p>
 
----
-
-## Concepts
-
 | Term | Description |
 |---|---|
 | `ISearchIndex` | The app's entries in the platform's search. Registered by `UseSpine`; inject it |
@@ -18,7 +14,14 @@
 | `NavigationTarget` | A page and its parameter as data: `NavigationTarget.To<TPage>()` or `NavigationTarget.To<TPage, TParam>(param)` |
 | `[Searchable]` | Puts a page itself in the search as a fixed entry, indexed at every start |
 
----
+## Platforms
+
+| Platform | Where items appear | Notes |
+|---|---|---|
+| iOS | Spotlight: swipe down on the Home Screen | Core Spotlight (`CSSearchableIndex`), continued through `NSUserActivity`. Title, description, keywords and the icon are used |
+| Mac Catalyst | Spotlight | The same code as iOS |
+| Android | Dynamic shortcuts: the long-press menu on the app icon, and launchers that search shortcuts | See [Android](#android) |
+| Windows | Nowhere | No system index: `IsSupported` is `false` and every call does nothing |
 
 ## 1. Index items
 
@@ -46,15 +49,11 @@ public partial class RoomsPageViewModel(ISearchIndex searchIndex) : ViewModelBas
 - `RemoveAsync(id)` takes one away, `RemoveAllAsync()` all the app's items (not the `[Searchable]` pages), and `GetIdsAsync()` says what is in the index.
 - Index when the content arrives or changes (a competition is loaded, a team is followed), and remove what is gone. The index outlives the app's process, so it does not need to be rebuilt at every start.
 
----
-
 ## 2. When a result is tapped
 
 Spine opens the target with `ShowAsync<TPage, TParam>(param)`, the call it uses for every way into the app from outside (see [Showing a page from outside the app](regions.md#showing-a-page-from-outside-the-app)): a page already on the stack is gone back to, and the page gets its parameter in `OnNavigationParameterAsync`.
 
 On a cold start Spine waits for the app's root page to be in place and shows the target over it, so going back from the result leads into the app.
-
----
 
 ## 3. Store an id, not the data
 
@@ -75,8 +74,6 @@ builder.UseSpine(options =>
 internal partial class AppJson : JsonSerializerContext;
 ```
 
----
-
 ## 4. Pages as fixed entries
 
 ```csharp
@@ -87,22 +84,11 @@ public partial class ThemePage { }
 
 Spine indexes every `[Searchable]` page shortly after startup, under the id `spine.page:<full type name>`, and opens it without a parameter. The title defaults to the page's navigable `Title`. An entry whose page has lost the attribute is removed at the next start.
 
----
-
 ## 5. Icons
 
 `Icon` names an SVG, found as `SvgImageSource.Svg` finds it (the app's own SVGs first, then [Plugin.Maui.Spine.Svg.Icons](svg.md)). Spine draws it in white (black on a light accent) on a tile of the app's accent (`IThemeService.Accent`, or system blue), because the OS shows it on its own background in light and dark mode. Unlike [shortcut icons](shortcuts.md#3-icons-and-subtitles-optional), nothing needs declaring in the project: the picture is handed to the OS when the item is indexed. A missing SVG is logged and the result shows the app icon.
 
----
-
-## Platform behavior
-
-| Platform | Where items appear | Notes |
-|---|---|---|
-| iOS | Spotlight: swipe down on the Home Screen | Core Spotlight (`CSSearchableIndex`), continued through `NSUserActivity`. Title, description, keywords and the icon are used |
-| Mac Catalyst | Spotlight | The same code as iOS |
-| Android | Dynamic shortcuts: the long-press menu on the app icon, and launchers that search shortcuts | See below |
-| Windows | Nowhere | No system index: `IsSupported` is `false` and every call does nothing |
+## Background
 
 ### Android
 
@@ -118,9 +104,9 @@ Android has no index a third-party app can fill for the system to show, so each 
 </p>
 <p align="center"><sub>Search items as shortcuts in the long-press menu on Android</sub></p>
 
----
+## Reference
 
-## `SearchableItem` parameters
+### `SearchableItem` parameters
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|

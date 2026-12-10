@@ -1,9 +1,5 @@
 # Shimmer and Skeleton
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.Shimmer
-```
-
 Skeleton loading for a page whose data is on its way. Two ways in, one drawing underneath:
 
 - **`Shimmer`** shows a placeholder layout you draw yourself and sweeps a soft band across it.
@@ -17,10 +13,6 @@ Skeleton loading for a page whose data is on its way. Two ways in, one drawing u
 
 The band is clipped to the placeholder blocks, so only the blocks light up and the gaps stay untouched. Placeholder and band colours follow the light/dark theme and repaint on a runtime switch. With Reduce Motion on (iOS, Mac Catalyst), Remove animations (Android) or Animation effects off (Windows), the placeholders stay and the band does not run.
 
-No registration is needed. The controls register their default text (the screen-reader announcement "Loading", key `Spine.Shimmer.Loading`) the first time they are used; an app overrides the key in its own strings (see [Strings](strings.md)).
-
----
-
 ## Platforms
 
 | Platform | Status |
@@ -32,7 +24,13 @@ No registration is needed. The controls register their default text (the screen-
 
 Plain MAUI drawing (`GraphicsView`, the Animation API); no native views, no SkiaSharp.
 
----
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Shimmer
+```
+
+No registration is needed. The controls register their default text (the screen-reader announcement "Loading", key `Spine.Shimmer.Loading`) the first time they are used; an app overrides the key in its own strings (see [Strings](strings.md)).
 
 ## Shimmer
 
@@ -59,8 +57,6 @@ Plain MAUI drawing (`GraphicsView`, the Animation API); no native views, no Skia
 Size changes anywhere in the skeleton and views added or removed are noticed on their own; the scan runs after the layout pass has finished, so a block sized by its parent is measured at its final size.
 
 The real content is usually a sibling toggled by the same flag, because the shimmer clips to its own bounds (a card's shadow inside it would be cut).
-
----
 
 ## Skeleton.IsActive
 
@@ -129,13 +125,7 @@ For a first page of a list, put `Skeleton.IsActive` on the layout that holds the
 
 A `TaskState` with a `placeholder` does the row swapping for you; see [With TaskState](#with-taskstate).
 
-In a `CollectionView` the same idea applies per row: put it on the item template's root layout, bound to the page's flag with `{PageBinding People.IsLoading}` or to a flag every placeholder item carries. [Loading states](loading-states.md#skeletons) has the sample, and the Showcase's **A list that loads** page runs it. All skeletons on screen read one clock, so a list of them sweeps as one.
-
-### How it sits in the layout
-
-The skeleton is drawn by one extra child added to the layout while active and removed afterwards. It measures to nothing and covers the whole layout; in a stack it hands back the spacing the stack puts before it, so the layout is exactly as tall as without it. Code that counts the layout's `Children` while it is active sees one more. In a `FlexLayout` that distributes space (`JustifyContent="SpaceBetween"` and similar) the extra child takes a share; put the attached property on a layout inside instead.
-
----
+In a `CollectionView` the same idea applies per row: put it on the item template's root layout, bound to the page's flag with `{PageBinding People.IsLoading}` or to a flag every placeholder item carries. All skeletons on screen read one clock, so a list of them sweeps as one.
 
 ## Look
 
@@ -153,6 +143,37 @@ The skeleton is drawn by one extra child added to the layout while active and re
 - **`WaveOpacity`**: the peak alpha at the centre of the band's gradient, 0–1; the edges fade to 0. Default 0.3.
 
 Changing either repaints at once.
+
+## With TaskState
+
+`Skeleton.IsActive` takes a plain `bool`, so it binds to whatever says "loading": a view model flag, or a `TaskState`'s `IsLoading`. A `TaskState` made with a `placeholder` gives the placeholder rows as its `Value` until the first result, and a `StateView` shows the content, not a spinner, while it loads. The skeleton needs no flag or row swapping of the page's own:
+
+```csharp
+People = Load(ct => api.GetPeopleAsync(ct), placeholder: () => [.. Enumerable.Repeat(Person.Empty, 4)]);
+```
+
+```xml
+<StateView State="{Binding People}">
+    <VerticalStackLayout Skeleton.IsActive="{Binding People.IsLoading}"
+                         BindableLayout.ItemsSource="{Binding People.Value}"> … </VerticalStackLayout>
+</StateView>
+```
+
+## Background
+
+### How it sits in the layout
+
+The skeleton is drawn by one extra child added to the layout while active and removed afterwards. It measures to nothing and covers the whole layout; in a stack it hands back the spacing the stack puts before it, so the layout is exactly as tall as without it. Code that counts the layout's `Children` while it is active sees one more. In a `FlexLayout` that distributes space (`JustifyContent="SpaceBetween"` and similar) the extra child takes a share; put the attached property on a layout inside instead.
+
+### Behaviour notes
+
+- **Only while it can be seen.** The band runs while the control is loaded, visible and loading; it stops on `Unloaded`, `IsVisible = false` and when the handler goes away (the only teardown an abandoned Android window gives), so nothing ticks in the background.
+- **~40 fps.** The band is slow and soft-edged; 40 fps is smooth for it and halves the invalidations of 60 fps while pages build content under it.
+- **Cached drawing.** The clip path, the fill path and the gradient are built once and kept until the blocks or the style change.
+- **Shapes are skipped.** A `StrokeShape` set by a `Style` is one shared instance for every border using that style; a size-changed handler on it would keep the page alive for the life of the app. Shapes have no frame of their own, so nothing is lost.
+- **No gradient-brush BoxView.** A `BoxView` with an animated `LinearGradientBrush` renders as a solid black box on Android; the band is drawn on a `GraphicsView`.
+
+## Reference
 
 ### ShimmerStyleOptions
 
@@ -183,31 +204,10 @@ Colours are nullable: a colour left unset on an instance comes from the resource
 
 The options object is resolved once per theme change (a cached copy against `SpineTheme.Version`); changing an options object's properties from code after it has been used takes effect at the next theme change. Assign a new object instead.
 
----
+## Sample
 
-## Behaviour notes
+Skeleton rows in a `CollectionView` are shown elsewhere. [Loading states](loading-states.md#skeletons) has the sample, and the Showcase's **A list that loads** page runs it.
 
-- **Only while it can be seen.** The band runs while the control is loaded, visible and loading; it stops on `Unloaded`, `IsVisible = false` and when the handler goes away (the only teardown an abandoned Android window gives), so nothing ticks in the background.
-- **~40 fps.** The band is slow and soft-edged; 40 fps is smooth for it and halves the invalidations of 60 fps while pages build content under it.
-- **Cached drawing.** The clip path, the fill path and the gradient are built once and kept until the blocks or the style change.
-- **Shapes are skipped.** A `StrokeShape` set by a `Style` is one shared instance for every border using that style; a size-changed handler on it would keep the page alive for the life of the app. Shapes have no frame of their own, so nothing is lost.
-- **No gradient-brush BoxView.** A `BoxView` with an animated `LinearGradientBrush` renders as a solid black box on Android; the band is drawn on a `GraphicsView`.
+## See also
 
----
-
-## With TaskState
-
-`Skeleton.IsActive` takes a plain `bool`, so it binds to whatever says "loading": a view model flag, or a `TaskState`'s `IsLoading`. A `TaskState` made with a `placeholder` gives the placeholder rows as its `Value` until the first result, and a `StateView` shows the content, not a spinner, while it loads. The skeleton needs no flag or row swapping of the page's own:
-
-```csharp
-People = Load(ct => api.GetPeopleAsync(ct), placeholder: () => [.. Enumerable.Repeat(Person.Empty, 4)]);
-```
-
-```xml
-<StateView State="{Binding People}">
-    <VerticalStackLayout Skeleton.IsActive="{Binding People.IsLoading}"
-                         BindableLayout.ItemsSource="{Binding People.Value}"> … </VerticalStackLayout>
-</StateView>
-```
-
-See [Loading states](loading-states.md).
+- [Loading states](loading-states.md)

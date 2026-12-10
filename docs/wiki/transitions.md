@@ -2,7 +2,16 @@
 
 `Transition.Tag` links a view on one page to a view on the page navigated to. When Spine pushes or pops between them, it carries the view from one page to the other: as a **shared element** that flies between them while the pages slide, or as a **zoom** in which the page itself grows out of the view and shrinks back into it. It needs one attached property on each side and nothing to register. The attached property is in `Plugin.Maui.Spine.Extensions`.
 
----
+## Platforms
+
+| | iOS / Mac Catalyst | Android | Windows |
+|---|---|---|---|
+| Shared element | Pictures from the views, moved with Core Animation | Bitmaps from the views, moved with a `ValueAnimator` | The usual transition |
+| Zoom | The front layer's content scaled with its `sublayerTransform`, cut by a `CALayer` mask | The front layer scaled about its centre, cut by a rounded outline | The usual transition |
+| Back-swipe zoom | Yes | Yes | — |
+| `Transition.IsSupported` | `true` | `true` | `false` |
+
+On Windows the first `Transition.Tag` set writes one line to the console, `[Spine] Transition.Tag does nothing on this platform: …`, once for the app and not per view.
 
 ## Shared element
 
@@ -67,18 +76,7 @@ Put the tag on the page itself, and the whole page grows out of the view with th
 - **The page opens as a sheet, or the user switches tabs.** Tags pair up within one navigation stack: a region, a tab or a sheet's own stack.
 - **`SetRootAsync`, or going back several pages at once** (`ShowAsync` to a page further down the stack).
 
----
-
-## Platforms
-
-| | iOS / Mac Catalyst | Android | Windows |
-|---|---|---|---|
-| Shared element | Pictures from the views, moved with Core Animation | Bitmaps from the views, moved with a `ValueAnimator` | The usual transition |
-| Zoom | The front layer's content scaled with its `sublayerTransform`, cut by a `CALayer` mask | The front layer scaled about its centre, cut by a rounded outline | The usual transition |
-| Back-swipe zoom | Yes | Yes | — |
-| `Transition.IsSupported` | `true` | `true` | `false` |
-
-On Windows the first `Transition.Tag` set writes one line to the console, `[Spine] Transition.Tag does nothing on this platform: …`, once for the app and not per view.
+## Background
 
 Spine pages are views in one region, not view controllers or fragments, so the platforms' own page transitions have nothing to attach to. Spine moves the views itself, and it is the same on iOS 17 as on 26.
 

@@ -20,7 +20,13 @@ It replaces packages such as Sharpnado.MaterialFrame. The sample's collapsing he
 
 A material shows what is behind it, so it needs something behind it: a photo, a map, or a [MeshBackground](mesh-background.md), a drifting mesh gradient made for the purpose.
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. A kind the platform cannot draw falls back by itself, as the table under [Kinds](#kinds) shows, so most apps never need to ask. An app that would rather choose something else itself, such as a solid bar instead of floating glass, asks `Material.IsSupported(kind)`: `true` when the kind is drawn as itself here. `Glass` is supported on iOS and Mac Catalyst 26 and later, `Blur` everywhere but Android before 12, and `None` everywhere. Reduce Transparency does not change it.
+
+## Setup
+
+None. `UseSpine()` registers the handler mappings, and `Material.Kind` needs no prefix in XAML (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 
 ## Two layers
 
@@ -54,26 +60,9 @@ Apple's guidance applies everywhere: glass belongs to the controls that float ov
 
 With Reduce Transparency (iOS, Mac Catalyst) or transparency effects off (Windows), the system materials turn opaque by themselves, and so does a tint without a blur.
 
-### Availability
-
-A kind the platform cannot draw falls back by itself, as the table shows, so most apps never need to ask. An app that would rather choose something else itself, such as a solid bar instead of floating glass, asks `Material.IsSupported(kind)`: `true` when the kind is drawn as itself here. `Glass` is supported on iOS and Mac Catalyst 26 and later, `Blur` everywhere but Android before 12, and `None` everywhere. Reduce Transparency does not change it.
-
 <p align="center">
   <img src="images/materials-intensity-ios.png" width="720" alt="Blur at intensity 0.15, 0.4, 0.7 and 1 (top), glass at 0, 0.25, 0.5 and 1 (bottom) on iOS 26">
 </p>
-
-## Properties
-
-| Attached property | Type | Default | Description |
-|---|---|---|---|
-| `Material.Kind` | `MaterialKind` | the preset's, else `None` | What is done to what is behind: `None`, `Blur`, `Glass` |
-| `Material.Intensity` | `double` | the preset's, else `1` | How frosted what is behind becomes, 0 to 1: a blur from none to full, glass from clear to regular |
-| `Material.Tint` | `Color?` | `null`: the theme's surface, white in light mode and near-black (#1C1C1E) in dark | The colour over the material; on glass it tints the glass. Its own alpha counts too |
-| `Material.TintOpacity` | `double` | the preset's, else `0` | How much of the tint shows, 0 to 1 (opaque) |
-| `Material.Preset` | `MaterialPreset` | `None` | A named set of `Kind`, `Intensity` and `TintOpacity`. See [Presets](#presets) |
-| `Material.Interactive` | `bool` | `false` | iOS 26 glass lights up and swells under the finger, as system buttons do, content and all. `Glass` only |
-
-A view has a material when it has a kind or a tint opacity above 0.
 
 ## Presets
 
@@ -117,7 +106,9 @@ A container that spans more than its buttons, such as a header whose buttons mov
   <img src="images/materials-container-ios.png" width="600" alt="Two glass buttons apart, and merged when they come within the container's spacing">
 </p>
 
-## How it is drawn
+## Background
+
+### How it is drawn
 
 - **iOS and Mac Catalyst.** One `UIVisualEffectView` at the back of the view's platform view, as large as it:
   - Glass takes its corners from `UICornerConfiguration` (a capsule for an ellipse or a fully rounded rectangle, fixed corners otherwise), because a mask would cut off its edge highlights.
@@ -133,14 +124,25 @@ A container that spans more than its buttons, such as a header whose buttons mov
 - **Android before 12.** The tinted surface.
 - **Windows.** An `AcrylicBrush` (in-app acrylic) on the Border's shape, or a solid brush. Its tint colour and opacity are the tint's. Acrylic's blur is fixed, so `Intensity` is the brush's opacity.
 
-## Registration
-
-None. `UseSpine()` registers the handler mappings, and `Material.Kind` needs no prefix in XAML (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
-
-## Also built on it
+### Also built on it
 
 - **The header bar's scroll edge where the system does not draw one** (Android, Windows) is a `Blur` material with a fade (`SoftEdge`, `SoftStatusBar`) or a hairline (`HardEdge`). On Android 12+ that is a real blur of the rows under the bar. On iOS 27 it keeps the system's thin (soft) and standard (hard) materials, which it is tuned against. See [Header bar backgrounds](regions.md#backgrounds).
 - **A highlight that sweeps over a panel as the phone tilts** is a soft gradient inside the material with a [`Motion.Depth`](motion.md#a-highlight-that-sweeps-over-a-surface) of its own.
+
+## Reference
+
+### Material
+
+| Attached property | Type | Default | Description |
+|---|---|---|---|
+| `Material.Kind` | `MaterialKind` | the preset's, else `None` | What is done to what is behind: `None`, `Blur`, `Glass` |
+| `Material.Intensity` | `double` | the preset's, else `1` | How frosted what is behind becomes, 0 to 1: a blur from none to full, glass from clear to regular |
+| `Material.Tint` | `Color?` | `null`: the theme's surface, white in light mode and near-black (#1C1C1E) in dark | The colour over the material; on glass it tints the glass. Its own alpha counts too |
+| `Material.TintOpacity` | `double` | the preset's, else `0` | How much of the tint shows, 0 to 1 (opaque) |
+| `Material.Preset` | `MaterialPreset` | `None` | A named set of `Kind`, `Intensity` and `TintOpacity`. See [Presets](#presets) |
+| `Material.Interactive` | `bool` | `false` | iOS 26 glass lights up and swells under the finger, as system buttons do, content and all. `Glass` only |
+
+A view has a material when it has a kind or a tint opacity above 0.
 
 ## Sample
 

@@ -1,8 +1,10 @@
 # Windows Platform Options
 
-Spine exposes a rich set of Windows-specific settings under `SpineOptions.Windows`. All properties only take effect on the Windows platform and are silently ignored on other targets.
+Spine exposes a rich set of Windows-specific settings under `SpineOptions.Windows`.
 
----
+## Platforms
+
+Windows. All properties only take effect on the Windows platform and are silently ignored on other targets.
 
 ## Configuration
 
@@ -31,8 +33,6 @@ builder.UseSpine(options =>
 ```
 
 An app that also runs on the Mac sets the tray icon, its tooltip, close-to-background and the window's sizes once, under `options.Desktop`: see [Both desktops at once](#both-desktops-at-once-optionsdesktop).
-
----
 
 ## Both desktops at once: `options.Desktop`
 
@@ -69,8 +69,6 @@ Sizes are in the points the app lays out in, on both.
 
 On the Mac the initial size means the first start only, as here with `PersistWindowPosition`: [macOS options](macos-options.md#the-windows-first-and-smallest-size) has the details.
 
----
-
 ## Window size and position
 
 | Property | Type | Default | Description |
@@ -96,8 +94,6 @@ On the Mac the initial size means the first start only, as here with `PersistWin
 | `BottomCenter` | Horizontally centered at the bottom |
 | `BottomRight` | Bottom-right corner of the screen |
 
----
-
 ## Window chrome
 
 | Property | Type | Default | Description |
@@ -110,8 +106,6 @@ On the Mac the initial size means the first start only, as here with `PersistWin
 The window opens without a visible focus. WinUI would give the first tab stop, usually the header bar's first button,
 keyboard focus with its focus rectangle. Spine gives that first focus to the window's root view instead, which draws
 none. Tab then goes to the first button with its rectangle, as in Windows' own apps.
-
----
 
 ## Taskbar and tray
 
@@ -166,8 +160,6 @@ options.Windows.CloseToBackground = true;
 
 Tray menu items are populated automatically from shortcuts registered via `options.Shortcuts.UseHandler<MyHandler>()`, unless a shortcut passes `showInTray: false`. See [Shortcuts](shortcuts.md).
 
----
-
 ## Window backdrop
 
 Spine supports Windows system backdrop materials (Mica and Acrylic) that adapt automatically to light/dark theme.
@@ -197,8 +189,6 @@ options.Windows.Backdrop = WindowBackdrop.Mica;               // main window
 options.Windows.BottomSheetBackdrop = WindowBackdrop.Acrylic;  // sheet surface
 ```
 
----
-
 ## Window sizes from the content
 
 A page that suggests window sizes for its content (`SuggestWindowSizes` on its view model, see [macOS options](macos-options.md#window-sizes-from-the-content)) has them in the window's own system menu: right-click the title row (the header bar in the caption row, or Spine's title bar), or press Alt+Space. They sit above Close, after a separator, and the size the window has is checked. Commands (`WindowSize.IsCommand`, such as "Fit to content") come after the sizes behind a separator of their own, unchecked.
@@ -213,8 +203,6 @@ A page that suggests window sizes for its content (`SuggestWindowSizes` on its v
 |---|---|---|---|
 | `FitWindowToContent` | `bool?` | `null` | Fit the window to the first page's suggestion at launch. `null` takes `options.Desktop.FitWindowToContent`, and without that false |
 
----
-
 ## Single-instance enforcement
 
 | Property | Type | Default | Description |
@@ -222,8 +210,6 @@ A page that suggests window sizes for its content (`SuggestWindowSizes` on its v
 | `AllowMultipleInstances` | `bool` | `false` | When `false`, a second launch redirects to the existing instance |
 
 By default, only one instance of the app is allowed to run. A second launch activates the running instance and exits immediately. Set `AllowMultipleInstances = true` to allow side-by-side instances.
-
----
 
 ## Title bar (desktop header)
 
