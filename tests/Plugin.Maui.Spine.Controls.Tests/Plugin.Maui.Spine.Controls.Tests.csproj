@@ -33,6 +33,7 @@
 		<Compile Include="..\..\src\Plugin.Maui.Spine.Controls.Charts\ScrollMotion.cs" Link="ScrollMotion.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine.Controls.Charts\SectionLayout.cs" Link="SectionLayout.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine.Controls.Rows\SpineRowDefaults.cs" Link="SpineRowDefaults.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine.Controls.HeroCollectionView\HeroCollapse.cs" Link="HeroCollapse.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

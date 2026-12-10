@@ -179,6 +179,7 @@ public static class HeaderBar
     sealed class CollapseTracker(View page, ViewModelBase viewModel)
     {
         View? _source;
+        IHeaderBarHero? _hero;
         bool _waiting;
         bool _addedTop;
 
@@ -211,6 +212,14 @@ public static class HeaderBar
             _source = source;
             viewModel.HeaderBarScrollSource = source;
             ApplyInset();
+
+            if (source is IHeaderBarHero hero)
+            {
+                _hero = hero;
+                hero.CollapseChanged += OnHeroChanged;
+                viewModel.PropertyChanged += OnHeroPageChanged;
+                ApplyHero();
+            }
 
             switch (source)
             {
@@ -258,12 +267,57 @@ public static class HeaderBar
             }
         }
 
+        // A hero under the bar: Spine's bar follows its collapse, and the hero the bar's height.
+        IHeaderBarHero? HeroUnderBar =>
+            viewModel is { HeaderBarMode: HeaderBarMode.Overlay, IsHeaderBarVisible: true } ? _hero : null;
+
+        void ApplyHero()
+        {
+            if (_hero is not { } hero)
+                return;
+
+            var under = HeroUnderBar is not null;
+            viewModel.HeaderBarTitleCollapses = under;
+            hero.HeaderBarHeight = under ? viewModel.SafeAreaInsets.Top : null;
+
+            if (!under)
+            {
+                hero.HeaderBarBackgroundProgress = 0;
+                viewModel.HeaderBarBackdrop = GetBackdrop(page);
+                viewModel.HeaderBarBackdropColor = null;
+            }
+        }
+
+        void OnHeroChanged(object? sender, EventArgs e) => Update();
+
+        void OnHeroPageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(ViewModelBase.SafeAreaInsets) or nameof(ViewModelBase.HeaderBarMode)
+                or nameof(ViewModelBase.IsHeaderBarVisible) or nameof(ViewModelBase.EffectiveHeaderBarBackground))
+            {
+                ApplyHero();
+                Update();
+            }
+        }
+
         void Detach()
         {
             if (_addedTop && _source is not null)
                 SafeArea.SetScrollInset(_source, SafeArea.GetScrollInset(_source) & ~PageEdges.Top);
 
             _addedTop = false;
+
+            if (_hero is { } hero)
+            {
+                hero.CollapseChanged -= OnHeroChanged;
+                viewModel.PropertyChanged -= OnHeroPageChanged;
+                hero.HeaderBarHeight = null;
+                hero.HeaderBarBackgroundProgress = 0;
+                viewModel.HeaderBarTitleCollapses = false;
+                viewModel.HeaderBarBackdrop = GetBackdrop(page);
+                viewModel.HeaderBarBackdropColor = null;
+                _hero = null;
+            }
 
             switch (_source)
             {
@@ -302,8 +356,35 @@ public static class HeaderBar
             _offset = NativeOffset() ?? reported;
 
             var reduced = ReducedMotion.IsOn;
-            viewModel.HeaderBarCollapseProgress = TitleProgress(_offset, EffectiveCollapseDistance(page, _source), reduced);
-            viewModel.ScrollEdgeProgress = ScrollEdgeProgress(_offset, GetScrollEdgeStart(page), reduced);
+            var hero = HeroUnderBar;
+
+            // A hero's header comes back as soon as the list scrolls up, wherever the list is, so the
+            // bar follows how far the hero has closed rather than the offset.
+            var travelled = hero?.CollapseOffset ?? _offset;
+            var distance = hero is not null && !page.IsSet(CollapseDistanceProperty)
+                ? hero.CollapseDistance
+                : EffectiveCollapseDistance(page, _source);
+            var waits = hero is not null
+                || viewModel is { HeaderBarMode: HeaderBarMode.Overlay, LargeTitle: true } && GetBackdrop(page) is not null;
+            var start = HeaderBarCollapse.ScrollEdgeStart(
+                page.IsSet(ScrollEdgeStartProperty), GetScrollEdgeStart(page), distance, HeaderBarConstants.ScrollEdgeFadeLength, waits);
+
+            viewModel.HeaderBarCollapseProgress = TitleProgress(travelled, distance, reduced);
+            viewModel.ScrollEdgeProgress = ScrollEdgeProgress(travelled, start, reduced);
+
+            if (hero is not null)
+            {
+                // The hero's header gives way to a background the bar draws; a transparent bar keeps it.
+                var background = viewModel.EffectiveHeaderBarBackground == HeaderBarBackground.Transparent ? 0 : viewModel.ScrollEdgeProgress;
+                hero.HeaderBarBackgroundProgress = background;
+
+                // The bar's buttons are tinted for the hero's photo, or its plain surface, while it shows behind them.
+                var behind = background < 0.5;
+                if (GetBackdrop(page) is null)
+                    viewModel.HeaderBarBackdrop = behind ? hero.Backdrop : null;
+                viewModel.HeaderBarBackdropColor = behind && viewModel.HeaderBarBackdrop is null ? hero.BackdropColor : null;
+            }
+
             viewModel.RaiseHeaderBarBackdropMoved();
         }
 

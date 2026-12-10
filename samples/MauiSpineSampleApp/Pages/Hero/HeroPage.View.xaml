@@ -9,16 +9,17 @@
 
         <HeroCollectionView
             ItemsSource="{Binding Rows}"
-            HeaderImageSource="mountain.png"
-            HeaderTitle=""
+            HeaderImageSource="{Binding HeroImage}"
+            HeaderBackgroundColor="{Binding HeroColor}"
+            HeaderTitle="{Binding HeroTitle}"
+            CollapseProgress="{Binding HeroCollapse}"
             HeaderImageCollapse="{Binding ImageCollapse}"
             Reorder.Mode="{Binding ReorderMode}"
             SafeArea.PageMargin="True"
-            HeaderMaxHeight="{Binding HeaderMaxHeight}"
-            HeaderMinHeight="{Binding HeaderMinHeight}">
+            HeaderMaxHeight="{Binding HeaderMaxHeight}">
 
             <HeroCollectionView.HeaderOverlayContent>
-                <!-- Fades in as the hero collapses: a blur of the photo behind the header bar. -->
+                <!-- Fades in as the hero collapses: a blur of the hero behind a header bar that draws nothing itself. -->
                 <Border Material.Preset="BlurUltraThin" StrokeThickness="0" IsVisible="{Binding Blur}" />
             </HeroCollectionView.HeaderOverlayContent>
 
@@ -31,7 +32,7 @@
                                 <PackageChips Packages="Plugin.Maui.Spine.Controls.HeroCollectionView" />
 
                                 <Example Title="Collapsing header"
-                                         Summary="A list under a photo that shrinks to a compact header as the list scrolls, and stretches when the list is pulled down. Choose what the photo does on the way, and what lies over it once the header is compact."
+                                         Summary="A list under a hero that closes as the list scrolls, on the page's real header bar: the bar's buttons lie over the hero, and its title and background come in as the hero closes. Choose a photo or a plain hero, the platform's bar or the hero kept behind it, and what the photo does on the way."
                                          OptionsCommand="{Binding ShowOptionsCommand}"
                                          Code="{Binding Code}"
                                          Margin="0,12,0,0">

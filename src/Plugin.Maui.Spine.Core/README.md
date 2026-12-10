@@ -15,6 +15,7 @@ Install it yourself only to build a control or a library on these types without 
 | `SpineStyleOptions<TSelf>` | Base for a code-drawn control's style options: the instance, then the `Default…StyleOptions` application resource, then the code defaults for the theme in effect |
 | `ReducedMotion` | `IsOn` and `Changed`: Reduce Motion on iOS and Mac Catalyst, Remove animations on Android, Animation effects off on Windows |
 | `SpineColors`, `SpineMetrics`, `SpineStyles` | The colours, sizes, text styles and button styles Spine's controls share, with each platform's value: `SpineColors.SecondaryText(theme)`, `SpineMetrics.RowHeight`, `SpineStyles.Label(SpineTextStyle.Footnote)`, `SpineStyles.Button(SpineButtonRole.Primary)` |
+| `IHeaderBarHero` | A list with a collapsing header of its own, for Spine's header bar to follow on an overlay page: the bar tells it its height and brings its title and background in as the header closes. `HeroCollectionView` implements it |
 | `PlatformValue` | A value per operating system or idiom (`PlatformValue.ForAndroid(8).Fallback(0)`), and `IsMacIdiom` |
 
 ## With and without `UseSpine()`
