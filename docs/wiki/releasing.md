@@ -18,13 +18,20 @@ The `Release` workflow (`.github/workflows/release.yml`) then:
 
 1. Checks out the whole history (the revision is the commit count) and works out the version.
 2. Builds every package project and the tests on `windows-latest` with the newest .NET 10 SDK at or above the one in `global.json` (`rollForward: latestFeature`) and that SDK's newest workload set.
-3. Runs the server tests (`tests/Plugin.Maui.Spine.Server.Tests`).
+3. Runs every test project under `tests/` with `ci/test-all.sh --no-build`: all but the live voice tests, which need real keys. The step's output and the run's summary have one line per project, and a project that fails is named with its failed tests; nothing is packed or published then, and the logs are kept as the `test-results` artifact.
 4. Packs with `-p:Version=<version>` into `artifacts/packages/`, symbols as `.snupkg`.
 5. Prints the `lib/`, `build/`, `buildTransitive/` and `native/` entries of every package, so the log shows that each MAUI package carries all four target frameworks and its build assets.
 6. Signs in to nuget.org with Trusted Publishing (the `NuGet/login` action trades the job's OpenID Connect token for a short-lived API key) and pushes every `.nupkg` (and its symbols) with `--skip-duplicate`, so a rerun does not fail on packages already published.
 7. Creates the GitHub release and its tag, `v<version>`, with auto-generated notes from the merged pull requests and the packages attached.
 
-The `CI` workflow runs the same build and pack on every pull request and on pushes to `master`, with more of the test projects than the release runs, and uploads the packages as a workflow artifact without publishing them.
+The `CI` workflow runs the same build, tests and pack on every pull request and on pushes to `master`, and uploads the packages as a workflow artifact without publishing them. It is switched off at present, so run the tests before merging:
+
+```bash
+ci/test-all.sh                 # every test project, Release, one line each
+ci/test-all.sh Voice Core      # only the projects whose name contains one of these
+```
+
+A test project is found by its folder, so a new one needs no edit to the script or to a workflow; it must be in `Spine.Packages.slnf`, which is what a release builds, and the script says so when it is not. On a machine whose first `dotnet` has no MAUI workloads, `DOTNET=/usr/local/share/dotnet/dotnet ci/test-all.sh` picks another. A test that waits for something another thread does waits for that thing (a counter, a task), with a limit of ten seconds, never for a number of milliseconds: the release runner is slower and busier than a desk.
 
 ## Why a Windows runner
 

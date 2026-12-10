@@ -130,7 +130,19 @@ internal sealed class AuthHost : IAsyncDisposable
     public FakeIssuer GoogleIssuer { get; }
     public FakeIssuer MicrosoftIssuer { get; }
     public IReadOnlyList<string> DeletedUsers { get; }
-    public RecordingEmailSender Email => App.Services.GetRequiredService<RecordingEmailSender>();
+    /// <summary>
+    /// What was sent. The server hands an email to a background task and answers without waiting for it, so
+    /// this waits for the ones under way: a test then reads the code of the answer it just got, not the code
+    /// before it (which is what a busy machine gave it).
+    /// </summary>
+    public RecordingEmailSender Email
+    {
+        get
+        {
+            App.Services.GetRequiredService<SpineAccounts>().EmailsSentAsync().GetAwaiter().GetResult();
+            return App.Services.GetRequiredService<RecordingEmailSender>();
+        }
+    }
     public FakeAppleEndpoints AppleEndpoints => App.Services.GetRequiredService<FakeAppleEndpoints>();
     public InMemorySpineAuthStore Store => (InMemorySpineAuthStore)App.Services.GetRequiredService<ISpineAuthStore>();
     public IUserResolver Users => App.Services.GetRequiredService<IUserResolver>();

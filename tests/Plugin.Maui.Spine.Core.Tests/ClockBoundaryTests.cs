@@ -226,7 +226,7 @@ public class ClockBoundaryTests
 
     private static async Task Eventually(Func<bool> condition)
     {
-        for (var i = 0; i < 200 && !condition(); i++)
+        for (var i = 0; i < 1000 && !condition(); i++)
             await Task.Delay(10);
 
         Assert.True(condition());

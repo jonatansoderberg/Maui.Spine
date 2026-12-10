@@ -41,13 +41,11 @@ public sealed class UsageReportTests : IAsyncLifetime
             input_token_details = new { cached_tokens = 300, audio_tokens = 100 }, output_token_details = new { audio_tokens = 150 } } } });
         _socket.Push(new { type = "response.done", response = new { id = "r2", status = "completed", usage = new { input_tokens = 400, output_tokens = 100,
             input_token_details = new { cached_tokens = 200, audio_tokens = 100 }, output_token_details = new { audio_tokens = 50 } } } });
-        for (var i = 0; i < 200 && _socket.Sent.Count < 1; i++)
-            await Task.Delay(10);
+        await _socket.Handled();
         _time.Advance(TimeSpan.FromSeconds(42));
-        await Task.Delay(100);
 
         await _session.EndAsync();
-        for (var i = 0; i < 300 && _tokens.UsageReports.IsEmpty; i++)
+        for (var i = 0; i < 1000 && _tokens.UsageReports.IsEmpty; i++)
             await Task.Delay(10);
 
         Assert.True(_tokens.UsageReports.TryDequeue(out var report), "no usage report was posted");

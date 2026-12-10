@@ -33,17 +33,17 @@ jobs:
 
       - run: dotnet build Spine.Packages.slnf -c Release --no-restore
 
-      - run: dotnet test tests/Plugin.Maui.Spine.Server.Tests -c Release --no-build
+      # Every test project under tests/ but the live ones that need keys: ci/test-all.sh finds them, so a new
+      # one runs here without an edit. The table is in this step's output and in the run's summary.
+      - name: Test
+        run: bash ci/test-all.sh --no-build
 
-      - run: dotnet test tests/Plugin.Maui.Spine.Layouts.Tests -c Release --no-build
-
-      - run: dotnet test tests/Plugin.Maui.Spine.Svg.Tests -c Release --no-build
-
-      - run: dotnet test tests/Plugin.Maui.Spine.Core.Tests -c Release --no-build
-
-      - run: dotnet test tests/Plugin.Maui.Spine.Barcodes.Tests -c Release --no-build
-
-      - run: dotnet test tests/Plugin.Maui.Spine.Controls.Tests -c Release --no-build
+      - name: Keep the test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: artifacts/test-results
 
       - run: dotnet pack Spine.Packages.slnf -c Release --no-build
 

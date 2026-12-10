@@ -46,7 +46,7 @@ public sealed class ServerSpeechTests
 
     private static async Task Until(Func<bool> condition)
     {
-        for (var i = 0; i < 200 && !condition(); i++)
+        for (var i = 0; i < 1000 && !condition(); i++)
             await Task.Delay(10);
         Assert.True(condition());
     }
@@ -75,7 +75,7 @@ public sealed class ServerSpeechTests
         Assert.Equal(50, utterance.Position.TotalMilliseconds, 0.5);
 
         _engine.Render(1200, 24_000);
-        Assert.Equal(SpeechEndReason.Completed, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(2)));
+        Assert.Equal(SpeechEndReason.Completed, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(10)));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class ServerSpeechTests
         Assert.Equal((4, 4), (words[1].Start, words[1].Length));
 
         _engine.Render(2400, 24_000);
-        Assert.Equal(SpeechEndReason.Completed, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(2)));
+        Assert.Equal(SpeechEndReason.Completed, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(10)));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class ServerSpeechTests
 
         utterance.Stop();
 
-        Assert.Equal(SpeechEndReason.Stopped, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(2)));
+        Assert.Equal(SpeechEndReason.Stopped, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.False(_engine.IsPlaying);
     }
 
@@ -130,7 +130,7 @@ public sealed class ServerSpeechTests
 
         var utterance = speech.Speak("Hej");
 
-        Assert.Equal(SpeechEndReason.Failed, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(2)));
+        Assert.Equal(SpeechEndReason.Failed, await utterance.Completed.WaitAsync(TimeSpan.FromSeconds(10)));
         var off = Assert.IsType<AIFeatureOffException>(failure);
         Assert.Equal("Read", off.Feature);
     }
@@ -144,7 +144,7 @@ public sealed class ServerSpeechTests
         Exception? failure = null;
         speech.Failed += e => failure = e;
 
-        Assert.Equal(SpeechEndReason.Failed, await speech.Speak("Hej").Completed.WaitAsync(TimeSpan.FromSeconds(2)));
+        Assert.Equal(SpeechEndReason.Failed, await speech.Speak("Hej").Completed.WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.Contains("SpeechFeature", failure!.Message);
     }
 }

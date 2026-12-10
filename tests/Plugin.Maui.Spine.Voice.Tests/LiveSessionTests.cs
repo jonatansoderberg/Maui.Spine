@@ -76,7 +76,7 @@ public sealed class LiveSessionTests : IAsyncLifetime
                 return condition();
         }
 
-        for (var i = 0; i < 200 && !Met(); i++)
+        for (var i = 0; i < 1000 && !Met(); i++)
             await Task.Delay(10);
         Assert.True(Met(), what);
     }
@@ -326,7 +326,7 @@ public sealed class LiveSessionTests : IAsyncLifetime
         _audio.Render(4800, 48_000);
 
         // The device keeps asking for audio; once none has come for a moment the farewell's item is done.
-        for (var i = 0; i < 20 && _ended.Count == 0; i++)
+        for (var i = 0; i < 500 && _ended.Count == 0; i++)
         {
             _time.Advance(TimeSpan.FromMilliseconds(100));
             _audio.Render(4800, 48_000);
