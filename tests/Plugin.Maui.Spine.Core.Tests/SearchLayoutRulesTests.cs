@@ -52,6 +52,15 @@ public class SearchLayoutRulesTests
     }
 
     [Fact]
+    public void A_field_behind_a_button_goes_where_an_automatic_one_does()
+    {
+        Assert.Equal(SearchLayout.Row, Resolve(SearchPlacement.Button));
+        Assert.Equal(SearchLayout.Trailing, Resolve(SearchPlacement.Button, trailing: true));
+        Assert.Equal(SearchLayout.TitleBar, Resolve(SearchPlacement.Button, titleBar: true));
+        Assert.Equal(SearchLayout.Row, Resolve(SearchPlacement.Button, inSheet: true, trailing: true));
+    }
+
+    [Fact]
     public void A_sheet_keeps_its_row_even_where_the_title_bar_could_take_the_field()
     {
         Assert.Equal(SearchLayout.Row, Resolve(inSheet: true, titleBar: true));

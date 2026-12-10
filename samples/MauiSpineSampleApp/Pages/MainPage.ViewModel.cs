@@ -194,7 +194,7 @@ public partial class MainPageViewModel : SampleViewModel
     // On Android (a Debug build): adb shell am start -n se.cosmomedia.spineshowcase/<activity> --es page Rows
     // (and --es do "…", --es theme Dark), since adb cannot set an app's environment.
     // SPINE_SHOWCASE_DO then runs steps on that page, separated by semicolons, so a check needs no clicks:
-    // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact, Flow, FlowStep), about (the About sheet), close, closesheet (the sheet with every page in it), styles (prints the UIKit style, Light or Dark, of each window's view controllers and segmented controls), back,
+    // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact, Flow, FlowStep), about (the About sheet), close, closesheet (the sheet with every page in it), searchbutton (the page whose search is behind a header-bar button), search (starts the shown page's search; search:end ends it), styles (prints the UIKit style, Light or Dark, of each window's view controllers and segmented controls), back,
     // scroll:700 (the page's scroll view, in points), scrollend, statelist (the loading states' list page) with
     // state:Empty (EmptyText, Error, RefreshError, List) or statetour (each of them for six seconds) and quit; on the Mac also closewindow (the window's
     // close button) and window (prints the app's AppKit windows: number, frame and minimum size). For example
@@ -221,6 +221,15 @@ public partial class MainPageViewModel : SampleViewModel
             PrintSegmentedStyles(subview);
     }
 #endif
+
+    // The search of the page shown on top: the last page in the window's tree that has one.
+    private PageSearch? CurrentSearch() =>
+        Application.Current!.Windows
+            .SelectMany(window => ((IVisualTreeElement)window).GetVisualTreeDescendants())
+            .OfType<View>()
+            .Select(view => view.BindingContext)
+            .OfType<ViewModelBase>()
+            .LastOrDefault(viewModel => viewModel.Search is not null && !ReferenceEquals(viewModel, this))?.Search;
 
     public override async Task OnAppearingAsync(NavigationDirection navigationDirection)
     {
@@ -308,6 +317,13 @@ public partial class MainPageViewModel : SampleViewModel
                             }
                         break;
 #endif
+                    case "searchbutton":
+                        await _navigation.NavigateToAsync<Search.SearchButtonPage>();
+                        break;
+                    case "search":
+                        if (CurrentSearch() is { } search)
+                            search.IsActive = arg != "end";
+                        break;
                     case "closesheet":
                         await _navigation.CloseSheetAsync();
                         break;

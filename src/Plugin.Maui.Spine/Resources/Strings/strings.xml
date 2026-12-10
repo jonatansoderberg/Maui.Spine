@@ -9,6 +9,7 @@
   <s key="Spine.Lightbox.SaveDenied.Message">Allow the app to add photos in Settings, then try again.</s>
   <s key="Spine.Lightbox.SaveFailed.Title">The photo wasn't saved</s>
   <s key="Spine.Header.Done">Done</s>
+  <s key="Spine.Header.Search">Search</s>
   <s key="Spine.Header.Cancel">Cancel</s>
   <s key="Spine.Dialog.Ok">OK</s>
   <s key="Spine.Tray.Quit">Quit</s>

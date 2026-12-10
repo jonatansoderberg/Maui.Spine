@@ -29,6 +29,7 @@
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Presentation\HeaderBarCollapse.cs" Link="HeaderBarCollapse.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\PageSearchDiscovery.cs" Link="PageSearchDiscovery.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\ToolkitNames.cs" Link="ToolkitNames.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\TabReturn.cs" Link="TabReturn.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\TiltTracker.cs" Link="TiltTracker.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Menu\MenuElements.cs" Link="Menu\MenuElements.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Menu\ActionSheet.cs" Link="Menu\ActionSheet.cs" />

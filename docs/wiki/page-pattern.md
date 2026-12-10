@@ -96,6 +96,25 @@ public partial class MyPageViewModel(INavigationService _navigation) : ViewModel
 }
 ```
 
+### The view's own appearing and disappearing
+
+What happens when a page is shown is nearly always the view model's business: load, poll, follow a service. A few things belong to the view: starting an animation, giving a control the focus, nudging a platform view. For those the page class has its own pair, so nothing has to go through the view model and no `Loaded` handler has to guess whether the page is the one shown:
+
+```csharp
+public partial class MapPage
+{
+    public MapPage() => InitializeComponent();
+
+    protected override void OnAppearing(NavigationDirection navigationDirection) =>
+        _ = Compass.FadeToAsync(1, 400);
+
+    protected override void OnDisappearing(NavigationDirection navigationDirection) =>
+        Compass.CancelAnimations();
+}
+```
+
+They follow the view model's `OnAppearingAsync` and `OnDisappearingAsync` exactly, and run right before them: once per appearance, on a push and a pop, a tab switch, a sheet that opens and closes, and for the root page. They are synchronous and run on the UI thread; start anything long with a discard, as above. Not called when the app goes to the background and comes back (that is the view model's `OnResumedAsync`).
+
 The lifecycle hooks a ViewModel can override (`OnAppearingAsync`, `OnDisappearingAsync`, `OnResumedAsync`, and the back and close guards) are described in [Regions](regions.md#lifecycle-hooks). Work that should run, pause and stop with the page (`Poll`, `WhileVisible`, `PageLifetime`) is described in [Work that lives with the page](regions.md#work-that-lives-with-the-page). A load with a loading, error and empty state (`Load`, `TaskState`, `StateView`) is described in [Loading states](loading-states.md).
 
 ---

@@ -9,6 +9,7 @@
   <s key="Spine.Lightbox.SaveDenied.Message">Låt appen lägga till bilder i Inställningar och försök igen.</s>
   <s key="Spine.Lightbox.SaveFailed.Title">Bilden sparades inte</s>
   <s key="Spine.Header.Done">Klar</s>
+  <s key="Spine.Header.Search">Sök</s>
   <s key="Spine.Header.Cancel">Avbryt</s>
   <s key="Spine.Dialog.Ok">OK</s>
   <s key="Spine.Tray.Quit">Avsluta</s>

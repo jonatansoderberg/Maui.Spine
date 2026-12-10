@@ -172,6 +172,41 @@ public interface INavigationService
     Task SwitchToTabAsync(Type pageType);
 
     /// <summary>
+    /// Switches to the tab rooted by <typeparamref name="TPage"/> and hands its view model
+    /// <paramref name="param"/> (<c>OnNavigationParameterAsync</c>), also when the tab is already shown. The tab it
+    /// left is remembered as the way back: see <see cref="ReturnToTabAsync"/>.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // From a race's page, in any tab: show it on the map tab.
+    /// await _navigation.SwitchToTabAsync&lt;MapPage, MapTarget&gt;(new MapTarget(race.Id));
+    ///
+    /// // In the map tab's view model: a way back for as long as there is one.
+    /// back.IsVisible = _navigation.CanReturnToTab;
+    /// [RelayCommand] private Task Back() =&gt; _navigation.ReturnToTabAsync();
+    /// </code>
+    /// </example>
+    /// <typeparam name="TPage">A page decorated with <see cref="NavigableTabAttribute"/> (validated at runtime).</typeparam>
+    /// <typeparam name="TParam">The parameter's type.</typeparam>
+    /// <param name="param">The value handed to the tab's root page.</param>
+    Task SwitchToTabAsync<TPage, TParam>(TParam param)
+        where TPage : INavigable, INavigableWithParameter<TParam>;
+
+    /// <summary>
+    /// Whether <see cref="ReturnToTabAsync"/> has a tab to go back to: code switched to the tab shown now from
+    /// another one, and that way back has not been used.
+    /// </summary>
+    bool CanReturnToTab { get; }
+
+    /// <summary>
+    /// Goes back to the tab that the last tab switch made in code left (<see cref="SwitchToTabAsync{TPage}"/>, its
+    /// overloads, or <see cref="NavigateToAsync{TPage}"/> to a tab page), with that tab's stack as it was. It
+    /// holds while the tab that was switched to is the one shown, and once. Returns <see langword="false"/> when
+    /// there is no way back or a guard refuses.
+    /// </summary>
+    Task<bool> ReturnToTabAsync();
+
+    /// <summary>
     /// The root page type of the tab shown now, or <see langword="null"/> when the app has no tab host (a plain root,
     /// such as a login page). Changes with every tab switch, by the user or in code.
     /// </summary>

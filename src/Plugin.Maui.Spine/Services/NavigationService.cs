@@ -97,11 +97,41 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public Type? ActiveTab => _host is SpineTabbedHostPage tabbedHost ? tabbedHost.ActiveTab : null;
 
-    private Task SwitchToTabCoreAsync(Type pageType)
+    private readonly TabReturn _tabReturn = new();
+
+    /// <inheritdoc/>
+    public Task SwitchToTabAsync<TPage, TParam>(TParam param)
+        where TPage : INavigable, INavigableWithParameter<TParam>
+    {
+        if (!_registry.IsTab(typeof(TPage)))
+            throw new InvalidOperationException(
+                $"'{typeof(TPage).Name}' is not a [NavigableTab] page — SwitchToTabAsync only targets tab roots.");
+
+        return NavigateToAsync<TPage, TParam>(param);
+    }
+
+    /// <inheritdoc/>
+    public bool CanReturnToTab => _tabReturn.Target(ActiveTab) is not null;
+
+    /// <inheritdoc/>
+    public async Task<bool> ReturnToTabAsync()
+    {
+        if (_tabReturn.Target(ActiveTab) is not { } target || !await PassGuardsAsync(target, GuardTrigger.Tab))
+            return false;
+
+        _tabReturn.Clear();
+        await SwitchToTabCoreAsync(target, remember: false);
+        return true;
+    }
+
+    private Task SwitchToTabCoreAsync(Type pageType, bool remember = true)
     {
         if (_host is not SpineTabbedHostPage tabbedHost)
             throw new InvalidOperationException(
                 "No tab host is active. Tab navigation requires [NavigableTab] pages and the tabbed host as window root.");
+
+        if (remember)
+            _tabReturn.Switched(tabbedHost.ActiveTab, pageType);
 
         return tabbedHost.SwitchToAsync(pageType);
     }

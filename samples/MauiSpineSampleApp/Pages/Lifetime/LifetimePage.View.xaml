@@ -51,6 +51,29 @@
             </Example.Code>
         </Example>
 
+        <Example Title="The view's own hook"
+                 Summary="OnAppearing and OnDisappearing on the page class are for what belongs to the view and not to the view model: an animation, the focus, a platform view that needs a nudge. They run with the view model's own calls, once per appearance.">
+            <VerticalStackLayout Spacing="6">
+                <Label x:Name="AppearanceLabel" Text="Not yet" />
+                <Label Text="The line is set and faded in by the page class each time the page is shown."
+                       Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
+            </VerticalStackLayout>
+            <Example.Code>
+                public partial class MapPage
+                {
+                    public MapPage() =&gt; InitializeComponent();
+
+                    protected override void OnAppearing(
+                        NavigationDirection navigationDirection) =&gt;
+                        _ = Compass.FadeToAsync(1, 400);
+
+                    protected override void OnDisappearing(
+                        NavigationDirection navigationDirection) =&gt;
+                        Compass.CancelAnimations();
+                }
+            </Example.Code>
+        </Example>
+
         <Example Title="Cancel a load when the user leaves"
                  Summary="PageLifetime is a cancellation token that ends when the page goes away. Pass it to what the page starts, and a slow load stops instead of finishing for nobody.">
             <VerticalStackLayout Spacing="6">

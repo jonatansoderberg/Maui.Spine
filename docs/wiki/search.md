@@ -65,7 +65,21 @@ Search!.IsActive = true;          // a "Search" row elsewhere on the page
 Search.IsVisible = Items.Count > 0;
 ```
 
-A page that starts its search from a button of its own, with no field at rest, hides the field and starts the search from the button. The field appears in the header bar's place while the search goes on, and goes away with it:
+### Behind a button
+
+`Placement = SearchPlacement.Button` puts the search behind a button in the header bar: no field at rest, a magnifier at the trailing end of the bar after the page's own actions, and the field in the bar's place while the search goes on.
+
+```csharp
+[PageSearch(Placeholder = "Search towns", Placement = SearchPlacement.Button)]
+[ObservableProperty]
+public partial string Query { get; set; } = "";
+```
+
+Pressing the button starts the search: on iPhone and Android the field takes the header bar's place with the platform's way out (the round X on iOS, the back arrow on Android; see [While searching](#while-searching)), on iPad and the Mac it opens from the button at the trailing end of the bar. When the search ends, the button is back. Spine makes the button, names it for screen readers (*Search*, in the app's language where Spine has it) and hides it while the field shows; there is nothing to write in the page. On Windows, whose search is a field in the title bar, `Button` is `Automatic`.
+
+Use it for a page where search is one of several things to do and a field at rest would take a row from the content: a list with a filter row of its own, a page with a hero. A page that is about finding something keeps the field in view (`Automatic`).
+
+A page that starts its search from something else than the header bar's button, such as a row of its own, hides the field and starts the search itself:
 
 ```csharp
 Search!.IsVisible = false;        // once, when the page is created
@@ -78,6 +92,8 @@ Without the attribute, set `Search = new PageSearch { Placeholder = "…", Submi
 
 ## Where the field goes
 
+`Button` shows no field at rest; once the search has started its field goes where `Automatic` puts it.
+
 | | `Automatic` | `Top` |
 |---|---|---|
 | iPhone | A row below the header bar | A row below the header bar |
@@ -86,7 +102,7 @@ Without the attribute, set `Search = new PageSearch { Placeholder = "…", Submi
 | Windows | In the window's title bar, centred, while the page shows it (`IsTitleBarVisible`) and it has 200 points for the field; a row below the header bar otherwise | A row below the header bar |
 | A sheet, anywhere | A row below the sheet's header bar | The same |
 
-- **A field shown only for the search takes its button's place on iPad and the Mac.** With `IsVisible = false` and a page action that sets `IsActive = true` (see above), the field opens at the trailing end of the bar from the button's size to its width and closes to it again, the way Finder's search button does, and the title stays where it is. Hide the action while the field is there (`action.IsVisible = !Search.IsVisible`). The search then outlasts the focus while the field has text, so the page keeps what was found; empty, it ends with the focus.
+- **A field shown only for the search takes its button's place on iPad and the Mac.** With `Placement = Button` (or `IsVisible = false` and a page action of the page's own that sets `IsActive = true`), the field opens at the trailing end of the bar from the button's size to its width and closes to it again, the way Finder's search button does, and the title stays where it is. Spine's button hides itself while the field is there; an action of the page's own does it with `action.IsVisible = !Search.IsVisible`. The search then outlasts the focus while the field has text, so the page keeps what was found; empty, it ends with the focus.
 - **In a Mac window's title bar row** the bar's last item, a trailing action or the search field, ends 12 points from the window's edge, as its first starts 12 points after the window buttons.
 - **The row is part of the header.** It moves with the page in a push or a pop, the way the title does. Under a floating header (`Overlay`, a large title, or a scroll edge background) content scrolls under the row as well as the bar: `SafeAreaInsets.Top` and the scroll inset include it, and the scroll edge effect or solid background reaches below it.
 - **On Apple platforms** the field is the system's own `UISearchBar` in its minimal style, so it looks like the OS version's search field, held to 44 points as a search controller's in a navigation bar (a standalone bar lays it out taller), with 17-point text. UIKit's own cancel button stays off; see [While searching](#while-searching).
@@ -137,7 +153,7 @@ Material 3's own search bar and search view (left) next to Spine's on Android (r
 
 These come later; see `docs/proposals/spine-header-search.md`:
 
-- On iPhone with iOS 26, search at the bottom of the screen above the home indicator, and a search button in the header bar for pages with a tab bar or a footer.
+- On iPhone with iOS 26, search at the bottom of the screen above the home indicator.
 - Suggestions under the field (on Windows in the title bar's `AutoSuggestBox`), and ⌘F on Mac Catalyst.
 - A row that slides away as the list scrolls, and the row below a large title instead of above it.
 - Scopes: a menu button next to the field.

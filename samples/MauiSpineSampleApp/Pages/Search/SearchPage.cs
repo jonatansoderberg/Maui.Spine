@@ -4,6 +4,9 @@ namespace MauiSpineSampleApp.Pages.Search;
 [NavigableRegion(Title = "Search", IsTitleBarVisible = true)]
 public partial class SearchPage { public SearchPage() => InitializeComponent(); }
 
+[NavigableRegion(Title = "Towns")]
+public partial class SearchButtonPage { public SearchButtonPage() => InitializeComponent(); }
+
 [NavigableSheet(
     Title = "Search in a sheet",
     AllowedDetents = [SheetDetent.Medium, SheetDetent.FullScreen])]

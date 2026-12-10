@@ -72,6 +72,9 @@ internal static class PageActionDiscovery
 
             viewModel.PageActions.Add(action);
         }
+
+        // The search was made before the page's own actions: its button goes after them.
+        viewModel.SyncSearchButton(last: true);
     }
 
     private static Template[] Scan(Type type)

@@ -74,6 +74,52 @@ public abstract class SpinePage<TViewModel> : ContentView, INavigable, IPageFoot
     }
 
     /// <summary>
+    /// Called when the page is shown: opened, come back to from a page that covered it, its tab selected, its sheet
+    /// presented. For what belongs to the view and not to the view model: starting an animation, giving a control
+    /// the focus, a platform view that needs a nudge. It runs on the UI thread, once per appearance, right before
+    /// the view model's <see cref="ViewModelBase.OnAppearingAsync"/>. The base does nothing.
+    /// </summary>
+    /// <param name="navigationDirection">Whether the page was navigated to or come back to.</param>
+    protected virtual void OnAppearing(NavigationDirection navigationDirection)
+    {
+    }
+
+    /// <summary>
+    /// Called when the page stops being shown: covered by another page, popped, its tab left, its sheet closed.
+    /// The counterpart of <see cref="OnAppearing"/>, right before the view model's
+    /// <see cref="ViewModelBase.OnDisappearingAsync"/>. The base does nothing.
+    /// </summary>
+    /// <param name="navigationDirection">The direction of the navigation that hides the page.</param>
+    protected virtual void OnDisappearing(NavigationDirection navigationDirection)
+    {
+    }
+
+    private ViewModelBase? _appearanceSource;
+
+    /// <inheritdoc/>
+    protected override void OnBindingContextChanged()
+    {
+        base.OnBindingContextChanged();
+
+        if (ReferenceEquals(_appearanceSource, BindingContext))
+            return;
+
+        if (_appearanceSource is { } old)
+        {
+            old.ViewAppearing -= OnAppearing;
+            old.ViewDisappearing -= OnDisappearing;
+        }
+
+        _appearanceSource = BindingContext as ViewModelBase;
+
+        if (_appearanceSource is { } viewModel)
+        {
+            viewModel.ViewAppearing += OnAppearing;
+            viewModel.ViewDisappearing += OnDisappearing;
+        }
+    }
+
+    /// <summary>
     /// The main content view of the page. Set this from XAML or code-behind to provide the page UI; either way it
     /// inherits the page's view model as its <c>BindingContext</c>.
     /// </summary>
