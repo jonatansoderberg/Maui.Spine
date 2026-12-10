@@ -238,7 +238,7 @@ internal sealed partial class PagePresenter : Grid
         var progress = page.SearchProgress;
         var sides = page.SafeAreaInsets;
         var overlayInset = page.HeaderBarFloats ? page.SystemBarInsets.Top : 0;
-        var top = overlayInset + HeaderBarConstants.BarHeight * (1 - progress) + page.SearchRowHeight;
+        var top = overlayInset + page.BarHeight * (1 - progress) + page.SearchRowHeight;
 
         _headerRowHost.Opacity = 1 - progress;
         _headerRowHost.InputTransparent = progress > 0.5;
@@ -424,7 +424,7 @@ internal sealed partial class PagePresenter : Grid
         var floats = _page?.HeaderBarFloats == true;
         var sides = _page?.SafeAreaInsets ?? Thickness.Zero;
         var top = floats ? _page?.SystemBarInsets.Top ?? 0 : 0;
-        var givenWay = HeaderBarConstants.BarHeight * (_page?.SearchProgress ?? 0);
+        var givenWay = (_page?.BarHeight ?? HeaderBarConstants.BarHeight) * (_page?.SearchProgress ?? 0);
         _titleBar.Margin = new Thickness(sides.Left, top - givenWay, sides.Right, 0);
     }
 
@@ -691,7 +691,7 @@ internal sealed partial class PagePresenter : Grid
         }
         else
         {
-            top = HeaderBarConstants.BarHeight + (activeTop - HeaderBarConstants.BarHeight) * progress;
+            top = page.BarHeight + (activeTop - page.BarHeight) * progress;
             height = HeaderBarConstants.SearchRowHeight + (activeHeight - HeaderBarConstants.SearchRowHeight) * progress;
         }
 
@@ -729,7 +729,8 @@ internal sealed partial class PagePresenter : Grid
         var overlayInset = _page?.HeaderBarFloats == true ? _page.SystemBarInsets.Top : 0;
         var search = _page?.SearchRowHeight ?? 0;
         var headerRow = _page?.HeaderRowHeight ?? 0;
-        RowDefinitions[0].Height = new GridLength(HeaderBarConstants.BarHeight + overlayInset + search + headerRow);
+        var barHeight = _page?.BarHeight ?? HeaderBarConstants.BarHeight;
+        RowDefinitions[0].Height = new GridLength(barHeight + overlayInset + search + headerRow);
 
         // Padding keeps the label as tall as the bar and a search row below it, so UIKit's edge
         // effect covers all of it. UIKit's own hard band under an inline title in a pushed or root
@@ -739,7 +740,7 @@ internal sealed partial class PagePresenter : Grid
         // animated, and the title would drop as the row started to shrink.
         var row = _page is { SearchLayout: SearchLayout.Row, SearchInPlace: false };
         var ownRow = _page?.HeaderRowRestHeight ?? 0;
-        var below = new Thickness(0, 0, 0, HeaderBarConstants.BarHeight - HeaderBarConstants.Height + (row ? HeaderBarConstants.SearchRowHeight : 0) + ownRow);
+        var below = new Thickness(0, 0, 0, barHeight - HeaderBarConstants.Height + (row ? HeaderBarConstants.SearchRowHeight : 0) + ownRow);
         var itemsOnly = BarBackground is HeaderBarBackground.HardEdge
             && _page?.LargeTitle != true
             && !row

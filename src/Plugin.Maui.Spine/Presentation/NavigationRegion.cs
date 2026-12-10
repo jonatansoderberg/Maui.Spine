@@ -527,7 +527,7 @@ internal sealed partial class NavigationRegion : ContentView
         // Under a floating header the content must keep the status bar, the bar itself and a search row and the page's
         // header row below it clear.
         // In the Mac title bar row (UnifiedTitleBar) the bar is the row: the content starts where it ends, so the space
-        // above the title equals the space below it, rather than a navigation bar's extra 10 points further down.
+        // above the title equals the space below it (ViewModelBase.BarHeight).
         var bar = vm.InTitleBarRow ? HeaderBarConstants.Height + insets.Top : HeaderBarConstants.BarHeight;
         var top = overlay
             ? insets.Top + (vm.IsHeaderBarVisible ? bar + vm.SearchRowHeight + vm.HeaderRowHeight : 0)

@@ -161,6 +161,13 @@ public abstract partial class ViewModelBase : ObservableObject
     /// <summary>Whether the page's header bar lies in the Mac title bar row (<c>SpineOptions.MacOS.UnifiedTitleBar</c>).</summary>
     internal bool InTitleBarRow { get; set; }
 
+    /// <summary>
+    /// The header bar's height below <see cref="SystemBarInsets"/>: <see cref="Presentation.HeaderBarConstants.BarHeight"/>, or in the
+    /// Mac title bar row the item row and as much again as the inset above it, so the bar ends as far below the window
+    /// buttons and the title as it starts above them.
+    /// </summary>
+    internal double BarHeight => InTitleBarRow ? Presentation.HeaderBarConstants.Height + SystemBarInsets.Top : Presentation.HeaderBarConstants.BarHeight;
+
     /// <summary>The page's view, for measuring its content (<see cref="WindowHeightFor"/>).</summary>
     internal WeakReference<View>? PageView { get; set; }
 
