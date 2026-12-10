@@ -4,6 +4,17 @@ A link that opens the app, a notification's route and a widget's link all say th
 Spine receives them on every platform, holds one that arrives while the app is starting until the first
 page is in place, and looks them up in one table of routes.
 
+## Platforms
+
+| | iOS, Mac Catalyst | Android | Windows |
+|---|---|---|---|
+| Custom scheme | Yes | Yes | Yes, with the manifest entry |
+| App links | Universal links | App links with `autoVerify` | No |
+| A link that starts the app | Held until the first page is in place | The same | The same |
+| A link while the app is open | Runs at once, after any link still being handled | The same | The same, the window comes forward |
+
+## Setup
+
 ```xml
 <!-- The app's project: the scheme and the hosts whose links open the app -->
 <PropertyGroup>
@@ -186,14 +197,10 @@ adb shell am start -a android.intent.action.VIEW -d "myapp://game/42"
 
 Run each with the app open and with it closed. The simulator asks whether to open the app first.
 
-## Platform behaviour
+## See also
 
-| | iOS, Mac Catalyst | Android | Windows |
-|---|---|---|---|
-| Custom scheme | Yes | Yes | Yes, with the manifest entry |
-| App links | Universal links | App links with `autoVerify` | No |
-| A link that starts the app | Held until the first page is in place | The same | The same |
-| A link while the app is open | Runs at once, after any link still being handled | The same | The same, the window comes forward |
-
-See also [Push notifications](push-notifications.md), [Widgets](widgets.md#opening-the-app-from-the-widget),
-[Navigation parameters](navigation-parameters.md), [Guards](guards.md) and [Searchable items](searchable-items.md).
+- [Push notifications](push-notifications.md)
+- [Widgets](widgets.md#opening-the-app-from-the-widget)
+- [Navigation parameters](navigation-parameters.md)
+- [Guards](guards.md)
+- [Searchable items](searchable-items.md)

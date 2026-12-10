@@ -1,9 +1,5 @@
 # Charts
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.Charts
-```
-
 `Plugin.Maui.Spine.Controls.Charts` has the charts a dashboard needs, drawn with Microsoft.Maui.Graphics:
 
 | Control | Shows |
@@ -12,6 +8,20 @@ dotnet add package Plugin.Maui.Spine.Controls.Charts
 | `RingChart` | A share (`Value`, 0 to 1) as a ring, clockwise from 12 o'clock with round ends. `null` draws only the track, for unknown, which is not 0. `Thickness` is the ring's width |
 | `BarChart` | A share as a bar, the track the whole width; or `Segments` stacked in their colours, such as the time in each range. Across or standing up (`Orientation`). 6 points tall by default |
 | `ColumnChart` | `Values` as columns with `Labels` under them, such as the cost per day of the last week. Each column is its share of the highest value (or `Maximum`); the last label is bold (`HighlightLast`). A colour per column, every value above its column and a reference line for reports. 72 points tall by default |
+
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The charts are drawn with Microsoft.Maui.Graphics and have no platform views of their own. What a chart that scrolls does not answer to yet is under [Limits](#limits).
+
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Charts
+```
+
+`xmlns:charts="clr-namespace:Plugin.Maui.Spine.Controls;assembly=Plugin.Maui.Spine.Controls.Charts"`. Nothing is registered.
+
+## RingChart, BarChart and ColumnChart
 
 ```xml
 <Grid WidthRequest="84" HeightRequest="84">
@@ -23,8 +33,6 @@ dotnet add package Plugin.Maui.Spine.Controls.Charts
 
 <charts:ColumnChart Values="{Binding CostPerDay}" Labels="{Binding Weekdays}" Color="{Binding Accent}" FontFamily="Inter" />
 ```
-
-`xmlns:charts="clr-namespace:Plugin.Maui.Spine.Controls;assembly=Plugin.Maui.Spine.Controls.Charts"`. Nothing is registered.
 
 - The track is the value's colour mixed towards the background (`ChartColors.Track`), so a series reads the same on a
   light and a dark card; `TrackColor` overrides it. The charts redraw when the theme changes.
@@ -70,8 +78,6 @@ Ranges = [
 <charts:ColumnChart Values="{Binding CostPerDay}" Labels="{Binding Weekdays}" ValueLabels="{Binding CostTexts}"
                     ToolTips="{Binding DayDetails}" Color="{Binding Accent}" HeightRequest="88" />
 ```
-
-- A widget can't host these views; `W.Ring` and `W.Progress` are their counterparts there (see [Widgets](widgets.md)).
 
 ## LineChart
 
@@ -219,6 +225,13 @@ public IChartHistory History { get; } = new ChartHistory(async (from, to, ct) =>
   for the names to line up with. A chart with everything it shows already in hand needs no `Source`: it draws the
   window it is given from its own data, and `Earliest`/`Latest` are its first and last moment. A weather forecast
   drawn with SkiaSharp (symbols, wind, rain and two fixed scales) is one.
+
+## Limits
+
+- A widget can't host these views; `W.Ring` and `W.Progress` are their counterparts there (see [Widgets](widgets.md)).
+
+In a chart that scrolls:
+
 - **Not yet:** keys on a television or a keyboard, VoiceOver's and TalkBack's adjustable action, and Windows' mouse
   wheel. On the Mac the trackpad's swipe and the mouse drag scroll the chart.
 

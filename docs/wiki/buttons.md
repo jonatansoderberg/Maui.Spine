@@ -8,6 +8,10 @@ A `Button` style for each role a button has on a page, an `ImageButton` style fo
 <Button Text="Delete" Style="{StaticResource DestructiveButton}" Command="{Binding DeleteCommand}" />
 ```
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. Each style takes the platform's own corners, heights and press feedback: the tables under [Roles](#roles), [States](#states) and [Icon buttons](#icon-buttons) have a column per platform. `Tap.Command` works on all four; `Semantic.Merge` on iOS, Mac Catalyst and Android (`Semantic.IsSupported`).
+
 ## Roles
 
 | Key | `SpineButtonRole` | Use it for | Background | Text |

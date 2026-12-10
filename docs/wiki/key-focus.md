@@ -2,7 +2,9 @@
 
 `KeyFocus` lets a remote's D-pad or a keyboard drive a page: any view can be a stop for the focus and show a ring while it has it, a page gets its focus back when it returns, a page can take keys before the focus moves, and a section scrolls into view as a whole. In `Plugin.Maui.Spine`; nothing to register.
 
-**Android only**: a television, and a phone or tablet with a keyboard. `KeyFocus.IsSupported` is `false` on iOS, Mac Catalyst and Windows, where the properties do nothing and `OnKey` is never called. [What is not there](#what-is-not-there) says what that leaves.
+## Platforms
+
+**Android only**: a television, and a phone or tablet with a keyboard. `KeyFocus.IsSupported` is `false` on iOS, Mac Catalyst and Windows, where the properties do nothing and `OnKey` is never called. [Limits](#limits) says what that leaves.
 
 ## A view the focus lands on
 
@@ -100,7 +102,7 @@ Android scrolls a focused view into sight by itself, and no further: the heading
 
 When the focus lands on a view inside a section, the vertical `ScrollView` around it scrolls just far enough to show the whole section: to its bottom when it ends below the viewport, to its top when it starts above it or is taller than the viewport, and not at all when it is in view already. It follows Android's own scroll by a moment (320 ms) and is not animated under Reduce Motion.
 
-## What is not there
+## Limits
 
 - **iOS, Mac Catalyst, Windows.** Not built. MAUI's own controls (`Button`, `Entry`, a `CollectionView`'s rows) keep the keyboard focus their platform gives them; a `Border` with `Tap.Command` is not a keyboard stop there.
 - **A long press of OK.** `Tap` has no long-press command; a view that needs one takes it from the platform view (`LongClick`) for now.
@@ -108,4 +110,8 @@ When the focus lands on a view inside a section, the vertical `ScrollView` aroun
 - **Looks.** A glow, a pulse and a glass pill stay the app's ([Spine on a television](tv-apps.md)).
 - **After a touch**, the first key press lands where Android's focus search puts it, not on the last focused view: Android does not let a view take the focus while the window is in touch mode.
 
-Seen on a Google TV emulator (Android 14); not on a television box, not with a Bluetooth keyboard on a phone. The Showcase's **Remote and keyboard** page has all of it.
+Seen on a Google TV emulator (Android 14); not on a television box, not with a Bluetooth keyboard on a phone.
+
+## Sample
+
+The Showcase's **Remote and keyboard** page has all of it.

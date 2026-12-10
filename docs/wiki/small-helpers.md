@@ -2,6 +2,10 @@
 
 Four small things most apps wrote for themselves: a converter for "not" and "has text", a check for "on a desktop", a timer that follows the clock, and a class around `Preferences`. Spine has an answer for each, and for the first one the answer is MAUI's own.
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The XAML expressions are MAUI 11's, so they need an app on .NET 11.
+
 ## Negation, null and text checks: XAML expressions, not converters
 
 Spine ships no `Not`, `IsNull` or `HasText` converter. MAUI 11 compiles C# expressions in XAML, which covers them and reads as what it does:

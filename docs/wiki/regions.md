@@ -9,7 +9,9 @@ A **region** is a full-screen page that participates in Spine's stack-based navi
 </p>
 <p align="center"><sub>Regions from the sample app: the header bar, the back button, and page actions come with the page</sub></p>
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The header bar's defaults differ per platform ([Attribute properties](#attribute-properties)), and so does what its backgrounds and its scroll edge become ([Backgrounds](#backgrounds)).
 
 ## Declaring a region page
 
@@ -21,42 +23,6 @@ namespace MyApp.Pages;
 [NavigableRegion(Title = "Settings")]
 public partial class SettingsPage { public SettingsPage() => InitializeComponent(); }
 ```
-
-### Attribute properties
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `Title` | `string` | `""` | Text shown in the header bar or title bar |
-| `Lifetime` | `ServiceLifetime` | `Transient` | `Transient` creates a fresh instance each navigation; `Singleton` retains state |
-| `IsHeaderBarVisible` | `bool` | platform default | Show/hide the Spine in-page header bar |
-| `IsBackButtonVisible` | `bool` | `true` | Show/hide the back arrow in the header bar |
-| `IsTitleBarVisible` | `bool` | platform default | Show/hide the native window title bar (desktop only) |
-| `TitlePlacement` | `TitlePlacement` | platform default | `HeaderBar`, `TitleBar` or `None` |
-| `TitleAlignment` | `TitleAlignment` | platform default | `Left` or `Center` |
-| `SafeAreaEdges` | `PageEdges` | `All` | Which edges Spine pads for system bars (`PageEdges.Top`, `Bottom`, `Left`, `Right`, `All`, `None`; the type was called `SafeAreaEdges` like the property, and clashed with MAUI's type of that name). Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually. A page that sets neither this nor `ScrollInset` and whose scroll view reaches its bottom edge scrolls under the bottom bar by itself; see [Scrolling under a bar](#scrolling-under-a-bar) |
-| `HeaderBar` | `HeaderBarMode` | `Normal` | Where the content starts: below the bar (`Normal`) or at the top of the screen behind it (`Overlay`). See [Header bar](#header-bar) |
-| `LargeTitle` | `bool` | `false` | The page opens on its own large title, which collapses into the header bar as it scrolls. See [Large title](#large-title) |
-| `HeaderBarBackground` | `HeaderBarBackground` | `Auto` | What is behind the header bar when content is under it: `Auto`, `Solid`, `Transparent`, `SoftEdge`, `SoftStatusBar` or `HardEdge`. See [Backgrounds](#backgrounds) |
-| `HeaderBarForeground` | `string?` | `null` (Auto) | A fixed colour (hex) for the header bar's title and action icons; `null` follows the theme |
-| `HeaderBarGlass` | `HeaderBarGlass` | `Regular` (the Mac: `Transient`) | The Liquid Glass of the header bar's buttons on iOS 26: `Regular`, `Clear` for a bar that lies over a photo or a map, or `Transient` for plain icons that show glass only while pressed or under a pointer, like a toolbar's (a `Confirm` keeps its tinted glass). `Transient` is the default of region and tab pages on the Mac, where the buttons lie in the title bar row; sheets keep `Regular`. Where the buttons are not glass (Android, Windows, iOS before 26), `Clear` puts each on a dark translucent circle so it reads over the picture, and `Regular` on an `Overlay` page puts each on a tonal circle (Material 3's filled tonal icon button). Either circle fades out as the bar's background fades in |
-| `StatusBarStyle` | `StatusBarStyle` | `Auto` | `Auto` follows the theme; `LightContent` or `DarkContent` fix the status bar's clock and icons while the page is shown |
-| `ScrollInset` | `PageEdges` | `None` | Edges on which the page's first `ScrollView` / `CollectionView` takes the safe-area inset as a native content inset, so it can scroll under an excluded bar and still reach its last row. See [Scrolling under a bar](#scrolling-under-a-bar) |
-| `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](#the-on-screen-keyboard) |
-| `KeepLoaded` | `bool` | `false` | The page stays in the window, hidden, while the next page is shown over it, so it is drawn at once when that page goes back. For a page with GL views. See [Keeping a page loaded](#keeping-a-page-loaded) |
-| `HidesTabBar` | `bool` | `false` | The tab bar goes away while this page is pushed in a tab's stack. See [Tab host](tab-host.md) |
-
-Platform defaults:
-
-| Platform | `IsHeaderBarVisible` | `IsTitleBarVisible` | `TitlePlacement` | `TitleAlignment` |
-|---|---|---|---|---|
-| iOS | `true` | `false` | `HeaderBar` | `Center` |
-| Android | `true` | `false` | `HeaderBar` | `Left` |
-| Mac Catalyst | `true` | `false` | `HeaderBar` | `Left` |
-| Windows | `false` | `true` | `TitleBar` | `Left` |
-
-The title's typography is the platform's too, until the app gives it a style: see [The title's style](#the-titles-style).
-
----
 
 ## Navigating to a region page
 
@@ -90,8 +56,6 @@ await _navigation.ShowAsync<ScanPage, OpenScanner>(new OpenScanner());
 
 A region page is looked for in the current region (with tabs, the selected tab's), a sheet page in the open sheet. A page already in front gets its parameter but no `OnAppearingAsync`, since nothing appeared, so act on the parameter in `OnNavigationParameterAsync` when it has to do something. The guard of the page in front (`OnBackRequestedAsync`) still applies to going back.
 
----
-
 ## Navigating back
 
 ```csharp
@@ -110,8 +74,6 @@ public override async Task<bool> OnBackRequestedAsync()
 
 Return `false` to cancel the navigation; return `true` (the default) to allow it.
 
----
-
 ## Singleton pages
 
 Use `Lifetime = ServiceLifetime.Singleton` to retain state when the user navigates away and returns:
@@ -120,8 +82,6 @@ Use `Lifetime = ServiceLifetime.Singleton` to retain state when the user navigat
 [NavigableRegion(Title = "Settings", Lifetime = ServiceLifetime.Singleton)]
 public partial class SettingsPage { public SettingsPage() => InitializeComponent(); }
 ```
-
----
 
 ## Keeping a page loaded
 
@@ -135,8 +95,6 @@ public partial class CalendarPage { public CalendarPage() => InitializeComponent
 - Only the page right under the front one is kept; one further down leaves the window as before.
 - Its `Unloaded` is not raised meanwhile, so what the page stops on `Unloaded` keeps going. `OnDisappearingAsync` and `WhileVisible` still stop as usual.
 - Going back, the page is not moved: Spine swaps which of its two layers is in front, on Android with `BringChildToFront`, on iOS and Mac Catalyst with `BringSubviewToFront`, on Windows with a z-index, so no page leaves the window to change places.
-
----
 
 ## Lifecycle hooks
 
@@ -195,8 +153,6 @@ public override async Task OnResumedAsync()
     await base.OnResumedAsync();
 }
 ```
-
----
 
 ## Header bar
 
@@ -435,8 +391,6 @@ The header bar is a row of items (`HeaderBarConstants.Height`: the back button, 
 
 The title's text centres on the item row, not on the whole bar, so it lines up with the buttons. Measured against a `UINavigationController` on the iOS 26 simulator: the bar is 54 points in a region and in a sheet (where it starts 16 points below the sheet's top edge), and a large title's 52-point row starts at the bar's bottom edge. The scroll edge effect differs by case. The soft style fades a little past the bar's bottom edge. The hard band ends at the bar's bottom edge under a large title and in a sheet. Under an inline title in a region, UIKit's hard band stops at the bottom of the items, 10 points above the bar's edge, and Spine does the same.
 
----
-
 ## Scrolling under a bar
 
 A page whose `ScrollView` or `CollectionView` reaches its bottom edge scrolls under the bottom bar — the home indicator,
@@ -511,8 +465,6 @@ To apply it without touching the list, set it on the attribute — or once for e
 
 Spine then sets `SafeArea.ScrollInset` on the page's first `ScrollView` or `CollectionView`, and with a bottom inset the 24 points after the last row as well (`SafeArea.BottomSpace`). A view that sets its own `SafeArea.ScrollInset` keeps it and gets no space from Spine: give it `SafeArea.BottomSpace="24"` (`HeaderBarConstants.PageBottomSpace`) beside the inset.
 
----
-
 ## The on-screen keyboard
 
 While the on-screen keyboard is up, the page ends where the keyboard begins: the content host's bottom padding becomes the part of the region the keyboard covers, so a list shrinks, a footer moves up with it, and a field at the foot of the page stays in view. The padding moves with the keyboard: inside a UIKit animation with the keyboard's own duration and curve on iOS, frame by frame from `WindowInsetsAnimationCompat` on Android. It works the same in a region, a tab and a sheet, and nothing is needed on the page.
@@ -532,8 +484,6 @@ A page that handles the keyboard itself turns it off on the attribute, or for ev
 **MAUI's `SafeAreaEdges="SoftInput"`** has no effect inside a Spine page. Spine turns off MAUI's safe-area handling on its hosts so that it can pad each page itself, and the keyboard inset goes through that same handling. Use `KeyboardAvoidance` and `KeyboardInset` instead.
 
 **On Android** Spine sets the activity window to `adjustResize`. Edge to edge, that no longer resizes the window: it hands the keyboard's height to Spine, which lifts the page. `adjustPan` would slide the whole window, header bar included, on top of that.
-
----
 
 ## Work that lives with the page
 
@@ -565,8 +515,6 @@ private Task RefreshAsync(CancellationToken ct) => _scores.LoadAsync(PageLifetim
 
 Register them once, from the constructor or `OnAppearingAsync`; a registration lives as long as the view model, so a singleton tab page polls every time it is shown. Spine's own service events (`ILiveActivityService.ActivitiesChanged`, `IPushNotificationService.RegistrationChanged`, `IWidgetService.PushTokenChanged`) are raised on the UI thread.
 
----
-
 ## Interactive back-swipe gesture
 
 On mobile, the user can swipe from the left edge to go back, matching the native iOS behavior. This is built into the region and requires no extra configuration.
@@ -574,8 +522,6 @@ On mobile, the user can swipe from the left edge to go back, matching the native
 The gesture only claims a drag that starts at the leading edge, runs rightward and more sideways than up or down, and only while there is a page to go back to. Anything else — a vertical drag in a list, a drag inside a canvas that handles its own touches, a drag on the root page — is left to the content. On iOS and Mac Catalyst that is enforced on the native pan recognizer before it begins, since a `UIPanGestureRecognizer` that has begun cancels the touches of the views under it.
 
 On Android the page's own views see a touch first: a `ScrollView` or `CollectionView` takes it as it goes down, so a gesture recognizer on the region never saw a swipe there. The region's front layer therefore watches every touch on its way to the page (`OnInterceptTouchEvent`), and once a drag from the leading quarter has run rightward past the touch slop, more sideways than up or down, it takes the rest of the drag; the page gets a cancel, as a list does when a pager takes a sideways drag. With gesture navigation the first few millimetres at the screen's edge belong to the system's own back gesture, which also goes back (without following the finger).
-
----
 
 ## Overriding global defaults per page
 
@@ -588,3 +534,39 @@ Properties not set on the attribute fall back to `SpineOptions.RegionDefaults`. 
     TitleAlignment = TitleAlignment.Left)]
 public partial class DetailPage { public DetailPage() => InitializeComponent(); }
 ```
+
+## Reference
+
+### Attribute properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Title` | `string` | `""` | Text shown in the header bar or title bar |
+| `Lifetime` | `ServiceLifetime` | `Transient` | `Transient` creates a fresh instance each navigation; `Singleton` retains state |
+| `IsHeaderBarVisible` | `bool` | platform default | Show/hide the Spine in-page header bar |
+| `IsBackButtonVisible` | `bool` | `true` | Show/hide the back arrow in the header bar |
+| `IsTitleBarVisible` | `bool` | platform default | Show/hide the native window title bar (desktop only) |
+| `TitlePlacement` | `TitlePlacement` | platform default | `HeaderBar`, `TitleBar` or `None` |
+| `TitleAlignment` | `TitleAlignment` | platform default | `Left` or `Center` |
+| `SafeAreaEdges` | `PageEdges` | `All` | Which edges Spine pads for system bars (`PageEdges.Top`, `Bottom`, `Left`, `Right`, `All`, `None`; the type was called `SafeAreaEdges` like the property, and clashed with MAUI's type of that name). Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually. A page that sets neither this nor `ScrollInset` and whose scroll view reaches its bottom edge scrolls under the bottom bar by itself; see [Scrolling under a bar](#scrolling-under-a-bar) |
+| `HeaderBar` | `HeaderBarMode` | `Normal` | Where the content starts: below the bar (`Normal`) or at the top of the screen behind it (`Overlay`). See [Header bar](#header-bar) |
+| `LargeTitle` | `bool` | `false` | The page opens on its own large title, which collapses into the header bar as it scrolls. See [Large title](#large-title) |
+| `HeaderBarBackground` | `HeaderBarBackground` | `Auto` | What is behind the header bar when content is under it: `Auto`, `Solid`, `Transparent`, `SoftEdge`, `SoftStatusBar` or `HardEdge`. See [Backgrounds](#backgrounds) |
+| `HeaderBarForeground` | `string?` | `null` (Auto) | A fixed colour (hex) for the header bar's title and action icons; `null` follows the theme |
+| `HeaderBarGlass` | `HeaderBarGlass` | `Regular` (the Mac: `Transient`) | The Liquid Glass of the header bar's buttons on iOS 26: `Regular`, `Clear` for a bar that lies over a photo or a map, or `Transient` for plain icons that show glass only while pressed or under a pointer, like a toolbar's (a `Confirm` keeps its tinted glass). `Transient` is the default of region and tab pages on the Mac, where the buttons lie in the title bar row; sheets keep `Regular`. Where the buttons are not glass (Android, Windows, iOS before 26), `Clear` puts each on a dark translucent circle so it reads over the picture, and `Regular` on an `Overlay` page puts each on a tonal circle (Material 3's filled tonal icon button). Either circle fades out as the bar's background fades in |
+| `StatusBarStyle` | `StatusBarStyle` | `Auto` | `Auto` follows the theme; `LightContent` or `DarkContent` fix the status bar's clock and icons while the page is shown |
+| `ScrollInset` | `PageEdges` | `None` | Edges on which the page's first `ScrollView` / `CollectionView` takes the safe-area inset as a native content inset, so it can scroll under an excluded bar and still reach its last row. See [Scrolling under a bar](#scrolling-under-a-bar) |
+| `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](#the-on-screen-keyboard) |
+| `KeepLoaded` | `bool` | `false` | The page stays in the window, hidden, while the next page is shown over it, so it is drawn at once when that page goes back. For a page with GL views. See [Keeping a page loaded](#keeping-a-page-loaded) |
+| `HidesTabBar` | `bool` | `false` | The tab bar goes away while this page is pushed in a tab's stack. See [Tab host](tab-host.md) |
+
+Platform defaults:
+
+| Platform | `IsHeaderBarVisible` | `IsTitleBarVisible` | `TitlePlacement` | `TitleAlignment` |
+|---|---|---|---|---|
+| iOS | `true` | `false` | `HeaderBar` | `Center` |
+| Android | `true` | `false` | `HeaderBar` | `Left` |
+| Mac Catalyst | `true` | `false` | `HeaderBar` | `Left` |
+| Windows | `false` | `true` | `TitleBar` | `Left` |
+
+The title's typography is the platform's too, until the app gives it a style: see [The title's style](#the-titles-style).
