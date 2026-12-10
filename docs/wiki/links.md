@@ -195,5 +195,5 @@ Run each with the app open and with it closed. The simulator asks whether to ope
 | A link that starts the app | Held until the first page is in place | The same | The same |
 | A link while the app is open | Runs at once, after any link still being handled | The same | The same, the window comes forward |
 
-See also [Push notifications](push-notifications.md), [Widgets](widgets.md#opening-the-app),
+See also [Push notifications](push-notifications.md), [Widgets](widgets.md#opening-the-app-from-the-widget),
 [Navigation parameters](navigation-parameters.md), [Guards](guards.md) and [Searchable items](searchable-items.md).
