@@ -21,6 +21,7 @@
   <Project Path="src/Plugin.Maui.Spine.Templates/Plugin.Maui.Spine.Templates.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Controls.Calendar/Plugin.Maui.Spine.Controls.Calendar.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Controls.Rows/Plugin.Maui.Spine.Controls.Rows.csproj" />
+  <Project Path="src/Plugin.Maui.Spine.Settings/Plugin.Maui.Spine.Settings.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Controls.HeroCollectionView/Plugin.Maui.Spine.Controls.HeroCollectionView.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Controls.DataGrid/Plugin.Maui.Spine.Controls.DataGrid.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Controls.Charts/Plugin.Maui.Spine.Controls.Charts.csproj" />

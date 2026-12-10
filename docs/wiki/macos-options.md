@@ -236,6 +236,8 @@ EntryHandler.Mapper.AppendToMapping("GroupedRowField", (handler, _) =>
 
 **Fix:** none needed from 2026-12-09 (#918): write the key in the attribute, `[NavigableRegion(Title = "Settings.Title")]`, and Spine looks it up, also when the language changes; or leave `Title` out of the attribute and the view model's own title stays. See [Strings](strings.md#titles-in-attributes). A handler that sets the title again whenever it changes can go.
 
+The same holds for a sheet: a `[NavigableSheet]` without a `Title` keeps the title its view model sets, also one built from a string with an argument ("About <app>"), which an attribute's key cannot express. `AboutSheet` of [the settings package](settings-package.md) is such a sheet; its title was seen to stay, in English and in Swedish after a language change (2026-12-10).
+
 ### A sheet page never raises `Loaded`
 
 **Fix:** start work that needs the page's views from a view's `HandlerChanged`, for example a `WebView`'s, and stop it when the handler is null.
@@ -253,7 +255,7 @@ EntryHandler.Mapper.AppendToMapping("GroupedRowField", (handler, _) =>
 ### Strings: one document per culture, and "same as the system"
 
 - `strings.xml` (neutral) and `strings.<culture>.xml` are one document per culture for the whole assembly. Spine embeds the ones in `Resources/Strings/`; a document embedded by hand needs `WithCulture="false"`, or `strings.sv.xml` ends up in a satellite assembly. See [Strings](strings.md).
-- A chosen culture is stored as `Spine.Culture` and applied at the next launch. For a "same as the system" choice, set the culture from the system's first language and remove that preference.
+- A chosen culture is stored as `Spine.Culture` and applied at the next launch. For a "same as the system" choice, set `ISpineStrings.Language` to `null`; [`LanguageRow`](settings-package.md#languagerow) is a settings row that does it.
 - Text that providers or services build at runtime, such as quota names or "N requests this month", does not re-resolve. Rebuild it when `ISpineStrings.Changed` fires.
 
 ### AppKit and UIKit measure in different points

@@ -151,6 +151,7 @@
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.Charts\Plugin.Maui.Spine.Controls.Charts.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.DataGrid\Plugin.Maui.Spine.Controls.DataGrid.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.Rows\Plugin.Maui.Spine.Controls.Rows.csproj" />
+		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Settings\Plugin.Maui.Spine.Settings.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.HeroCollectionView\Plugin.Maui.Spine.Controls.HeroCollectionView.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.Shimmer\Plugin.Maui.Spine.Controls.Shimmer.csproj" />
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Controls.Highlight\Plugin.Maui.Spine.Controls.Highlight.csproj" />

@@ -53,6 +53,7 @@
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="Plugin.Maui.Spine" Version="SPINE_VERSION" />
 		<PackageReference Include="Plugin.Maui.Spine.Controls.Rows" Version="SPINE_VERSION" />
+		<PackageReference Include="Plugin.Maui.Spine.Settings" Version="SPINE_VERSION" />
 		<PackageReference Include="Plugin.Maui.Spine.Svg.Icons" Version="SPINE_VERSION" />
 		<PackageReference Include="Plugin.Maui.Spine.Versioning" Version="SPINE_VERSION" />
 	</ItemGroup>

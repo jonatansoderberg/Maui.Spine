@@ -38,6 +38,7 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Controls | `Plugin.Maui.Spine.Controls.Avatar.Core` | The core of [avatars](avatars.md) with no MAUI: the `.spineavatar` format 1.0 (safe reader, schemas, defaults, validation), the scheduler, the driver contract with a text driver, the canonical visemes, a glTF reader and rig | — |
 | Controls | `Plugin.Maui.Spine.Controls.Highlight` | `Highlight.Kind` on any view (Edge, Pulse, Sheen, Trace, Breathe), `Highlight.Repeat` and `.Key`, `IHighlights` | `Plugin.Maui.Spine` |
 | Controls | `Plugin.Maui.Spine.Controls.Rows` | `SpineRow`: settings and key/value rows with icon, detail, value, accessory and chevron; `SpineEntryRow`: text-field rows with a show-password button; `SpineSliderRow`: slider rows laid out per platform; `SpineSection` from a list (`ItemsSource`, `ItemTemplate`, `ItemCommand`) | `Plugin.Maui.Spine`, `.AnimatedLabel` |
+| Controls | `Plugin.Maui.Spine.Settings` | The parts every settings page has: `ThemeRow` (System, Light, Dark), `LanguageRow` ("Same as the system" first), `AboutSection` (the About row, the app's own rows, the Version row) and `AboutSheet` (the app's `about.md` as markdown) ([The settings package](settings-package.md)) |
 | Controls | `Plugin.Maui.Spine.Barcodes` | QR, Data Matrix, Aztec, PDF417 and linear codes as a matrix, SVG or `BarcodeView`, with fixed sizes; `LightGridReader` for a code shown by lamps ([experimental](#experimental)) | ZXing.Net |
 | Controls | `Plugin.Maui.Spine.Scanner` | Camera scanning in a Spine app: the `BarcodeScannerPage` sheet and `IBarcodeScanner`, which opens it and returns the code | `Plugin.Maui.Spine`, `.Scanner.Core`, `.Barcodes` |
 | Controls | `Plugin.Maui.Spine.Scanner.Core` | `BarcodeScannerView`, without the main package; Vision on Apple, ML Kit on Android. `.Scanner` forwards its types | `.Barcodes`, `.Common`; on Android CameraX and ML Kit's barcode scanning |
@@ -65,6 +66,7 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
              ├── Purchases (and Common) ──► Rows
              ├── DataGrid, Highlight
              ├── Rows ──► AnimatedLabel
+             ├── Settings (and Common) ──► Rows, Markdown, Versioning
              ├── Chat ──► Markdown, Shimmer, AI.Functions
              └── Scanner ──► Scanner.Core
   Scanner.Core ──► Barcodes (and ZXing.Net), Common (not the main package)
@@ -122,6 +124,7 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 | Face ID, fingerprint or Windows Hello before a page or a command | `Plugin.Maui.Spine.Biometrics` (brings the main package, `.Common` and `.Biometrics.Core`) |
 | Face ID, fingerprint or Windows Hello in an app without the main package | `Plugin.Maui.Spine.Biometrics.Core` (brings `.Common`; the main package is not required) |
 | Subscriptions and one-time purchases, a paywall | `Plugin.Maui.Spine.Purchases` (brings the main package, `.Common` and `.Controls.Rows`) |
+| A settings page's theme and language rows, About section and About sheet | `Plugin.Maui.Spine.Settings` (brings the main package, `.Common`, `.Controls.Rows`, `.Controls.Markdown` and `.Versioning`) |
 | QR codes and other barcodes on screen | `Plugin.Maui.Spine.Barcodes` (no camera, no permissions) |
 | Scanning codes with the camera | `Plugin.Maui.Spine.Scanner` (brings the main package, `.Scanner.Core` and `.Barcodes`); `Plugin.Maui.Spine.Scanner.Core` for the camera view alone, without the main package |
 | Lists of remote photos, prefetching, BlurHash placeholders | `Plugin.Maui.Spine.Images` (brings `.Common`; the main package is not required) |
@@ -178,6 +181,7 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 | `Plugin.Maui.Spine.Controls.Avatar` | Registered; call `UseSpineAvatar(o => …)` only to change `SpineAvatarOptions` | `UseSpineAvatar()` |
 | `Plugin.Maui.Spine.Controls.Avatar.Voice` | Nothing to register: `.Controls.Avatar` and `.Voice` register themselves | `UseSpineAvatar()` and `UseSpineVoice(o => …)` |
 | `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseAnimatedLabel()` for details that roll (the default) |
+| `Plugin.Maui.Spine.Settings` | Registered: the About sheet; call `UseSpineSettings(o => …)` only to change `SpineSettingsOptions` | Needs Spine |
 | `Plugin.Maui.Spine.Barcodes` | Nothing | Nothing |
 | `Plugin.Maui.Spine.Scanner` | Registered: the scan sheet and `IBarcodeScanner` | Needs Spine; reference `.Scanner.Core` instead |
 | `Plugin.Maui.Spine.Scanner.Core` | Registered: the camera handlers and the scanner's strings | `UseSpineScannerView()` |

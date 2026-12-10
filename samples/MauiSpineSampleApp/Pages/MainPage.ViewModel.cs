@@ -192,7 +192,7 @@ public partial class MainPageViewModel : SampleViewModel
     // SIMCTL_CHILD_SPINE_SHOWCASE_PAGE=Rows xcrun simctl launch booted se.cosmomedia.spineshowcase
     // On the Mac: open -n --env SPINE_SHOWCASE_PAGE=Rows "Spine Showcase.app"
     // SPINE_SHOWCASE_DO then runs steps on that page, separated by semicolons, so a check needs no clicks:
-    // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact), close, back,
+    // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact), about (the About sheet), close, back,
     // scroll:700 (the page's scroll view, in points), scrollend and quit; on the Mac also closewindow (the window's
     // close button) and window (prints the app's AppKit windows: number, frame and minimum size). For example
     // SPINE_SHOWCASE_DO="wait:2;sheet:Fit;wait:3;theme:Dark;wait:3;close" while a script takes pictures.
@@ -266,6 +266,9 @@ public partial class MainPageViewModel : SampleViewModel
                             "Blurred" => _navigation.NavigateToAsync<SimpleBottomSheetPage>(),
                             _ => _navigation.NavigateToAsync<SmallSheetPage>(),
                         };
+                        break;
+                    case "about":
+                        _ = _navigation.NavigateToAsync<Plugin.Maui.Spine.Settings.AboutSheet>();
                         break;
                     case "close":
                         await _navigation.CloseAsync();

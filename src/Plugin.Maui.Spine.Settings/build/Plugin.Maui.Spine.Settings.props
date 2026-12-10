@@ -1,0 +1,8 @@
+<Project>
+	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineXmlns Include="Plugin.Maui.Spine.Settings" Namespace="Plugin.Maui.Spine.Settings" />
+		<!-- UseSpine() registers the About sheet; see Plugin.Maui.Spine.targets. -->
+		<SpineModule Include="Plugin.Maui.Spine.Settings" Register="Plugin.Maui.Spine.Settings.SpineSettingsExtensions.UseSpineSettings" />
+	</ItemGroup>
+</Project>
