@@ -31,10 +31,6 @@ That is the whole page: a spinner while it loads, the list when it arrives, "Cou
 </p>
 <p align="center"><sub>The default error state; a skeleton from a placeholder in the dark theme</sub></p>
 
-The Spine Showcase has a **Loading states** page with each case.
-
----
-
 ## Platforms
 
 | Platform | Status |
@@ -45,8 +41,6 @@ The Spine Showcase has a **Loading states** page with each case.
 | Windows (WinUI 3) | ✅ Compiles in CI; not run on a device yet |
 
 Plain MAUI views, no native code.
-
----
 
 ## The load and the page
 
@@ -98,8 +92,6 @@ Rules:
 | `HasRefreshError` | The last load failed over a result that stays on screen. True through the next load and until one succeeds. |
 | `HasResult`, `HasError`, `Error`, `ErrorMessage` | The rest of the state, for pages that draw it themselves. |
 | `LoadCommand` | Retry, refresh, pull to refresh. Runs alongside a running load and replaces it, so a `RefreshView` is never disabled by it. |
-
----
 
 ## StateView
 
@@ -196,8 +188,6 @@ The default text uses these keys, in English and Swedish. An app overrides them 
 
 The default error state shows the exception's message. A failure the user cannot see is a failure no one reports, so write messages your services throw with that in mind.
 
----
-
 ## Skeletons
 
 With a `placeholder`, the content is shown from the start and the loading state is not. Bind [`Skeleton.IsActive`](shimmer.md) to `IsLoading` and the placeholder rows are drawn as a skeleton with the height the loaded list will have. When the result arrives, the same view shows it, so nothing jumps:
@@ -250,12 +240,14 @@ The placeholder rows are the row template with empty items, so the skeleton has 
 
 The spinner of the `RefreshView` follows `IsRefreshing`. A pull before there is any result is an ordinary load, and `StateView` shows its loading state. A pull that fails leaves the list and the line of [A refresh that fails](#a-refresh-that-fails); the next pull that succeeds takes the line away.
 
----
-
-## Implementation notes
+## Background
 
 - `TaskState` has no MAUI types; `tests/Plugin.Maui.Spine.Core.Tests` compiles it in and tests the rules above on `net10.0`.
 - `StateView` is a `ContentView` with its own `ControlTemplate`: a `Grid` with a `ContentPresenter` for the content and a host for the state view. It listens to the state between `Loaded` and `Unloaded`, so a page that is gone is not kept alive by a view model that outlives it.
 - The state views are created the first time they are needed and kept.
 - The refresh error line is a row of the `StateView`'s own above the content, not an overlay. When the content holds the page's scroll view with a top scroll inset (a list under a floating header bar), the line takes that inset as its top padding and the scroll view gives it up while the line shows (`SafeArea.TopTaken`, internal), so the line is not behind the bar and there is no gap of the bar's height between it and the first row.
 - On iOS a `UIRefreshControl` adds its height to the list's content inset while it refreshes and takes it away when it ends, then animates the list back to its top. An inset changed in between is left wrong, so the line waits for the refresh to be over.
+
+## Sample
+
+The Spine Showcase has a **Loading states** page with each case.

@@ -106,6 +106,23 @@ check_package_tables() {
     fi
 }
 
+# The wiki's links and anchors lead somewhere, and a feature page has the template's sections in order
+# (ci/wiki-check.py, docs/wiki/page-template.md).
+check_wiki() {
+    local python
+    python="$(command -v python || command -v python3 || true)"
+    [ -n "$python" ] || return 0
+    echo "==> wiki"
+    if "$python" ci/wiki-check.py > "$RESULTS/wiki.log" 2>&1; then
+        ROWS+=("Wiki links and page shape (docs)|passed||||")
+    else
+        cat "$RESULTS/wiki.log"
+        [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=Wiki check failed::run python3 ci/wiki-check.py and fix what it lists"
+        FAILED+=("wiki")
+        ROWS+=("Wiki links and page shape (docs)|FAILED||||")
+    fi
+}
+
 counter() {
     sed -n 's/.*<Counters[^>]*[[:space:]]'"$2"'="\([0-9]*\)".*/\1/p' "$1" | head -1
 }
@@ -117,6 +134,7 @@ TOTAL_FAILED=0
 TOTAL_SKIPPED=0
 
 [ ${#ONLY[@]} -eq 0 ] && check_package_tables
+[ ${#ONLY[@]} -eq 0 ] && check_wiki
 
 for project in "${PROJECTS[@]}"; do
     name="$(basename "$project" .csproj)"

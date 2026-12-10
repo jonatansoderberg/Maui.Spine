@@ -11,6 +11,7 @@
 - No unnecessary abstractions — solve the problem at hand, not hypothetical future ones.
 - Write no comments unless the *why* is non-obvious (hidden constraint, subtle invariant, specific bug workaround).
 - **New controls and new members on old ones follow `docs/wiki/control-conventions.md`**: the names for text, icons, colours, state, selection and commands, and what every control does unasked (`SpineTheme.Track`, `ReducedMotion.IsOn`, `IsSupported`, the platform's look with no property set). The exceptions listed there under "Today" are not precedents. Update that page when a convention changes.
+- **A wiki page about a feature follows `docs/wiki/page-template.md`**: Platforms, Setup, task sections, Background, Reference, Limits, Sample, See also, in that order and under those names. `python3 ci/wiki-check.py` checks it and every link and anchor; run it after changing a page or a heading.
 - **A change that makes app code unnecessary adds a line to `docs/wiki/upgrading.md`** under "Next release": what an app can delete, and what does the work now.
 
 ## Page and Sample Guidelines

@@ -8,6 +8,14 @@ Three pieces for list rows and tappable cards:
 
 A colour well, the system's colour picker and a time picker with its wheels in the page are in [Colour and time pickers](pickers.md).
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. Taps and rows are the same on each; what differs is what the screen reader is told by `Semantic.Merge` (`Semantic.IsSupported` is `false` on Windows):
+
+- **iOS**: the merged view becomes the accessibility element (`IsAccessibilityElement`), with the button, toggle-button (iOS 17+) and not-enabled traits. Inside a `CollectionView` without selection MAUI clears the button trait when it binds a cell; Spine puts it back.
+- **Android**: the merged view is screen-reader focusable with the children's text as its content description; the node reports `android.widget.Button` or `android.widget.Switch` (checkable, checked) and is disabled when the command cannot run.
+- **Windows**: taps, hover and pressed fills are there; the merged description reaches Narrator through MAUI's `SemanticProperties.Description`, without a button role. Built in CI, not tried on a device.
+
 ## Setup
 
 Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. A detail that does not fit rolls, drawn with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseSpineAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
@@ -444,7 +452,9 @@ A merged layout is one element: its children leave the accessibility tree and th
 
 `SpineRow` is always merged. The name is `Semantic`, not `Semantics`: `Microsoft.Maui.Semantics` already exists and would make the attached property ambiguous in C# files that import both namespaces.
 
-## Style options
+## Reference
+
+### Style options
 
 `SpineRowStyleOptions`, with the default on iOS first:
 
@@ -481,12 +491,6 @@ A merged layout is one element: its children leave the accessibility tree and th
 | `DestructiveColor` | The system red, the error colour on Android | Title of an `IsDestructive` row |
 | `StatusOkColor`, `StatusAttentionColor`, `StatusGlyphColor` | Green, orange, white (Windows: its success and caution colours) | The status mark's fills and the glyph on it |
 | `DropDownColor`, `DropDownBorderColor` | Windows' control fill and stroke | The combo box of `MenuAsDropDown` |
-
-## Platform notes
-
-- **iOS**: the merged view becomes the accessibility element (`IsAccessibilityElement`), with the button, toggle-button (iOS 17+) and not-enabled traits. Inside a `CollectionView` without selection MAUI clears the button trait when it binds a cell; Spine puts it back.
-- **Android**: the merged view is screen-reader focusable with the children's text as its content description; the node reports `android.widget.Button` or `android.widget.Switch` (checkable, checked) and is disabled when the command cannot run.
-- **Windows**: taps, hover and pressed fills are there; the merged description reaches Narrator through MAUI's `SemanticProperties.Description`, without a button role. Built in CI, not tried on a device.
 
 ## Sample
 

@@ -1,16 +1,8 @@
 # Push (client)
 
-```bash
-dotnet add package Plugin.Maui.Spine.PushNotifications
-```
-
 `Plugin.Maui.Spine.PushNotifications` is the app half of Spine.PushNotifications: permission, tokens, tags, and the handler
 that sees every message. The backend half is [`Plugin.Maui.Spine.Server`](push-notifications-server.md); the two
 share the contracts in `Plugin.Maui.Spine.Common`.
-
-It covers iOS, Android, Mac Catalyst and Windows. On Mac Catalyst remote push needs a provisioning profile, and without one the app gets local notifications only. Windows needs an Entra app registration and the installed Windows App Runtime, and an unpackaged app gets push only while it runs — see [What each platform needs](#what-each-platform-needs).
-
-> **Windows is written but not yet run.** The Windows client was built and compiled from a Mac, without a Windows machine, an Entra registration or WNS credentials. What remains to verify is tracked in #501.
 
 <p align="center">
   <img src="images/push-sample-home.png" width="220" alt="The push sample's former home page: status, installation id, token, tags">
@@ -18,36 +10,19 @@ It covers iOS, Android, Mac Catalyst and Windows. On Mac Catalyst remote push ne
 </p>
 <p align="center"><sub>The former push sample, now the Showcase's Push notifications page, and a local notification it scheduled arriving 15 seconds later</sub></p>
 
----
+## Platforms
 
-## Run the sample first
+It covers iOS, Android, Mac Catalyst and Windows. On Mac Catalyst remote push needs a provisioning profile, and without one the app gets local notifications only. Windows needs an Entra app registration and the installed Windows App Runtime, and an unpackaged app gets push only while it runs — see [What each platform needs](#what-each-platform-needs).
 
-The Showcase (`samples/MauiSpineSampleApp`) is the shortest path to seeing this work. Its **Push notifications** page
-shows status and tokens, tags, a send from the app itself, buttons and replies, a log of everything the handler
-received and a widget a push rebuilds; **Local notifications** plans notifications with no server; **Live
-Activities** has an activity the server updates and one on a broadcast channel; **Background tasks** has a task a
-push starts. `samples/MauiSpineSampleApp.Server` is a Minimal API on `Plugin.Maui.Spine.Server` with an in-memory
-register, the same server the Showcase signs in to.
+> **Windows is written but not yet run.** The Windows client was built and compiled from a Mac, without a Windows machine, an Entra registration or WNS credentials. What remains to verify is tracked in #501.
 
-```bash
-cd samples/MauiSpineSampleApp.Server && dotnet run     # then run the Showcase
-adb reverse tcp:5100 tcp:5100                              # Android only, once per device
-```
-
-The app reaches the server on `localhost:5100` from both platforms: the iOS simulator shares the
-Mac's network, and Android gets there through `adb reverse` — emulator or a phone on a cable alike.
-Do not reach for `10.0.2.2`. It is the qemu gateway on the emulator's `eth0`, but app traffic goes
-over `wlan0`, where the same address is the emulated router and never reaches the host; the send
-fails with a bare `Connection failure` that says nothing about why.
-
-The server starts without any credentials: it can register devices and answer `/installations`
-straight away, and says so when a send reaches nobody because no platform is configured. Add an APNs
-key or a Firebase service account with `dotnet user-secrets` when you want messages to actually go
-out. `send.http` has the same calls for anyone who prefers the editor.
-
----
+`IPushNotificationService.IsSupported` and `ILocalNotificationService.IsSupported` answer in code ([Permission, tags, registration](#permission-tags-registration), [Local notifications](#local-notifications)).
 
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.PushNotifications
+```
 
 ```csharp
 builder
@@ -121,7 +96,199 @@ public void DidReceive(UIApplication app, NSDictionary userInfo, Action<UIBackgr
 }
 ```
 
----
+### What each platform needs
+
+#### Apple
+
+1. **App ID.** Certificates, Identifiers & Profiles → the app's identifier → tick **Push
+   Notifications** → Save. Regenerate the provisioning profile afterwards; without it the signature
+   has no `aps-environment` and registration fails with "no valid aps-environment".
+2. **APNs key.** Keys → **+** → tick **Apple Push Notifications service** → download the `.p8`. It
+   can only be downloaded once. Note the Key ID and the Team ID; one key covers every app in the
+   team, both environments and all push types.
+3. **Entitlements.** Spine's build contributes `aps-environment`. An app that owns its own
+   entitlements file keeps it, and the build then tells you which key to add. It also adds the
+   `remote-notification` background mode, which lets a silent push wake the app, to `Info.plist`
+   beside the modes the app declares itself and the `fetch` that Spine.Widgets adds.
+4. **The environment follows the signing.** A token from a build signed with a development profile
+   only works against the APNs sandbox, and one from an Ad Hoc, TestFlight or App Store build only
+   against production. Which it is depends on the provisioning profile, not on Debug or Release, so
+   Spine reads it there:
+   - **The build** looks up the profile the SDK picked and writes its `aps-environment` into the
+     entitlements, for the app and for the [widget extension](widgets.md) when it takes push. A Release
+     build signed with a development profile therefore builds, where it used to stop with MT7137. The
+     build log says which it chose (`Spine: the APNs environment is …`, at normal verbosity). With no
+     profile to read (the simulator, or a build from Windows that signs on a paired Mac) the value is
+     `development` for Debug and `production` otherwise.
+   - **The app** reads the profile embedded in its bundle and reports that environment with its
+     registration, so the server picks the right host. An iOS app without an embedded profile came from
+     TestFlight or the App Store and reports production; the simulator reports the sandbox.
+
+   `SpinePushNotificationsEnvironment` (`development` or `production`) in the project file overrides both,
+   for a signing setup Spine cannot see. Most apps leave it unset.
+5. **Mac Catalyst:** set `EnableCodeSigning=true` even in Debug, or no permission prompt appears. Remote push also needs a provisioning profile that grants it, named with `CodesignProvision`: the push entitlement is restricted on the Mac, and an app signed with it but without such a profile does not launch. So Spine writes `aps-environment` for Catalyst only when a profile is named. Without one the app gets local notifications, and skips the APNs registration it could not complete.
+
+#### Android
+
+Two things Spine's own floor does not cover:
+
+- **minSdk 23.** Firebase Messaging's dependencies declare it, while Spine allows 21. The build tells
+  you exactly what to add if you forget.
+- **AndroidX versions.** Firebase and MAUI disagree about `LiveData.Core` and `Fragment`, so the
+  package references the versions that satisfy both. Expect `NU1608` warnings about a violated upper
+  bound; that is the normal state of a MAUI app with Firebase in it.
+
+1. **Firebase project**, then an Android app in it whose package name is the app's `ApplicationId`.
+2. **`google-services.json`** into `Platforms/Android/`, and in the csproj:
+   ```xml
+   <GoogleServicesJson Include="Platforms\Android\google-services.json"
+                       Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
+   ```
+   The build fails with a clear message when it is missing, rather than at runtime with one that
+   says nothing about the file.
+3. **Service account** for the server: Project settings → Service accounts → Generate new private
+   key. That is the FCM HTTP v1 identity; the legacy server key is gone.
+4. **Notification icon.** Add a monochrome drawable named `spine_push_icon`; without one Android
+   falls back to the launcher icon, which it may draw as a white square.
+5. **Channels** are created at startup from `AddChannel`. A message names one in `spine.channel`.
+
+#### Windows
+
+Push on Windows goes through the Windows App SDK's `PushNotificationManager`: the app asks WNS for a
+channel, and the channel URI is the handle the backend sends to. The server's half is in
+[Push (server) → Windows](push-notifications-server.md#windows).
+
+**Entra ID.** WNS authenticates the sender through an Entra app registration, and the Windows App SDK
+ties the channel to it.
+
+1. [portal.azure.com](https://portal.azure.com) → Microsoft Entra ID → App registrations → New
+   registration. **Accounts in any organizational directory (multitenant)** — the Windows App SDK
+   requires it. Note the **Application (client) ID** and the **Directory (tenant) ID**.
+2. Certificates & secrets → New client secret; copy the value at once. Tenant, client id and secret
+   go to the server — `Push:Wns:*` in the sample server.
+3. On the registration's Essentials, follow **Managed application in local directory** and note
+   that page's **Object ID**. That is the service principal's id and the app's remote id. It is not
+   the Object ID on the registration's own Essentials page, and not the client id.
+
+```csharp
+builder.UseSpinePushNotifications(o =>
+{
+    o.Backend = new Uri("https://api.example.com/push/");
+    o.Windows.RemoteId = Guid.Parse("…");   // the service principal's Object ID
+});
+```
+
+Without `RemoteId` push is `Unsupported` on Windows, and with a backend configured the log says so.
+A wrong `RemoteId` is not caught in the app: WNS hands out a channel for any id, and the app registers
+it. The server's sends to it then fail with `403`, which Spine's reason spells out ("the channel is not
+this Entra app's…"); compare `RemoteId` with the service principal's Object ID of the registration whose
+client id the server uses.
+
+**Not self-contained.** `PushNotificationManager` runs on the Windows App Runtime's shared packages,
+which a self-contained app does not use, so `PushNotificationManager.IsSupported()` is false there —
+and .NET MAUI makes every unpackaged app self-contained unless told otherwise. The build warns about
+it; the fix is one property, after which the machine needs the
+[Windows App Runtime](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) installed:
+
+```xml
+<WindowsAppSDKSelfContained Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">false</WindowsAppSDKSelfContained>
+```
+
+**The runtime from its installer.** Push and tapped notifications in an unpackaged app run in the
+runtime's Singleton package, which only the runtime's own installer adds (`WindowsAppRuntimeInstall`,
+or `winget install Microsoft.WindowsAppRuntime.1.8`). The framework package a Store app brings along is
+enough for the app to start, and `Register()` then fails with `0x80040154` (class not registered); the
+log says so and names the installer. When winget says the runtime is already installed (it sees the
+framework package), add `--force`.
+
+**The name and icon in notifications.** Windows names an unpackaged app's notifications after its
+`.exe` file (`MyApp.exe`, not the app's title). Spine registers them with `AppInfo.Current.Name` (the
+`AssemblyTitle`) and the `.ico` MAUI puts next to the `.exe`, so set `AssemblyTitle` (and `Product`, for
+Task Manager) on the Windows target:
+
+```xml
+<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <AssemblyTitle>$(ApplicationTitle)</AssemblyTitle>
+    <Product>$(ApplicationTitle)</Product>
+</PropertyGroup>
+```
+
+**Not elevated.** An app run as administrator gets no push; `Status` is `Unsupported` and the log says
+why.
+
+**What the app does.** At launch Spine subscribes to raw pushes, registers with the Windows App SDK,
+reads the activation (a cold start from a toast or from a raw push), and asks WNS for a channel —
+every launch, as Microsoft recommends, since the URI can change. On a foreground it asks again when
+the channel runs out within a day; channels last 30 days. A changed URI is registered with the
+backend like a rotated token. WNS retries a channel request for up to 15 minutes; every retry and a
+failure are logged with the HRESULT. Without a network it does not retry but fails at once, and Spine
+asks again as soon as the network is back. A channel the machine already has comes back offline too. Only one request runs at a time, and launch, foregrounds and
+`RequestPermissionAsync` all wait on that one rather than queueing behind it.
+
+Windows never asks the user, so `RequestPermissionAsync` answers with the Settings switch
+(`Authorized` or `Denied`). It starts a channel request if there is none and waits up to ten seconds
+for it, so the usual case registers in the same call; a request that takes longer carries on and
+registers when the channel arrives. A step of the start-up that fails — registering with the Windows
+App SDK, reading the activation — is logged with its HRESULT and does not stop the rest, so push
+still gets its channel.
+
+##### Unpackaged or packaged
+
+| | Unpackaged (`WindowsPackageType=None`) | Packaged (MSIX, or packaged with external location) |
+|---|---|---|
+| Channel | Yes, without any mapping | Yes, once Microsoft has mapped the package (below) |
+| Toasts from the server | Drawn by WNS | Drawn by WNS |
+| Silent (raw) pushes | Only while the app runs | Also start the app, through the activator in the manifest |
+| Tapped toast | Reaches the handler, also on a cold start | The same, through the activator in the manifest |
+| Local notifications | No — `IsSupported` is false | Scheduled toasts |
+
+**The background path.** Background delivery needs a package, a mapping and two manifest entries:
+
+1. Package the app (`WindowsPackageType=MSIX`, the MAUI default).
+2. Mail `Win_App_SDK_Push@microsoft.com`, subject *Windows App SDK Push Notifications Mapping
+   Request*, with the app's **package family name**, the Entra **Application (client) ID** and the
+   service principal's **Object ID**. Microsoft maps them weekly; until then a packaged app gets no
+   channel, and the log has the HRESULT.
+3. Declare the push activator — whose class id is the **Application (client) ID** — and a toast
+   activator with a GUID of your own, in `Platforms/Windows/Package.appxmanifest`:
+
+```xml
+<Package …
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  IgnorableNamespaces="uap rescap com desktop">
+  …
+  <Application …>
+    <Extensions>
+      <com:Extension Category="windows.comServer">
+        <com:ComServer>
+          <com:ExeServer Executable="$targetnametoken$.exe" DisplayName="Push" Arguments="----WindowsAppRuntimePushServer:">
+            <com:Class Id="APPLICATION-CLIENT-ID" DisplayName="Windows App SDK Push" />
+          </com:ExeServer>
+        </com:ComServer>
+      </com:Extension>
+      <desktop:Extension Category="windows.toastNotificationActivation">
+        <desktop:ToastNotificationActivation ToastActivatorCLSID="YOUR-OWN-GUID" />
+      </desktop:Extension>
+      <com:Extension Category="windows.comServer">
+        <com:ComServer>
+          <com:ExeServer Executable="$targetnametoken$.exe" DisplayName="Toasts" Arguments="----AppNotificationActivated:">
+            <com:Class Id="YOUR-OWN-GUID" />
+          </com:ExeServer>
+        </com:ComServer>
+      </com:Extension>
+    </Extensions>
+  </Application>
+```
+
+Without the toast activator `AppNotificationManager.Register()` fails in a packaged app; Spine logs
+the HRESULT and tapped toasts do not reach the handler. A raw push that starts a packaged app starts
+the whole MAUI app — a MAUI app has no windowless start — and reaches `OnReceivedAsync` with
+`IsColdStart` set.
+
+**Spine's single instance.** A toast tapped while the app runs reaches the running process. One that
+starts a second process is redirected to the first by `SpineOptions.Windows.AllowMultipleInstances =
+false` (the default), and Spine delivers it there.
 
 ## The handler
 
@@ -171,8 +338,6 @@ answer cannot hide one; it sees silent (raw) messages, while the app runs. Openi
 | `Silent` | Runs the background task named in `spine.task`, if any, when [BackgroundTasks](background-tasks.md#on-request-and-from-a-push) is installed |
 | `Widget` | The `spine.task` task as for `Silent`, then `IWidgetService.RefreshAsync(kind)`, when Widgets is installed |
 | `LiveActivity` | Starts, updates or ends the activity through `ILiveActivityService` |
-
----
 
 ## Permission, tags, registration
 
@@ -386,8 +551,6 @@ still means neither half.
 
 An instant that has already passed is dropped rather than fired late, on every platform.
 
----
-
 ## Buttons, pictures and sound
 
 What a notification can carry beyond its two lines. All three split between the platforms in ways
@@ -512,204 +675,6 @@ Here the halves are furthest apart, and Spine does not pretend otherwise.
 - **Windows — the system sound.** Neither `LocalNotification.Sound` nor `PushNotification.Sound`
   applies; a server that wants another adds an `audio` element with `PushNotification.Windows`.
 
----
-
-## What each platform needs
-
-### Apple
-
-1. **App ID.** Certificates, Identifiers & Profiles → the app's identifier → tick **Push
-   Notifications** → Save. Regenerate the provisioning profile afterwards; without it the signature
-   has no `aps-environment` and registration fails with "no valid aps-environment".
-2. **APNs key.** Keys → **+** → tick **Apple Push Notifications service** → download the `.p8`. It
-   can only be downloaded once. Note the Key ID and the Team ID; one key covers every app in the
-   team, both environments and all push types.
-3. **Entitlements.** Spine's build contributes `aps-environment`. An app that owns its own
-   entitlements file keeps it, and the build then tells you which key to add. It also adds the
-   `remote-notification` background mode, which lets a silent push wake the app, to `Info.plist`
-   beside the modes the app declares itself and the `fetch` that Spine.Widgets adds.
-4. **The environment follows the signing.** A token from a build signed with a development profile
-   only works against the APNs sandbox, and one from an Ad Hoc, TestFlight or App Store build only
-   against production. Which it is depends on the provisioning profile, not on Debug or Release, so
-   Spine reads it there:
-   - **The build** looks up the profile the SDK picked and writes its `aps-environment` into the
-     entitlements, for the app and for the [widget extension](widgets.md) when it takes push. A Release
-     build signed with a development profile therefore builds, where it used to stop with MT7137. The
-     build log says which it chose (`Spine: the APNs environment is …`, at normal verbosity). With no
-     profile to read (the simulator, or a build from Windows that signs on a paired Mac) the value is
-     `development` for Debug and `production` otherwise.
-   - **The app** reads the profile embedded in its bundle and reports that environment with its
-     registration, so the server picks the right host. An iOS app without an embedded profile came from
-     TestFlight or the App Store and reports production; the simulator reports the sandbox.
-
-   `SpinePushNotificationsEnvironment` (`development` or `production`) in the project file overrides both,
-   for a signing setup Spine cannot see. Most apps leave it unset.
-5. **Mac Catalyst:** set `EnableCodeSigning=true` even in Debug, or no permission prompt appears. Remote push also needs a provisioning profile that grants it, named with `CodesignProvision`: the push entitlement is restricted on the Mac, and an app signed with it but without such a profile does not launch. So Spine writes `aps-environment` for Catalyst only when a profile is named. Without one the app gets local notifications, and skips the APNs registration it could not complete.
-
-### Android
-
-Two things Spine's own floor does not cover:
-
-- **minSdk 23.** Firebase Messaging's dependencies declare it, while Spine allows 21. The build tells
-  you exactly what to add if you forget.
-- **AndroidX versions.** Firebase and MAUI disagree about `LiveData.Core` and `Fragment`, so the
-  package references the versions that satisfy both. Expect `NU1608` warnings about a violated upper
-  bound; that is the normal state of a MAUI app with Firebase in it.
-
-1. **Firebase project**, then an Android app in it whose package name is the app's `ApplicationId`.
-2. **`google-services.json`** into `Platforms/Android/`, and in the csproj:
-   ```xml
-   <GoogleServicesJson Include="Platforms\Android\google-services.json"
-                       Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'" />
-   ```
-   The build fails with a clear message when it is missing, rather than at runtime with one that
-   says nothing about the file.
-3. **Service account** for the server: Project settings → Service accounts → Generate new private
-   key. That is the FCM HTTP v1 identity; the legacy server key is gone.
-4. **Notification icon.** Add a monochrome drawable named `spine_push_icon`; without one Android
-   falls back to the launcher icon, which it may draw as a white square.
-5. **Channels** are created at startup from `AddChannel`. A message names one in `spine.channel`.
-
-### Windows
-
-Push on Windows goes through the Windows App SDK's `PushNotificationManager`: the app asks WNS for a
-channel, and the channel URI is the handle the backend sends to. The server's half is in
-[Push (server) → Windows](push-notifications-server.md#windows).
-
-**Entra ID.** WNS authenticates the sender through an Entra app registration, and the Windows App SDK
-ties the channel to it.
-
-1. [portal.azure.com](https://portal.azure.com) → Microsoft Entra ID → App registrations → New
-   registration. **Accounts in any organizational directory (multitenant)** — the Windows App SDK
-   requires it. Note the **Application (client) ID** and the **Directory (tenant) ID**.
-2. Certificates & secrets → New client secret; copy the value at once. Tenant, client id and secret
-   go to the server — `Push:Wns:*` in the sample server.
-3. On the registration's Essentials, follow **Managed application in local directory** and note
-   that page's **Object ID**. That is the service principal's id and the app's remote id. It is not
-   the Object ID on the registration's own Essentials page, and not the client id.
-
-```csharp
-builder.UseSpinePushNotifications(o =>
-{
-    o.Backend = new Uri("https://api.example.com/push/");
-    o.Windows.RemoteId = Guid.Parse("…");   // the service principal's Object ID
-});
-```
-
-Without `RemoteId` push is `Unsupported` on Windows, and with a backend configured the log says so.
-A wrong `RemoteId` is not caught in the app: WNS hands out a channel for any id, and the app registers
-it. The server's sends to it then fail with `403`, which Spine's reason spells out ("the channel is not
-this Entra app's…"); compare `RemoteId` with the service principal's Object ID of the registration whose
-client id the server uses.
-
-**Not self-contained.** `PushNotificationManager` runs on the Windows App Runtime's shared packages,
-which a self-contained app does not use, so `PushNotificationManager.IsSupported()` is false there —
-and .NET MAUI makes every unpackaged app self-contained unless told otherwise. The build warns about
-it; the fix is one property, after which the machine needs the
-[Windows App Runtime](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) installed:
-
-```xml
-<WindowsAppSDKSelfContained Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">false</WindowsAppSDKSelfContained>
-```
-
-**The runtime from its installer.** Push and tapped notifications in an unpackaged app run in the
-runtime's Singleton package, which only the runtime's own installer adds (`WindowsAppRuntimeInstall`,
-or `winget install Microsoft.WindowsAppRuntime.1.8`). The framework package a Store app brings along is
-enough for the app to start, and `Register()` then fails with `0x80040154` (class not registered); the
-log says so and names the installer. When winget says the runtime is already installed (it sees the
-framework package), add `--force`.
-
-**The name and icon in notifications.** Windows names an unpackaged app's notifications after its
-`.exe` file (`MyApp.exe`, not the app's title). Spine registers them with `AppInfo.Current.Name` (the
-`AssemblyTitle`) and the `.ico` MAUI puts next to the `.exe`, so set `AssemblyTitle` (and `Product`, for
-Task Manager) on the Windows target:
-
-```xml
-<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-    <AssemblyTitle>$(ApplicationTitle)</AssemblyTitle>
-    <Product>$(ApplicationTitle)</Product>
-</PropertyGroup>
-```
-
-**Not elevated.** An app run as administrator gets no push; `Status` is `Unsupported` and the log says
-why.
-
-**What the app does.** At launch Spine subscribes to raw pushes, registers with the Windows App SDK,
-reads the activation (a cold start from a toast or from a raw push), and asks WNS for a channel —
-every launch, as Microsoft recommends, since the URI can change. On a foreground it asks again when
-the channel runs out within a day; channels last 30 days. A changed URI is registered with the
-backend like a rotated token. WNS retries a channel request for up to 15 minutes; every retry and a
-failure are logged with the HRESULT. Without a network it does not retry but fails at once, and Spine
-asks again as soon as the network is back. A channel the machine already has comes back offline too. Only one request runs at a time, and launch, foregrounds and
-`RequestPermissionAsync` all wait on that one rather than queueing behind it.
-
-Windows never asks the user, so `RequestPermissionAsync` answers with the Settings switch
-(`Authorized` or `Denied`). It starts a channel request if there is none and waits up to ten seconds
-for it, so the usual case registers in the same call; a request that takes longer carries on and
-registers when the channel arrives. A step of the start-up that fails — registering with the Windows
-App SDK, reading the activation — is logged with its HRESULT and does not stop the rest, so push
-still gets its channel.
-
-#### Unpackaged or packaged
-
-| | Unpackaged (`WindowsPackageType=None`) | Packaged (MSIX, or packaged with external location) |
-|---|---|---|
-| Channel | Yes, without any mapping | Yes, once Microsoft has mapped the package (below) |
-| Toasts from the server | Drawn by WNS | Drawn by WNS |
-| Silent (raw) pushes | Only while the app runs | Also start the app, through the activator in the manifest |
-| Tapped toast | Reaches the handler, also on a cold start | The same, through the activator in the manifest |
-| Local notifications | No — `IsSupported` is false | Scheduled toasts |
-
-**The background path.** Background delivery needs a package, a mapping and two manifest entries:
-
-1. Package the app (`WindowsPackageType=MSIX`, the MAUI default).
-2. Mail `Win_App_SDK_Push@microsoft.com`, subject *Windows App SDK Push Notifications Mapping
-   Request*, with the app's **package family name**, the Entra **Application (client) ID** and the
-   service principal's **Object ID**. Microsoft maps them weekly; until then a packaged app gets no
-   channel, and the log has the HRESULT.
-3. Declare the push activator — whose class id is the **Application (client) ID** — and a toast
-   activator with a GUID of your own, in `Platforms/Windows/Package.appxmanifest`:
-
-```xml
-<Package …
-  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
-  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
-  IgnorableNamespaces="uap rescap com desktop">
-  …
-  <Application …>
-    <Extensions>
-      <com:Extension Category="windows.comServer">
-        <com:ComServer>
-          <com:ExeServer Executable="$targetnametoken$.exe" DisplayName="Push" Arguments="----WindowsAppRuntimePushServer:">
-            <com:Class Id="APPLICATION-CLIENT-ID" DisplayName="Windows App SDK Push" />
-          </com:ExeServer>
-        </com:ComServer>
-      </com:Extension>
-      <desktop:Extension Category="windows.toastNotificationActivation">
-        <desktop:ToastNotificationActivation ToastActivatorCLSID="YOUR-OWN-GUID" />
-      </desktop:Extension>
-      <com:Extension Category="windows.comServer">
-        <com:ComServer>
-          <com:ExeServer Executable="$targetnametoken$.exe" DisplayName="Toasts" Arguments="----AppNotificationActivated:">
-            <com:Class Id="YOUR-OWN-GUID" />
-          </com:ExeServer>
-        </com:ComServer>
-      </com:Extension>
-    </Extensions>
-  </Application>
-```
-
-Without the toast activator `AppNotificationManager.Register()` fails in a packaged app; Spine logs
-the HRESULT and tapped toasts do not reach the handler. A raw push that starts a packaged app starts
-the whole MAUI app — a MAUI app has no windowless start — and reaches `OnReceivedAsync` with
-`IsColdStart` set.
-
-**Spine's single instance.** A toast tapped while the app runs reaches the running process. One that
-starts a second process is redirected to the first by `SpineOptions.Windows.AllowMultipleInstances =
-false` (the default), and Spine delivers it there.
-
----
-
 ## Testing without a backend
 
 `xcrun simctl push` delivers a payload to the simulator with no real token involved, which is the
@@ -758,12 +723,35 @@ curl -X POST "$CHANNEL_URI" -H "Authorization: Bearer $TOKEN" \
   --data '{"spine.kind":"silent","spine.task":"refresh"}'
 ```
 
----
-
-## Not in v1
+## Limits
 
 | | Where it went |
 |---|---|
 | Windows on a real machine | Written and compiled in #233; verifying it on Windows is #501 |
 | Local notifications in an unpackaged Windows app | Needs package identity today |
 | Devices without Google Play (HMS) | v3 |
+
+## Sample
+
+The Showcase (`samples/MauiSpineSampleApp`) is the shortest path to seeing this work. Its **Push notifications** page
+shows status and tokens, tags, a send from the app itself, buttons and replies, a log of everything the handler
+received and a widget a push rebuilds; **Local notifications** plans notifications with no server; **Live
+Activities** has an activity the server updates and one on a broadcast channel; **Background tasks** has a task a
+push starts. `samples/MauiSpineSampleApp.Server` is a Minimal API on `Plugin.Maui.Spine.Server` with an in-memory
+register, the same server the Showcase signs in to.
+
+```bash
+cd samples/MauiSpineSampleApp.Server && dotnet run     # then run the Showcase
+adb reverse tcp:5100 tcp:5100                              # Android only, once per device
+```
+
+The app reaches the server on `localhost:5100` from both platforms: the iOS simulator shares the
+Mac's network, and Android gets there through `adb reverse` — emulator or a phone on a cable alike.
+Do not reach for `10.0.2.2`. It is the qemu gateway on the emulator's `eth0`, but app traffic goes
+over `wlan0`, where the same address is the emulated router and never reaches the host; the send
+fails with a bare `Connection failure` that says nothing about why.
+
+The server starts without any credentials: it can register devices and answer `/installations`
+straight away, and says so when a send reaches nobody because no platform is configured. Add an APNs
+key or a Firebase service account with `dotnet user-secrets` when you want messages to actually go
+out. `send.http` has the same calls for anyone who prefers the editor.

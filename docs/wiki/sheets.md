@@ -15,7 +15,9 @@ A **sheet** is a page presented as a bottom-sheet modal on top of the current co
 </p>
 <p align="center"><sub>Blur overlay, a full-screen sheet, and a navigation stack inside a sheet</sub></p>
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. A sheet is the platform's own surface, and on the Mac a card whose size the system decides. What else differs: the blur behind a sheet ([Background overlays](#background-overlays)), and a sheet as tall as its content, which Windows does not apply yet ([A sheet as tall as its content](#a-sheet-as-tall-as-its-content)).
 
 ## Declaring a sheet page
 
@@ -31,52 +33,14 @@ namespace MyApp.Pages;
 public partial class OptionsPage { public OptionsPage() => InitializeComponent(); }
 ```
 
-### Attribute properties
+## Opening a sheet
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `Title` | `string` | `""` | Text shown in the sheet's header bar |
-| `Lifetime` | `ServiceLifetime` | `Transient` | `Transient` or `Singleton` |
-| `BackgroundPageOverlay` | `BackgroundPageOverlay` | `Dimmed` | Visual treatment behind the open sheet |
-| `AllowedDetents` | `string[]` | `[]` | Snap points the sheet can be dragged to |
-| `InitialDetent` | `string` | first detent | Snap point the sheet opens at |
-| `IsHeaderBarVisible` | `bool` | `true` | Show/hide the in-sheet header bar |
-| `IsBackButtonVisible` | `bool` | `true` | Show/hide the back/close button |
-| `TitleAlignment` | `TitleAlignment` | `Center` | `Left` or `Center` |
-| `SafeAreaEdges` | `PageEdges` | `All` | Which edges Spine pads for system bars. Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually |
-| `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](regions.md#the-on-screen-keyboard) |
-
-A sheet also takes `ScrollInset` and the header-bar properties of a region page (`TitlePlacement`, `HeaderBar`, `LargeTitle`, `HeaderBarBackground`, `HeaderBarForeground`, `HeaderBarGlass`, `StatusBarStyle`): see [Regions](regions.md#attribute-properties).
-
----
-
-## Background overlays
-
-`BackgroundPageOverlay` controls what the user sees behind the open sheet:
-
-| Value | Effect |
-|---|---|
-| `None` | The background page is fully visible, no treatment applied |
-| `Dimmed` | A semi-transparent dark scrim covers the background page |
-| `Blurred` | The background page is blurred with the [`BlurThin`](materials.md) material |
+Use the same `NavigateToAsync` API as for region pages — Spine detects the `[NavigableSheet]` attribute and presents it as a sheet automatically:
 
 ```csharp
-[NavigableSheet(BackgroundPageOverlay = BackgroundPageOverlay.Blurred)]
-public partial class QuickPickPage { public QuickPickPage() => InitializeComponent(); }
+[RelayCommand]
+private async Task ShowOptions() => await _navigation.NavigateToAsync<OptionsPage>();
 ```
-
-`Blurred` is the same material on every platform, drawn by the [Material](materials.md) implementation: a blur at intensity 0.55 with a little of the theme's surface over it. It follows the sheet. It fades in as the sheet slides up and out as it slides away. While the sheet is dragged down it weakens with it, and it comes back if the sheet is let go. It is equally strong at every detent.
-
-| Platform | How |
-|---|---|
-| iOS / Mac Catalyst | A system material over the page, its strength following the sheet's position frame by frame |
-| Android 12+ | Spine's GPU blur in the page's own window (the sheet's dialog is a window of its own), following the sheet's slide |
-| Android before 12 | The material's stand-in: the theme's surface at 72 %, since nothing behind a view can be blurred there |
-| Windows | Acrylic, faded in and out with the sheet; the opaque fallback where transparency effects are off |
-
-With Reduce Transparency on (iOS, Mac Catalyst) the system material turns opaque by itself.
-
----
 
 ## Detents (snap points)
 
@@ -179,7 +143,31 @@ public partial class PickerSheetViewModel : ViewModelBase,
 
 `Plugin.Maui.Spine.Scanner`'s scan sheet uses it for `BarcodeScanOptions.Detents`.
 
----
+## Background overlays
+
+`BackgroundPageOverlay` controls what the user sees behind the open sheet:
+
+| Value | Effect |
+|---|---|
+| `None` | The background page is fully visible, no treatment applied |
+| `Dimmed` | A semi-transparent dark scrim covers the background page |
+| `Blurred` | The background page is blurred with the [`BlurThin`](materials.md) material |
+
+```csharp
+[NavigableSheet(BackgroundPageOverlay = BackgroundPageOverlay.Blurred)]
+public partial class QuickPickPage { public QuickPickPage() => InitializeComponent(); }
+```
+
+`Blurred` is the same material on every platform, drawn by the [Material](materials.md) implementation: a blur at intensity 0.55 with a little of the theme's surface over it. It follows the sheet. It fades in as the sheet slides up and out as it slides away. While the sheet is dragged down it weakens with it, and it comes back if the sheet is let go. It is equally strong at every detent.
+
+| Platform | How |
+|---|---|
+| iOS / Mac Catalyst | A system material over the page, its strength following the sheet's position frame by frame |
+| Android 12+ | Spine's GPU blur in the page's own window (the sheet's dialog is a window of its own), following the sheet's slide |
+| Android before 12 | The material's stand-in: the theme's surface at 72 %, since nothing behind a view can be blurred there |
+| Windows | Acrylic, faded in and out with the sheet; the opaque fallback where transparency effects are off |
+
+With Reduce Transparency on (iOS, Mac Catalyst) the system material turns opaque by itself.
 
 ## The sheet's background
 
@@ -193,8 +181,6 @@ deleted.
 colours it. A `BackgroundColor` on the sheet's `SpinePage` fills the page's area only, below the header bar and
 above the home indicator strip, which stay the sheet's surface: two surfaces in one sheet, and on iOS 26 a flat
 panel inside glass. Colour the content instead: a section, a card or a banner inside the page.
-
----
 
 ## Layout inside a sheet
 
@@ -281,19 +267,6 @@ How the visible height is found differs per platform, with the same result:
 | Android | `BottomSheetBehavior` keeps the sheet at full height and slides it down | Reads how far the sheet hangs below the screen in `onSlide` and lays the page out above that |
 | Windows | The sheet host animates its own height | Nothing, as on iOS |
 
----
-
-## Opening a sheet
-
-Use the same `NavigateToAsync` API as for region pages — Spine detects the `[NavigableSheet]` attribute and presents it as a sheet automatically:
-
-```csharp
-[RelayCommand]
-private async Task ShowOptions() => await _navigation.NavigateToAsync<OptionsPage>();
-```
-
----
-
 ## Nested sheets (navigation inside a sheet)
 
 Sheets support their own navigation stack. You can push another sheet (or region page) on top:
@@ -330,8 +303,6 @@ private async Task Done()
 - The showing page's `OnCloseRequestedAsync` may refuse, as it may for the X and a swipe ([Dismiss guard](#dismiss-guard)); the sheet then stays.
 - A page of the flow that waits for a result (`NavigateToWithResultAsync`) gets the cancelled outcome, and its `OnDismissedAsync` runs.
 
----
-
 ## Dismiss guard
 
 Override `OnCloseRequestedAsync` in the ViewModel to intercept or cancel sheet dismissal:
@@ -349,8 +320,6 @@ public override async Task<bool> OnCloseRequestedAsync()
 Return `false` to prevent dismissal; `true` to allow it.
 
 With `options.Haptics.DismissBlocked = Haptic.Warning`, a guard that refuses at once (`Task.FromResult(false)`) plays a warning haptic on iOS and Android. A guard that awaits a prompt, like the one above, plays nothing. See [Haptics](haptics.md#tabs-and-sheets).
-
----
 
 ## Full lifecycle hooks
 
@@ -387,8 +356,6 @@ public partial class OptionsPageViewModel : ViewModelBase
 
 A sheet's page lives as a region page does: `Poll`, `WhileVisible` and `PageLifetime` ([Regions](regions.md#work-that-lives-with-the-page)) start when it appears and stop when it disappears, so a sheet that has closed does no more work.
 
----
-
 ## Singleton sheets
 
 A singleton sheet retains its ViewModel state and XAML content between presentations:
@@ -400,3 +367,22 @@ A singleton sheet retains its ViewModel state and XAML content between presentat
     Lifetime = ServiceLifetime.Singleton)]
 public partial class SimpleBottomSheetPage { public SimpleBottomSheetPage() => InitializeComponent(); }
 ```
+
+## Reference
+
+### Attribute properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Title` | `string` | `""` | Text shown in the sheet's header bar |
+| `Lifetime` | `ServiceLifetime` | `Transient` | `Transient` or `Singleton` |
+| `BackgroundPageOverlay` | `BackgroundPageOverlay` | `Dimmed` | Visual treatment behind the open sheet |
+| `AllowedDetents` | `string[]` | `[]` | Snap points the sheet can be dragged to |
+| `InitialDetent` | `string` | first detent | Snap point the sheet opens at |
+| `IsHeaderBarVisible` | `bool` | `true` | Show/hide the in-sheet header bar |
+| `IsBackButtonVisible` | `bool` | `true` | Show/hide the back/close button |
+| `TitleAlignment` | `TitleAlignment` | `Center` | `Left` or `Center` |
+| `SafeAreaEdges` | `PageEdges` | `All` | Which edges Spine pads for system bars. Exclude an edge to render edge-to-edge behind it — use `ViewModelBase.SafeAreaInsets` to offset content manually |
+| `KeyboardAvoidance` | `bool` | `true` | The content and footer end above the on-screen keyboard while it is up. Turn it off for a page that handles the keyboard itself. See [The on-screen keyboard](regions.md#the-on-screen-keyboard) |
+
+A sheet also takes `ScrollInset` and the header-bar properties of a region page (`TitlePlacement`, `HeaderBar`, `LargeTitle`, `HeaderBarBackground`, `HeaderBarForeground`, `HeaderBarGlass`, `StatusBarStyle`): see [Regions](regions.md#attribute-properties).

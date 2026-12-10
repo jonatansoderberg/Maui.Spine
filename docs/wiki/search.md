@@ -6,7 +6,9 @@ The field is MAUI's `SearchBar`, so the keyboard's search key, the clear button 
 
 <img src="images/search-ios.png" width="241" alt="A list of towns filtered by a search field in a row below the header bar on iOS 26"> <img src="images/search-android.png" width="241" alt="The same page on Android, with a Material 3 capsule below the header bar">
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The field is the platform's own and sits where that platform puts search, which differs on each: [Where the field goes](#where-the-field-goes) has the table.
 
 ## Declaring search
 
@@ -149,7 +151,7 @@ Material 3's own search bar and search view (left) next to Spine's on Android (r
 - **Under Reduce Motion** the change cross-fades on iOS instead of sliding; with Android's animations removed it is immediate.
 - **Where the field sits in the bar** (iPad and Mac Catalyst at 600 points and wider) nothing moves, as UIKit keeps the bar on iPad; there, and on Windows, whose field has no button to end a search with, the search follows the focus and the bar stays. The field in the bar has no cancel button.
 
-## Not yet
+## Limits
 
 These come later; see `docs/proposals/spine-header-search.md`:
 

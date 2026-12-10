@@ -313,6 +313,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Colour swatches](docs/wiki/color-swatches.md) | `ColorSwatches`: a choice of colour as discs with a ring round the one in use, lined up with the rows of a section, with a light and a dark colour per disc and no ring for a colour from the system's picker |
 | [Settings pages](docs/wiki/settings-pages.md) | The convention for a settings page: layout, opening at once, the order of sections, which row for which setting, icon colours, the About section |
 | [Control conventions](docs/wiki/control-conventions.md) | What a control calls its text, icon, colours, state, selection and commands, what every control does unasked, and where today's controls differ |
+| [The shape of a wiki page](docs/wiki/page-template.md) | The sections every feature page has, in order, and how `ci/wiki-check.py` checks links, anchors and the order |
 | [Upgrading](docs/wiki/upgrading.md) | What an app can delete after an upgrade: the hand-made code each release replaces |
 | [Remote images](docs/wiki/images.md) | Every `UriImageSource` through a memory and disk cache, decoded at the view's size off the main thread; `IImageCache` to prefetch and clear; `ImageOptions.BlurHash` placeholders; a copy for a widget |
 | [Barcodes and scanning](docs/wiki/barcodes.md) | `Barcode.Encode` and `BarcodeView` for QR, Data Matrix and more; `BarcodeScannerView` and a scan sheet; reading a code shown on a word clock |

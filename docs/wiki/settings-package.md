@@ -9,6 +9,10 @@
 | `AboutSection` | The About section: the row "About <app>" that opens the About sheet, the app's own rows, and the Version row |
 | `AboutSheet` | The About sheet: the app's `about.md` as markdown |
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The parts are [rows](rows.md) and a [sheet](sheets.md), and look as those do on each platform. Seen on iOS and Android; built for Mac Catalyst and Windows, not looked at there yet.
+
 ## Setup
 
 Reference the package. `UseSpine()` registers it, and its XAML namespace is in the app's global one, so nothing is added to `MauiProgram` or to a page's `xmlns`. It brings the main package, `.Common`, `.Controls.Rows`, `.Controls.Markdown` and `.Versioning`.
@@ -59,7 +63,13 @@ The sheet reads `about.md` from the app package (`Resources/Raw/about.md`), or `
 
 `UseSpineSettings(o => o.AboutFile = "info")` reads `info.md` and `info.<language>.md` instead. An app can open the sheet from somewhere else: `navigation.NavigateToAsync<AboutSheet>()`.
 
-## Options
+## Text
+
+The package's text is in English and Swedish under the keys `Spine.Settings.*` (`About`, `AboutApp`, `Version`, `Appearance`, `Theme.System`, `Theme.Light`, `Theme.Dark`, `Language`, `Language.System`). An app's own string with one of those keys wins, which is also how an app adds a language.
+
+## Reference
+
+### Options
 
 `UseSpine()` has registered the package, so a call of the app's own is only for options, before or after `UseSpine()`:
 
@@ -72,10 +82,8 @@ builder.UseSpine().UseSpineSettings(options => options.AppName = "My App");
 | `AppName` | `null`: the app's display name | The name in "About <app>" |
 | `AboutFile` | `"about"` | The About text's file name without `.md` |
 
-## Text
+## Limits
 
-The package's text is in English and Swedish under the keys `Spine.Settings.*` (`About`, `AboutApp`, `Version`, `Appearance`, `Theme.System`, `Theme.Light`, `Theme.Dark`, `Language`, `Language.System`). An app's own string with one of those keys wins, which is also how an app adds a language.
-
-## What stays the app's
+### What stays the app's
 
 The Display section's header, the accent row ([`ColorSwatches`](color-swatches.md)), a notifications row, an account section, Send feedback and the delete section: they differ between apps. [Settings pages](settings-pages.md) says how each is written.
