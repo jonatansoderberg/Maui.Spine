@@ -302,10 +302,18 @@ The controls that take a `…StyleOptions` object (`SpineRowStyleOptions`, `Spin
 <SpineRowStyleOptions x:Key="DefaultSpineRowStyleOptions" FontFamily="OpenSans-Regular" MinimumHeight="48" />
 ```
 
-The first one found is used as a whole: a control's own options do not take fonts or sizes from the
-app-wide resource. Colours are the exception. A colour left unset (`null`) on a control's own options
-comes from the app-wide resource, and one unset there follows the light or dark theme, so overriding
-one size does not freeze the colours.
+Every property cascades through the three, one by one: a control's own options say only what is
+different, each property they leave at its default comes from the app-wide resource, and what that
+leaves is the platform's default. So `<SpineRowStyleOptions TitleColor="#FF3B30" />` on one row keeps the
+app's font and row height. A colour left unset (`null`) everywhere follows the light or dark theme, so
+overriding one size does not freeze the colours.
+
+"Left at its default" is how the options tell that a property was not set: its value is the one a new
+options object has on that platform. The consequence: a control's own options cannot put a property
+back to that default when the app-wide resource changed it (app-wide `ShowIconBadges="False"`, one
+row's options with `ShowIconBadges="True"` still draws no badge). Give such a control the look another
+way (a row's `IconBackground` has no say over `ShowIconBadges` either), or leave the property out of the
+app-wide resource and set it where it is wanted.
 
 ## Spine's own parts
 
