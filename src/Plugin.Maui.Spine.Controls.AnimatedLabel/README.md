@@ -6,14 +6,14 @@
 dotnet add package Plugin.Maui.Spine.Controls.AnimatedLabel
 ```
 
-`UseSpine()` registers the control. An app without Spine calls `UseAnimatedLabel()`:
+`UseSpine()` registers the control. An app without Spine calls `UseSpineAnimatedLabel()`:
 
 ```csharp
 using Plugin.Maui.Spine.Controls;
 
 builder
     .UseMauiApp<App>()
-    .UseAnimatedLabel();   // not needed with UseSpine()
+    .UseSpineAnimatedLabel();   // not needed with UseSpine()
 ```
 
 ```xml

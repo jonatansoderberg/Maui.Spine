@@ -2,7 +2,6 @@ using Android.App;
 using Android.Content;
 using Android.Runtime;
 using Plugin.Maui.Spine.Common;
-using Plugin.Maui.Spine.PushNotifications.Extensions;
 
 namespace Plugin.Maui.Spine.PushNotifications.Services;
 

@@ -2,7 +2,7 @@ namespace Plugin.Maui.Spine.Controls;
 
 /// <summary>
 /// Highlights from code, and the keys that make a hint play once per install. Registered by
-/// <c>UseHighlights()</c>, which <c>UseSpine()</c> calls for an app that references the package.
+/// <c>UseSpineHighlights()</c>, which <c>UseSpine()</c> calls for an app that references the package.
 /// </summary>
 /// <example>
 /// <code>

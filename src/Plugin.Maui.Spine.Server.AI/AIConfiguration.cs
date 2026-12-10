@@ -134,7 +134,7 @@ public sealed class AIFeatureOptions
     public bool EnableSensitiveData { get; set; }
 
     /// <summary>
-    /// The functions the model may call in this feature, by name, from <see cref="SpineAIOptions.Functions"/>. A server
+    /// The functions the model may call in this feature, by name, from <see cref="SpineAIServerOptions.Functions"/>. A server
     /// function runs here with the caller's context; a device function (<c>AddDevice</c>) is offered only when the app says
     /// it has it, and runs in the app.
     /// </summary>
@@ -324,7 +324,7 @@ public sealed class AICacheOptions
 
 /// <summary>Soft and hard limits on spending, in the app's currency, plus the limits per caller.</summary>
 /// <remarks>
-/// A soft limit raises <see cref="SpineAIOptions.OnBudgetThreshold"/> and marks responses; a hard one turns
+/// A soft limit raises <see cref="SpineAIServerOptions.OnBudgetThreshold"/> and marks responses; a hard one turns
 /// the feature off for the rest of the day or month. A call is allowed while the spend is under the limit,
 /// so the last call can overshoot by its own cost, which <see cref="AIFeatureOptions.MaxOutputTokens"/> bounds.
 /// </remarks>

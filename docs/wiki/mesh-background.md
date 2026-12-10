@@ -30,14 +30,14 @@ It is a background. Put it behind other content, and above all behind [materials
 
 ## Registration
 
-With `UseSpine()` nothing is needed: it registers the package, including the SkiaSharp renderers the control draws with. An app that does not call `UseSpine()` calls `UseMeshBackground()` itself; calling it next to `UseSpine()` is harmless. The package references `Plugin.Maui.Spine` either way.
+With `UseSpine()` nothing is needed: it registers the package, including the SkiaSharp renderers the control draws with. An app that does not call `UseSpine()` calls `UseSpineMeshBackground()` itself; calling it next to `UseSpine()` is harmless. The package references `Plugin.Maui.Spine` either way.
 
 ```csharp
 using Plugin.Maui.Spine.Controls;
 
 builder
     .UseMauiApp<App>()
-    .UseMeshBackground();
+    .UseSpineMeshBackground();
 ```
 
 The control lives in `Plugin.Maui.Spine.Controls`; map it to a prefix or to the global namespace as for the other controls.

@@ -75,8 +75,7 @@ The MAUI packages target `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`
 `UseSpine` registers every Spine package the app references — the SVG pipeline, Widgets, PushNotifications, AnimatedLabel, DataGrid, Scanner, Images; Calendar, HeroCollectionView and Barcodes need no registration at all. The list is generated at build time by `Plugin.Maui.Spine`'s build targets (no scanning at startup). Call a package's `UseXxx(o => …)` only to set its options; the order does not matter — every call configures the same options instance, before or after `UseSpine`.
 
 ```csharp
-using Plugin.Maui.Spine.Extensions;
-
+// No using for UseSpine, UseSpineWidgets or UseSpinePushNotifications: their packages add them to the global usings.
 var builder = MauiApp.CreateBuilder();
 builder
     .UseMauiApp<App>()
@@ -98,7 +97,7 @@ builder
 return builder.Build();
 ```
 
-Without `UseSpine` (a control package on its own) nothing is registered automatically: call `UseAnimatedLabel()`, `UseSpinePushNotifications(…)`, `UseSpineScannerView()` (from `Plugin.Maui.Spine.Scanner.Core`; the scan sheet and `IBarcodeScanner` need Spine), `UseSpineImages()` or `UseEmbeddedSvgImages(…)` yourself. If a package seems unregistered under `UseSpine`, look for `obj/<config>/<tfm>/SpineModules.g.cs` in the app: it lists what the build found. Referencing Spine as projects instead of packages means importing `Plugin.Maui.Spine`'s `build/Plugin.Maui.Spine.targets` and the packages' `build/*.props` yourself (the repo's `samples/Directory.Build.targets` shows how).
+Without `UseSpine` (a control package on its own) nothing is registered automatically: call `UseSpineAnimatedLabel()`, `UseSpinePushNotifications(…)`, `UseSpineScannerView()` (from `Plugin.Maui.Spine.Scanner.Core`; the scan sheet and `IBarcodeScanner` need Spine), `UseSpineImages()` or `UseSpineEmbeddedSvgImages(…)` yourself. If a package seems unregistered under `UseSpine`, look for `obj/<config>/<tfm>/SpineModules.g.cs` in the app: it lists what the build found. Referencing Spine as projects instead of packages means importing `Plugin.Maui.Spine`'s `build/Plugin.Maui.Spine.targets` and the packages' `build/*.props` yourself (the repo's `samples/Directory.Build.targets` shows how).
 
 `options.AddAssembly` is where Spine scans for `[NavigableRegion]`, `[NavigableSheet]`, `[NavigableTab]`, `[Widget]` and `[Control]` classes and for embedded SVGs. Add every assembly that holds pages or widget providers.
 

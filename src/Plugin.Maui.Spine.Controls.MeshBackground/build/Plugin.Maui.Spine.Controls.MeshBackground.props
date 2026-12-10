@@ -1,7 +1,7 @@
 <Project>
-	<!-- UseSpine() calls UseMeshBackground() for the app; see Plugin.Maui.Spine.targets. -->
+	<!-- UseSpine() calls UseSpineMeshBackground() for the app; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>
-		<SpineModule Include="Plugin.Maui.Spine.Controls.MeshBackground" Register="Plugin.Maui.Spine.Controls.MeshBackgroundExtensions.UseMeshBackground" />
+		<SpineModule Include="Plugin.Maui.Spine.Controls.MeshBackground" Register="Plugin.Maui.Spine.Controls.MeshBackgroundExtensions.UseSpineMeshBackground" />
 	</ItemGroup>
 	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>

@@ -33,7 +33,7 @@ public sealed record AISpeech(ReadOnlyMemory<byte> Pcm, int SampleRate, IReadOnl
     public TimeSpan Duration => TimeSpan.FromSeconds(Pcm.Length / 2.0 / SampleRate);
 }
 
-/// <summary>Reads text aloud with one provider. Register one with <see cref="SpineAIOptions.Speech"/>.</summary>
+/// <summary>Reads text aloud with one provider. Register one with <see cref="SpineAIServerOptions.Speech"/>.</summary>
 /// <remarks>Microsoft.Extensions.AI has no text-to-speech abstraction yet, so this is Spine's own.</remarks>
 public interface IAISpeechProvider
 {

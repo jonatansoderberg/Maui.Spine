@@ -85,7 +85,7 @@ public abstract class NavigableDefaults
 
 /// <summary>
 /// Configuration options for the Spine navigation framework.
-/// Pass an <c>Action&lt;SpineOptions&gt;</c> to <see cref="Plugin.Maui.Spine.Extensions.SpineExtensions.UseSpine"/> to customise
+/// Pass an <c>Action&lt;SpineOptions&gt;</c> to <see cref="Plugin.Maui.Spine.SpineAppBuilderExtensions.UseSpine"/> to customise
 /// assembly scanning, title bar behaviour, platform-specific window settings, and shortcuts.
 /// </summary>
 public sealed class SpineOptions

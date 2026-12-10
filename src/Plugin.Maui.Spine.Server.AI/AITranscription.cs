@@ -18,7 +18,7 @@ public sealed record AITranscriptionRequest(string Feature, string Model, ReadOn
 /// <param name="Text">The words, empty when nothing was heard.</param>
 public sealed record AITranscription(string Text);
 
-/// <summary>Writes speech down for <c>Kind: Transcription</c> features. Register one with <see cref="SpineAIOptions.Transcription"/>.</summary>
+/// <summary>Writes speech down for <c>Kind: Transcription</c> features. Register one with <see cref="SpineAIServerOptions.Transcription"/>.</summary>
 public interface IAITranscriptionProvider
 {
     /// <summary>Writes down what <see cref="AITranscriptionRequest.Audio"/> says.</summary>

@@ -52,7 +52,7 @@ public enum AppProduct
 
 ## Setup
 
-`UseSpine()` cannot register this package for you, because the call names the app's enums. Call it once, after `UseSpine()`:
+`UseSpine()` cannot register this package for you, because the call names the app's enums. Call it once, before or after `UseSpine()`:
 
 ```csharp
 builder.UseSpinePurchases<AppPurchase, AppProduct>(o => o
@@ -77,7 +77,7 @@ The start-up stops with a message in these cases:
 - `Terms` or `Privacy` is missing, or the per-store `Terms` has no link for the store the build sells through. App Review rejects a subscription paywall without both links (guideline 3.1.2);
 - a product has no `[StoreProduct]`;
 - a `[Grants]` names something that is not a purchase;
-- `UseSpinePurchases` is called twice, or before `UseSpine()`;
+- `UseSpinePurchases` is called twice (the call names the app's enums and its store, and a second one cannot change what the first built);
 - [credits](#credits) are declared, the store is not the test store, and `Credits(c => c.Server = …)` is missing;
 - a Release build is on the test store. Set `o.AllowTestStoreInRelease = true` for a build that sells nothing, as the Showcase does.
 

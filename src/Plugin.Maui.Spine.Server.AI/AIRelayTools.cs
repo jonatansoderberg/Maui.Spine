@@ -11,7 +11,7 @@ namespace Plugin.Maui.Spine.Server.AI;
 internal static class AIRelayTools
 {
     public static JsonArray Build(
-        AIFeatures features, AIFeature feature, SpineAIOptions options, JsonArray? appTools, IEnumerable<string> hostedTools,
+        AIFeatures features, AIFeature feature, SpineAIServerOptions options, JsonArray? appTools, IEnumerable<string> hostedTools,
         out Dictionary<string, SpineAIFunction> serverRuns, out List<string> unlisted)
     {
         var list = new JsonArray();

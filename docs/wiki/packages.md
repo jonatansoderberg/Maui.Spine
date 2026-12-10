@@ -159,7 +159,7 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 
 | Package | With `UseSpine()` | Without `UseSpine()` |
 |---|---|---|
-| `Plugin.Maui.Spine.Svg` | Set up by `UseSpine`; call `UseSvgIcon(o => …)` only to change `SvgIconOptions` | `UseEmbeddedSvgImages(...)`, `UseSvgIcon()` |
+| `Plugin.Maui.Spine.Svg` | Set up by `UseSpine`; call `UseSpineSvgIcon(o => …)` only to change `SvgIconOptions` | `UseSpineEmbeddedSvgImages(...)`, `UseSpineSvgIcon()` |
 | `Plugin.Maui.Spine.Svg.Icons` | Nothing | Nothing (found by `.Svg`) |
 | `Plugin.Maui.Spine.Versioning` | Nothing | Nothing (build files and a static class) |
 | `Plugin.Maui.Spine.Widgets` | Registered; call `UseSpineWidgets(o => …)` only to configure | Needs the main package, so always with `UseSpine` |
@@ -171,18 +171,18 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 | `Plugin.Maui.Spine.Authentication.Passkeys` | `a.AddPasskeys()` inside `o.AddAuthentication(...)`, and `<SpinePasskeyDomain>` in the project | Needs `.Authentication` |
 | `Plugin.Maui.Spine.Biometrics.Core` | Registered | `UseSpineBiometricAuth()` |
 | `Plugin.Maui.Spine.Biometrics` | Registered; call `UseSpineBiometrics(o => …)` only to change how long an unlock counts, what happens without a screen lock, or to turn on the app lock | Needs the main package, so always with `UseSpine` |
-| `Plugin.Maui.Spine.Purchases` | Not registered by `UseSpine()`: call `UseSpinePurchases<TPurchase, TProduct>(o => …)` once, after `UseSpine()` | Needs the main package, so always with `UseSpine` |
+| `Plugin.Maui.Spine.Purchases` | Not registered by `UseSpine()`: call `UseSpinePurchases<TPurchase, TProduct>(o => …)` once, before or after `UseSpine()` | Needs the main package, so always with `UseSpine` |
 | `Plugin.Maui.Spine.Purchases.RevenueCat` | Nothing to register: `o.UseRevenueCat(r => …)` inside `UseSpinePurchases(...)` | Needs `.Purchases` |
-| `Plugin.Maui.Spine.Controls.AnimatedLabel` | Registered | `UseAnimatedLabel()` |
-| `Plugin.Maui.Spine.Controls.HeroCollectionView` | Nothing | Nothing (`UseHeroCollectionView()` still compiles, and does nothing) |
+| `Plugin.Maui.Spine.Controls.AnimatedLabel` | Registered | `UseSpineAnimatedLabel()` |
+| `Plugin.Maui.Spine.Controls.HeroCollectionView` | Nothing | Nothing |
 | `Plugin.Maui.Spine.Controls.Calendar` | Nothing: strings register from the control's static constructor | Nothing |
-| `Plugin.Maui.Spine.Controls.DataGrid` | Registered | `UseDataGrid()` (on Android, keeps row swipes out of scrolls; the grid works without it) |
+| `Plugin.Maui.Spine.Controls.DataGrid` | Registered | `UseSpineDataGrid()` (on Android, keeps row swipes out of scrolls; the grid works without it) |
 | `Plugin.Maui.Spine.Controls.Charts`, `.Controls.Shimmer`, `.Controls.Markdown`, `.Controls.Chat` | Nothing | Nothing |
-| `Plugin.Maui.Spine.Controls.MeshBackground` | Registered | `UseMeshBackground()` |
-| `Plugin.Maui.Spine.Controls.Highlight` | Registered (`IHighlights`); the attached properties need nothing | `UseHighlights()` for `IHighlights` |
+| `Plugin.Maui.Spine.Controls.MeshBackground` | Registered | `UseSpineMeshBackground()` |
+| `Plugin.Maui.Spine.Controls.Highlight` | Registered (`IHighlights`); the attached properties need nothing | `UseSpineHighlights()` for `IHighlights` |
 | `Plugin.Maui.Spine.Controls.Avatar` | Registered; call `UseSpineAvatar(o => …)` only to change `SpineAvatarOptions` | `UseSpineAvatar()` |
 | `Plugin.Maui.Spine.Controls.Avatar.Voice` | Nothing to register: `.Controls.Avatar` and `.Voice` register themselves | `UseSpineAvatar()` and `UseSpineVoice(o => …)` |
-| `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseAnimatedLabel()` for details that roll (the default) |
+| `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseSpineAnimatedLabel()` for details that roll (the default) |
 | `Plugin.Maui.Spine.Settings` | Registered: the About sheet; call `UseSpineSettings(o => …)` only to change `SpineSettingsOptions` | Needs Spine |
 | `Plugin.Maui.Spine.Barcodes` | Nothing | Nothing |
 | `Plugin.Maui.Spine.Scanner` | Registered: the scan sheet and `IBarcodeScanner` | Needs Spine; reference `.Scanner.Core` instead |
@@ -192,7 +192,20 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 | `Plugin.Maui.Spine.Voice` | Registered; call `UseSpineVoice(o => …)` to set the session endpoint or a pipeline | `UseSpineVoice(o => …)` |
 | `Plugin.Maui.Spine.AI` | Registered; call `UseSpineAI(o => …)` to set the backend and the features | `UseSpineAI(o => …)` |
 
-Every `UseXxx()` in the table but `UseSpinePurchases` is idempotent. The first call registers the package; a later call only applies its `configure` delegate to the same options instance. An explicit configuring call therefore works before or after `UseSpine()`, and the options end up with both. Settings that decide what gets registered (a widget background-refresh handler, a push handler) are applied after every call, and the platform callbacks read the options when they run, not when they are registered. `UseSpinePurchases` is the exception: it takes the app's purchase and product enums, so it is called once and after `UseSpine()`, and throws an `InvalidOperationException` otherwise.
+Every call is `UseSpine…`, and every one works before or after `UseSpine()`:
+
+- **`UseSpine()` itself is called once.** A second call is ignored, with its options, and says so in one `[Spine]` console line: the first call has read its options by then (platform setup, page discovery, shortcuts, strings).
+- **Every `UseSpineXxx()` in the table but `UseSpinePurchases` is idempotent.** The first call registers the package; a later call only applies its `configure` delegate to the same options instance, so the options end up with both. Settings that decide what gets registered (a widget background-refresh handler, a push handler) are applied after every call, and the platform callbacks read the options when they run, not when they are registered.
+- **`UseSpinePurchases` is called once**, because it names the app's purchase and product enums and its store: a second call throws an `InvalidOperationException` that says so.
+- **A package with pages of its own** (the sign-in sheet, the paywall, the scan sheet, the About sheet) adds them when `UseSpine()` has run, whichever call came first: `builder.AddSpinePages(assembly, services => …)` does nothing before `UseSpine()`, and the package's `SpineModule` registration, which `UseSpine()` runs, calls it again.
+
+The names without `Spine` (`UseAnimatedLabel`, `UseDataGrid`, `UseHighlights`, `UseMeshBackground`, `UseSvgIcon`, `UseEmbeddedSvgImages`) still compile for one release, marked obsolete, and forward to the new ones. `UseHeroCollectionView` did nothing and is marked obsolete without a new name.
+
+### Usings
+
+`UseSpine`, `UseSpineWidgets` and `UseSpinePushNotifications` need no `using`: each of the three packages adds the class with its call to the consuming project's global usings, as `global using static`, so nothing else of the namespace comes along. `<SpineGlobalUsings>false</SpineGlobalUsings>` in the project file turns it off; the app then writes `using Plugin.Maui.Spine;`, `using Plugin.Maui.Spine.Widgets;` and `using Plugin.Maui.Spine.PushNotifications;`. A `using` of the classes' old homes (`Plugin.Maui.Spine.Extensions`, `Plugin.Maui.Spine.Widgets.Extensions`, `Plugin.Maui.Spine.PushNotifications.Extensions`) still compiles; the last two namespaces hold nothing else and go away in a later release. Every other package's call is in the package's own namespace, which the app imports for its types anyway (`using Plugin.Maui.Spine.Scanner;`).
+
+On a server the options are `SpineAIServerOptions` and `SpinePushNotificationsServerOptions`, so a project that references both sides has no two types with one name. The old names are obsolete derived types for one release.
 
 `UseSpine()` runs the package registrations last, after navigation, the SVG pipeline and strings are in place, in the order the build lists them. They do not depend on each other's order: Widgets and PushNotifications turn Live Activity push tokens on whichever of the two registers first.
 
@@ -298,8 +311,8 @@ These packages carry MSBuild files that run in the consuming app's build, import
 
 | Package | What its build files do |
 |---|---|
-| `Plugin.Maui.Spine` | Writes `SpineModules.g.cs` into the app: a `[ModuleInitializer]` that hands each referenced package's registration to `UseSpine()` (from the `SpineModule` items below). Only in an app project; `SpineGenerateModuleRegistrations=false` turns it off. The same initializer names the app's assembly, where `UseSpine()` looks for pages. Writes `SpineXmlns.g.cs` into every project with XAML: one `XmlnsDefinition` per XAML namespace of the referenced Spine packages (from the `SpineXmlns` items below; `SpineGenerateXmlns=false` turns it off), then the project's own: `RootNamespace`, one per folder with a XAML file and the `SpineAppXmlns` items (`SpineGenerateAppXmlns=false` turns those off). Nests each page's `*.View.xaml` and `*.ViewModel.cs` under its code-behind in the IDE (`SpinePageNesting=false`), and embeds the string documents in `Resources/Strings/` (`SpineEmbedStrings=false`) |
-| `Plugin.Maui.Spine.Widgets`, `.PushNotifications`, `.BackgroundTasks`, `.Biometrics`, `.Biometrics.Core`, `.Controls.AnimatedLabel`, `.Controls.Avatar`, `.Controls.DataGrid`, `.Controls.Highlight`, `.Controls.MeshBackground`, `.Scanner`, `.Scanner.Core`, `.Images`, `.AI`, `.Speech`, `.Voice`, `.Authentication`, `.Authentication.Microsoft` | Declare their `SpineModule` in `<PackageId>.props` |
+| `Plugin.Maui.Spine` | Adds `UseSpine` to the project's global usings (`SpineGlobalUsings=false` turns that off, here and in `.Widgets` and `.PushNotifications`). Writes `SpineModules.g.cs` into the app: a `[ModuleInitializer]` that hands each referenced package's registration to `UseSpine()` (from the `SpineModule` items below). Only in an app project; `SpineGenerateModuleRegistrations=false` turns it off. The same initializer names the app's assembly, where `UseSpine()` looks for pages. Writes `SpineXmlns.g.cs` into every project with XAML: one `XmlnsDefinition` per XAML namespace of the referenced Spine packages (from the `SpineXmlns` items below; `SpineGenerateXmlns=false` turns it off), then the project's own: `RootNamespace`, one per folder with a XAML file and the `SpineAppXmlns` items (`SpineGenerateAppXmlns=false` turns those off). Nests each page's `*.View.xaml` and `*.ViewModel.cs` under its code-behind in the IDE (`SpinePageNesting=false`), and embeds the string documents in `Resources/Strings/` (`SpineEmbedStrings=false`) |
+| `Plugin.Maui.Spine.Widgets`, `.PushNotifications`, `.BackgroundTasks`, `.Biometrics`, `.Biometrics.Core`, `.Controls.AnimatedLabel`, `.Controls.Avatar`, `.Controls.DataGrid`, `.Controls.Highlight`, `.Controls.MeshBackground`, `.Scanner`, `.Scanner.Core`, `.Images`, `.AI`, `.Speech`, `.Voice`, `.Authentication`, `.Authentication.Microsoft`, `.Purchases`, `.Settings` | Declare their `SpineModule` in `<PackageId>.props` |
 | Every package with types for XAML (the controls, `.Svg`, `.Images`, `.Barcodes`, `.Scanner`, `.Scanner.Core`, `.Purchases`, `.Authentication`, `.Biometrics`, `.Speech`, `.AI`, `.Widgets`) | Declare their XAML namespace as a `SpineXmlns` item in `<PackageId>.props` |
 | `Plugin.Maui.Spine.Common` | Gives the layout generator the project's `*.layout.xml`, `*.resources.xml` and `Strings/strings*.xml` as additional files (`SpineLayouts=false` turns it off); writes the app's iOS entitlements file once from the `SpineEntitlement` items the other packages contribute, and one partial `Info.plist` with `UIBackgroundModes` and `BGTaskSchedulerPermittedIdentifiers` from the `SpineBackgroundMode` and `SpineBackgroundTaskIdentifier` items, merged with the app's own; and one partial `Info.plist` with `CFBundleURLTypes` from the `SpineUrlScheme` items, beside the app's own entries |
 | `Plugin.Maui.Spine.Widgets` | Compiles the WidgetKit extension and the bridge framework with `swiftc` on iOS; generates the manifest overlay and provider metadata on Android |

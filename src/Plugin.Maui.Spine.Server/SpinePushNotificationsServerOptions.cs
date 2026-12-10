@@ -94,7 +94,7 @@ public sealed class WindowsPushOptions
 }
 
 /// <summary>How Spine.PushNotifications behaves on this server.</summary>
-public sealed class SpinePushNotificationsOptions
+public class SpinePushNotificationsServerOptions
 {
     /// <summary>The APNs settings, or <see langword="null"/> when Apple is not configured.</summary>
     public ApplePushOptions? AppleOptions { get; private set; }
@@ -156,7 +156,7 @@ public sealed class SpinePushNotificationsOptions
     /// <summary>Configures the APNs transport.</summary>
     /// <param name="configure">Sets team, key, bundle and environment.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpinePushNotificationsOptions Apple(Action<ApplePushOptions> configure)
+    public SpinePushNotificationsServerOptions Apple(Action<ApplePushOptions> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
         AppleOptions ??= new ApplePushOptions();
@@ -167,7 +167,7 @@ public sealed class SpinePushNotificationsOptions
     /// <summary>Configures the FCM transport.</summary>
     /// <param name="configure">Sets the service account.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpinePushNotificationsOptions Android(Action<AndroidPushOptions> configure)
+    public SpinePushNotificationsServerOptions Android(Action<AndroidPushOptions> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
         AndroidOptions ??= new AndroidPushOptions();
@@ -178,7 +178,7 @@ public sealed class SpinePushNotificationsOptions
     /// <summary>Configures the WNS transport.</summary>
     /// <param name="configure">Sets the Entra tenant, client id and secret.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpinePushNotificationsOptions Windows(Action<WindowsPushOptions> configure)
+    public SpinePushNotificationsServerOptions Windows(Action<WindowsPushOptions> configure)
     {
         ArgumentNullException.ThrowIfNull(configure);
         WindowsOptions ??= new WindowsPushOptions();
@@ -188,7 +188,7 @@ public sealed class SpinePushNotificationsOptions
 
     /// <summary>Keeps the register in the process. For tests and sample servers.</summary>
     /// <returns>The same options, for chaining.</returns>
-    public SpinePushNotificationsOptions UseInMemoryStore()
+    public SpinePushNotificationsServerOptions UseInMemoryStore()
     {
         StoreFactory = _ => new InMemoryPushInstallationStore();
         return this;
@@ -198,7 +198,7 @@ public sealed class SpinePushNotificationsOptions
     /// <param name="connectionString">The storage account; <c>UseDevelopmentStorage=true</c> for Azurite.</param>
     /// <param name="prefix">Prepended to both table names, so several apps can share an account.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpinePushNotificationsOptions UseAzureTableStore(string connectionString, string prefix = "SpinePush")
+    public SpinePushNotificationsServerOptions UseAzureTableStore(string connectionString, string prefix = "SpinePush")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         StoreFactory = sp => new AzureTablePushInstallationStore(connectionString, prefix, sp.GetService<TimeProvider>());
@@ -208,7 +208,7 @@ public sealed class SpinePushNotificationsOptions
     /// <summary>Uses a register of your own.</summary>
     /// <param name="factory">Builds the store from the application's services.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpinePushNotificationsOptions UseStore(Func<IServiceProvider, IPushInstallationStore> factory)
+    public SpinePushNotificationsServerOptions UseStore(Func<IServiceProvider, IPushInstallationStore> factory)
     {
         StoreFactory = factory ?? throw new ArgumentNullException(nameof(factory));
         return this;
@@ -235,3 +235,8 @@ public sealed class SpinePushNotificationsOptions
         return AllowTagsAsync is null ? tags : (await AllowTagsAsync(installation, tags, cancellationToken)).ToList();
     }
 }
+
+/// <summary>The old name of <see cref="SpinePushNotificationsServerOptions"/>.</summary>
+[Obsolete("Renamed SpinePushNotificationsServerOptions: the app's options have the name SpinePushNotificationsOptions too. The old name is removed in a later release.")]
+[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+public sealed class SpinePushNotificationsOptions : SpinePushNotificationsServerOptions;

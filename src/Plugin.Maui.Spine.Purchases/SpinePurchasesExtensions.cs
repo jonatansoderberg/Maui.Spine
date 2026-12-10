@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
@@ -15,7 +16,7 @@ public static class SpinePurchasesExtensions
 {
     /// <summary>
     /// Registers <see cref="IAppPurchases"/> for the app's two enums, the guard behind <see cref="RequiresPurchaseAttribute"/>, the
-    /// paywall sheet and the store. Call it after <c>UseSpine()</c>.
+    /// paywall sheet and the store. Call it once, before or after <c>UseSpine()</c>.
     /// </summary>
     /// <typeparam name="TPurchase">The app's purchase enum: what the app checks.</typeparam>
     /// <typeparam name="TProduct">The app's product enum: what the store sells, with <see cref="StoreProductAttribute"/> and <see cref="GrantsAttribute"/>.</typeparam>
@@ -30,7 +31,7 @@ public static class SpinePurchasesExtensions
     ///         .Privacy(new Uri("https://example.se/privacy"))));
     /// </code>
     /// </example>
-    /// <exception cref="InvalidOperationException">No store, a paywall without Terms or Privacy, the test store in a Release build, or no <c>UseSpine()</c> before.</exception>
+    /// <exception cref="InvalidOperationException">No store, a paywall without Terms or Privacy, the test store in a Release build, or a second call.</exception>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static MauiAppBuilder UseSpinePurchases<
         [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] TPurchase,
@@ -68,10 +69,7 @@ public static class SpinePurchasesExtensions
         var services = builder.Services;
 
         if (services.Any(static d => d.ServiceType == typeof(PurchaseCatalog)))
-            throw new InvalidOperationException("Spine purchases: UseSpinePurchases is called twice. An app registers its purchase and product enums once.");
-
-        var spine = services.FirstOrDefault(static d => d.ServiceType == typeof(SpineOptions))?.ImplementationInstance as SpineOptions
-            ?? throw new InvalidOperationException("Spine purchases: call UseSpinePurchases after UseSpine(), so the paywall sheet can be registered.");
+            throw new InvalidOperationException("Spine purchases: UseSpinePurchases is called twice. The call names the app's purchase and product enums and its store, and the services built from the first call cannot be changed by a second: keep one call, with every option in it.");
 
         var options = new SpinePurchasesOptions<TPurchase, TProduct>(builder);
         configure(options);
@@ -101,13 +99,28 @@ public static class SpinePurchasesExtensions
         services.AddSpineGuard<RequiresPurchaseAttribute, PurchaseGuard>();
         services.AddSingleton<IMauiInitializeService, StartupRefresh>();
 
-        var assembly = typeof(PaywallSheet).Assembly;
-        spine.AddAssembly(assembly);
-        services.AddTransient<PaywallSheet>();
-        services.AddTransient<PaywallSheetViewModel>();
-        builder.UseEmbeddedSvgImages(assembly);
+        return builder.AddPaywall();
+    }
 
-        return builder;
+    /// <summary>
+    /// Adds the paywall sheet of an app that has called <c>UseSpinePurchases</c>. <c>UseSpine()</c> runs it too, for
+    /// the app that called <c>UseSpinePurchases</c> first; without that call it does nothing.
+    /// </summary>
+    /// <param name="builder">The app's builder.</param>
+    /// <returns>The same builder, for chaining.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static MauiAppBuilder AddPaywall(this MauiAppBuilder builder)
+    {
+        if (!builder.Services.Any(static d => d.ServiceType == typeof(PurchaseCatalog)))
+            return builder;
+
+        var assembly = typeof(PaywallSheet).Assembly;
+        builder.AddSpinePages(assembly, static services =>
+        {
+            services.AddTransient<PaywallSheet>();
+            services.AddTransient<PaywallSheetViewModel>();
+        });
+        return builder.UseSpineEmbeddedSvgImages(assembly);
     }
 
     private static void Validate(PurchasesSettings settings, PurchaseCatalog catalog, Assembly app)

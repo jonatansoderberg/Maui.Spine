@@ -525,7 +525,6 @@ button styles the pages use come from Spine.
 <!-- file: templates/spine-app/MauiProgram.cs -->
 ```csharp
 using MyApp.Services;
-using Plugin.Maui.Spine.Extensions;
 
 namespace MyApp;
 

@@ -8,7 +8,7 @@ using Plugin.Maui.Spine.PushNotifications.Services;
 using Windows.ApplicationModel.Activation;
 using static Plugin.Maui.Spine.PushNotifications.WindowsLog;
 
-namespace Plugin.Maui.Spine.PushNotifications.Extensions;
+namespace Plugin.Maui.Spine.PushNotifications;
 
 public static partial class SpinePushNotificationsExtensions
 {

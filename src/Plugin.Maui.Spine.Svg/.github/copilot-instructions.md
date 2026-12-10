@@ -14,7 +14,7 @@
 |---|---|
 | SVG → bitmap rendering | `SkiaSharp` + `Svg.Skia` |
 | MAUI integration | `Microsoft.Maui.Controls` |
-| DI registration | `MauiAppBuilderExtensions.UseEmbeddedSvgImages()` |
+| DI registration | `MauiAppBuilderExtensions.UseSpineEmbeddedSvgImages()` |
 
 ---
 
@@ -26,7 +26,7 @@
 | `SvgImageSourceBehavior` | `Behavior<View>` — hooks into `Image`/`ImageButton`, renders SVG at view size, responds to theme/size changes |
 | `SvgBitmapLoader` | Static renderer; renders SVG → PNG bytes via SkiaSharp; result cached in `ConcurrentDictionary` |
 | `ResourceNameCache` | Singleton; scans embedded resources in this assembly on `Initialize()`; resolves short filenames to full resource names |
-| `MauiAppBuilderExtensions` | `UseEmbeddedSvgImages()` — registers `ResourceNameCache` as singleton |
+| `MauiAppBuilderExtensions` | `UseSpineEmbeddedSvgImages()` — registers `ResourceNameCache` as singleton |
 
 ---
 
@@ -134,12 +134,12 @@ ImageSource? source = SvgBitmapLoader.LoadFromEmbedded(resourceName, 48, 48, Col
 
 ## DI / startup
 
-`UseEmbeddedSvgImages()` is **called automatically by Spine's `UseSpine()`**. Do not call it again manually when the app uses `Plugin.Maui.Spine`.
+`UseSpineEmbeddedSvgImages()` is **called automatically by Spine's `UseSpine()`**. Do not call it again manually when the app uses `Plugin.Maui.Spine`.
 
 For apps that do not use Spine:
 
 ```csharp
-builder.UseEmbeddedSvgImages();
+builder.UseSpineEmbeddedSvgImages();
 ```
 
 ---
@@ -149,9 +149,9 @@ builder.UseEmbeddedSvgImages();
 - Do **not** place SVG files outside `Plugin.Maui.Spine.Svg/Images/` — `ResourceNameCache` only scans this assembly.
 - Do **not** declare `<MauiImage>` items for SVGs — they must be `<EmbeddedResource>`.
 - Do **not** use an explicit `xmlns:svg` alias in XAML — the namespace is already in the global xmlns.
-- Do **not** call `UseEmbeddedSvgImages()` when using `Plugin.Maui.Spine` — it is already called by `UseSpine()`.
+- Do **not** call `UseSpineEmbeddedSvgImages()` when using `Plugin.Maui.Spine` — it is already called by `UseSpine()`.
 - Do **not** pass the full resource name (e.g. `Plugin.Maui.Spine.Svg.Images.Fish.svg`) to `SvgImageSource.Svg` — always use the short filename.
-- Do **not** call `ResourceNameCache.Initialize()` manually — it is called once during `UseEmbeddedSvgImages()`.
+- Do **not** call `ResourceNameCache.Initialize()` manually — it is called once during `UseSpineEmbeddedSvgImages()`.
 
 ---
 

@@ -2,7 +2,7 @@ namespace Plugin.Maui.Spine.Svg;
 
 /// <summary>
 /// App-wide options for SVG images, set through
-/// <see cref="MauiAppBuilderExtensions.UseEmbeddedSvgImages(MauiAppBuilder, Action{SvgImageOptions}, System.Reflection.Assembly[])"/>
+/// <see cref="MauiAppBuilderExtensions.UseSpineEmbeddedSvgImages(MauiAppBuilder, Action{SvgImageOptions}, System.Reflection.Assembly[])"/>
 /// in <c>MauiProgram</c>.
 /// </summary>
 public sealed class SvgImageOptions

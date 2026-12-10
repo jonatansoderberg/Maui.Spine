@@ -8,33 +8,27 @@ using System.Reflection;
 namespace Plugin.Maui.Spine.Extensions;
 
 /// <summary>
-/// Extension methods that register Spine with the MAUI application builder.
+/// Spine's registration with the MAUI application builder and its handler set-up. The call an app makes,
+/// <c>UseSpine()</c>, is in <see cref="SpineAppBuilderExtensions"/>.
 /// </summary>
+[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 public static partial class SpineExtensions
 {
     private const string BottomSheetRegionKey = "BottomSheet";
 
-    /// <summary>
-    /// Registers the Spine navigation framework with the MAUI application.
-    /// Call this from <c>MauiProgram.cs</c> before <c>builder.Build()</c>.
-    /// It also registers every other Spine package the app references (see <see cref="SpineModules"/>);
-    /// a package's own <c>UseXxx</c> call is needed only to change its options.
-    /// </summary>
-    /// <param name="builder">The <see cref="MauiAppBuilder"/> to configure.</param>
-    /// <param name="configure">
-    /// Optional delegate to customise <see cref="SpineOptions"/> (assemblies, defaults, platform settings, shortcuts).
-    /// </param>
-    /// <returns>The same <paramref name="builder"/> for fluent chaining.</returns>
-    /// <example>
-    /// <code>
-    /// builder.UseSpine(options =>
-    /// {
-    ///     options.Windows.InitialWidth = 900;
-    /// });
-    /// </code>
-    /// </example>
-    public static MauiAppBuilder UseSpine(this MauiAppBuilder builder, Action<SpineOptions>? configure = null)
+    /// <summary>What <see cref="SpineAppBuilderExtensions.UseSpine"/> does.</summary>
+    internal static MauiAppBuilder Register(MauiAppBuilder builder, Action<SpineOptions>? configure)
     {
+        // A second call would register every service twice. Its options cannot join the first call's either: that
+        // call has read them already (platform setup, page discovery, shortcuts, strings).
+        if (builder.Services.Any(static d => d.ServiceType == typeof(SpineOptions) && !d.IsKeyedService))
+        {
+            Console.WriteLine(configure is null
+                ? "[Spine] UseSpine() is called twice. The second call is ignored."
+                : "[Spine] UseSpine() is called twice. The second call and its options are ignored: set them in the first call.");
+            return builder;
+        }
+
         var options = new SpineOptions();
         configure?.Invoke(options);
         Haptics.Options = options;
@@ -159,11 +153,11 @@ public static partial class SpineExtensions
         // Initialize SVG resource cache with the app's assemblies — fixes both
         // SvgImageSource.Svg="..." in XAML and ISvgIconService.FromEmbeddedSvg("...").
         // Spine's own assembly carries the header bar's back and close glyphs.
-        builder.UseEmbeddedSvgImages([.. options.Assemblies, typeof(SpineOptions).Assembly]);
+        builder.UseSpineEmbeddedSvgImages([.. options.Assemblies, typeof(SpineOptions).Assembly]);
         StringsSetup.AddProviders(options);
 
-        // Register ISvgIconService (no-op if already registered via an explicit UseSvgIcon() call).
-        builder.UseSvgIcon();
+        // Register ISvgIconService (no-op if already registered via an explicit UseSpineSvgIcon() call).
+        builder.UseSpineSvgIcon();
 
         // Last, so a package's registration finds navigation, SVG and strings in place.
         SpineModules.Run(builder);

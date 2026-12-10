@@ -45,14 +45,14 @@ internal sealed class AIFeatureRegistry
     internal const string TelemetrySource = "Plugin.Maui.Spine.Server.AI";
 
     private readonly IConfiguration _section;
-    private readonly SpineAIOptions _options;
+    private readonly SpineAIServerOptions _options;
     private readonly IServiceProvider _services;
     private readonly ILoggerFactory _loggerFactory;
     private readonly ILogger _logger;
     private readonly Lock _gate = new();
     private AISnapshot? _current;
 
-    public AIFeatureRegistry(IConfiguration section, SpineAIOptions options, IServiceProvider services, ILoggerFactory loggerFactory)
+    public AIFeatureRegistry(IConfiguration section, SpineAIServerOptions options, IServiceProvider services, ILoggerFactory loggerFactory)
     {
         _section = section;
         _options = options;

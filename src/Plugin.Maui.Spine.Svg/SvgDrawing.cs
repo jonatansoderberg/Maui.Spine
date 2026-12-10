@@ -18,7 +18,7 @@ public static class SvgDrawing
     /// <param name="tint">The colour; one with alpha 0 keeps the SVG's own colours.</param>
     /// <param name="lineWidthScale">Multiplies every stroke width; <c>1</c> keeps the SVG's own.</param>
     /// <param name="roundLineEnds">Ends every stroke in a half circle and rounds its corners.</param>
-    /// <returns>False when there is no such SVG (or embedded SVGs are not registered, see <c>UseEmbeddedSvgImages</c>).</returns>
+    /// <returns>False when there is no such SVG (or embedded SVGs are not registered, see <c>UseSpineEmbeddedSvgImages</c>).</returns>
     public static bool Draw(SKCanvas canvas, string svgFileName, SKRect bounds, SKColor tint, float lineWidthScale = 1,
         bool roundLineEnds = false)
     {

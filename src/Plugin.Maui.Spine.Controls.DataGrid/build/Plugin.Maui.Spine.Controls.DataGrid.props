@@ -1,7 +1,7 @@
 <Project>
-	<!-- UseSpine() calls UseDataGrid() for the app; see Plugin.Maui.Spine.targets. -->
+	<!-- UseSpine() calls UseSpineDataGrid() for the app; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>
-		<SpineModule Include="Plugin.Maui.Spine.Controls.DataGrid" Register="Plugin.Maui.Spine.Controls.DataGridExtensions.UseDataGrid" />
+		<SpineModule Include="Plugin.Maui.Spine.Controls.DataGrid" Register="Plugin.Maui.Spine.Controls.DataGridExtensions.UseSpineDataGrid" />
 	</ItemGroup>
 	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>

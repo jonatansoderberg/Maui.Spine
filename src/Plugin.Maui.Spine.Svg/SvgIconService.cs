@@ -31,7 +31,7 @@ internal sealed class SvgIconService : ISvgIconService
         // Primary: delegate to the shared ResourceNameCache (same resolution as SvgImageSource.Svg).
         var stream = _cache.OpenStream(svgFileName);
 
-        // Fallback: scan all loaded assemblies (covers standalone UseSvgIcon() without UseSpine).
+        // Fallback: scan all loaded assemblies (covers standalone UseSpineSvgIcon() without UseSpine).
         if (stream is null)
         {
             foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
@@ -49,7 +49,7 @@ internal sealed class SvgIconService : ISvgIconService
         if (stream is null)
             throw new FileNotFoundException(
                 $"Embedded SVG resource '{svgFileName}' was not found. " +
-                $"Ensure the file is an EmbeddedResource and the assembly is registered via UseSpine/UseEmbeddedSvgImages.");
+                $"Ensure the file is an EmbeddedResource and the assembly is registered via UseSpine/UseSpineEmbeddedSvgImages.");
 
         using (stream)
             return FromSvg(stream, name ?? Path.GetFileNameWithoutExtension(svgFileName));

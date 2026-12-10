@@ -119,7 +119,7 @@ internal abstract class SpineAppWidget(int _index) : AppWidgetProvider
         // tapped, so this is the tap's own time.
         var at = DateTimeOffset.Now;
         ReceiverWork.Run(GoAsync(),
-            cancellationToken => Extensions.SpineWidgetsExtensions.HandleActionAsync(services, kind, actionId, at, cancellationToken),
+            cancellationToken => SpineWidgetsExtensions.HandleActionAsync(services, kind, actionId, at, cancellationToken),
             e => Android.Util.Log.Warn(Tag, $"Action \"{actionId}\" of widget \"{kind}\" failed: {e.Message}"),
             stopped => Android.Util.Log.Warn(Tag, $"Action \"{actionId}\" of widget \"{kind}\" {(stopped ? $"was cancelled after {ReceiverWork.Budget.TotalSeconds} s" : $"was still running after {ReceiverWork.Deadline.TotalSeconds} s; the broadcast was finished without it")}."));
     }

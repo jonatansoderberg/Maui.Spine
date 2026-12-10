@@ -1,7 +1,7 @@
 <Project>
 	<!-- UseSpine() calls UseSpinePushNotifications() for the app; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>
-		<SpineModule Include="Plugin.Maui.Spine.PushNotifications" Register="Plugin.Maui.Spine.PushNotifications.Extensions.SpinePushNotificationsExtensions.UseSpinePushNotifications" />
+		<SpineModule Include="Plugin.Maui.Spine.PushNotifications" Register="Plugin.Maui.Spine.PushNotifications.SpinePushNotificationsExtensions.UseSpinePushNotifications" />
 	</ItemGroup>
 
 	<!--
@@ -15,5 +15,10 @@
 		<SpineModuleStartup Include="Plugin.Maui.Spine.PushNotifications"
 							Call="Plugin.Maui.Spine.PushNotifications.SpinePushNotifications.InstallAtStartup"
 							Arguments="&quot;$(SpinePushNotificationsAppDelegate)&quot;" />
+	</ItemGroup>
+
+	<!-- builder.UseSpinePushNotifications() without a using; see Plugin.Maui.Spine.props. -->
+	<ItemGroup Condition="'$(SpineGlobalUsings)' != 'false'">
+		<Using Include="Plugin.Maui.Spine.PushNotifications.SpinePushNotificationsExtensions" Static="true" />
 	</ItemGroup>
 </Project>

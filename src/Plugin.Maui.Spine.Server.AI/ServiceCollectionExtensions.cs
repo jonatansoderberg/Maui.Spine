@@ -25,16 +25,21 @@ public static class ServiceCollectionExtensions
     /// <para>A feature that cannot run is logged at startup with the reason, and answers as "off".</para>
     /// </remarks>
     /// <exception cref="InvalidOperationException">No usage store was chosen.</exception>
-    public static IServiceCollection AddSpineAI(this IServiceCollection services, IConfiguration section, Action<SpineAIOptions>? configure = null)
+    public static IServiceCollection AddSpineAI(this IServiceCollection services, IConfiguration section, Action<SpineAIServerOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(section);
 
+        // The instance is of the old, obsolete type for one release, so a backend that asks the container for the
+        // options by their old name still gets them.
+#pragma warning disable CS0618
         var options = new SpineAIOptions();
         configure?.Invoke(options);
         options.Validate();
 
         services.AddSingleton(options);
+#pragma warning restore CS0618
+        services.AddSingleton<SpineAIServerOptions>(options);
         services.AddHttpContextAccessor();
         services.AddSingleton(sp => options.StoreFactory!(sp));
 

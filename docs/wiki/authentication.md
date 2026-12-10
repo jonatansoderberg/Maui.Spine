@@ -341,7 +341,7 @@ if (await auth.GetPictureAsync() is { } picture)
 
 ## Push
 
-With `a.LinkPushNotifications = true` and `Plugin.Maui.Spine.PushNotifications` referenced, the device registers with the signed-in user's access token. It registers again on every sign-in and sign-out, as long as the app sets no `AuthorizationHeader` of its own. The server takes the user from the token (`SpinePushNotificationsOptions.UserId`), so `PushTarget.User(id)` reaches the devices the user is signed in on. The link is off by default (Q11).
+With `a.LinkPushNotifications = true` and `Plugin.Maui.Spine.PushNotifications` referenced, the device registers with the signed-in user's access token. It registers again on every sign-in and sign-out, as long as the app sets no `AuthorizationHeader` of its own. The server takes the user from the token (`SpinePushNotificationsServerOptions.UserId`), so `PushTarget.User(id)` reaches the devices the user is signed in on. The link is off by default (Q11).
 
 ## Sample
 

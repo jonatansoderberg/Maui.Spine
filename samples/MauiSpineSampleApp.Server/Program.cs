@@ -262,7 +262,7 @@ app.MapPost("/sample/picture", async (PictureRequest request, HttpRequest http, 
 });
 
 /// Sends one message and answers with what happened per installation.
-app.MapPost("/send", async (SendRequest request, HttpRequest http, IPushSender sender, SpinePushNotificationsOptions options, CancellationToken cancellationToken) =>
+app.MapPost("/send", async (SendRequest request, HttpRequest http, IPushSender sender, SpinePushNotificationsServerOptions options, CancellationToken cancellationToken) =>
 {
     var (allowed, userId) = await PushCallerAsync(http);
     if (!allowed) return Results.Unauthorized();

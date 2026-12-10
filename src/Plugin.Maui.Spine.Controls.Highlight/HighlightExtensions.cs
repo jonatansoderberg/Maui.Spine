@@ -7,7 +7,7 @@ public static class HighlightExtensions
     /// package; an app without Spine calls it itself. The attached <see cref="Highlight"/> properties work
     /// without it. Calling it more than once is harmless.
     /// </summary>
-    public static MauiAppBuilder UseHighlights(this MauiAppBuilder builder)
+    public static MauiAppBuilder UseSpineHighlights(this MauiAppBuilder builder)
     {
         if (builder.Services.Any(static d => d.ServiceType == typeof(IHighlights)))
             return builder;
@@ -15,4 +15,9 @@ public static class HighlightExtensions
         builder.Services.AddSingleton<IHighlights, Highlights>();
         return builder;
     }
+
+    /// <summary>The old name of <c>UseSpineHighlights</c>.</summary>
+    [Obsolete("Renamed UseSpineHighlights. The old name is removed in a later release.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public static MauiAppBuilder UseHighlights(this MauiAppBuilder builder) => builder.UseSpineHighlights();
 }

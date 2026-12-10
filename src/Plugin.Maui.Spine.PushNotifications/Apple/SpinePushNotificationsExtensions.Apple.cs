@@ -7,7 +7,7 @@ using Plugin.Maui.Spine.PushNotifications.Services;
 using UIKit;
 using UserNotifications;
 
-namespace Plugin.Maui.Spine.PushNotifications.Extensions;
+namespace Plugin.Maui.Spine.PushNotifications;
 
 public static partial class SpinePushNotificationsExtensions
 {

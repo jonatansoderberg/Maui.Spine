@@ -21,7 +21,7 @@ public static class SvgIconExtensions
     /// Optional delegate to customise rendering and caching options via <see cref="SvgIconOptions"/>.
     /// </param>
     /// <returns>The same <paramref name="builder"/> instance to allow method chaining.</returns>
-    public static MauiAppBuilder UseSvgIcon(this MauiAppBuilder builder, Action<SvgIconOptions>? configure = null)
+    public static MauiAppBuilder UseSpineSvgIcon(this MauiAppBuilder builder, Action<SvgIconOptions>? configure = null)
     {
         var services = builder.Services;
 
@@ -39,4 +39,9 @@ public static class SvgIconExtensions
 
         return builder;
     }
+
+    /// <summary>The old name of <c>UseSpineSvgIcon</c>.</summary>
+    [Obsolete("Renamed UseSpineSvgIcon. The old name is removed in a later release.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public static MauiAppBuilder UseSvgIcon(this MauiAppBuilder builder, Action<SvgIconOptions>? configure = null) => builder.UseSpineSvgIcon(configure);
 }

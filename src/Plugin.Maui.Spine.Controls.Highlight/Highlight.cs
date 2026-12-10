@@ -16,7 +16,7 @@ namespace Plugin.Maui.Spine.Controls;
 /// </para>
 /// <para>
 /// The attached properties need no registration. <see cref="IHighlights"/> (play from code, keys) needs
-/// <c>UseHighlights()</c>, which <c>UseSpine()</c> calls for an app that references the package.
+/// <c>UseSpineHighlights()</c>, which <c>UseSpine()</c> calls for an app that references the package.
 /// </para>
 /// </remarks>
 /// <example>

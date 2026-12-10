@@ -10,7 +10,7 @@ A colour well, the system's colour picker and a time picker with its wheels in t
 
 ## Setup
 
-Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. A detail that does not fit rolls, drawn with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
+Nothing to register. `Tap` and `Semantic` attach themselves when the view gets its handler; `SpineRow` has no builder call. A detail that does not fit rolls, drawn with [AnimatedLabel](animated-label.md), which `UseSpine()` registers (call `UseSpineAnimatedLabel()` in an app without `UseSpine`). Icons and the chevron are embedded SVGs, resolved by the [SVG pipeline](svg.md) that `UseSpine()` sets up.
 
 XAML namespaces: `Tap` and `Semantic` are in `Plugin.Maui.Spine.Extensions` (assembly `Plugin.Maui.Spine`), `SpineRow` in `Plugin.Maui.Spine.Controls` (assembly `Plugin.Maui.Spine.Controls.Rows`). Neither needs a prefix; the build declares both (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
 

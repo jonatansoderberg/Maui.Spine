@@ -1,5 +1,4 @@
 using MyApp.Services;
-using Plugin.Maui.Spine.Extensions;
 
 namespace MyApp;
 

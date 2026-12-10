@@ -23,7 +23,7 @@ public static class MauiAppBuilderExtensions
     /// Pass the app assembly via <c>typeof(MauiProgram).Assembly</c>.
     /// </param>
     /// <returns>The same <paramref name="builder"/> instance to allow method chaining.</returns>
-    public static MauiAppBuilder UseEmbeddedSvgImages(this MauiAppBuilder builder, params Assembly[] assemblies)
+    public static MauiAppBuilder UseSpineEmbeddedSvgImages(this MauiAppBuilder builder, params Assembly[] assemblies)
     {
         if (builder.Services.FirstOrDefault(static sd => sd.ServiceType == typeof(ResourceNameCache) && !sd.IsKeyedService)?.ImplementationInstance
             is ResourceNameCache registered)
@@ -52,17 +52,17 @@ public static class MauiAppBuilderExtensions
 
     /// <summary>
     /// Registers the embedded SVG image services, like
-    /// <see cref="UseEmbeddedSvgImages(MauiAppBuilder, Assembly[])"/>, and sets the app-wide
+    /// <see cref="UseSpineEmbeddedSvgImages(MauiAppBuilder, Assembly[])"/>, and sets the app-wide
     /// <see cref="SvgImageOptions"/>. Call it after <c>UseSpine()</c> to set only the options.
     /// </summary>
     /// <param name="builder">The <see cref="MauiAppBuilder"/> to configure.</param>
     /// <param name="configure">Sets the options.</param>
     /// <param name="assemblies">The assemblies to scan for embedded SVG resources.</param>
     /// <returns>The same <paramref name="builder"/> instance to allow method chaining.</returns>
-    public static MauiAppBuilder UseEmbeddedSvgImages(this MauiAppBuilder builder, Action<SvgImageOptions> configure, params Assembly[] assemblies)
+    public static MauiAppBuilder UseSpineEmbeddedSvgImages(this MauiAppBuilder builder, Action<SvgImageOptions> configure, params Assembly[] assemblies)
     {
         configure(SvgBitmapLoader.Options);
-        return builder.UseEmbeddedSvgImages(assemblies);
+        return builder.UseSpineEmbeddedSvgImages(assemblies);
     }
 
     /// <summary>
@@ -76,6 +76,21 @@ public static class MauiAppBuilderExtensions
     /// </remarks>
     /// <param name="builder">The <see cref="MauiAppBuilder"/> to configure.</param>
     /// <returns>The same <paramref name="builder"/> instance to allow method chaining.</returns>
-    public static MauiAppBuilder UseEmbeddedSvgImages(this MauiAppBuilder builder)
-        => builder.UseEmbeddedSvgImages(assemblies: []);
+    public static MauiAppBuilder UseSpineEmbeddedSvgImages(this MauiAppBuilder builder)
+        => builder.UseSpineEmbeddedSvgImages(assemblies: []);
+
+    /// <summary>The old name of <c>UseSpineEmbeddedSvgImages</c>.</summary>
+    [Obsolete("Renamed UseSpineEmbeddedSvgImages. The old name is removed in a later release.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public static MauiAppBuilder UseEmbeddedSvgImages(this MauiAppBuilder builder, params Assembly[] assemblies) => builder.UseSpineEmbeddedSvgImages(assemblies);
+
+    /// <summary>The old name of <c>UseSpineEmbeddedSvgImages</c>.</summary>
+    [Obsolete("Renamed UseSpineEmbeddedSvgImages. The old name is removed in a later release.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public static MauiAppBuilder UseEmbeddedSvgImages(this MauiAppBuilder builder, Action<SvgImageOptions> configure, params Assembly[] assemblies) => builder.UseSpineEmbeddedSvgImages(configure, assemblies);
+
+    /// <summary>The old name of <c>UseSpineEmbeddedSvgImages</c>.</summary>
+    [Obsolete("Renamed UseSpineEmbeddedSvgImages. The old name is removed in a later release.")]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public static MauiAppBuilder UseEmbeddedSvgImages(this MauiAppBuilder builder) => builder.UseSpineEmbeddedSvgImages();
 }

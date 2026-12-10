@@ -81,7 +81,7 @@ internal sealed class TestHost : IDisposable
 
     public const string Model = "fake-1";
 
-    public TestHost(Dictionary<string, string?> settings, Action<SpineAIOptions>? configure = null, Action<IServiceCollection>? services = null)
+    public TestHost(Dictionary<string, string?> settings, Action<SpineAIServerOptions>? configure = null, Action<IServiceCollection>? services = null)
     {
         Configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
 

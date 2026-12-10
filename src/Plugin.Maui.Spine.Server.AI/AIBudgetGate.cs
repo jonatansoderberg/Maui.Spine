@@ -15,7 +15,7 @@ internal sealed class AIBudgetGate
 
     private readonly AIFeatureRegistry _registry;
     private readonly IAIUsageStore _store;
-    private readonly SpineAIOptions _options;
+    private readonly SpineAIServerOptions _options;
     private readonly IServiceProvider _services;
     private readonly IHttpContextAccessor? _http;
     private readonly TimeProvider _time;
@@ -24,7 +24,7 @@ internal sealed class AIBudgetGate
     private readonly ConcurrentDictionary<string, Limiters> _limiters = new(StringComparer.OrdinalIgnoreCase);
 
     public AIBudgetGate(
-        AIFeatureRegistry registry, IAIUsageStore store, SpineAIOptions options, IServiceProvider services,
+        AIFeatureRegistry registry, IAIUsageStore store, SpineAIServerOptions options, IServiceProvider services,
         IHttpContextAccessor? http, TimeProvider time, ILogger logger)
     {
         _registry = registry;

@@ -70,7 +70,7 @@ internal abstract class SpineControlTile(int _index) : TileService
 
         // Now, and not something read off an intent: the click arrives the moment the tile is tapped.
         var at = DateTimeOffset.Now;
-        Extensions.SpineWidgetsExtensions.HandleControlActionAsync(services, kind, isOn, at)
+        SpineWidgetsExtensions.HandleControlActionAsync(services, kind, isOn, at)
             .SafeFireAndForget(e => Android.Util.Log.Warn(Tag, $"The tap on control \"{kind}\" failed: {e.Message}"));
     }
 

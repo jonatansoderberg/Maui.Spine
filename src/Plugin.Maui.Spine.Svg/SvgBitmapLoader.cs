@@ -19,12 +19,12 @@ namespace Plugin.Maui.Spine.Svg;
 public static class SvgBitmapLoader
 {
     /// <summary>
-    /// Optional registry set by <see cref="MauiAppBuilderExtensions.UseEmbeddedSvgImages(MauiAppBuilder)"/>.
+    /// Optional registry set by <see cref="MauiAppBuilderExtensions.UseSpineEmbeddedSvgImages(MauiAppBuilder)"/>.
     /// When set, stream resolution for embedded SVGs is delegated here first.
     /// </summary>
     internal static ResourceNameCache? Registry { get; set; }
 
-    /// <summary>The options from <see cref="MauiAppBuilderExtensions.UseEmbeddedSvgImages(MauiAppBuilder, Action{SvgImageOptions}, Assembly[])"/>.</summary>
+    /// <summary>The options from <see cref="MauiAppBuilderExtensions.UseSpineEmbeddedSvgImages(MauiAppBuilder, Action{SvgImageOptions}, Assembly[])"/>.</summary>
     internal static SvgImageOptions Options { get; } = new();
 
     private static SvgDarkPalette? _darkPalette;

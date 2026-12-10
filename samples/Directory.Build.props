@@ -20,4 +20,13 @@
 	-->
 	<Import Project="$(MSBuildThisFileDirectory)../src/*/build/*.props" />
 
+	<!--
+		A package's global using names a class of its assembly (builder.UseSpine() without a using), and the import
+		above brings every package's declaration to every sample, also to one that does not reference the package.
+		So they are off here; the Showcase, which references the three packages that have one, turns them on.
+	-->
+	<PropertyGroup>
+		<SpineGlobalUsings Condition="'$(SpineGlobalUsings)' == ''">false</SpineGlobalUsings>
+	</PropertyGroup>
+
 </Project>

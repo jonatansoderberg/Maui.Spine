@@ -145,8 +145,6 @@ dotnet add package Plugin.Maui.Spine
 ### 2. Register in `MauiProgram.cs`
 
 ```csharp
-using Plugin.Maui.Spine.Extensions;
-
 builder
     .UseMauiApp<App>()
     .UseSpine(options =>

@@ -407,7 +407,7 @@ public static class SpineAIEndpoints
 
         using var held = lease;
         using var socket = await context.WebSockets.AcceptWebSocketAsync();
-        var options = services.GetRequiredService<SpineAIOptions>();
+        var options = services.GetRequiredService<SpineAIServerOptions>();
         var meter = services.GetRequiredService<AIUsageMeter>();
         if (live)
             await new AIRealtimeRelay(context, socket, found, caller, ticket, (IAILiveProvider)found.Realtime!, features, options, gate, meter, logger).RunAsync(cancellationToken);
@@ -442,7 +442,7 @@ public static class SpineAIEndpoints
         var services = request.HttpContext.RequestServices;
         var features = services.GetRequiredService<AIFeatures>();
         var registry = services.GetRequiredService<AIFeatureRegistry>();
-        var options = services.GetRequiredService<SpineAIOptions>();
+        var options = services.GetRequiredService<SpineAIServerOptions>();
 
         // Any exposed feature: a realtime session forwards its calls here, and so does an app's model on the device.
         if (!registry.Current.Features.TryGetValue(feature, out var found) || !found.Options.Expose
@@ -697,13 +697,13 @@ public static class SpineAIEndpoints
     /// the end of today) and <c>feature</c>.
     /// </param>
     /// <param name="cancellationToken">Cancels the read.</param>
-    /// <returns>401 unless <see cref="SpineAIOptions.AuthorizeReport"/> allows the request, otherwise the report.</returns>
+    /// <returns>401 unless <see cref="SpineAIServerOptions.AuthorizeReport"/> allows the request, otherwise the report.</returns>
     public static async Task<IResult> UsageAsync(HttpRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         var services = request.HttpContext.RequestServices;
-        var options = services.GetRequiredService<SpineAIOptions>();
+        var options = services.GetRequiredService<SpineAIServerOptions>();
 
         if (options.AuthorizeReport is not { } authorize || !await authorize(request))
             return Results.Unauthorized();

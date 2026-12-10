@@ -6,7 +6,7 @@ using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Widgets.Services;
 
-namespace Plugin.Maui.Spine.Widgets.Extensions;
+namespace Plugin.Maui.Spine.Widgets;
 
 /// <summary>Registers Spine widgets and Live Activities with the MAUI application builder.</summary>
 public static partial class SpineWidgetsExtensions
