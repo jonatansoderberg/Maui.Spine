@@ -12,6 +12,9 @@
 	-->
 	<ItemGroup>
 		<Compile Include="..\..\src\Plugin.Maui.Spine.PushNotifications\Apple\ProvisioningProfile.cs" Link="ProvisioningProfile.cs" />
+		<!-- The user's switch decides from two delegates; the service's contract carries the status it reads. -->
+		<Compile Include="..\..\src\Plugin.Maui.Spine.PushNotifications\Services\PushSwitch.cs" Link="PushSwitch.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine.PushNotifications\IPushNotificationService.cs" Link="IPushNotificationService.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

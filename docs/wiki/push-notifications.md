@@ -229,6 +229,36 @@ on, for a `Status` of `Denied`.
 
 ---
 
+### The user's own switch
+
+A settings page with a notifications switch binds it to `IsOn`:
+
+```csharp
+public bool PushOn
+{
+    get => push.IsOn;
+    set => _ = SetPushAsync(value);
+}
+
+private async Task SetPushAsync(bool on)
+{
+    if (!await push.SetIsOnAsync(on) && on)
+        await push.OpenSettingsAsync();   // the system says no; only its settings can change that
+}
+
+// in the constructor
+push.Changed += () => OnPropertyChanged(nameof(PushOn));
+```
+
+| | |
+|---|---|
+| `IsOn` | The system allows notifications and the user has not turned push off here |
+| `SetIsOnAsync(true)` | Asks for the permission when it has not been asked for, and registers the device. Returns `IsOn`: `false` means the system denies it |
+| `SetIsOnAsync(false)` | Unregisters the device and remembers the choice. A new token, a sign-in and the next launch leave it unregistered (`RefreshAsync` answers `TurnedOff`); a delete that did not reach the backend is tried again at the next launch or return to the foreground |
+| `Changed` | On the UI thread, when `IsOn` or `Status` changes: after the two calls above and `RequestPermissionAsync`, and when the app comes back from the system's settings with another permission |
+
+The choice is the device's, kept in `Preferences`. Turning push off unregisters from the backend; it does not silence a notification that is already on its way, and local notifications are not part of it.
+
 ## Local notifications
 
 The other half of notifying: the ones the device shows on its own, with no server involved.

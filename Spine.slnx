@@ -37,6 +37,7 @@
   <Project Path="src/Plugin.Maui.Spine.Purchases/Plugin.Maui.Spine.Purchases.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Purchases.RevenueCat/Plugin.Maui.Spine.Purchases.RevenueCat.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Server.Purchases/Plugin.Maui.Spine.Server.Purchases.csproj" />
+  <Project Path="src/Plugin.Maui.Spine.Server.AzureFunctions/Plugin.Maui.Spine.Server.AzureFunctions.csproj" />
   <Project Path="tests/Plugin.Maui.Spine.Server.Purchases.Tests/Plugin.Maui.Spine.Server.Purchases.Tests.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Server/Plugin.Maui.Spine.Server.csproj" />
   <Project Path="src/Plugin.Maui.Spine.Server.AI/Plugin.Maui.Spine.Server.AI.csproj" />

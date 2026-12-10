@@ -400,11 +400,11 @@ public sealed partial class PaywallProduct : ObservableObject
 
         if (info.Kind == ProductKind.Subscription && info.Period is { } period)
         {
-            var perPeriod = PurchasesStrings.PerPeriod(info.Price, period);
+            var perPeriod = info.PriceText;
             PriceText = perPeriod;
             var parts = new List<string>();
-            if (info.FreeTrial is { } trial)
-                parts.Add(PurchasesStrings.Get("Spine.Purchases.Paywall.FreeTrial", PurchasesStrings.Period(trial)));
+            if (info.FreeTrialText is { } trial)
+                parts.Add(trial);
             if (period.Months > 1)
                 parts.Add(PurchasesStrings.Get("Spine.Purchases.Paywall.PerMonth", PriceFormat.Format(decimal.Round(info.Amount / period.Months, 2), info.CurrencyCode)));
             Detail = string.Join(" · ", parts);

@@ -22,6 +22,7 @@
       "src\\Plugin.Maui.Spine.Purchases\\Plugin.Maui.Spine.Purchases.csproj",
       "src\\Plugin.Maui.Spine.Purchases.RevenueCat\\Plugin.Maui.Spine.Purchases.RevenueCat.csproj",
       "src\\Plugin.Maui.Spine.Server.Purchases\\Plugin.Maui.Spine.Server.Purchases.csproj",
+      "src\\Plugin.Maui.Spine.Server.AzureFunctions\\Plugin.Maui.Spine.Server.AzureFunctions.csproj",
       "tests\\Plugin.Maui.Spine.Server.Purchases.Tests\\Plugin.Maui.Spine.Server.Purchases.Tests.csproj",
       "src\\Plugin.Maui.Spine.Barcodes\\Plugin.Maui.Spine.Barcodes.csproj",
       "src\\Plugin.Maui.Spine.Core\\Plugin.Maui.Spine.Core.csproj",

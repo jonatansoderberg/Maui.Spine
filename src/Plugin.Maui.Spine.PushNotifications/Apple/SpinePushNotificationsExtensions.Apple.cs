@@ -39,6 +39,7 @@ public static partial class SpinePushNotificationsExtensions
     private static async Task Start(ApplePushPlatform platform, SpinePushNotificationsOptions options, UIApplication application)
     {
         await platform.RefreshStatusAsync();
+        (Services().GetRequiredService<IPushNotificationService>() as PushNotificationService)?.CheckSwitch();
 
         if (options.Permission is PushPermission.AtLaunch or PushPermission.Provisional &&
             platform.Status == PushStatus.NotDetermined)
@@ -63,6 +64,7 @@ public static partial class SpinePushNotificationsExtensions
     private static async Task Resume(ApplePushPlatform platform, SpinePushNotificationsOptions options)
     {
         await platform.RefreshStatusAsync();
+        (Services().GetRequiredService<IPushNotificationService>() as PushNotificationService)?.CheckSwitch();
 
         if (options.Backend is null || !ApplePushPlatform.IsRemoteConfigured) return;
 

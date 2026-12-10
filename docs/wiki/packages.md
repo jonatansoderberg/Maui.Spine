@@ -20,6 +20,7 @@ Spine ships as a set of NuGet packages built from this repository, one per proje
 | Security | `Plugin.Maui.Spine.Purchases` | `IAppPurchases` with the app's own purchase and product enums, `[RequiresPurchase]`, `Purchase.Command`, `{PurchaseActive}`, the paywall sheet, `PurchasesSection` and the test store (`ITestStore`). The real store comes from an adapter | `Plugin.Maui.Spine`, `.Common`, `.Controls.Rows` |
 | Security | `Plugin.Maui.Spine.Purchases.RevenueCat` | The RevenueCat store for Purchases (`o.UseRevenueCat(…)`) on iOS, Mac Catalyst and Android. Brings `Plugin.RevenueCat` | `.Purchases`, `.Common` |
 | Server | `Plugin.Maui.Spine.Server.Purchases` | The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, the subscriptions RevenueCat reports, and `IPurchaseLedger` for the app's endpoints. In memory or Azure Tables | `.Common`, `Azure.Data.Tables` |
+| Server | `Plugin.Maui.Spine.Server.AzureFunctions` | The endpoints of the server packages (push, sign-in, purchases, AI) as Azure Functions on fixed routes: a Functions backend references it and writes no route functions ([Azure Functions](server-azure-functions.md)) |
 | Outside the window | `Plugin.Maui.Spine.BackgroundTasks` | `[BackgroundTask]` classes on BGTaskScheduler (iOS) and JobScheduler (Android), a timer while the app runs elsewhere | `Plugin.Maui.Spine`, `.Common` |
 | Controls | `Plugin.Maui.Spine.Controls.HeroCollectionView` | `CollectionView` with a collapsing hero header | `.Svg`, SkiaSharp |
 | Controls | `Plugin.Maui.Spine.Controls.AnimatedLabel` | Marquee and fade label on SkiaSharp; rolling numbers; metal with a glint and a leading icon | `.Svg`, `.Core`, SkiaSharp.Views.Maui.Controls |
@@ -87,6 +88,7 @@ Common ◄── Spine ──► Svg ◄── HeroCollectionView, AnimatedLabel
   Common ◄── Server (and Azure.Data.Tables, FirebaseAdmin)
   Common ◄── Server.Authentication (and JwtBearer, Azure.Data.Tables, Fido2)
   Common ◄── Server.Purchases (and Azure.Data.Tables)
+  Server, Server.Authentication, Server.Purchases, Server.AI ◄── Server.AzureFunctions (and Microsoft.Azure.Functions.Worker)
   Server.Messaging ◄── Server.Messaging.AzureStorage ◄── Server.Messaging.ServiceBus
   Server.AI, Server.Messaging ◄── Server.AI.Assets (and Azure.Storage.Blobs)
 ```
@@ -261,7 +263,7 @@ A package uses these small public hooks instead of the main package's internals.
 | `Plugin.Maui.Spine.Voice` | `net10.0` (the meter, the queue, the resampler and the shared engine, for tests) and the four MAUI frameworks (adding the platform engines and `UseSpineVoice`) |
 | `Plugin.Maui.Spine.AI` | `net10.0` (the server client, the fallback chain and the meter, for tests and non-MAUI clients) and the four MAUI frameworks (adding `UseSpineAI`) |
 | `Plugin.Maui.Spine.Authentication` | `net10.0` (the server client, the session and the `HttpClient` handler, for tests) and the four MAUI frameworks (adding `o.AddAuthentication`, the sheet, `[RequiresSignIn]` and Apple) |
-| `Plugin.Maui.Spine.Svg.Icons`, `Plugin.Maui.Spine.Common`, `Plugin.Maui.Spine.AI.Functions`, `Plugin.Maui.Spine.Controls.Avatar.Core`, `Plugin.Maui.Spine.Server`, `Plugin.Maui.Spine.Server.AI`, `Plugin.Maui.Spine.Server.AI.Assets`, `Plugin.Maui.Spine.Server.Authentication`, `Plugin.Maui.Spine.Server.Purchases`, `Plugin.Maui.Spine.Server.Messaging` and its two transports | `net10.0` |
+| `Plugin.Maui.Spine.Svg.Icons`, `Plugin.Maui.Spine.Common`, `Plugin.Maui.Spine.AI.Functions`, `Plugin.Maui.Spine.Controls.Avatar.Core`, `Plugin.Maui.Spine.Server`, `Plugin.Maui.Spine.Server.AI`, `Plugin.Maui.Spine.Server.AI.Assets`, `Plugin.Maui.Spine.Server.Authentication`, `Plugin.Maui.Spine.Server.Purchases`, `Plugin.Maui.Spine.Server.AzureFunctions`, `Plugin.Maui.Spine.Server.Messaging` and its two transports | `net10.0` |
 
 Platform minimums: Android API 21 (API 23 with `Plugin.Maui.Spine.PushNotifications`, which Firebase requires and the package's build checks in the app, with `Plugin.Maui.Spine.Scanner` and `.Scanner.Core`, which CameraX requires, with `Plugin.Maui.Spine.Biometrics.Core` and `.Biometrics`, which read whether a screen lock is set, and with `Plugin.Maui.Spine.Authentication.Google`, which Credential Manager requires), iOS 15, Mac Catalyst 15, Windows 10 17763.
 
