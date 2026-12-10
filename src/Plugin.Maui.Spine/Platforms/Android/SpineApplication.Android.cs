@@ -20,6 +20,7 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         window.Created += (_, _) =>
         {
             RegisterRootRegionBackHandler();
+            Extensions.KeyFocus.Attach(Platform.CurrentActivity?.Window);
             UpdateStatusBarAppearance();
             InitializeEdgeToEdge();
         };

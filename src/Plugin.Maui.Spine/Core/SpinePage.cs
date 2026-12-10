@@ -18,7 +18,7 @@
 /// }
 /// </code>
 /// </example>
-public abstract class SpinePage<TViewModel> : ContentView, INavigable, IPageFooterSource where TViewModel : ViewModelBase
+public abstract class SpinePage<TViewModel> : ContentView, INavigable, IPageFooterSource, Extensions.IKeyFocusPage where TViewModel : ViewModelBase
 {
     /// <summary>Identifies the <see cref="Footer"/> bindable property.</summary>
     public static readonly BindableProperty FooterProperty = BindableProperty.Create(
@@ -94,6 +94,31 @@ public abstract class SpinePage<TViewModel> : ContentView, INavigable, IPageFoot
     {
     }
 
+    /// <summary>
+    /// Called for every key of a remote or a keyboard while this page is the one on top, before the platform
+    /// moves the focus or clicks the focused view. Return <see langword="true"/> to take the key: the platform
+    /// then does nothing with it. Take both the press and the release of a key (<see cref="KeyPress.IsDown"/>),
+    /// or the platform acts on the half it is left with. The back key is not offered; it goes through
+    /// <see cref="ViewModelBase.OnBackRequestedAsync"/>. Android only (<see cref="Extensions.KeyFocus.IsSupported"/>). The base returns
+    /// <see langword="false"/>.
+    /// </summary>
+    /// <param name="key">The key, whether it went down or up, and how long it has been held.</param>
+    protected virtual bool OnKey(KeyPress key) => false;
+
+    bool Extensions.IKeyFocusPage.HandleKey(KeyPress key) => OnKey(key);
+
+    private void OnViewAppearing(NavigationDirection navigationDirection)
+    {
+        Extensions.KeyFocus.PageAppeared(this);
+        OnAppearing(navigationDirection);
+    }
+
+    private void OnViewDisappearing(NavigationDirection navigationDirection)
+    {
+        Extensions.KeyFocus.PageDisappeared(this);
+        OnDisappearing(navigationDirection);
+    }
+
     private ViewModelBase? _appearanceSource;
 
     /// <inheritdoc/>
@@ -106,16 +131,16 @@ public abstract class SpinePage<TViewModel> : ContentView, INavigable, IPageFoot
 
         if (_appearanceSource is { } old)
         {
-            old.ViewAppearing -= OnAppearing;
-            old.ViewDisappearing -= OnDisappearing;
+            old.ViewAppearing -= OnViewAppearing;
+            old.ViewDisappearing -= OnViewDisappearing;
         }
 
         _appearanceSource = BindingContext as ViewModelBase;
 
         if (_appearanceSource is { } viewModel)
         {
-            viewModel.ViewAppearing += OnAppearing;
-            viewModel.ViewDisappearing += OnDisappearing;
+            viewModel.ViewAppearing += OnViewAppearing;
+            viewModel.ViewDisappearing += OnViewDisappearing;
         }
     }
 

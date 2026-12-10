@@ -221,5 +221,6 @@ and `MainPage.ViewModel.cs` are compiled as they are and shown under `MainPage.c
 | Loading, error and empty states | [Loading states](loading-states.md) |
 | Skeleton loading | [Shimmer and Skeleton](shimmer.md) |
 | Negation in XAML, "on a desktop", a clock label, a stored setting | [Small helpers](small-helpers.md) |
+| A remote's D-pad or a keyboard: focus ring, first focus, keys to the page | [Remote and keyboard focus](key-focus.md) |
 | Mesh gradient backgrounds | [MeshBackground](mesh-background.md) |
 | SVG image rendering and icon files | [SVG](svg.md) |
