@@ -4,7 +4,7 @@ using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Common.Serialization;
 using Plugin.Maui.Spine.PushNotifications.Services;
 
-namespace Plugin.Maui.Spine.PushNotifications.Extensions;
+namespace Plugin.Maui.Spine.PushNotifications;
 
 /// <summary>Registers Spine.PushNotifications with the MAUI application builder.</summary>
 public static partial class SpinePushNotificationsExtensions

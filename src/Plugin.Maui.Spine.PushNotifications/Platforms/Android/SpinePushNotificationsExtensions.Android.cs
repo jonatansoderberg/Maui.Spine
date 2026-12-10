@@ -2,7 +2,7 @@ using AsyncAwaitBestPractices;
 using Microsoft.Maui.LifecycleEvents;
 using Plugin.Maui.Spine.PushNotifications.Services;
 
-namespace Plugin.Maui.Spine.PushNotifications.Extensions;
+namespace Plugin.Maui.Spine.PushNotifications;
 
 public static partial class SpinePushNotificationsExtensions
 {

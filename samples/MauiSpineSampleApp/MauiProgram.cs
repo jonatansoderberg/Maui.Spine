@@ -9,10 +9,8 @@ using MauiSpineSampleApp.Pages.Purchases;
 using Plugin.Maui.Spine.Controls;
 using Plugin.Maui.Spine.Extensions;
 using Plugin.Maui.Spine.PushNotifications;
-using Plugin.Maui.Spine.PushNotifications.Extensions;
 using Plugin.Maui.Spine.Svg;
 using Plugin.Maui.Spine.Voice;
-using Plugin.Maui.Spine.Widgets.Extensions;
 
 namespace MauiSpineSampleApp;
 

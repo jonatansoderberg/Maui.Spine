@@ -3,7 +3,7 @@ using Microsoft.Maui.LifecycleEvents;
 using Plugin.Maui.Spine.Common;
 using Plugin.Maui.Spine.Widgets.Services;
 
-namespace Plugin.Maui.Spine.Widgets.Extensions;
+namespace Plugin.Maui.Spine.Widgets;
 
 public static partial class SpineWidgetsExtensions
 {

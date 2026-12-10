@@ -85,7 +85,7 @@ internal sealed partial class WidgetBoardProvider : IWidgetProvider
         }
         if (!verb.StartsWith(ButtonVerb, StringComparison.Ordinal)) return;
         var at = DateTimeOffset.Now;
-        Extensions.SpineWidgetsExtensions.HandleActionAsync(services, kind, verb[ButtonVerb.Length..], at)
+        SpineWidgetsExtensions.HandleActionAsync(services, kind, verb[ButtonVerb.Length..], at)
             .SafeFireAndForget(e => Platform?.Logger.LogError(e, "Action \"{Verb}\" of widget \"{Kind}\" failed.", verb, kind));
     }
 

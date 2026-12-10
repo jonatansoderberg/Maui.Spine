@@ -3,7 +3,6 @@ using Android.Content;
 using Firebase.Messaging;
 using Microsoft.Extensions.Logging;
 using Plugin.Maui.Spine.Common;
-using Plugin.Maui.Spine.PushNotifications.Extensions;
 
 namespace Plugin.Maui.Spine.PushNotifications;
 

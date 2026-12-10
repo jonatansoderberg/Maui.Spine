@@ -5,7 +5,7 @@ namespace Plugin.Maui.Spine.Extensions;
 
 /// <summary>
 /// The builder registrations of the Spine packages an app references, run by
-/// <see cref="SpineExtensions.UseSpine"/>.
+/// <see cref="SpineAppBuilderExtensions.UseSpine"/>.
 /// </summary>
 /// <remarks>
 /// Filled at build time, not by scanning: each package that needs the <see cref="MauiAppBuilder"/>

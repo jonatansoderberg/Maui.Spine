@@ -1,0 +1,10 @@
+<Project>
+	<!--
+		builder.UseSpine() without a using: the class with the call joins the project's global usings (as
+		"global using static", so nothing else of the namespace comes along). SpineGlobalUsings=false turns it off,
+		here and in the other Spine packages that do the same; the app then writes "using Plugin.Maui.Spine;".
+	-->
+	<ItemGroup Condition="'$(SpineGlobalUsings)' != 'false'">
+		<Using Include="Plugin.Maui.Spine.SpineAppBuilderExtensions" Static="true" />
+	</ItemGroup>
+</Project>

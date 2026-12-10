@@ -1,6 +1,6 @@
 using Plugin.Maui.Spine.Common;
 
-namespace Plugin.Maui.Spine.Widgets.Extensions;
+namespace Plugin.Maui.Spine.Widgets;
 
 #if !IOS && !ANDROID && !MACCATALYST && !WINDOWS
 public static partial class SpineWidgetsExtensions

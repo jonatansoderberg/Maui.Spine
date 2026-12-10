@@ -36,7 +36,7 @@ internal sealed class SpineBackgroundReceiver : BroadcastReceiver
             var at = DateTimeOffset.UtcNow;
             var log = services.GetRequiredService<ILogger<IWidgetService>>();
             ReceiverWork.Run(GoAsync(),
-                cancellationToken => Extensions.SpineWidgetsExtensions.HandleActionAsync(services, kind, actionId, at, cancellationToken),
+                cancellationToken => SpineWidgetsExtensions.HandleActionAsync(services, kind, actionId, at, cancellationToken),
                 e => log.LogError(e, "Live Activity action \"{Action}\" failed.", actionId),
                 _ => log.LogWarning("Live Activity action \"{Action}\" outlived the broadcast.", actionId));
             return;
@@ -44,7 +44,7 @@ internal sealed class SpineBackgroundReceiver : BroadcastReceiver
 
         if (intent?.Action != Action) return;
         // An alarm an earlier version booked; Plugin.Maui.Spine.BackgroundTasks runs the refresh now.
-        if (Extensions.SpineWidgetsExtensions.BackgroundTasksOwnRefresh(services)) return;
+        if (SpineWidgetsExtensions.BackgroundTasksOwnRefresh(services)) return;
 
         var options = services.GetRequiredService<SpineWidgetsOptions>();
         Schedule(context, options.BackgroundRefreshInterval);
@@ -52,7 +52,7 @@ internal sealed class SpineBackgroundReceiver : BroadcastReceiver
         var logger = services.GetRequiredService<ILogger<IWidgetService>>();
         var handler = options.BackgroundRefreshHandler?.Name ?? "the widget refresh";
         ReceiverWork.Run(GoAsync(),
-            cancellationToken => Extensions.SpineWidgetsExtensions.RunBackgroundRefreshAsync(services, cancellationToken),
+            cancellationToken => SpineWidgetsExtensions.RunBackgroundRefreshAsync(services, cancellationToken),
             e => logger.LogError(e, "Background refresh failed."),
             stopped =>
             {

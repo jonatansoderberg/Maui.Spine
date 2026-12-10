@@ -3,7 +3,6 @@ using AsyncAwaitBestPractices;
 using Foundation;
 using Microsoft.Extensions.Logging;
 using Plugin.Maui.Spine.Common;
-using Plugin.Maui.Spine.PushNotifications.Extensions;
 using Plugin.Maui.Spine.PushNotifications.Services;
 using UIKit;
 using UserNotifications;

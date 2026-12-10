@@ -1,10 +1,15 @@
 <Project>
 	<!-- UseSpine() calls UseSpineWidgets() for the app; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>
-		<SpineModule Include="Plugin.Maui.Spine.Widgets" Register="Plugin.Maui.Spine.Widgets.Extensions.SpineWidgetsExtensions.UseSpineWidgets" />
+		<SpineModule Include="Plugin.Maui.Spine.Widgets" Register="Plugin.Maui.Spine.Widgets.SpineWidgetsExtensions.UseSpineWidgets" />
 	</ItemGroup>
 	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>
 		<SpineXmlns Include="Plugin.Maui.Spine.Widgets" Namespace="Plugin.Maui.Spine.Widgets" />
+	</ItemGroup>
+
+	<!-- builder.UseSpineWidgets() without a using; see Plugin.Maui.Spine.props. -->
+	<ItemGroup Condition="'$(SpineGlobalUsings)' != 'false'">
+		<Using Include="Plugin.Maui.Spine.Widgets.SpineWidgetsExtensions" Static="true" />
 	</ItemGroup>
 </Project>

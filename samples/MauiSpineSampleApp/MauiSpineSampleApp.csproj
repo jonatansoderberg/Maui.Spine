@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
+		<!-- As an app that takes Spine from NuGet has it; samples\Directory.Build.props says why it is set here. -->
+		<SpineGlobalUsings>true</SpineGlobalUsings>
 		<!-- The Showcase runs on .NET 11 (MAUI 11) while the Spine packages it references stay on .NET 10
 		     ($(SpineMauiTargetFrameworks)); global.json in this folder picks the .NET 11 SDK. -->
 		<TargetFrameworks>net11.0-android;net11.0-ios;net11.0-maccatalyst</TargetFrameworks>

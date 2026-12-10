@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.PushNotifications;
 using Plugin.Maui.Spine.Common;
-using Plugin.Maui.Spine.PushNotifications.Extensions;
 using Plugin.Maui.Spine.PushNotifications.Services;
 using static Plugin.Maui.Spine.PushNotifications.WindowsLog;
 

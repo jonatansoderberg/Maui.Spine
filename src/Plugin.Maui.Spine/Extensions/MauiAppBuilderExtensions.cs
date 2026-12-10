@@ -8,33 +8,16 @@ using System.Reflection;
 namespace Plugin.Maui.Spine.Extensions;
 
 /// <summary>
-/// Extension methods that register Spine with the MAUI application builder.
+/// Spine's registration with the MAUI application builder and its handler set-up. The call an app makes,
+/// <c>UseSpine()</c>, is in <see cref="SpineAppBuilderExtensions"/>.
 /// </summary>
+[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
 public static partial class SpineExtensions
 {
     private const string BottomSheetRegionKey = "BottomSheet";
 
-    /// <summary>
-    /// Registers the Spine navigation framework with the MAUI application.
-    /// Call this from <c>MauiProgram.cs</c> before <c>builder.Build()</c>.
-    /// It also registers every other Spine package the app references (see <see cref="SpineModules"/>);
-    /// a package's own <c>UseSpineXxx</c> call is needed only to change its options, before or after this one.
-    /// Call it once: a second call is ignored, with a line in the console.
-    /// </summary>
-    /// <param name="builder">The <see cref="MauiAppBuilder"/> to configure.</param>
-    /// <param name="configure">
-    /// Optional delegate to customise <see cref="SpineOptions"/> (assemblies, defaults, platform settings, shortcuts).
-    /// </param>
-    /// <returns>The same <paramref name="builder"/> for fluent chaining.</returns>
-    /// <example>
-    /// <code>
-    /// builder.UseSpine(options =>
-    /// {
-    ///     options.Windows.InitialWidth = 900;
-    /// });
-    /// </code>
-    /// </example>
-    public static MauiAppBuilder UseSpine(this MauiAppBuilder builder, Action<SpineOptions>? configure = null)
+    /// <summary>What <see cref="SpineAppBuilderExtensions.UseSpine"/> does.</summary>
+    internal static MauiAppBuilder Register(MauiAppBuilder builder, Action<SpineOptions>? configure)
     {
         // A second call would register every service twice. Its options cannot join the first call's either: that
         // call has read them already (platform setup, page discovery, shortcuts, strings).
