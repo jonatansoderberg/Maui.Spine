@@ -42,10 +42,12 @@ public sealed class Example : ContentView
         propertyChanged: (b, _, _) => ((Example)b).Update());
 
     private readonly Label _title = new() { FontSize = 18, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center };
-    private readonly Label _summary = new() { FontSize = 15 };
-    // The icons' artwork keeps a margin inside its 50-unit box, so they are drawn without the source's own padding.
-    private readonly Image _infoGlyph = new() { WidthRequest = 26, HeightRequest = 26, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(-3, -3, -3, -4) };
-    private readonly Image _chevron = new() { WidthRequest = 26, HeightRequest = 26, VerticalOptions = LayoutOptions.Start, Margin = new Thickness(-4, -3, -6, -4) };
+    // The icons' artwork keeps a margin inside its 50-unit box, so they are drawn without the source's own padding
+    // and the text is placed against the drawn glyphs. No negative margins: on Android one shrinks the image's view
+    // instead of letting it reach outside its cell, and the glyph is cut.
+    private readonly Label _summary = new() { FontSize = 15, Margin = new Thickness(5, 3, 4, 4) };
+    private readonly Image _infoGlyph = new() { WidthRequest = 26, HeightRequest = 26, VerticalOptions = LayoutOptions.Start };
+    private readonly Image _chevron = new() { WidthRequest = 26, HeightRequest = 26, VerticalOptions = LayoutOptions.Start };
     private readonly Border _info;
     private bool _expanded;
     private readonly ContentView _demo = new();
@@ -85,7 +87,7 @@ public sealed class Example : ContentView
         titleRow.Add(_options, 1);
 
         // What the example shows, in one line until tapped: the demo stays near the top of the page.
-        var infoRow = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
+        var infoRow = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)] };
         SvgImageSource.SetPadding(_infoGlyph, new Thickness(0));
         SvgImageSource.SetPadding(_chevron, new Thickness(0));
         SvgImageSource.SetSvg(_infoGlyph, "info.svg");
@@ -97,7 +99,8 @@ public sealed class Example : ContentView
         {
             StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
-            Padding = new Thickness(12, 8),
+            // With the label's margin: 12 and 8 around the drawn glyphs and the text.
+            Padding = new Thickness(9, 5, 6, 4),
             Content = infoRow,
             IsVisible = false,
         };
