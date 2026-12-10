@@ -81,8 +81,20 @@ internal sealed class ImageFileCache
         }
 
         var stale = info.Exists;
-        var shared = _inFlight.GetOrAdd(path, _ => DownloadToFileAsync(uri, path, stale));
-        return shared.IsCompleted ? shared : shared.WaitAsync(cancellationToken);
+        var started = false;
+        var shared = _inFlight.GetOrAdd(path, _ =>
+        {
+            started = true;
+            return DownloadToFileAsync(uri, path, stale);
+        });
+        if (!shared.IsCompleted)
+            return shared.WaitAsync(cancellationToken);
+
+        // A download that ended before GetOrAdd had stored it found nothing of itself to remove. Left here it
+        // would answer every later load of this picture, a failure included, so it is removed now, and a load
+        // that did not start it asks again.
+        _inFlight.TryRemove(new KeyValuePair<string, Task<ImageFile>>(path, shared));
+        return started ? shared : GetAsync(uri, validity, cachingEnabled, cancellationToken);
     }
 
     /// <summary>Downloads every URL that is not on disk and fresh; failures are thrown together at the end.</summary>

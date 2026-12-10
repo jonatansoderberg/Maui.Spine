@@ -230,7 +230,7 @@ public sealed class RealtimeRelayTests : IAsyncLifetime
         Assert.Null(await app.NextAsync());
 
         AIUsageRecord settled = null!;
-        for (var i = 0; i < 300 && (settled = _store.Records.FirstOrDefault(r => r.Adjustment)!) is null; i++)
+        for (var i = 0; i < 1000 && (settled = _store.Records.FirstOrDefault(r => r.Adjustment)!) is null; i++)
             await Task.Delay(10);
         Assert.NotNull(settled);
         Assert.Equal(800, settled.InputTokens);

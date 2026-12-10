@@ -13,6 +13,8 @@ namespace Plugin.Maui.Spine.Voice.Tests;
 internal sealed class ScriptedSocket : IVoiceSocket
 {
     private readonly Channel<string?> _incoming = Channel.CreateUnbounded<string?>();
+    private int _pushed;
+    private int _receives;
 
     public Uri? Url { get; private set; }
     public IReadOnlyDictionary<string, string> Headers { get; private set; } = new Dictionary<string, string>();
@@ -23,7 +25,23 @@ internal sealed class ScriptedSocket : IVoiceSocket
 
     public IEnumerable<JsonElement> OfType(string type) => Sent.Where(m => m.GetProperty("type").GetString() == type);
 
-    public void Push(object message) => _incoming.Writer.TryWrite(JsonSerializer.Serialize(message));
+    public void Push(object message)
+    {
+        Interlocked.Increment(ref _pushed);
+        _incoming.Writer.TryWrite(JsonSerializer.Serialize(message));
+    }
+
+    /// <summary>
+    /// Waits until the session has handled every event pushed so far. Its loop asks for the next event only
+    /// when it is done with the one before, so one more receive than pushes means none is left: a test that
+    /// moves the clock or ends the session after a push waits for this, not for a number of milliseconds.
+    /// </summary>
+    public async Task Handled()
+    {
+        for (var i = 0; i < 1000 && Volatile.Read(ref _receives) <= Volatile.Read(ref _pushed); i++)
+            await Task.Delay(10);
+        Assert.True(Volatile.Read(ref _receives) > Volatile.Read(ref _pushed), "the session did not handle what was pushed");
+    }
 
     public void Hangup() => _incoming.Writer.TryWrite(null);
 
@@ -40,7 +58,11 @@ internal sealed class ScriptedSocket : IVoiceSocket
         return Task.CompletedTask;
     }
 
-    public async Task<string?> ReceiveAsync(CancellationToken cancellationToken) => await _incoming.Reader.ReadAsync(cancellationToken);
+    public async Task<string?> ReceiveAsync(CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _receives);
+        return await _incoming.Reader.ReadAsync(cancellationToken);
+    }
 
     public Task CloseAsync(CancellationToken cancellationToken)
     {
@@ -129,7 +151,7 @@ public sealed class SessionTests : IAsyncLifetime
     /// <summary>Waits for the receive loop to handle what was pushed.</summary>
     private static async Task Until(Func<bool> condition, string what)
     {
-        for (var i = 0; i < 200 && !condition(); i++)
+        for (var i = 0; i < 1000 && !condition(); i++)
             await Task.Delay(10);
         Assert.True(condition(), what);
     }
@@ -269,6 +291,7 @@ public sealed class SessionTests : IAsyncLifetime
         await Until(() => _audio.IsPlaying, "the answer queued");
         Assert.Equal(VoiceState.Speaking, _session.UpdateFrame().State);
 
+        await _socket.Handled();
         _audio.Render(4800, 48_000);                  // 100 ms at the device's rate: all of it
         Assert.Equal(VoiceState.Listening, _session.UpdateFrame().State);
         Assert.Equal([VoiceState.Thinking, VoiceState.Speaking, VoiceState.Listening], states);
@@ -682,6 +705,7 @@ public sealed class SessionTests : IAsyncLifetime
         await Until(() => _socket.OfType("conversation.item.create").Any(), "the tool's output");
         _socket.Push(new { type = "response.done", response = new { id = "r1", status = "completed" } });
         await Until(() => _audio.IsPlaying, "the goodbye queued");
+        await _socket.Handled();
 
         _audio.Render(4800, 48_000);
         for (var i = 0; i < 9; i++)

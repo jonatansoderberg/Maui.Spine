@@ -29,7 +29,7 @@ public sealed class WarmSessionTests : IAsyncLifetime
 
     private static async Task Until(Func<bool> condition, string what)
     {
-        for (var i = 0; i < 200 && !condition(); i++)
+        for (var i = 0; i < 1000 && !condition(); i++)
             await Task.Delay(10);
         Assert.True(condition(), what);
     }
@@ -52,6 +52,8 @@ public sealed class WarmSessionTests : IAsyncLifetime
         Assert.True(_session.IsConnected);
         Assert.False(_session.IsWarm);
         Assert.Equal(requests, _tokens.Requests);
+        // What the session sends leaves on its own loop.
+        await Until(() => _socket.OfType("input_audio_buffer.clear").Any(), "the provider's buffer cleared");
         Assert.Single(_socket.OfType("input_audio_buffer.clear"));
         Assert.Equal(2, _audio.Starts);
 

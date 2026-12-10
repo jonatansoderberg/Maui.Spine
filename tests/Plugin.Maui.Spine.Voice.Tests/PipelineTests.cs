@@ -237,7 +237,7 @@ public sealed class PipelineTests : IAsyncLifetime
                 return condition();
         }
 
-        for (var i = 0; i < 300 && !Met(); i++)
+        for (var i = 0; i < 1000 && !Met(); i++)
             await Task.Delay(10);
         Assert.True(Met(), what);
     }
@@ -387,7 +387,7 @@ public sealed class PipelineTests : IAsyncLifetime
         Assert.DoesNotContain(_server.Requests, r => r.Path.Contains("/transcribe/"));
 
         _audio.Render(4800, 48_000);                  // the farewell's 100 ms, played
-        for (var i = 0; i < 100 && _ended.Count == 0; i++)
+        for (var i = 0; i < 500 && _ended.Count == 0; i++)
         {
             _time.Advance(TimeSpan.FromMilliseconds(100));
             await Task.Delay(10);

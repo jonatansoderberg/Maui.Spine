@@ -75,7 +75,8 @@
       "tests\\Plugin.Maui.Spine.Server.AI.Assets.Tests\\Plugin.Maui.Spine.Server.AI.Assets.Tests.csproj",
       "tests\\Plugin.Maui.Spine.Server.Authentication.Tests\\Plugin.Maui.Spine.Server.Authentication.Tests.csproj",
       "tests\\Plugin.Maui.Spine.Server.Messaging.Tests\\Plugin.Maui.Spine.Server.Messaging.Tests.csproj",
-      "tests\\Plugin.Maui.Spine.Svg.Tests\\Plugin.Maui.Spine.Svg.Tests.csproj"
+      "tests\\Plugin.Maui.Spine.Svg.Tests\\Plugin.Maui.Spine.Svg.Tests.csproj",
+      "tests\\Plugin.Maui.Spine.Registration.Tests\\Plugin.Maui.Spine.Registration.Tests.csproj"
     ]
   }
 }

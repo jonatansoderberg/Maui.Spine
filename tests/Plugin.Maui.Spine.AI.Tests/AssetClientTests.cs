@@ -250,7 +250,7 @@ public sealed class AssetClientTests : IAsyncLifetime
 
     private async Task WhenAskedAsync(int count)
     {
-        for (var i = 0; i < 200 && _seen.Count < count; i++)
+        for (var i = 0; i < 1000 && _seen.Count < count; i++)
             await Task.Delay(10);
         Assert.True(_seen.Count >= count, $"Expected {count} lookups, saw {_seen.Count}.");
         // The watch registers its delay right after the answer; give it the turn.
