@@ -12,6 +12,10 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
+Nothing yet.
+
+## 0.261210.1909
+
 | Delete in the app | Spine does it |
 |---|---|
 | In a server or class library that references a Spine package and has no layout files: `<SpineLayouts>false</SpineLayouts>`, where it was set to keep the generator's files out. | `Plugin.Maui.Spine.Common` hands the compiler the layout generator and the `*.layout.xml`, `*.resources.xml` and strings files only in a project that has a layout file, in its folder or among its own `AdditionalFiles`. |
