@@ -96,12 +96,8 @@ internal static class BottomSheetPageExtensions
         // UISheetPresentationController's card surface does not reliably inherit the
         // trait collection from the MAUI window. Explicitly mirror the MAUI app theme
         // so the native sheet background renders dark when the app is in dark mode.
-        var isDark = Application.Current?.RequestedTheme == AppTheme.Dark
-            || (Application.Current?.RequestedTheme != AppTheme.Light
-                && Application.Current?.PlatformAppTheme == AppTheme.Dark);
-        sheetVc.OverrideUserInterfaceStyle = isDark
-            ? UIUserInterfaceStyle.Dark
-            : UIUserInterfaceStyle.Light;
+        // The sheet keeps mirroring it while it is open (SpineSheetViewController.ApplyTheme).
+        sheetVc.ApplyTheme();
 
         // ── Detents ──────────────────────────────────────────────────────────────
         SheetBlurOverlay? blurOverlay = null;
@@ -372,6 +368,25 @@ internal static class BottomSheetPageExtensions
             _tcs = tcs;
         }
 
+        // Application.RequestedThemeChanged is a weak event: the handler lives as long as this field holds it.
+        private EventHandler<AppThemeChangedEventArgs>? _themeChanged;
+
+        /// <summary>
+        /// Gives the sheet and its card the app's theme. Called when the sheet is made and at every theme change
+        /// while it is open: the style set at presentation stayed otherwise, and a sheet opened in the light theme
+        /// kept its light surface under content that had turned to the dark theme's colours.
+        /// </summary>
+        public void ApplyTheme()
+        {
+            var isDark = Application.Current?.RequestedTheme == AppTheme.Dark
+                || (Application.Current?.RequestedTheme != AppTheme.Light
+                    && Application.Current?.PlatformAppTheme == AppTheme.Dark);
+            OverrideUserInterfaceStyle = isDark ? UIUserInterfaceStyle.Dark : UIUserInterfaceStyle.Light;
+
+            if (PresentationController?.ContainerView is { } container)
+                container.OverrideUserInterfaceStyle = OverrideUserInterfaceStyle;
+        }
+
         public override void ViewDidLayoutSubviews()
         {
             base.ViewDidLayoutSubviews();
@@ -406,8 +421,13 @@ internal static class BottomSheetPageExtensions
             // The UISheetPresentationController card chrome lives in the presentation
             // container view, not in this VC's view subtree. OverrideUserInterfaceStyle
             // on the VC alone doesn't reach it — we must set it on the container too.
-            if (PresentationController?.ContainerView is { } container)
-                container.OverrideUserInterfaceStyle = OverrideUserInterfaceStyle;
+            ApplyTheme();
+
+            if (_themeChanged is null && Application.Current is { } app)
+            {
+                _themeChanged = (_, _) => MainThread.BeginInvokeOnMainThread(ApplyTheme);
+                app.RequestedThemeChanged += _themeChanged;
+            }
 
             // The container is in the window now, above an overlay (an app lock, say) that must stay on top.
             SpineOverlay.Raise();
@@ -416,6 +436,13 @@ internal static class BottomSheetPageExtensions
         public override void ViewDidDisappear(bool animated)
         {
             base.ViewDidDisappear(animated);
+
+            if (_themeChanged is not null && Application.Current is { } app)
+            {
+                app.RequestedThemeChanged -= _themeChanged;
+                _themeChanged = null;
+            }
+
             _tcs.TrySetResult(false);
         }
     }
