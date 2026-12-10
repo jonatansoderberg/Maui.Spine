@@ -293,6 +293,17 @@ public sealed partial class PageAction : ObservableObject
     public partial double FontSize { get; set; } = 13;
 
     /// <summary>
+    /// A view drawn in the button in place of the <see cref="Icon"/>: a count that rolls, a ring that
+    /// empties, a small live chart. It sits centred on the button's circle (the glass on iOS 26), which
+    /// keeps the taps, the <see cref="Command"/> and the <see cref="Description"/>; the view gets no input.
+    /// Size it to the circle, 44 points with glass and 40 elsewhere, or smaller. A view has one parent, so
+    /// give each action a view of its own. Where a bar cannot hold a view (the Windows title bar row) the
+    /// <see cref="Icon"/> or the <see cref="Text"/> shows instead.
+    /// </summary>
+    [ObservableProperty]
+    public partial View? Content { get; set; }
+
+    /// <summary>
     /// Short text shown in a small pill over the button, such as a count. <see langword="null"/> hides the pill.
     /// </summary>
     [ObservableProperty]

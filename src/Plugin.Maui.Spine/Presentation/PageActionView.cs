@@ -401,6 +401,14 @@ internal sealed class PageActionView : ContentView
             InputTransparent = true,
             IsVisible = false,
         };
+        // An action's own view (PageAction.Content), drawn over its circle; taps go to the button under it.
+        readonly ContentView _content = new()
+        {
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            InputTransparent = true,
+            IsVisible = false,
+        };
         // A status (PageAction.IsStatus): a small glyph and secondary text, no button
         readonly HorizontalStackLayout _status;
         readonly Image _statusIcon = new() { WidthRequest = StatusGlyphSize, HeightRequest = StatusGlyphSize, VerticalOptions = LayoutOptions.Center };
@@ -536,6 +544,7 @@ internal sealed class PageActionView : ContentView
             Children.Add(_textButton);
             Children.Add(_imageButton);
             Children.Add(_morphIcon);
+            Children.Add(_content);
             Children.Add(_badge);
             Children.Add(_status);
 
@@ -594,14 +603,14 @@ internal sealed class PageActionView : ContentView
             MenuButton.SetShowsSelection(_textButton, action.MenuShowsSelection);
             Haptics.SetOnTap(_textButton, action.Haptic);
 
-            _currentSvg = hasSvg ? action.Icon : null;
+            _currentSvg = hasSvg && !HasContent ? action.Icon : null;
             ApplyProminence(action);
 
             // The icon is not the glass button's image: a glass configuration that has held an
             // image draws later titles in the label colour, not the accent.
-            _morphIcon.IsVisible = hasSvg;
+            _morphIcon.IsVisible = hasSvg && !HasContent;
 
-            if (hasSvg)
+            if (hasSvg || HasContent)
             {
                 // Not an empty title: a glass button whose title goes empty draws its next one in
                 // the label colour rather than the accent.
@@ -642,7 +651,7 @@ internal sealed class PageActionView : ContentView
         public void ApplySize()
         {
             // With glass morphing the circle is the text button, sized when the action was applied.
-            if (_morphIcon.IsVisible && _currentSvg is not null)
+            if ((_morphIcon.IsVisible && _currentSvg is not null) || HasContent && _owner._morph)
             {
                 _textButton.WidthRequest = _owner.HeightRequest;
                 _textButton.HeightRequest = _owner.HeightRequest;
@@ -988,6 +997,29 @@ internal sealed class PageActionView : ContentView
         View? _spinning;
         PageAction? _spinningFor;
 
+        bool HasContent => _content.Content is not null;
+
+        /// <summary>
+        /// Puts the action's own view on this face. A view has one parent, so it leaves the other face
+        /// first: during a swap the same action can be applied to both.
+        /// </summary>
+        void ApplyContent(View? view, PageAction? action)
+        {
+            if (ReferenceEquals(_content.Content, view))
+            {
+                _content.IsVisible = view is not null;
+                _content.Opacity = action is { IsEnabled: true, IsBusy: false } ? 1 : 0.4;
+                return;
+            }
+
+            if (view?.Parent is ContentView other && !ReferenceEquals(other, _content))
+                other.Content = null;
+
+            _content.Content = view;
+            _content.IsVisible = view is not null;
+            _content.Opacity = action is { IsEnabled: true, IsBusy: false } ? 1 : 0.4;
+        }
+
         void Spin(View? glyph, PageAction? action)
         {
             if (ReducedMotion.IsOn)
@@ -1007,6 +1039,8 @@ internal sealed class PageActionView : ContentView
             _action = action;
             WidthRequest = -1;
             ApplyIconWidth();
+
+            ApplyContent(action is { IsVisible: true, IsStatus: false } ? action.Content : null, action);
 
             if (action is null || !action.IsVisible)
             {
@@ -1034,14 +1068,15 @@ internal sealed class PageActionView : ContentView
             }
 
             var enabled = action.IsEnabled && !action.IsBusy;
-            _imageButton.IsVisible = hasSvg;
-            _textButton.IsVisible = !hasSvg;
+            var circle = hasSvg || HasContent;
+            _imageButton.IsVisible = circle;
+            _textButton.IsVisible = !circle;
             _imageButton.IsEnabled = enabled;
             _textButton.IsEnabled = enabled;
             // The app's Disabled visual state may not reach a button whose colour is set directly.
             _imageButton.Opacity = enabled ? 1 : 0.4;
             _textButton.Opacity = enabled ? 1 : 0.4;
-            Spin(action.IsBusy && action.SpinsWhenBusy && hasSvg ? _imageButton : null, action);
+            Spin(action.IsBusy && action.SpinsWhenBusy && hasSvg && !HasContent ? _imageButton : null, action);
 
             SemanticProperties.SetDescription(_imageButton, action.Description);
             SemanticProperties.SetDescription(_textButton, action.Description);
@@ -1054,7 +1089,20 @@ internal sealed class PageActionView : ContentView
             Haptics.SetOnTap(_textButton, action.Haptic);
             ApplyBadge(action);
 
-            if (hasSvg)
+            if (HasContent)
+            {
+                // An empty circle: the view is drawn over it.
+                if (_currentSvg is not null)
+                {
+                    _imageButton.Behaviors.Clear();
+                    _imageButton.Source = null;
+                    _currentSvg = null;
+                }
+
+                _imageButton.Command = CommandGuards.Wrap(action.Command);
+                _imageButton.CommandParameter = action.CommandParameter;
+            }
+            else if (hasSvg)
             {
                 if (action.Icon != _currentSvg)
                 {

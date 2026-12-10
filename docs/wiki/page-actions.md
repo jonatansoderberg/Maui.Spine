@@ -121,6 +121,23 @@ void ShowSent(DateTimeOffset at, string? error)
 
 On a phone the header has no room for it; show the same line in the page instead.
 
+## A view of its own in the button
+
+`Content` draws a view in the button in place of the icon: a count that rolls, a ring that empties, a small live chart. The view sits centred on the button's circle (the glass on iOS 26), and the button keeps the taps, the `Command`, the `Description` and the transitions; the view gets no input. Size it to the circle, 44 points with glass and 40 elsewhere, or smaller. A view has one parent, so give each action a view of its own. Where a bar cannot hold a view (the Windows title bar row) the `Svg` or the `Text` shows instead.
+
+A countdown to the next refresh, whose seconds roll ([AnimatedLabel](animated-label.md)) inside a ring the view draws itself:
+
+```csharp
+// In the view model: the button, and what a tap does.
+CountdownAction = new PageAction(null, RefreshNowCommand) { Description = "Refreshes in 15 seconds" };
+PageActions.Add(CountdownAction);
+
+// In the page: the view is the page's to make.
+var seconds = new AnimatedLabel { Mode = AnimatedLabelMode.RollingNumber, HorizontalTextAlignment = TextAlignment.Center };
+seconds.SetBinding(AnimatedLabel.TextProperty, static (MyViewModel m) => m.SecondsLeft);
+model.CountdownAction.Content = new Grid { WidthRequest = 44, HeightRequest = 44, Children = { new Ring(), seconds } };
+```
+
 ## A busy action
 
 `IsBusy = true` shows that the work a button started is under way, such as saving: the button dims and does not respond to taps until `IsBusy` is set back. That is all a confirm, send or save button needs.
@@ -279,6 +296,7 @@ A page that hides the title bar has its header bar in the title bar's place, bes
 | `Text` | `string?` | — | Label shown on the button. `null` for icon-only buttons |
 | `Svg` | `string?` | `null` | Short name of an embedded SVG; changing it cross-fades |
 | `Badge` | `string?` | `null` | Short text in a small pill over the button, e.g. `"3"`; `null` hides it |
+| `Content` | `View?` | `null` | A view drawn on the button's circle in place of the icon; the button keeps the taps. See [A view of its own in the button](#a-view-of-its-own-in-the-button) |
 | `ShowsDot` | `bool` | `false` | A small dot over the button with no text, for a state rather than a count ("the filter is changed"); ignored while `Badge` has text |
 | `BadgeColor` | `Color?` | `null` | The pill's or the dot's colour; `null` is the red of the native tab badges |
 | `DarkBadgeColor` | `Color?` | `null` | The `BadgeColor` in dark mode; `null` uses `BadgeColor` in both |
