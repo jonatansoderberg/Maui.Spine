@@ -11,6 +11,7 @@
 		here against MAUI's net10.0 hosting and StandIns.cs, which has the few types they touch.
 	-->
 	<ItemGroup>
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Extensions\SpinePackagePages.cs" Link="SpinePackagePages.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine.Scanner\ScannerExtensions.cs" Link="ScannerExtensions.cs" />
 		<PackageReference Include="Microsoft.Maui.Controls" />
 	</ItemGroup>

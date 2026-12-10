@@ -76,15 +76,14 @@ public static class SpineAuthenticationExtensions
 
         }
 
-        // The sheet lives in this package: the navigation registry is built on first use, so adding the assembly now is in
-        // time. Checked on every call, because an app that calls this before UseSpine has no Spine options yet.
+        // The sheet lives in this package. Tried on every call, because an app that calls this before UseSpine has no
+        // Spine options yet.
         var assembly = typeof(SignInSheet).Assembly;
-        if (spine is not null && !spine.Assemblies.Contains(assembly))
+        builder.AddSpinePages(assembly, static services =>
         {
-            spine.AddAssembly(assembly);
             services.AddTransient<SignInSheet>();
             services.AddTransient<SignInSheetViewModel>();
-        }
+        });
         builder.UseEmbeddedSvgImages(assembly);
 
         if (spine?.ApplyConfiguration(options) == true)
