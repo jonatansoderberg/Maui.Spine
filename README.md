@@ -113,6 +113,7 @@ One version for every package, all on [nuget.org](https://www.nuget.org/packages
 | Server | `Plugin.Maui.Spine.Server.Messaging.AzureStorage` | Experimental. Storage Queues as the transport, and blob storage for every transport's payloads and failed messages |
 | Server | `Plugin.Maui.Spine.Server.Messaging.ServiceBus` | Experimental. Azure Service Bus as the transport: one topic, correlation filters, native scheduling |
 | Server | `Plugin.Maui.Spine.Server.Purchases` | The purchases ledger per caller: free credits, consumables from RevenueCat's webhook, spends once per reference, and `IPurchaseLedger` for the app's endpoints; in memory or Azure Tables |
+| Server | `Plugin.Maui.Spine.Server.AzureFunctions` | The endpoints of the server packages (push, sign-in, purchases, AI) as Azure Functions on fixed routes: a Functions backend references it and writes no route functions ([Azure Functions](docs/wiki/server-azure-functions.md)) |
 | Tool | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` .NET tool: inspect, validate and pack `.spineavatar` files |
 | Tool | `Plugin.Maui.Spine.Symbols.Tool` | The `spine-symbols` .NET tool: an app's own SVG as the icon of a Control Center control on iOS |
 | Tool | `Plugin.Maui.Spine.Templates` | `dotnet new spine-app` and `dotnet new spine-page`: a small app and the three files of a page |

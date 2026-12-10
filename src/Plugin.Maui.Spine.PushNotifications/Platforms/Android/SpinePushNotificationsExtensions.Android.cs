@@ -58,6 +58,8 @@ public static partial class SpinePushNotificationsExtensions
     /// </summary>
     private static async Task Resume(SpinePushNotificationsOptions options)
     {
+        (Services().GetRequiredService<IPushNotificationService>() as PushNotificationService)?.CheckSwitch();
+
         if (options.Backend is null) return;
 
         await AndroidPushPlatform.FetchTokenAsync();

@@ -133,6 +133,9 @@ public sealed record StorePeriod(int Count, StorePeriodUnit Unit)
     /// <summary>One year.</summary>
     public static StorePeriod Year { get; } = new(1, StorePeriodUnit.Year);
 
+    /// <summary>The period in words, in the app's language: "7 days", "1 month", "1 year".</summary>
+    public string Text => PurchasesStrings.Period(this);
+
     /// <summary>A number of days.</summary>
     public static StorePeriod Days(int count) => new(count, StorePeriodUnit.Day);
 
@@ -188,4 +191,17 @@ public sealed record StoreProductInfo(
     decimal Amount,
     string CurrencyCode,
     StorePeriod? Period = null,
-    StorePeriod? FreeTrial = null);
+    StorePeriod? FreeTrial = null)
+{
+    /// <summary>
+    /// The price as the paywall writes it, in the app's language: "99 kr/year" or "99 kr every 3 months" for a
+    /// subscription, the price alone for a one-time product. For a promo row or a button of the app's own.
+    /// </summary>
+    public string PriceText => Period is { } period ? PurchasesStrings.PerPeriod(Price, period) : Price;
+
+    /// <summary>
+    /// The free trial as the paywall writes it, "7 days free"; <see langword="null"/> when there is none or the
+    /// user has had it.
+    /// </summary>
+    public string? FreeTrialText => FreeTrial is { } trial ? PurchasesStrings.Get("Spine.Purchases.Paywall.FreeTrial", trial.Text) : null;
+}

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>Plugin.Maui.Spine.Server.AzureFunctions</AssemblyName>
+		<RootNamespace>Plugin.Maui.Spine.Server.AzureFunctions</RootNamespace>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Description>The endpoints of Spine's server packages (push, sign-in, purchases, AI) as Azure Functions on fixed routes, for an isolated worker with the ASP.NET Core integration. A backend that references the package has the routes; no functions of its own to write.</Description>
+		<PackageTags>$(PackageTags);azure-functions;aspnetcore;push;authentication;purchases;ai</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Azure.Functions.Worker" />
+		<PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Plugin.Maui.Spine.Server\Plugin.Maui.Spine.Server.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Server.Authentication\Plugin.Maui.Spine.Server.Authentication.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Server.Purchases\Plugin.Maui.Spine.Server.Purchases.csproj" />
+		<ProjectReference Include="..\Plugin.Maui.Spine.Server.AI\Plugin.Maui.Spine.Server.AI.csproj" />
+	</ItemGroup>
+
+</Project>

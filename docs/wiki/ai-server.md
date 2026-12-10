@@ -546,7 +546,7 @@ Each feature's pipeline runs Microsoft.Extensions.AI's `UseOpenTelemetry` (sourc
 
 ## Azure Functions
 
-The handlers are public, so a Functions isolated worker with the ASP.NET Core integration (`ConfigureFunctionsWebApplication`) maps them in its own functions:
+`Plugin.Maui.Spine.Server.AzureFunctions` has the routes below `ai/` as functions, all but the realtime relay; a backend that references it writes none ([Azure Functions](server-azure-functions.md)). For routes of the backend's own: the handlers are public, so a Functions isolated worker with the ASP.NET Core integration (`ConfigureFunctionsWebApplication`) maps them in its own functions:
 
 ```csharp
 public sealed class AiFunctions

@@ -40,6 +40,12 @@ internal sealed class PushNotificationService : IPushNotificationService
         this.services = services;
         this.logger = logger;
         _time = timeProvider ?? TimeProvider.System;
+        _switch = new(() => Preferences.Default.Get(OffKey, false), off => Preferences.Default.Set(OffKey, off), () => platform.Status);
+        _switch.Changed += () =>
+        {
+            if (MainThread.IsMainThread) Changed?.Invoke();
+            else MainThread.BeginInvokeOnMainThread(() => Changed?.Invoke());
+        };
 
         // The token does not exist when registration is asked for: on Apple it arrives in a delegate
         // method some time after RegisterForRemoteNotifications returns, and on Android Firebase may
@@ -74,9 +80,11 @@ internal sealed class PushNotificationService : IPushNotificationService
     private const string TagsKey = "spine.push.tags";
     private const string FingerprintKey = "spine.push.fingerprint";
     private const string SentAtKey = "spine.push.sent-at";
+    private const string OffKey = "spine.push.off";
 
     private readonly TimeProvider _time;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly PushSwitch _switch;
 
     private PushRegistrationResult _lastResult = PushRegistrationResult.Unchanged;
     private DateTimeOffset? _lastAttemptAt;
@@ -84,6 +92,19 @@ internal sealed class PushNotificationService : IPushNotificationService
 
     /// <inheritdoc />
     public PushStatus Status => platform.Status;
+
+    /// <inheritdoc />
+    public bool IsOn => _switch.IsOn;
+
+    /// <inheritdoc />
+    public event Action? Changed;
+
+    /// <inheritdoc />
+    public Task<bool> SetIsOnAsync(bool isOn, CancellationToken cancellationToken = default) =>
+        _switch.SetAsync(isOn, () => RequestPermissionAsync(cancellationToken), () => UnregisterAsync(cancellationToken));
+
+    /// <summary>Reads the permission again; called when the app comes back to the foreground.</summary>
+    internal void CheckSwitch() => _switch.Check();
 
     /// <inheritdoc />
     public string? Token => platform.Handle;
@@ -116,6 +137,7 @@ internal sealed class PushNotificationService : IPushNotificationService
         if (status is PushStatus.Authorized or PushStatus.Provisional)
             await RefreshAsync(force: false, cancellationToken);
 
+        _switch.Check();
         return status;
     }
 
@@ -146,6 +168,17 @@ internal sealed class PushNotificationService : IPushNotificationService
         bool force = false, CancellationToken cancellationToken = default)
     {
         if (options.Backend is null) return Record(PushRegistrationResult.NoBackend);
+
+        if (_switch.IsTurnedOff)
+        {
+            // The delete that turned push off may not have reached the backend; it is tried again from here,
+            // which runs at every launch, return to the foreground and token change.
+            if (Preferences.Default.Get(FingerprintKey, "").Length > 0)
+                await UnregisterAsync(cancellationToken);
+
+            return Record(PushRegistrationResult.TurnedOff);
+        }
+
         if (platform.Handle is null) return Record(PushRegistrationResult.NoToken);
 
         await _gate.WaitAsync(cancellationToken);
@@ -209,7 +242,12 @@ internal sealed class PushNotificationService : IPushNotificationService
         if (options.Backend is null) return;
 
         var id = await GetInstallationIdAsync();
-        await client.DeleteAsync(id, cancellationToken);
+        var deleted = await client.DeleteAsync(id, cancellationToken);
+
+        // Turned off by the user and still held by the backend: the fingerprint stays, so the next refresh
+        // tries the delete again instead of leaving the device registered.
+        if (!deleted && _switch.IsTurnedOff)
+            return;
 
         Preferences.Default.Remove(FingerprintKey);
         Preferences.Default.Remove(SentAtKey);

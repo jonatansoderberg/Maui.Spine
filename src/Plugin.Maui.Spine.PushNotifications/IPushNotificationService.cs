@@ -36,6 +36,12 @@ public enum PushRegistrationResult
 
     /// <summary>The backend refused the registration, or could not be reached.</summary>
     Failed,
+
+    /// <summary>
+    /// Nothing was sent: the user turned push off in the app (<see cref="IPushNotificationService.IsOn"/>), and the
+    /// device is unregistered until they turn it on again.
+    /// </summary>
+    TurnedOff,
 }
 
 /// <summary>
@@ -103,6 +109,40 @@ public interface IPushNotificationService
 
     /// <summary>Raised when <see cref="LastRegistration"/> changes, on the thread the registration ran on.</summary>
     event Action<PushRegistrationStatus>? RegistrationChanged;
+
+    /// <summary>
+    /// The switch a settings page shows: whether this device gets push. <see langword="true"/> when the system
+    /// allows notifications (<see cref="Status"/> is <see cref="PushStatus.Authorized"/> or
+    /// <see cref="PushStatus.Provisional"/>) and the user has not turned push off with <see cref="SetIsOnAsync"/>.
+    /// </summary>
+    bool IsOn => Status is PushStatus.Authorized or PushStatus.Provisional;
+
+    /// <summary>
+    /// Turns push on or off for this device, as the user's own choice. On: asks for the permission when it has not
+    /// been asked for, and registers the device. Off: unregisters the device and remembers the choice, so a new
+    /// token, a sign-in or the next launch does not register it again.
+    /// </summary>
+    /// <returns>
+    /// <see cref="IsOn"/> afterwards. <see langword="false"/> after turning on means the system does not allow
+    /// notifications (<see cref="Status"/> is <see cref="PushStatus.Denied"/>): only the system's settings can
+    /// change that, and <see cref="OpenSettingsAsync"/> opens them.
+    /// </returns>
+    async Task<bool> SetIsOnAsync(bool isOn, CancellationToken cancellationToken = default)
+    {
+        if (isOn)
+            await RequestPermissionAsync(cancellationToken);
+        else
+            await UnregisterAsync(cancellationToken);
+
+        return IsOn;
+    }
+
+    /// <summary>
+    /// Raised on the UI thread when <see cref="IsOn"/> or <see cref="Status"/> changes: after
+    /// <see cref="SetIsOnAsync"/> and <see cref="RequestPermissionAsync"/>, and when the app comes back to the
+    /// foreground with another permission than it left with (the user changed it in the system's settings).
+    /// </summary>
+    event Action? Changed { add { } remove { } }
 
     /// <summary>Asks the user for permission, if they have not been asked.</summary>
     /// <param name="cancellationToken">Cancels the wait for an answer.</param>

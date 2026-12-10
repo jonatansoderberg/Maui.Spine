@@ -299,7 +299,7 @@ DELETE {prefix}/installations/{id}
 app.MapSpinePushNotifications("/push");
 ```
 
-**Azure Functions, isolated worker:**
+**Azure Functions, isolated worker:** reference `Plugin.Maui.Spine.Server.AzureFunctions` and the route is there ([Azure Functions](server-azure-functions.md)). Or, for a route of the backend's own:
 
 ```csharp
 [Function("SpinePush")]

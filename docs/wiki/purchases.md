@@ -186,6 +186,25 @@ purchases.Purchased += async (_, e) =>
 
 `e.Purchase` is the purchase the paywall was opened for, or null for one that offered everything. A purchase made with `PurchaseAsync` directly raises only `Changed`.
 
+### The offer as text
+
+The words the paywall writes are on the product, for a promo row or a button of the app's own:
+
+```csharp
+var product = (await purchases.GetProductsAsync()).First(p => p.Product.Equals(Products.Yearly));
+
+PromoTitle = product.FreeTrialText ?? product.PriceText;   // "7 days free", else "99 kr/year"
+PromoDetail = product.FreeTrialText is null ? null : product.PriceText;
+```
+
+| | |
+|---|---|
+| `StoreProductInfo.PriceText` | `"99 kr/year"`, `"99 kr every 3 months"`; the price alone for a one-time product |
+| `StoreProductInfo.FreeTrialText` | `"7 days free"`; `null` when there is no trial or the user has had it |
+| `StorePeriod.Text` | `"7 days"`, `"1 month"` |
+
+They follow the app's language (the package's strings `Spine.Purchases.Period.*`, `Per.*`, `Every` and `Paywall.FreeTrial`, which an app overrides in its own strings file).
+
 ## The settings section
 
 ```xml

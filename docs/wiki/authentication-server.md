@@ -228,7 +228,7 @@ With `UserId` set, the body's `UserId` and any `user:` tags are replaced: `user:
 
 ## Azure Functions
 
-The handlers are public static methods on `SpineAuthEndpoints`: `NonceAsync`, `IdTokenAsync`, `StartAsync`, `CallbackAsync` (`GET` and `POST`), `RefreshAsync`, `RevokeAsync`, `DeleteAccountAsync`, `PasswordAsync`, `LinkTicketAsync`, `LinkAsync`, `UnlinkAsync`, `PendingAsync`, `PasskeyAsync`, `AppleAppSiteAssociation`, `AssetLinks` and `Jwks`. They take the `HttpRequest`, as Server.AI's do:
+`Plugin.Maui.Spine.Server.AzureFunctions` has every route below `auth/` as a function; a backend that references it writes none ([Azure Functions](server-azure-functions.md)). For routes of the backend's own: the handlers are public static methods on `SpineAuthEndpoints`: `NonceAsync`, `IdTokenAsync`, `StartAsync`, `CallbackAsync` (`GET` and `POST`), `RefreshAsync`, `RevokeAsync`, `DeleteAccountAsync`, `PasswordAsync`, `LinkTicketAsync`, `LinkAsync`, `UnlinkAsync`, `PendingAsync`, `PasskeyAsync`, `AppleAppSiteAssociation`, `AssetLinks` and `Jwks`. They take the `HttpRequest`, as Server.AI's do:
 
 ```csharp
 [Function("AuthToken")]
@@ -251,4 +251,4 @@ The Showcase server (`samples/MauiSpineSampleApp.Server`) turns on Sign in with 
 - A real Sign in with Apple token from the native sheet, and a real authorization-code exchange and revocation. The tests use a stub issuer and a stub of Apple's endpoints; a device run comes with the app half (#519).
 - Real Google and Microsoft tokens.
 - The browser sign-in against real providers. Against Apple's and Google's real discovery documents, `/start` led to their authorize pages; with placeholder client ids, neither got further. The callback, the code exchange and Apple's form_post ran only against stubs.
-- The handlers under Azure Functions (only compiled).
+- The handlers under Azure Functions: the routes of `Plugin.Maui.Spine.Server.AzureFunctions` were reached in a local Functions host with nothing registered; no sign-in ran through them.

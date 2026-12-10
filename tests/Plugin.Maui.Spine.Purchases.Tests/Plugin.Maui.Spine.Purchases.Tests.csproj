@@ -11,6 +11,12 @@
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Plugin.Maui.Spine.Common\Plugin.Maui.Spine.Common.csproj" />
 	</ItemGroup>
+	<!-- The offer's words (period, price per period, free trial) have no platform types either: compiled in with the package's strings. -->
+	<ItemGroup>
+		<Compile Include="..\..\src\Plugin.Maui.Spine.Purchases\IAppPurchases.cs" Link="IAppPurchases.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine.Purchases\PurchasesStrings.cs" Link="PurchasesStrings.cs" />
+		<EmbeddedResource Include="..\..\src\Plugin.Maui.Spine.Purchases\Resources\Strings\*.xml" LogicalName="Plugin.Maui.Spine.Purchases.Resources.Strings.%(Filename)%(Extension)" WithCulture="false" />
+	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.NET.Test.Sdk" />
 		<PackageReference Include="xunit" />
