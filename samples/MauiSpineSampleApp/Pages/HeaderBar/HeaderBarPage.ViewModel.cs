@@ -51,7 +51,7 @@ public partial class HeaderBarPageViewModel : SampleViewModel
 
         _glass = new("Button glass",
         [
-            new("Regular", "Frosted glass on iOS 26. Elsewhere a plain icon button, and under an Overlay bar a tonal circle (Material 3's filled tonal icon button) that fades out as the bar's background fades in.", () => HeaderBarGlass = HeaderBarGlass.Regular),
+            new("Regular", "Frosted glass on iOS 26. Elsewhere a plain icon button, and under an Overlay bar a tonal circle that fades out as the bar's background fades in, except on Android, which keeps Material 3's standard icon button.", () => HeaderBarGlass = HeaderBarGlass.Regular),
             new("Clear", "Clear glass on iOS 26, for a bar over a photo or a map. Elsewhere a dark translucent circle on every page, which also fades out as the bar's background fades in.", () => HeaderBarGlass = HeaderBarGlass.Clear),
         ]);
 

@@ -709,10 +709,11 @@ internal sealed class PageActionView : ContentView
 
         bool Scrim => !_owner._glass && !_prominent && _owner.Glass == HeaderBarGlass.Clear;
 
-        // Under an Overlay header with regular glass, the button is Material 3's filled tonal icon button
-        // instead: a circle in the surface container's tone, which reads over the picture as iOS 26's
-        // frosted glass does, where a bare icon would not.
-        bool Tonal => !_owner._glass && !_prominent && _owner.Glass == HeaderBarGlass.Regular && _owner.OverContent;
+        // Under an Overlay header with regular glass, the button is a filled tonal icon button instead: a circle
+        // in the surface container's tone, which reads over the picture as iOS 26's frosted glass does, where a
+        // bare icon would not. Not on Android: Material 3's top app bar has standard icon buttons, with no
+        // container, and a circle there stood further out than the page's content.
+        bool Tonal => !_owner._glass && !_prominent && !Circles && _owner.Glass == HeaderBarGlass.Regular && _owner.OverContent;
 
         bool Filled => _prominent || _washed || Scrim || Tonal;
 
