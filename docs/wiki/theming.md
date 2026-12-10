@@ -97,8 +97,10 @@ looks as the platform draws it, in an app with Spine as in one without:
 | `ActivityIndicator` | Grey | `colorPrimary` |
 | `Label` | Black on light, white on dark | The theme's text colour |
 
-On Android `colorPrimary` comes from `Platforms/Android/Resources/values/colors.xml` (and `values-night`). The
-`spine-app` template sets it to the default accent; the MAUI template's is purple.
+On Android `colorPrimary` and the other Material colour roles come from Spine's overlay, which takes the accent from
+`colorAccent` in `Platforms/Android/Resources/values/colors.xml` (and `values-night`): see
+[Android's Material colours](#androids-material-colours). The `spine-app` template sets it to the default accent; the
+MAUI template's is indigo.
 
 Spine's look is in what an app asks for by name: the button styles (`PrimaryButton`, `IconButton`,
 [Buttons](buttons.md)), the text styles (`BodyLabel`, [Design tokens](design-tokens.md#text-styles)), the rows
@@ -146,6 +148,39 @@ MAUI's activity declares `UiMode` among its configuration changes, so a theme sw
 recreate it and the window keeps the background it was inflated with. Spine paints the window with
 the theme's background colour on every change, for the plain host and for the tab host, so an app
 no longer needs a `RequestedThemeChanged` handler that pushes a page background.
+
+## Android's Material colours
+
+Material components read their colours from the activity's theme, not from MAUI: a `Switch`, a check box, a radio
+button in a menu, a text field's underline and cursor, the date and time pickers, dialogs, popup menus, the tab bar's
+indicator, bottom sheets. MAUI's theme leaves those roles at Material's baseline, so an app showed lilac surfaces
+(Material 3) or the template's indigo (Material 2) wherever it had not set them one by one.
+
+Spine lays `Spine.ThemeOverlay.Material` over the theme when an activity is created (`OnCreate`, after MAUI's splash
+theme has given way and before anything is inflated):
+
+| Roles | Colour |
+|---|---|
+| `colorPrimary`, `colorSecondary`, `colorTertiary`, `colorAccent`, `colorControlActivated` | `@color/spine_accent`, which is the app's `colorAccent` |
+| `colorOnPrimary`, `colorOnSecondary`, `colorOnTertiary` | `@color/spine_on_accent`, white |
+| `colorPrimaryContainer`, `colorSecondaryContainer`, `colorTertiaryContainer` | A neutral grey (`#E5E5EA`, dark `#3A3A3C`) with `colorOnSurface` on it |
+| `colorSurface`, `colorSurfaceContainer…`, `android:colorBackground`, `colorOutline…`, `colorOnSurface…` | Neutral greys: white and `#F7F7F7`–`#E6E6E6`; dark `#121212` and `#1A1A1A`–`#333333` |
+
+So the accent is declared once for Android, as the MAUI and `spine-app` templates already do:
+
+```xml
+<!-- Platforms/Android/Resources/values/colors.xml (and values-night/colors.xml for a dark accent) -->
+<color name="colorAccent">#E0144C</color>
+```
+
+A light accent, such as yellow, needs black on it: override `spine_on_accent` in the same file
+(`<color name="spine_on_accent">#000000</color>`). `spine_accent` itself can be overridden when `colorAccent` has to
+stay something else. At the first activity Spine compares the Android accent with the app's
+(`SpineTheme.GetAccent`) and writes `[Spine] The Android accent (colorAccent, …) is not the app's accent …` to the
+console when they differ.
+
+`options.Android.MaterialColours = false` in `UseSpine` leaves the app's own theme alone, for an app with a Material
+theme of its own.
 
 ## The launch screen
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="spine_surface">#121212</color>
+    <color name="spine_surface_dim">#121212</color>
+    <color name="spine_surface_bright">#383838</color>
+    <color name="spine_surface_container_lowest">#0C0C0C</color>
+    <color name="spine_surface_container_low">#1A1A1A</color>
+    <color name="spine_surface_container">#1E1E1E</color>
+    <color name="spine_surface_container_high">#282828</color>
+    <color name="spine_surface_container_highest">#333333</color>
+    <color name="spine_on_surface">#E6E6E6</color>
+    <color name="spine_on_surface_variant">#C2C2C7</color>
+    <color name="spine_outline">#8E8E93</color>
+    <color name="spine_outline_variant">#3A3A3C</color>
+    <color name="spine_inverse_surface">#E6E6E6</color>
+    <color name="spine_inverse_on_surface">#2C2C2E</color>
+    <color name="spine_container">#3A3A3C</color>
+</resources>

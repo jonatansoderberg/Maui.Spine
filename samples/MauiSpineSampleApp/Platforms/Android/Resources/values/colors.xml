@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Apple's system blue, the same default accent as Resources/Styles/Colors.xaml. -->
+    <!-- Apple's system blue, the same default accent as Resources/Styles/Colors.xaml. Spine's Material colours take the
+         accent from colorAccent (docs/wiki/theming.md, Android's Material colours). -->
     <color name="colorPrimary">#007AFF</color>
     <color name="colorPrimaryDark">#0040DD</color>
-    <color name="colorAccent">#0040DD</color>
+    <color name="colorAccent">#007AFF</color>
 </resources>
