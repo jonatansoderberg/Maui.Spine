@@ -62,8 +62,8 @@
         </Example>
 
         <Example Title="Long details"
-                 Summary="A detail that does not fit rolls, with nothing set: back and forth, with a pause at each end. One that fits is a plain label and never moves. DetailMarquee=&quot;False&quot; cuts a row's detail with an ellipsis instead, and the same switch on DefaultSpineRowStyleOptions does it for every row of the app. Reduce Motion cuts them all.">
-            <SpineSection Header="Storage" Footer="Three details roll, one fits, one is cut.">
+                 Summary="A long title or detail wraps to a second line and is cut with an ellipsis after it, with nothing set. A value that does not fit beside the title moves under it; so does a text field when the title still has no room. DetailMarquee=&quot;True&quot; rolls a detail on one line instead, and the same switch on DefaultSpineRowStyleOptions does it for every row of the app.">
+            <SpineSection Header="Storage" Footer="Two details wrap, one fits, one is cut after two lines, one rolls; the version moves under its title.">
                 <SpineRow Icon="image.svg" Title="Photos"
                           Detail="Every picture and video taken with this device, and the albums shared with the family"
                           Command="{Binding OpenCommand}" CommandParameter="Photos" />
@@ -72,24 +72,28 @@
                           Command="{Binding OpenCommand}" CommandParameter="Downloads" />
                 <SpineRow Icon="mail.svg" Title="Mail" Detail="2 accounts"
                           Command="{Binding OpenCommand}" CommandParameter="Mail" />
-                <SpineRow Icon="cloud.svg" Title="Backup"
+                <SpineRow Icon="calendar.svg" Title="Calendars"
+                          Detail="Work, home, the club's training times, school holidays, the birthdays of everyone in the contacts and the name days of the year"
+                          Command="{Binding OpenCommand}" CommandParameter="Calendars" />
+                <SpineRow Icon="cloud.svg" Title="Backup" DetailMarquee="True"
                           Detail="Every night at three, to the account's own storage, while the device charges on Wi-Fi"
                           Command="{Binding OpenCommand}" CommandParameter="Backup" />
-                <SpineRow Icon="calendar.svg" Title="Calendars" DetailMarquee="False"
-                          Detail="Work, home, the club's training times, school holidays and the birthdays of everyone in the contacts"
-                          Command="{Binding OpenCommand}" CommandParameter="Calendars" />
+                <SpineRow Icon="info.svg" Title="Firmware version" Value="0.261210.142 (494268) · 20261208-095431" />
             </SpineSection>
             <Example.Code>
-                &lt;!-- rolls when it does not fit --&gt;
+                &lt;!-- wraps to a second line, then is cut --&gt;
                 &lt;SpineRow Title="Photos" Detail="{Binding PhotosSummary}" /&gt;
 
-                &lt;!-- this row: cut with an ellipsis --&gt;
-                &lt;SpineRow Title="Calendars" Detail="{Binding CalendarNames}"
-                          DetailMarquee="False" /&gt;
+                &lt;!-- this row: rolls on one line --&gt;
+                &lt;SpineRow Title="Backup" Detail="{Binding BackupSummary}"
+                          DetailMarquee="True" /&gt;
+
+                &lt;!-- a value that does not fit beside the title moves under it --&gt;
+                &lt;SpineRow Title="Firmware version" Value="{Binding Firmware}" /&gt;
 
                 &lt;!-- every row of the app, in App.xaml --&gt;
                 &lt;SpineRowStyleOptions x:Key="DefaultSpineRowStyleOptions"
-                                      DetailMarquee="False" /&gt;
+                                      DetailMarquee="True" /&gt;
             </Example.Code>
         </Example>
 
