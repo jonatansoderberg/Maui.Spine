@@ -12,6 +12,8 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
+## 0.261210.1930
+
 | Delete in the app | Spine does it |
 |---|---|
 | Android `styles.xml` items and per-control tints that set Material's colour roles (`colorPrimary`, `colorSecondary`, `colorPrimaryContainer`, `colorSurface…`) to the accent or to neutral greys. Keep `colorAccent` in `colors.xml` as the accent, and add `spine_on_accent` for a light accent. | Spine lays its Material colours over the theme: the accent roles from `colorAccent`, neutral surfaces ([Android's Material colours](theming.md#androids-material-colours)). |
