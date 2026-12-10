@@ -1,0 +1,31 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.State.StateListPage"
+    x:TypeArguments="StateListPageViewModel"
+    x:DataType="StateListPageViewModel">
+
+    <!-- The empty state's parts are set here; a refresh that fails draws its line above the list by itself.
+         The menu in the header bar forces each state. -->
+    <StateView State="{Binding People}"
+               EmptyIcon="{Binding EmptyIcon}"
+               EmptyTitle="{Binding EmptyTitle}"
+               EmptyText="{Binding EmptyText}"
+               EmptyActionText="{Binding EmptyActionText}"
+               EmptyActionCommand="{Binding AddCompetitorsCommand}">
+        <RefreshView IsRefreshing="{Binding People.IsRefreshing}" Command="{Binding People.LoadCommand}">
+            <CollectionView ItemsSource="{Binding People.Value}" SafeArea.PageMargin="True">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="PersonLine">
+                        <!-- Each row is its own skeleton while the first load runs, over the placeholder items. -->
+                        <VerticalStackLayout Padding="0,10" Spacing="2" Skeleton.IsActive="{PageBinding People.IsLoading}">
+                            <Label Text="{Binding Name}" Style="{StaticResource BodyLabel}" />
+                            <Label Text="{Binding Detail}" Style="{StaticResource FootnoteLabel}" Opacity="0.6" Skeleton.Width="0.4" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </StateView>
+
+</SpinePage>

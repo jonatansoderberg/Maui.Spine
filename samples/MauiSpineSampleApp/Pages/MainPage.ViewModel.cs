@@ -191,9 +191,12 @@ public partial class MainPageViewModel : SampleViewModel
     // starts, and SPINE_SHOWCASE_THEME (Light, Dark, System) sets the theme first. On the simulator:
     // SIMCTL_CHILD_SPINE_SHOWCASE_PAGE=Rows xcrun simctl launch booted se.cosmomedia.spineshowcase
     // On the Mac: open -n --env SPINE_SHOWCASE_PAGE=Rows "Spine Showcase.app"
+    // On Android (a Debug build): adb shell am start -n se.cosmomedia.spineshowcase/<activity> --es page Rows
+    // (and --es do "…", --es theme Dark), since adb cannot set an app's environment.
     // SPINE_SHOWCASE_DO then runs steps on that page, separated by semicolons, so a check needs no clicks:
     // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact), about (the About sheet), close, back,
-    // scroll:700 (the page's scroll view, in points), scrollend and quit; on the Mac also closewindow (the window's
+    // scroll:700 (the page's scroll view, in points), scrollend, statelist (the loading states' list page) with
+    // state:Empty (EmptyText, Error, RefreshError, List) or statetour (each of them for six seconds) and quit; on the Mac also closewindow (the window's
     // close button) and window (prints the app's AppKit windows: number, frame and minimum size). For example
     // SPINE_SHOWCASE_DO="wait:2;sheet:Fit;wait:3;theme:Dark;wait:3;close" while a script takes pictures.
     private static string? _startPage = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_PAGE");
@@ -300,6 +303,25 @@ public partial class MainPageViewModel : SampleViewModel
                                 + $"minSize={nsWindow.ValueForKey(new Foundation.NSString("minSize"))}");
                         break;
 #endif
+                    case "statelist":
+                        // The list page of the loading states sample, then state:Empty (EmptyText, Error, RefreshError, List).
+                        await _navigation.NavigateToAsync<State.StateListPage>();
+                        break;
+                    case "state":
+                        if (State.StateListPageViewModel.Current is { } list)
+                            await list.Show(arg);
+                        break;
+                    case "statetour":
+                        // Every state for six seconds each, with a line in the console when it is on screen.
+                        foreach (var what in new[] { "Empty", "EmptyText", "Error", "RefreshError" })
+                        {
+                            if (State.StateListPageViewModel.Current is { } tour)
+                                await tour.Show(what);
+
+                            Console.WriteLine($"[ShowcaseScript] shown {what}");
+                            await Task.Delay(6000);
+                        }
+                        break;
                     case "scrollend":
                         foreach (var window in Application.Current!.Windows)
                             foreach (var element in ((IVisualTreeElement)window).GetVisualTreeDescendants())

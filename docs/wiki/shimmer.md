@@ -129,7 +129,7 @@ For a first page of a list, put `Skeleton.IsActive` on the layout that holds the
 
 A `TaskState` with a `placeholder` does the row swapping for you; see [With TaskState](#with-taskstate).
 
-In a `CollectionView` the same idea applies per row: put it on the item template's root layout, bound to a flag every placeholder item carries (the sample shows the `BindableLayout` case only). All skeletons on screen read one clock, so a list of them sweeps as one.
+In a `CollectionView` the same idea applies per row: put it on the item template's root layout, bound to the page's flag with `{PageBinding People.IsLoading}` or to a flag every placeholder item carries. [Loading states](loading-states.md#skeletons) has the sample, and the Showcase's **A list that loads** page runs it. All skeletons on screen read one clock, so a list of them sweeps as one.
 
 ### How it sits in the layout
 
