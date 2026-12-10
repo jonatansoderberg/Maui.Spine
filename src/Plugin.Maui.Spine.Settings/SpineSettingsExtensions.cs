@@ -8,7 +8,7 @@ public static class SpineSettingsExtensions
 {
     /// <summary>
     /// Registers the About sheet for navigation, and the package's icons and text. <c>UseSpine()</c> calls it for an
-    /// app that references the package, so an app calls it only to set options, after <c>UseSpine()</c>.
+    /// app that references the package, so an app calls it only to set options, before or after <c>UseSpine()</c>.
     /// The rows (<see cref="ThemeRow"/>, <see cref="LanguageRow"/>) and the <see cref="AboutSection"/> go on the
     /// app's settings page.
     /// </summary>
@@ -21,26 +21,21 @@ public static class SpineSettingsExtensions
     {
         var services = builder.Services;
 
-        // UseSpine() has registered the package already: a call of the app's own only sets the options.
-        if (services.FirstOrDefault(static d => d.ServiceType == typeof(SpineSettingsOptions))?.ImplementationInstance is SpineSettingsOptions registered)
+        if (services.FirstOrDefault(static d => d.ServiceType == typeof(SpineSettingsOptions))?.ImplementationInstance is not SpineSettingsOptions options)
         {
-            configure?.Invoke(registered);
-            return builder;
+            options = new SpineSettingsOptions();
+            services.AddSingleton(options);
+            SettingsStrings.EnsureRegistered();
         }
-
-        var spine = services.FirstOrDefault(static d => d.ServiceType == typeof(SpineOptions))?.ImplementationInstance as SpineOptions
-            ?? throw new InvalidOperationException("Spine settings: call UseSpineSettings after UseSpine(), so the About sheet can be registered.");
-
-        var options = new SpineSettingsOptions();
         configure?.Invoke(options);
-        services.AddSingleton(options);
 
-        SettingsStrings.EnsureRegistered();
+        // Tried on every call: an app that calls this before UseSpine() has no Spine options yet.
         var assembly = typeof(AboutSheet).Assembly;
-        spine.AddAssembly(assembly);
-        services.AddTransient<AboutSheet>();
-        services.AddTransient<AboutSheetViewModel>();
-        builder.UseEmbeddedSvgImages(assembly);
-        return builder;
+        builder.AddSpinePages(assembly, static services =>
+        {
+            services.AddTransient<AboutSheet>();
+            services.AddTransient<AboutSheetViewModel>();
+        });
+        return builder.UseEmbeddedSvgImages(assembly);
     }
 }

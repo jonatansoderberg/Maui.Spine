@@ -1,4 +1,8 @@
 <Project>
+	<!-- UseSpine() adds the paywall sheet of an app that called UseSpinePurchases before it; see Plugin.Maui.Spine.targets. -->
+	<ItemGroup>
+		<SpineModule Include="Plugin.Maui.Spine.Purchases" Register="Plugin.Maui.Spine.Purchases.SpinePurchasesExtensions.AddPaywall" />
+	</ItemGroup>
 	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>
 		<SpineXmlns Include="Plugin.Maui.Spine.Purchases" Namespace="Plugin.Maui.Spine.Purchases" />
