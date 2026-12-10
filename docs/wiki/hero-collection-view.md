@@ -27,7 +27,7 @@ dotnet add package Plugin.Maui.Spine.Controls.HeroCollectionView
 
 ## Registration
 
-None. The control needs no builder registration, with or without `UseSpine()`. `UseHeroCollectionView()` is kept so existing builder chains still compile, and does nothing.
+None. The control needs no builder registration, with or without `UseSpine()`. `UseHeroCollectionView()` still compiles, does nothing and is marked obsolete: delete the call.
 
 ---
 

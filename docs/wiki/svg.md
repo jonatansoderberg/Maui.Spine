@@ -26,31 +26,31 @@ Both are powered by **SkiaSharp** + **Svg.Skia** and share one resource cache, s
 
 ## Registration
 
-With `UseSpine()` nothing is needed: it calls `UseEmbeddedSvgImages()` with the assemblies given to `AddAssembly`, and `UseSvgIcon()`. Call them yourself only to pass options or more assemblies, or in an app that does not call `UseSpine()`:
+With `UseSpine()` nothing is needed: it calls `UseSpineEmbeddedSvgImages()` with the assemblies given to `AddAssembly`, and `UseSpineSvgIcon()`. Call them yourself only to pass options or more assemblies, or in an app that does not call `UseSpine()`:
 
 ```csharp
 using Plugin.Maui.Spine.Svg;
 
 builder
     .UseMauiApp<App>()
-    .UseEmbeddedSvgImages();
+    .UseSpineEmbeddedSvgImages();
 ```
 
 This registers the `ResourceNameCache` singleton that resolves short SVG filenames to full embedded resource names. The whole file name must match, case-insensitively: `lock.svg` finds `App.Images.Lock.svg` and never `Clock.svg` or `Unlock.svg`. A name found in more than one assembly or folder resolves to the shortest resource name and is reported in the debug output.
 
-`UseSvgIcon()` registers `ISvgIconService` on top of that, optionally with render defaults:
+`UseSpineSvgIcon()` registers `ISvgIconService` on top of that, optionally with render defaults:
 
 ```csharp
 builder
     .UseMauiApp<App>()
-    .UseSvgIcon(options =>
+    .UseSpineSvgIcon(options =>
     {
         options.PaddingPercent = -0.08f;
         options.LineWidthScale = 1.4f;
     });
 ```
 
-With Spine, call `UseSvgIcon(o => …)` only to change the options — before or after `UseSpine()`, every call configures the same `SvgIconOptions`. `UseEmbeddedSvgImages(...)` is additive: a later call scans only assemblies not seen before.
+With Spine, call `UseSpineSvgIcon(o => …)` only to change the options — before or after `UseSpine()`, every call configures the same `SvgIconOptions`. `UseSpineEmbeddedSvgImages(...)` is additive: a later call scans only assemblies not seen before.
 
 ---
 
@@ -63,7 +63,7 @@ Put the app's own SVG files in `Resources\Svg` (or a folder under it): the packa
 <EmbeddedResource Include="Assets\Logos\*.svg" />
 ```
 
-Pass the assembly to `UseEmbeddedSvgImages` (or to `UseSpine`'s `AddAssembly`, which does the same).
+Pass the assembly to `UseSpineEmbeddedSvgImages` (or to `UseSpine`'s `AddAssembly`, which does the same).
 
 After that an icon is available by short name (e.g. `"myicon.svg"`) — no other registration is needed, and both the image source and the icon service can find it. The name is matched against the end of the manifest resource name, so the folder it sits in does not matter.
 
@@ -179,7 +179,7 @@ An SVG's own colours are usually chosen for a light background. In the dark them
 Set the app-wide default and the pairs in `MauiProgram`, after `UseSpine()`:
 
 ```csharp
-builder.UseEmbeddedSvgImages(options =>
+builder.UseSpineEmbeddedSvgImages(options =>
 {
     options.AdjustColorsForDark = true;
     options.DarkColors[Color.FromArgb("#D32F2F")] = Color.FromArgb("#C0605C");
@@ -261,7 +261,7 @@ ImageSource? padded = SvgBitmapLoader.LoadFromEmbedded(
 
 ## Density
 
-Sizes are points (dp on Android). `SvgBitmapLoader` renders the bitmap for the screen it will be shown on and returns a `SvgBitmapImageSource` that carries the scale: a 44-point icon on a 3× iPhone is a 132-pixel PNG decoded back to 44 points, so every pixel is its own. `UseEmbeddedSvgImages()` registers the image source service that does the decoding on iOS, Mac Catalyst and Android. Windows renders at 1×, because a WinUI `BitmapImage` decoded from a stream shows its own pixels.
+Sizes are points (dp on Android). `SvgBitmapLoader` renders the bitmap for the screen it will be shown on and returns a `SvgBitmapImageSource` that carries the scale: a 44-point icon on a 3× iPhone is a 132-pixel PNG decoded back to 44 points, so every pixel is its own. `UseSpineEmbeddedSvgImages()` registers the image source service that does the decoding on iOS, Mac Catalyst and Android. Windows renders at 1×, because a WinUI `BitmapImage` decoded from a stream shows its own pixels.
 
 ---
 
@@ -296,7 +296,7 @@ byte[] pdf = icon.GetMacOsPdf();                             // PDF for the Mac'
 
 ### `SvgIconOptions` reference
 
-Set them in `UseSvgIcon(options => …)`.
+Set them in `UseSpineSvgIcon(options => …)`.
 
 | Property | Type | Default | Description |
 |---|---|---|---|

@@ -7,7 +7,7 @@ namespace Plugin.Maui.Spine.Svg;
 /// A thread-safe cache that maps embedded SVG resource names to the assemblies that contain them.
 /// </summary>
 /// <remarks>
-/// Register this class as a singleton via <see cref="MauiAppBuilderExtensions.UseEmbeddedSvgImages(MauiAppBuilder)"/>
+/// Register this class as a singleton via <see cref="MauiAppBuilderExtensions.UseSpineEmbeddedSvgImages(MauiAppBuilder)"/>
 /// which also calls <see cref="Initialize"/> at startup. Inject it into any service that needs to
 /// resolve short SVG file names (e.g. <c>"icon.svg"</c>) to their fully-qualified manifest
 /// resource identifiers or to open the corresponding stream.
@@ -24,7 +24,7 @@ public sealed class ResourceNameCache
     public ResourceNameCache() { }
 
     // The assemblies already scanned, so a later call (UseSpine after an explicit
-    // UseEmbeddedSvgImages, or the other way round) adds only what is new.
+    // UseSpineEmbeddedSvgImages, or the other way round) adds only what is new.
     private static readonly HashSet<Assembly> _scanned = [];
 
     // Short file name -> resolved resource name (or null), cleared whenever an assembly is added.

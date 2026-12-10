@@ -12,7 +12,7 @@ namespace Plugin.Maui.Spine.Svg;
 /// </para>
 /// <para>
 /// SVG resources are resolved via the <see cref="ResourceNameCache"/> singleton registered
-/// by <see cref="MauiAppBuilderExtensions.UseEmbeddedSvgImages(MauiAppBuilder)"/>.
+/// by <see cref="MauiAppBuilderExtensions.UseSpineEmbeddedSvgImages(MauiAppBuilder)"/>.
 /// </para>
 /// </remarks>
 public class SvgImageSourceBehavior : Behavior<View>

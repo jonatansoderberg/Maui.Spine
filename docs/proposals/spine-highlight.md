@@ -58,7 +58,7 @@ The owner answered the open questions in §10, all as recommended:
 | Header actions and tabs as targets | `PageActionView.cs:17` (internal `ContentView` per `PageAction`), `SpineTabbedHostPage.Apple.cs:14-15` (`UITabBarController`), `SpineTabbedHostPage.Android.cs:10` (`BottomNavigationView`) | A tour step that points at "+" in the header bar or at a tab has no public view to point at. The core needs to answer "where is this action / tab on screen" (§6.1). |
 | Strings and theme | `ShimmerStrings.cs:13-17` (`AddDefaults` from embedded XML), `SpineTheme.Track` (`SpineTheme.cs:16`), `SpineTheme.GetAccent` (`:28`) | Tour strings ("Next", "Skip", "Done", "Step 1 of 3") the same way; colours follow the theme and accent. |
 | Screen reader | `Semantic.cs:32` (`Semantic.Merge`), `SkeletonOverlay.cs:337-349` (description "Loading") | No announce helper exists in Spine; MAUI's `SemanticScreenReader.Announce` and `SetSemanticFocus` are used directly. |
-| Module registration | `MeshBackgroundExtensions.cs:12-22` (idempotent `UseMeshBackground`), `build/*.props` `<SpineModule>`, `SpineModules.Run` (`MauiAppBuilderExtensions.cs:158`) | `UseHighlights()` registers `IHighlights`; `UseSpine()` calls it. |
+| Module registration | `MeshBackgroundExtensions.cs:12-22` (idempotent `UseSpineMeshBackground`), `build/*.props` `<SpineModule>`, `SpineModules.Run` (`MauiAppBuilderExtensions.cs:158`) | `UseSpineHighlights()` registers `IHighlights`; `UseSpine()` calls it. |
 
 ---
 
@@ -200,7 +200,7 @@ await highlights.TourAsync("onboarding",
 
 ## 6. Package, hooks and composition
 
-**Package.** `Plugin.Maui.Spine.Controls.Highlight`, the four MAUI frameworks. Depends on `Plugin.Maui.Spine` only and pulls in nothing else: no SkiaSharp, no native libraries. `build/Plugin.Maui.Spine.Controls.Highlight.props` declares `<SpineModule Register="Plugin.Maui.Spine.Controls.HighlightExtensions.UseHighlights" />`; the attached properties work without registration (as Tap's do), `IHighlights` (tours and `AttachEdge`) needs it. It references no other feature package, and no feature package references it; Spine.Voice in particular does not (§4). Strings in `Resources/Strings/strings.xml` and `strings.sv.xml`.
+**Package.** `Plugin.Maui.Spine.Controls.Highlight`, the four MAUI frameworks. Depends on `Plugin.Maui.Spine` only and pulls in nothing else: no SkiaSharp, no native libraries. `build/Plugin.Maui.Spine.Controls.Highlight.props` declares `<SpineModule Register="Plugin.Maui.Spine.Controls.HighlightExtensions.UseSpineHighlights" />`; the attached properties work without registration (as Tap's do), `IHighlights` (tours and `AttachEdge`) needs it. It references no other feature package, and no feature package references it; Spine.Voice in particular does not (§4). Strings in `Resources/Strings/strings.xml` and `strings.sv.xml`.
 
 ### 6.1 Small hooks in the core
 

@@ -1,7 +1,7 @@
 <Project>
-	<!-- UseSpine() calls UseAnimatedLabel() for the app; see Plugin.Maui.Spine.targets. -->
+	<!-- UseSpine() calls UseSpineAnimatedLabel() for the app; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>
-		<SpineModule Include="Plugin.Maui.Spine.Controls.AnimatedLabel" Register="Plugin.Maui.Spine.Controls.AnimatedLabelExtensions.UseAnimatedLabel" />
+		<SpineModule Include="Plugin.Maui.Spine.Controls.AnimatedLabel" Register="Plugin.Maui.Spine.Controls.AnimatedLabelExtensions.UseSpineAnimatedLabel" />
 	</ItemGroup>
 	<!-- The package's XAML namespace, written into the app's global xmlns; see Plugin.Maui.Spine.targets. -->
 	<ItemGroup>

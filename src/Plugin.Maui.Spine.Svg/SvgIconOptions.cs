@@ -2,7 +2,7 @@ namespace Plugin.Maui.Spine.Svg;
 
 /// <summary>
 /// Options that control how SVGs are rendered and stored by <see cref="ISvgIconService"/>.
-/// Configure via <c>builder.UseSvgIcon(options => ...)</c> in <c>MauiProgram.cs</c>.
+/// Configure via <c>builder.UseSpineSvgIcon(options => ...)</c> in <c>MauiProgram.cs</c>.
 /// </summary>
 public sealed class SvgIconOptions
 {

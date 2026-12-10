@@ -73,7 +73,7 @@
                        SvgImageSource.AdjustColorsForDark="True" /&gt;
 
                 // MauiProgram: an exact dark tone for the red
-                builder.UseEmbeddedSvgImages(options =&gt;
+                builder.UseSpineEmbeddedSvgImages(options =&gt;
                     options.DarkColors[Color.FromArgb("#D32F2F")] =
                         Color.FromArgb("#C0605C"));
             </Example.Code>
@@ -97,7 +97,7 @@
                        SvgImageSource.LineWidthScale="1.5" /&gt;
 
                 // Or for every icon in the app
-                builder.UseSvgIcon(options =&gt;
+                builder.UseSpineSvgIcon(options =&gt;
                     options.LineWidthScale = 1.4f);
             </Example.Code>
         </Example>

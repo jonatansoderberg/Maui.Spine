@@ -20,7 +20,7 @@ namespace Plugin.Maui.Spine.Svg
 {
     public static class SvgStandIn
     {
-        public static MauiAppBuilder UseEmbeddedSvgImages(this MauiAppBuilder builder, params Assembly[] assemblies) => builder;
+        public static MauiAppBuilder UseSpineEmbeddedSvgImages(this MauiAppBuilder builder, params Assembly[] assemblies) => builder;
     }
 }
 

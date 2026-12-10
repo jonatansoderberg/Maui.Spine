@@ -23,7 +23,7 @@ public static class ScannerExtensions
             services.AddTransient<BarcodeScannerPageViewModel>();
             services.AddSingleton<IBarcodeScanner, BarcodeScanner>();
         });
-        builder.UseEmbeddedSvgImages(assembly);
+        builder.UseSpineEmbeddedSvgImages(assembly);
         return builder;
     }
 }

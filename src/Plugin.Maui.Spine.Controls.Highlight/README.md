@@ -6,7 +6,7 @@ Highlights for any .NET MAUI view, and spotlight tours: a rim of moving colour w
 dotnet add package Plugin.Maui.Spine.Controls.Highlight
 ```
 
-The attached properties need no registration. `UseSpine()` registers `IHighlights` for an app that references the package; without `UseSpine()`, call `builder.UseHighlights()` (the package references `Plugin.Maui.Spine` either way).
+The attached properties need no registration. `UseSpine()` registers `IHighlights` for an app that references the package; without `UseSpine()`, call `builder.UseSpineHighlights()` (the package references `Plugin.Maui.Spine` either way).
 
 ```xml
 <!-- a model is working on this card -->

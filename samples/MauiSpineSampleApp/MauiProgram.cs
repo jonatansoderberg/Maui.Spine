@@ -27,7 +27,7 @@ public static class MauiProgram
             // a package's own call is only needed to change its options, before or after UseSpine.
             // Reading.layout.xml as a template on the device, so a push to the reading's activity can carry its values alone.
             .UseSpineWidgets(options => options.Templates.Add(MauiSpineSampleApp.Widgets.Layouts.ReadingLayout.Template))
-            .UseSvgIcon(options =>
+            .UseSpineSvgIcon(options =>
             {
                 options.PaddingPercent = -0.08f;
                 options.LineWidthScale = 1.4f;
@@ -123,7 +123,7 @@ public static class MauiProgram
             })
             // The crest on the SVG Icons page has its own colours; its red gets an exact dark tone,
             // the rest the automatic one where an image turns AdjustColorsForDark on.
-            .UseEmbeddedSvgImages(options => options.DarkColors[Color.FromArgb("#D32F2F")] = Color.FromArgb("#C0605C"))
+            .UseSpineEmbeddedSvgImages(options => options.DarkColors[Color.FromArgb("#D32F2F")] = Color.FromArgb("#C0605C"))
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("BrandonGrotesqueBlack.otf", "BrandonGrotesqueBlack");

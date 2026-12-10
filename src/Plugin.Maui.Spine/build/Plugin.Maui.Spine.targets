@@ -4,7 +4,7 @@
 		startup. A package that needs the MauiAppBuilder declares itself in its buildTransitive props:
 
 		  <SpineModule Include="Plugin.Maui.Spine.Controls.AnimatedLabel"
-		               Register="Plugin.Maui.Spine.Controls.AnimatedLabelExtensions.UseAnimatedLabel" />
+		               Register="Plugin.Maui.Spine.Controls.AnimatedLabelExtensions.UseSpineAnimatedLabel" />
 
 		Include is the package's assembly name; Register is a static method taking the builder (further
 		parameters must be optional). This target writes one C# file into the app with a

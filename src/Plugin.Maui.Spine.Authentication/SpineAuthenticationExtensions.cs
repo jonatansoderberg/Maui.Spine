@@ -84,7 +84,7 @@ public static class SpineAuthenticationExtensions
             services.AddTransient<SignInSheet>();
             services.AddTransient<SignInSheetViewModel>();
         });
-        builder.UseEmbeddedSvgImages(assembly);
+        builder.UseSpineEmbeddedSvgImages(assembly);
 
         if (spine?.ApplyConfiguration(options) == true)
         {

@@ -160,7 +160,7 @@ public class SpineRow : ContentView
     /// <see langword="null"/> (the default) = what <see cref="SpineRowStyleOptions.DetailMarquee"/> says, which is
     /// to roll. The detail is a plain label until its text is wider than its room, so rows whose text fits cost no
     /// Skia canvas, and it is cut and still while Reduce Motion is on (<see cref="ReducedMotion"/>).
-    /// Needs SkiaSharp: <c>UseSpine()</c> registers it, or <c>UseAnimatedLabel()</c> without Spine.
+    /// Needs SkiaSharp: <c>UseSpine()</c> registers it, or <c>UseSpineAnimatedLabel()</c> without Spine.
     /// </summary>
     public bool? DetailMarquee
     {

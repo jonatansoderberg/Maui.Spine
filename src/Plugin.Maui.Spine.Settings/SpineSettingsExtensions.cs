@@ -36,6 +36,6 @@ public static class SpineSettingsExtensions
             services.AddTransient<AboutSheet>();
             services.AddTransient<AboutSheetViewModel>();
         });
-        return builder.UseEmbeddedSvgImages(assembly);
+        return builder.UseSpineEmbeddedSvgImages(assembly);
     }
 }

@@ -5,7 +5,7 @@ namespace Plugin.Maui.Spine.Svg;
 /// <summary>
 /// Converts SVG content into platform icon assets.
 /// Obtain an instance via dependency injection after registering the service with
-/// <c>builder.UseSpine()</c> or <c>builder.UseSvgIcon()</c> in <c>MauiProgram.cs</c>.
+/// <c>builder.UseSpine()</c> or <c>builder.UseSpineSvgIcon()</c> in <c>MauiProgram.cs</c>.
 /// </summary>
 public interface ISvgIconService
 {

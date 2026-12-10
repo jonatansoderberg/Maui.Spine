@@ -11,7 +11,7 @@ using Plugin.Maui.Spine.Svg;
 
 builder
     .UseMauiApp<App>()
-    .UseEmbeddedSvgImages(typeof(MauiProgram).Assembly);   // UseSpine() does this for you
+    .UseSpineEmbeddedSvgImages(typeof(MauiProgram).Assembly);   // UseSpine() does this for you
 ```
 
 ```xml

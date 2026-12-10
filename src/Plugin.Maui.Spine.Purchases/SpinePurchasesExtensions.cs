@@ -120,7 +120,7 @@ public static class SpinePurchasesExtensions
             services.AddTransient<PaywallSheet>();
             services.AddTransient<PaywallSheetViewModel>();
         });
-        return builder.UseEmbeddedSvgImages(assembly);
+        return builder.UseSpineEmbeddedSvgImages(assembly);
     }
 
     private static void Validate(PurchasesSettings settings, PurchaseCatalog catalog, Assembly app)

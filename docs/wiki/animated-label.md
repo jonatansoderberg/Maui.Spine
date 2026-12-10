@@ -26,14 +26,14 @@ dotnet add package Plugin.Maui.Spine.Controls.AnimatedLabel
 
 ## Registration
 
-With `UseSpine()` nothing is needed: it registers the package, including the SkiaSharp renderers the control draws with. An app without Spine calls `UseAnimatedLabel()` in its `MauiProgram.cs` builder chain; calling it next to `UseSpine()` is harmless.
+With `UseSpine()` nothing is needed: it registers the package, including the SkiaSharp renderers the control draws with. An app without Spine calls `UseSpineAnimatedLabel()` in its `MauiProgram.cs` builder chain; calling it next to `UseSpine()` is harmless.
 
 ```csharp
 using Plugin.Maui.Spine.Controls;
 
 builder
     .UseMauiApp<App>()
-    .UseAnimatedLabel();   // only in an app without UseSpine()
+    .UseSpineAnimatedLabel();   // only in an app without UseSpine()
 ```
 
 ---

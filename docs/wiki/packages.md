@@ -159,7 +159,7 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 
 | Package | With `UseSpine()` | Without `UseSpine()` |
 |---|---|---|
-| `Plugin.Maui.Spine.Svg` | Set up by `UseSpine`; call `UseSvgIcon(o => …)` only to change `SvgIconOptions` | `UseEmbeddedSvgImages(...)`, `UseSvgIcon()` |
+| `Plugin.Maui.Spine.Svg` | Set up by `UseSpine`; call `UseSpineSvgIcon(o => …)` only to change `SvgIconOptions` | `UseSpineEmbeddedSvgImages(...)`, `UseSpineSvgIcon()` |
 | `Plugin.Maui.Spine.Svg.Icons` | Nothing | Nothing (found by `.Svg`) |
 | `Plugin.Maui.Spine.Versioning` | Nothing | Nothing (build files and a static class) |
 | `Plugin.Maui.Spine.Widgets` | Registered; call `UseSpineWidgets(o => …)` only to configure | Needs the main package, so always with `UseSpine` |
@@ -173,16 +173,16 @@ Experimental without a diagnostic: the AI, chat and voice packages (`Plugin.Maui
 | `Plugin.Maui.Spine.Biometrics` | Registered; call `UseSpineBiometrics(o => …)` only to change how long an unlock counts, what happens without a screen lock, or to turn on the app lock | Needs the main package, so always with `UseSpine` |
 | `Plugin.Maui.Spine.Purchases` | Not registered by `UseSpine()`: call `UseSpinePurchases<TPurchase, TProduct>(o => …)` once, after `UseSpine()` | Needs the main package, so always with `UseSpine` |
 | `Plugin.Maui.Spine.Purchases.RevenueCat` | Nothing to register: `o.UseRevenueCat(r => …)` inside `UseSpinePurchases(...)` | Needs `.Purchases` |
-| `Plugin.Maui.Spine.Controls.AnimatedLabel` | Registered | `UseAnimatedLabel()` |
-| `Plugin.Maui.Spine.Controls.HeroCollectionView` | Nothing | Nothing (`UseHeroCollectionView()` still compiles, and does nothing) |
+| `Plugin.Maui.Spine.Controls.AnimatedLabel` | Registered | `UseSpineAnimatedLabel()` |
+| `Plugin.Maui.Spine.Controls.HeroCollectionView` | Nothing | Nothing |
 | `Plugin.Maui.Spine.Controls.Calendar` | Nothing: strings register from the control's static constructor | Nothing |
-| `Plugin.Maui.Spine.Controls.DataGrid` | Registered | `UseDataGrid()` (on Android, keeps row swipes out of scrolls; the grid works without it) |
+| `Plugin.Maui.Spine.Controls.DataGrid` | Registered | `UseSpineDataGrid()` (on Android, keeps row swipes out of scrolls; the grid works without it) |
 | `Plugin.Maui.Spine.Controls.Charts`, `.Controls.Shimmer`, `.Controls.Markdown`, `.Controls.Chat` | Nothing | Nothing |
-| `Plugin.Maui.Spine.Controls.MeshBackground` | Registered | `UseMeshBackground()` |
-| `Plugin.Maui.Spine.Controls.Highlight` | Registered (`IHighlights`); the attached properties need nothing | `UseHighlights()` for `IHighlights` |
+| `Plugin.Maui.Spine.Controls.MeshBackground` | Registered | `UseSpineMeshBackground()` |
+| `Plugin.Maui.Spine.Controls.Highlight` | Registered (`IHighlights`); the attached properties need nothing | `UseSpineHighlights()` for `IHighlights` |
 | `Plugin.Maui.Spine.Controls.Avatar` | Registered; call `UseSpineAvatar(o => …)` only to change `SpineAvatarOptions` | `UseSpineAvatar()` |
 | `Plugin.Maui.Spine.Controls.Avatar.Voice` | Nothing to register: `.Controls.Avatar` and `.Voice` register themselves | `UseSpineAvatar()` and `UseSpineVoice(o => …)` |
-| `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseAnimatedLabel()` for details that roll (the default) |
+| `Plugin.Maui.Spine.Controls.Rows` | Nothing (the marquee detail uses AnimatedLabel, which `UseSpine` registers) | Nothing; `UseSpineAnimatedLabel()` for details that roll (the default) |
 | `Plugin.Maui.Spine.Settings` | Registered: the About sheet; call `UseSpineSettings(o => …)` only to change `SpineSettingsOptions` | Needs Spine |
 | `Plugin.Maui.Spine.Barcodes` | Nothing | Nothing |
 | `Plugin.Maui.Spine.Scanner` | Registered: the scan sheet and `IBarcodeScanner` | Needs Spine; reference `.Scanner.Core` instead |

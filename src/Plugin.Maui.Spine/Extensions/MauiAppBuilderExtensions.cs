@@ -170,11 +170,11 @@ public static partial class SpineExtensions
         // Initialize SVG resource cache with the app's assemblies — fixes both
         // SvgImageSource.Svg="..." in XAML and ISvgIconService.FromEmbeddedSvg("...").
         // Spine's own assembly carries the header bar's back and close glyphs.
-        builder.UseEmbeddedSvgImages([.. options.Assemblies, typeof(SpineOptions).Assembly]);
+        builder.UseSpineEmbeddedSvgImages([.. options.Assemblies, typeof(SpineOptions).Assembly]);
         StringsSetup.AddProviders(options);
 
-        // Register ISvgIconService (no-op if already registered via an explicit UseSvgIcon() call).
-        builder.UseSvgIcon();
+        // Register ISvgIconService (no-op if already registered via an explicit UseSpineSvgIcon() call).
+        builder.UseSpineSvgIcon();
 
         // Last, so a package's registration finds navigation, SVG and strings in place.
         SpineModules.Run(builder);
