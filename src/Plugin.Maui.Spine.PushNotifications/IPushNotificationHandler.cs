@@ -42,7 +42,11 @@ public enum PushPresentation
 /// <param name="Kind">What the message is.</param>
 /// <param name="Title">The first line, when there is one.</param>
 /// <param name="Body">The body text, when there is one.</param>
-/// <param name="Route">The page to open, when the sender named one.</param>
+/// <param name="Route">
+/// What to open, when the sender named it: a path or a link. When the user opens the notification Spine follows
+/// it through the app's link routes (<c>UseSpine(o =&gt; o.Links.OpenWith&lt;GamePage, int&gt;("/game/{id:int}"))</c>);
+/// an app that maps no routes reads it in <see cref="IPushNotificationHandler.OnOpenedAsync"/>.
+/// </param>
 /// <param name="Data">Everything the payload carried, Spine's own keys included.</param>
 /// <param name="Channel">The channel or thread the sender put it in.</param>
 /// <param name="CollapseId">The id an undelivered message was replaced by.</param>
@@ -126,7 +130,8 @@ public interface IPushNotificationHandler
     /// <summary>
     /// The user opened the notification, or tapped a button that opens the app. Runs on the main
     /// thread, and on a cold start after the Spine host has been created, so navigating from here is
-    /// safe.
+    /// safe. After it, when the notification itself was tapped, Spine follows <see cref="PushMessage.Route"/>
+    /// through the app's link routes: an app that maps routes does not navigate on the route here.
     /// </summary>
     /// <param name="message">What was opened.</param>
     /// <param name="action">The button's id, or <see langword="null"/> when the notification itself was tapped.</param>

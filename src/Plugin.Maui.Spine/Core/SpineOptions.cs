@@ -131,6 +131,12 @@ public sealed class SpineOptions
     /// </summary>
     public SpineTabsOptions Tabs { get; } = new SpineTabsOptions();
 
+    /// <summary>
+    /// The routes of the links that open the app, of a notification's route and of a widget's link: patterns
+    /// such as <c>/game/{id:int}</c>, each pointing at a handler or a page.
+    /// </summary>
+    public SpineLinkOptions Links { get; } = new SpineLinkOptions();
+
     /// <summary>Theme persistence and token dictionaries; see <see cref="IThemeService"/>.</summary>
     public SpineThemeOptions Theme { get; } = new SpineThemeOptions();
 

@@ -51,6 +51,9 @@ public static partial class SpineExtensions
         services.AddSingleton<ISpineTransitions, DefaultSpineTransitions>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<SpineReadiness>();
+        services.AddSingleton<LinkService>();
+        services.AddSingleton<Plugin.Maui.Spine.Common.ISpineLinks>(static sp => sp.GetRequiredService<LinkService>());
+        LinkService.ConfigurePlatform(builder);
         services.AddSingleton<GuardRunner>();
         CommandGuards.Runner = static () => IPlatformApplication.Current?.Services.GetService<GuardRunner>();
         services.AddSingleton<ISystemInsetsProvider, SystemInsetsProvider>();

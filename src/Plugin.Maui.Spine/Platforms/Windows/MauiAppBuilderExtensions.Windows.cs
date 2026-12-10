@@ -23,6 +23,20 @@ public static partial class SpineExtensions
 
             keyInstance.Activated += OnAppInstanceActivated;
         }
+
+        // The link that started the app: the instance's own activation, read once the app has been built.
+        builder.Services.AddSingleton<IMauiInitializeService>(new StartLink());
+    }
+
+    private sealed class StartLink : IMauiInitializeService
+    {
+        public void Initialize(IServiceProvider services)
+        {
+            // Through the services given here: the application's own are not in place until the app is built.
+            if (AppInstance.GetCurrent().GetActivatedEventArgs() is { Data: IProtocolActivatedEventArgs { Uri: { } link } }
+                && services.GetService(typeof(global::Plugin.Maui.Spine.Services.LinkService)) is global::Plugin.Maui.Spine.Services.LinkService links)
+                _ = links.OpenAsync(link.AbsoluteUri, global::Plugin.Maui.Spine.Common.SpineLinkSource.Url);
+        }
     }
 
     private static void OnAppInstanceActivated(object? sender, AppActivationArguments args)
@@ -31,6 +45,8 @@ public static partial class SpineExtensions
         {
             if (args.Data is ILaunchActivatedEventArgs launchArgs)
                 HandleActivationArguments(launchArgs.Arguments);
+            else if (args.Data is IProtocolActivatedEventArgs { Uri: { } link })
+                global::Plugin.Maui.Spine.Services.LinkService.Receive(link.AbsoluteUri);
         });
     }
 

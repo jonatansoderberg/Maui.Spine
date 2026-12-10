@@ -13,6 +13,9 @@
 	-->
 	<ItemGroup>
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\TaskState.cs" Link="TaskState.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Links\SpineLink.cs" Link="Links\SpineLink.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Links\LinkRouter.cs" Link="Links\LinkRouter.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Links\SpineLinkOptions.cs" Link="Links\SpineLinkOptions.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\ShortcutIcons.Names.cs" Link="ShortcutIcons.Names.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\INavigable.cs" Link="INavigable.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\INavigableWithParameter.cs" Link="INavigableWithParameter.cs" />

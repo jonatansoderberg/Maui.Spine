@@ -85,6 +85,7 @@ builder
         options.AddAssembly(typeof(MauiProgram).Assembly);   // never Assembly.GetEntryAssembly(): null on Android
         options.AppTitle = "My App";
         options.Theme.UseTokens<LightTokens, DarkTokens>();  // optional: two ResourceDictionaries with the same keys, swapped on theme change
+        options.Links.OpenWith<GamePage, int>("/game/{id:int}"); // optional: links, notification routes and widget links, one table
     })
     // Widgets, AnimatedLabel, … are registered by UseSpine; these calls only configure:
     .UseSpineWidgets(o => o.OpenWith<HomePage>())             // optional: Plugin.Maui.Spine.Widgets options
@@ -183,6 +184,16 @@ Reference `Plugin.Maui.Spine.Svg.Icons` for a ready-made set instead; nothing el
 ```
 
 The extension's bundle id is `$(ApplicationId).SpineWidgets` (override with `SpineWidgetsExtensionName`); device builds need an App ID and a profile for it too, with the App Group on both. The extension is compiled with `swiftc` during the iOS and Mac Catalyst builds, so both need macOS with Xcode; Android needs nothing extra. On Mac Catalyst the App Group must be `<TeamID>.<name>` (or listed in a profile) and the build signed with a real certificate; see the widgets wiki, "Mac Catalyst". Simulator builds sign ad hoc: the targets set `CodesignKey=-` themselves when none is configured.
+
+### Links
+
+`<SpineLinkScheme>myapp</SpineLinkScheme>` and `<SpineLinkHost Include="example.com" />` in the app's project are all the
+platform setup: the build writes the Info.plist scheme, the `applinks:` entitlement and the Android activity with its
+intent filters, and Spine receives the link (also one that starts the app). No `OpenUrl`, `SceneOpenUrl`,
+`ContinueUserActivity`, `[IntentFilter]` or `OnNewIntent` in the app. Routes go in `options.Links`
+(`OpenWith<TPage, TParameter>("/game/{id:int}")`, `Map(pattern, handler)`); never log a link. The app hosts
+`apple-app-site-association` and `assetlinks.json` itself, and a Windows app declares its protocol in the manifest.
+See `docs/wiki/links.md`.
 
 ### Scanner
 

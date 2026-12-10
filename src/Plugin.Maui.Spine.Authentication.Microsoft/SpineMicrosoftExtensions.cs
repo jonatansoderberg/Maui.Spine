@@ -1,5 +1,6 @@
 using Microsoft.Identity.Client;
 using Microsoft.Maui.LifecycleEvents;
+using Plugin.Maui.Spine.Common;
 
 namespace Plugin.Maui.Spine.Authentication;
 
@@ -61,8 +62,8 @@ public static class SpineMicrosoftExtensions
     }
 
     /// <summary>
-    /// Passes MSAL the answers that come back to the app: from the broker on iOS (<c>OpenUrl</c>) and from the
-    /// browser or the broker on Android (<c>OnActivityResult</c>). <c>UseSpine()</c> calls it for an app that references
+    /// Passes MSAL the answers that come back to the app: from the broker on iOS (a link to the app, through
+    /// <see cref="ISpineLinkHandler"/>) and from the browser or the broker on Android (<c>OnActivityResult</c>). <c>UseSpine()</c> calls it for an app that references
     /// this package; calling it again is harmless.
     /// </summary>
     /// <param name="builder">The app's builder.</param>
@@ -72,31 +73,30 @@ public static class SpineMicrosoftExtensions
         if (builder.Services.Any(static d => d.ServiceType == typeof(LifecycleHooked))) return builder;
         builder.Services.AddSingleton<LifecycleHooked>();
 
-        builder.ConfigureLifecycleEvents(events =>
-        {
 #if IOS
-            static bool Continue(Foundation.NSUrl url)
-            {
-                if (url.Scheme?.StartsWith("msauth", StringComparison.OrdinalIgnoreCase) != true) return false;
-                AuthenticationContinuationHelper.SetBrokerContinuationEventArgs(url);
-                return true;
-            }
-
-            events.AddiOS(ios => ios
-                .OpenUrl((_, url, _) => Continue(url))
-                .SceneOpenUrl((_, contexts) =>
-                {
-                    var handled = false;
-                    foreach (var context in contexts) handled |= Continue(context.Url);
-                    return handled;
-                }));
+        // The broker's answer is a link to the app, and comes in with every other link through Spine's link service.
+        builder.Services.AddSingleton<ISpineLinkHandler, BrokerLinks>();
 #elif ANDROID
-            events.AddAndroid(android => android.OnActivityResult((_, requestCode, resultCode, data) =>
-                AuthenticationContinuationHelper.SetAuthenticationContinuationEventArgs(requestCode, resultCode, data!)));
+        builder.ConfigureLifecycleEvents(events => events.AddAndroid(android => android.OnActivityResult((_, requestCode, resultCode, data) =>
+            AuthenticationContinuationHelper.SetAuthenticationContinuationEventArgs(requestCode, resultCode, data!))));
 #endif
-        });
         return builder;
     }
+
+#if IOS
+    private sealed class BrokerLinks : ISpineLinkHandler
+    {
+        public bool TryHandle(Uri link)
+        {
+            if (!link.Scheme.StartsWith("msauth", StringComparison.OrdinalIgnoreCase)) return false;
+
+            // As the system gave it: the answer is encrypted, and a URL written again is not the same text.
+            using var url = new Foundation.NSUrl(link.OriginalString);
+            AuthenticationContinuationHelper.SetBrokerContinuationEventArgs(url);
+            return true;
+        }
+    }
+#endif
 
     private static SpineMicrosoftOptions Configure(SpineAuthenticationOptions options, Action<SpineMicrosoftOptions> configure)
     {

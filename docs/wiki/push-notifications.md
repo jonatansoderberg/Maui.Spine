@@ -146,9 +146,20 @@ model. Without a handler the system shows what it would have shown anyway:
 `Banner | Sound | List`.
 
 `OnOpenedAsync` runs on the main thread, and on a cold start after the Spine host exists, so
-navigating from it is safe. `Route` is delivered as the sender wrote it — Spine does not resolve it
-to a page, because `INavigationService` is generic and has no string lookup. The app decides what a
-route means, the same way `IWidgetLinkHandler` handles a widget's link.
+navigating from it is safe.
+
+**The route.** When the user opens the notification itself (not one of its buttons), Spine follows
+`Route` through the app's link routes after `OnOpenedAsync`, the table the links that open the app use
+([Links](links.md)):
+
+```csharp
+builder.UseSpine(options => options.Links.OpenWith<CompetitionPage, int>("/competition/{id:int}"));
+```
+
+A notification with `spine.route` `competition/59691` then opens that page, and the handler has no
+navigation of its own. A route may be a path or a whole link. An app that maps no routes reads `Route`
+in `OnOpenedAsync` as before; an app that maps routes does not also navigate on it there, or the page
+opens twice.
 
 On Windows, WNS draws the server's alerts itself, so `OnReceivedAsync` does not see them and its
 answer cannot hide one; it sees silent (raw) messages, while the app runs. Opening a toast reaches
@@ -258,8 +269,8 @@ screen.
 **Everything else is shared with push.** There is one notification permission per app on both
 platforms, so `IPushNotificationService.RequestPermissionAsync` is the only place the user is asked. The channels
 are the ones `AddChannel` created. And an opened local notification reaches the same
-`IPushNotificationHandler.OnOpenedAsync`, carrying the same `spine.route`, so navigation does not need to know
-which half sent it:
+`IPushNotificationHandler.OnOpenedAsync`, carrying the same `spine.route`, which goes through the same
+[link routes](links.md), so navigation does not need to know which half sent it. In an app without routes:
 
 ```csharp
 public Task OnOpenedAsync(PushMessage message, string? action)

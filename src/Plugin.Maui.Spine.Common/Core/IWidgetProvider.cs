@@ -20,7 +20,9 @@ public sealed record WidgetContext(string Kind);
 
 /// <summary>
 /// Implemented by a provider that wants to handle the user opening the app from its widget.
-/// Resolved through DI like the provider itself.
+/// Resolved through DI like the provider itself. A provider without it opens the page of
+/// <c>UseSpineWidgets(o =&gt; o.OpenWith&lt;TPage&gt;())</c>, and without that either its link goes to the
+/// app's link routes as <c>/widget/&lt;kind&gt;</c> (<c>UseSpine(o =&gt; o.Links…)</c>).
 /// </summary>
 public interface IWidgetLinkHandler
 {

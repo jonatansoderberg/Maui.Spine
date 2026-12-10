@@ -19,8 +19,9 @@ public sealed record LocalNotification
     public string? Body { get; init; }
 
     /// <summary>
-    /// The page to open, the same <c>spine.route</c> a push carries — so the app's
-    /// <see cref="IPushNotificationHandler.OnOpenedAsync"/> navigates the same way whichever half sent it.
+    /// What to open, the same <c>spine.route</c> a push carries, followed through the app's link routes
+    /// (<c>UseSpine(o =&gt; o.Links…)</c>) or read in <see cref="IPushNotificationHandler.OnOpenedAsync"/>, the
+    /// same way whichever half sent it.
     /// </summary>
     public string? Route { get; init; }
 

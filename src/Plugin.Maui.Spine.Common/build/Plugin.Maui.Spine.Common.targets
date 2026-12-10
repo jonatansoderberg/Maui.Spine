@@ -354,4 +354,70 @@
 		<Message Importance="normal" Text="Spine: CFBundleURLTypes (the app's own and @(_SpineUrlSchemeUnique, ', ')) written to $(_SpineUrlTypesFile)." />
 	</Target>
 
+	<!--
+		Links. An app names the scheme and the hosts of the links that open it once:
+
+		  <PropertyGroup>
+		    <SpineLinkScheme>myapp</SpineLinkScheme>
+		  </PropertyGroup>
+		  <ItemGroup>
+		    <SpineLinkHost Include="example.com" />
+		  </ItemGroup>
+
+		(SpineLinkHosts, a semicolon-separated property, gives the same items.) From them the build writes what
+		each platform needs for the link to reach the app, where Plugin.Maui.Spine's link service receives it:
+
+		- iOS and Mac Catalyst: the scheme in CFBundleURLTypes (through SpineUrlScheme above) and
+		  applinks:<host> in the com.apple.developer.associated-domains entitlement (through SpineEntitlement).
+		- Android: an activity of the app's own, generated here, that derives from Plugin.Maui.Spine's
+		  SpineLinkActivity and carries one intent filter for the scheme and one, with autoVerify, per host.
+		  .NET for Android writes its manifest entry from the attributes.
+
+		Windows has no build step: the protocol is declared in Package.appxmanifest (docs/wiki/links.md).
+	-->
+	<ItemGroup>
+		<SpineLinkHost Include="$(SpineLinkHosts)" Condition="'$(SpineLinkHosts)' != ''" />
+	</ItemGroup>
+
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' Or $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+		<SpineUrlScheme Include="$(SpineLinkScheme)" Name="$(ApplicationId).spine-links" Condition="'$(SpineLinkScheme)' != ''" />
+		<!-- One entitlement with every host in its array: the lines between the hosts close one string and open the next. -->
+		<SpineEntitlement Include="com.apple.developer.associated-domains" Kind="array" Condition="'@(SpineLinkHost)' != ''"
+						  Value="@(SpineLinkHost->'applinks:%(Identity)', '&lt;/string&gt;&lt;string&gt;')"
+						  Because="SpineLinkHost names a host whose links open the app, which needs the Associated Domains capability with applinks:&lt;host&gt;." />
+	</ItemGroup>
+
+	<Target Name="_SpineGenerateLinkActivity"
+			BeforeTargets="CoreCompile"
+			Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' And '$(AndroidApplication)' == 'true' And '$(Language)' == 'C#' And ('$(SpineLinkScheme)' != '' Or '@(SpineLinkHost)' != '')">
+
+		<PropertyGroup>
+			<_SpineLinkActivityFile>$(IntermediateOutputPath)SpineLinkActivity.g.cs</_SpineLinkActivityFile>
+			<_SpineLinkIndent>%20%20%20%20</_SpineLinkIndent>
+			<_SpineLinkFilter>[global::Android.App.IntentFilter(new[] { global::Android.Content.Intent.ActionView }, Categories = new[] { global::Android.Content.Intent.CategoryDefault, global::Android.Content.Intent.CategoryBrowsable }</_SpineLinkFilter>
+		</PropertyGroup>
+
+		<ItemGroup>
+			<_SpineLinkActivityLine Include="// &lt;auto-generated&gt;" />
+			<_SpineLinkActivityLine Include="//   Written by Plugin.Maui.Spine.Common.targets from SpineLinkScheme and the SpineLinkHost items." />
+			<_SpineLinkActivityLine Include="// &lt;/auto-generated&gt;" />
+			<_SpineLinkActivityLine Include="namespace Plugin.Maui.Spine.Generated" />
+			<_SpineLinkActivityLine Include="{" />
+			<_SpineLinkActivityLine Include="$(_SpineLinkIndent)[global::Android.App.Activity(Name = &quot;plugin.maui.spine.links.SpineLinkActivity&quot;, Exported = true, NoHistory = true, ExcludeFromRecents = true, TaskAffinity = &quot;&quot;, Theme = &quot;@android:style/Theme.NoDisplay&quot;)]" />
+			<_SpineLinkActivityLine Include="$(_SpineLinkIndent)$(_SpineLinkFilter), DataScheme = &quot;$(SpineLinkScheme)&quot;)]" Condition="'$(SpineLinkScheme)' != ''" />
+			<_SpineLinkActivityLine Include="@(SpineLinkHost->'$(_SpineLinkIndent)$(_SpineLinkFilter), DataScheme = &quot;https&quot;, DataHost = &quot;%(Identity)&quot;, AutoVerify = true)]')" />
+			<_SpineLinkActivityLine Include="$(_SpineLinkIndent)internal sealed class SpineLinkActivity : global::Plugin.Maui.Spine.Services.SpineLinkActivity" />
+			<_SpineLinkActivityLine Include="$(_SpineLinkIndent){" />
+			<_SpineLinkActivityLine Include="$(_SpineLinkIndent)}" />
+			<_SpineLinkActivityLine Include="}" />
+		</ItemGroup>
+
+		<WriteLinesToFile File="$(_SpineLinkActivityFile)" Lines="@(_SpineLinkActivityLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+
+		<ItemGroup>
+			<Compile Include="$(_SpineLinkActivityFile)" />
+			<FileWrites Include="$(_SpineLinkActivityFile)" />
+		</ItemGroup>
+	</Target>
+
 </Project>

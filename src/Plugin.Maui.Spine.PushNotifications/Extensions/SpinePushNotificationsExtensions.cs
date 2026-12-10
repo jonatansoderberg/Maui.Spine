@@ -115,16 +115,22 @@ public static partial class SpinePushNotificationsExtensions
     {
         var logger = services.GetRequiredService<ILogger<IPushNotificationService>>();
 
-        if (services.GetService<IPushNotificationHandler>() is not { } handler) return;
+        if (services.GetService<IPushNotificationHandler>() is { } handler)
+        {
+            try
+            {
+                await handler.OnOpenedAsync(message, action);
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                logger.LogError(e, "Spine.PushNotifications: the handler threw on an opened notification.");
+            }
+        }
 
-        try
-        {
-            await handler.OnOpenedAsync(message, action);
-        }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            logger.LogError(e, "Spine.PushNotifications: the handler threw on an opened notification.");
-        }
+        // The notification's route goes through the app's link routes (UseSpine(o => o.Links…)), the same
+        // table the links that open the app use. An app that maps no routes reads the route in its handler.
+        if (action is null && message.Route is { Length: > 0 } route && services.GetService<ISpineLinks>() is { } links)
+            await links.OpenAsync(route, SpineLinkSource.Notification);
     }
 
     /// <summary>
