@@ -17,6 +17,7 @@ Release notes say what was added. This page says what the addition replaces.
 | Android `styles.xml` items and per-control tints that set Material's colour roles (`colorPrimary`, `colorSecondary`, `colorPrimaryContainer`, `colorSurface…`) to the accent or to neutral greys. Keep `colorAccent` in `colors.xml` as the accent, and add `spine_on_accent` for a light accent. | Spine lays its Material colours over the theme: the accent roles from `colorAccent`, neutral surfaces ([Android's Material colours](theming.md#androids-material-colours)). |
 | `DetailMarquee="False"` on rows and in `DefaultSpineRowStyleOptions`. | A long detail wraps to a second line and is cut after it; rolling is off by default ([Long details](rows.md#long-details)). |
 | `ValuePlacement="Below"` and narrower `Entry` widths set only so that a row's title fits beside its value or text field. | The value, and a text field after it, move under the title when they do not fit beside it. |
+| A choice before the scanner ("Scan a code" / "Type it in") or a scanner of one's own, kept so that a phone with the camera denied can still go on. | `BarcodeScanOptions.Alternatives` puts other ways under the camera, and a denied camera shows Open Settings above them ([The scan sheet](barcodes.md#the-scan-sheet)). |
 
 ## 0.261210.1909
 

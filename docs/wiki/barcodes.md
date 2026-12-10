@@ -218,6 +218,22 @@ var scan = await navigation.NavigateToWithResultAsync<BarcodeScannerPage, Barcod
 | `Detents` | The sheet sizes to drag between; default `[SheetDetent.Medium, SheetDetent.FullScreen]` |
 | `InitialDetent` | The size it opens at; `null` for the first of `Detents` |
 | `ShowDiagnostics` | Frames per second, time per frame and what the light-grid reader sees, at the bottom; default `false` |
+| `Alternatives` | Other ways to the same thing, as buttons at the foot of the sheet (`ScanAlternative(title, run)`): a tap closes the sheet, which returns no value, and then runs `run`. Default none |
+
+A sheet whose camera is off in Settings shows the problem above **Open Settings** (`Spine.Scanner.OpenSettings`, the app's page in the system settings) and the alternatives, so a phone that cannot scan still has a way on. Coming back with the camera allowed hides the button and scans again on Android; iOS restarts the app when a privacy setting changes.
+
+```csharp
+var scan = await navigation.NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(new()
+{
+    Formats = BarcodeFormat.QrCode,
+    Alternatives =
+    [
+        new("Enter host name and key", () => navigation.NavigateToAsync<AddDeviceByHostPage>()),
+        new("Paste a share link", PasteShareLinkAsync),
+    ],
+});
+if (scan is { IsSuccess: true, Value: { } code }) Pair(code.Value);
+```
 
 The sheet's sizes come from the options rather than its `[NavigableSheet]` attribute through Spine's `ISheetDetentsProvider`,
 which any sheet's view model can implement (see [Sheets](sheets.md#sizes-chosen-per-navigation)).
@@ -288,7 +304,7 @@ The scan sheet and `IBarcodeScanner` are Spine pages and services, and stay in `
 | `NoFrames` | No frame for two seconds from a camera that is open and not interrupted; the scanner restarts the camera | `Spine.Scanner.NoFrames` |
 | `Failed` | Anything else, including a missing `NSCameraUsageDescription`; the message has the details | `Spine.Scanner.Failed` |
 
-The texts ship in English and Swedish under `Spine.Scanner.*`, with `Spine.Scanner.Title`, `Spine.Scanner.Prompt` and `Spine.Scanner.Torch` for the sheet. An app overrides any key in its own strings (see [Strings](strings.md)). A problem that comes from a platform error carries the platform's own message in brackets after the default text, so a report from a user says what went wrong.
+The texts ship in English and Swedish under `Spine.Scanner.*`, with `Spine.Scanner.Title`, `Spine.Scanner.Prompt`, `Spine.Scanner.Torch` and `Spine.Scanner.OpenSettings` for the sheet. An app overrides any key in its own strings (see [Strings](strings.md)). A problem that comes from a platform error carries the platform's own message in brackets after the default text, so a report from a user says what went wrong.
 
 On iOS, Vision reports a UPC-A code as EAN-13 with a leading zero, so asking for `UpcA` gives a result with `Format = Ean13` and 13 digits there.
 

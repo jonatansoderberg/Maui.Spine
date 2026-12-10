@@ -57,4 +57,25 @@ public sealed record BarcodeScanOptions
 
     /// <summary>Shows <see cref="BarcodeScannerView.Diagnostics"/> at the bottom, to see why a code is not read.</summary>
     public bool ShowDiagnostics { get; init; }
+
+    /// <summary>
+    /// Other ways to the same thing, as buttons under the camera: typing a code, pasting a link. A tap closes the sheet,
+    /// which returns no value, and then runs the way's action. When the camera is off in Settings the buttons are the
+    /// way on, under the localised Open Settings. Empty by default.
+    /// </summary>
+    /// <example>
+    /// <code><![CDATA[
+    /// new BarcodeScanOptions
+    /// {
+    ///     Formats = BarcodeFormat.QrCode,
+    ///     Alternatives = [new("Enter host name and key", () => navigation.NavigateToAsync<AddDevicePage>())],
+    /// }
+    /// ]]></code>
+    /// </example>
+    public IReadOnlyList<ScanAlternative> Alternatives { get; init; } = [];
 }
+
+/// <summary>Another way than scanning, offered under the camera (<see cref="BarcodeScanOptions.Alternatives"/>).</summary>
+/// <param name="Title">The button's text.</param>
+/// <param name="Run">What the app does instead, run once the scanner sheet has closed.</param>
+public sealed record ScanAlternative(string Title, Func<Task> Run);

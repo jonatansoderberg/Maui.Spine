@@ -94,6 +94,9 @@ public partial class BarcodesPageViewModel(IBarcodeScanner _scanner) : SampleVie
     public partial bool ShowPrompt { get; set; }
 
     [ObservableProperty]
+    public partial bool ShowAlternatives { get; set; }
+
+    [ObservableProperty]
     public partial bool ShowDetection { get; set; } = true;
 
     [ObservableProperty]
@@ -163,6 +166,7 @@ public partial class BarcodesPageViewModel(IBarcodeScanner _scanner) : SampleVie
             new ToggleOption("Sound", "PlaySound: a short sound on a hit, muted by the silent switch on iOS.", () => PlaySound, v => PlaySound = v),
             new ToggleOption("Prompt", "ShowPrompt: a text box at the bottom with Prompt.", () => ShowPrompt, v => ShowPrompt = v),
             new ToggleOption("Torch", "ShowTorch: a torch button in the header when the camera has one.", () => ShowTorch, v => ShowTorch = v),
+            new ToggleOption("Other ways", "Alternatives: buttons under the camera for another way than scanning; with the camera off in Settings, Open Settings above them.", () => ShowAlternatives, v => ShowAlternatives = v),
             new ToggleOption("Diagnostics", "ShowDiagnostics: frames per second, time per frame and what the light-grid reader sees.", () => ShowScanDiagnostics, v => ShowScanDiagnostics = v));
     }
 
@@ -209,6 +213,9 @@ public partial class BarcodesPageViewModel(IBarcodeScanner _scanner) : SampleVie
                     : "Point the camera at a code",
                 ShowTorch = ShowTorch,
                 ShowDiagnostics = ShowScanDiagnostics,
+                Alternatives = ShowAlternatives
+                    ? [new("Type the code", () => { ScanResult = "Chose: Type the code"; return Task.CompletedTask; })]
+                    : [],
                 // The sheet can always be pulled to full screen from where it opens
                 Detents = OpensAt == SheetDetent.FullScreen ? [SheetDetent.FullScreen] : [OpensAt, SheetDetent.FullScreen],
             });
@@ -216,7 +223,8 @@ public partial class BarcodesPageViewModel(IBarcodeScanner _scanner) : SampleVie
         {
             { IsLightGrid: true } => $"Light grid: {code.Value}",
             { } => $"{code.Format}: {code.Value}",
-            _ => "Canceled",
+            // An alternative runs once the sheet has gone, before or after this
+            _ => ScanResult.StartsWith("Chose", StringComparison.Ordinal) ? ScanResult : "Canceled",
         };
     }
 

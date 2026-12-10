@@ -49,6 +49,15 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
         HorizontalTextAlignment = TextAlignment.Center,
         IsVisible = false,
     };
+    // The other ways (BarcodeScanOptions.Alternatives) and, with the camera off in Settings, Open Settings above them
+    private readonly VerticalStackLayout _ways = new()
+    {
+        Spacing = 8,
+        Margin = new Thickness(16, 0, 16, 28),
+        VerticalOptions = LayoutOptions.End,
+        HorizontalOptions = LayoutOptions.Center,
+        IsVisible = false,
+    };
     private BarcodeScannerPageViewModel? _viewModel;
     private bool _detected;
 
@@ -57,7 +66,12 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
         // Wired in code, not bound: the page and its view model are one unit, and a binding that does not
         // resolve fails silently, which left the sheet reading codes without ever returning one
         _scanner.Detected += OnDetected;
-        _scanner.ProblemChanged += (_, e) => { if (_viewModel is { } vm) vm.Message = e.Message; };
+        _scanner.ProblemChanged += (_, e) =>
+        {
+            if (_viewModel is not { } vm) return;
+            vm.Message = e.Message;
+            vm.CameraDenied = e.Problem == ScannerProblem.PermissionDenied;
+        };
         _scanner.PropertyChanged += (_, e) =>
         {
             if (_viewModel is not { } vm) return;
@@ -79,6 +93,7 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
         };
         _promptBox.SizeChanged += (_, _) => PlacePrompt();
         _overlay.SizeChanged += (_, _) => { PlacePrompt(); UpdateScanArea(); };
+        _ways.SizeChanged += (_, _) => PlacePrompt();
 
         // The camera and the marking zoom together after a hit; the prompt stays put
         _stage = new Grid { Children = { _scanner, _overlay } };
@@ -86,7 +101,7 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
         {
             BackgroundColor = Colors.Black,
             IsClippedToBounds = true,
-            Children = { _stage, _promptBox },
+            Children = { _stage, _promptBox, _ways },
         };
 
         Attach(BindingContext as BarcodeScannerPageViewModel);
@@ -117,7 +132,8 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
         if (viewModel is null) return;
         viewModel.PropertyChanged += OnViewModelChanged;
         foreach (var name in new[] { nameof(viewModel.Formats), nameof(viewModel.LightGrid), nameof(viewModel.IsScanning),
-                     nameof(viewModel.IsTorchOn), nameof(viewModel.Hint), nameof(viewModel.ShowDiagnostics), nameof(viewModel.Options) })
+                     nameof(viewModel.IsTorchOn), nameof(viewModel.Hint), nameof(viewModel.ShowDiagnostics), nameof(viewModel.Options),
+                     nameof(viewModel.CameraDenied) })
             OnViewModelChanged(viewModel, new System.ComponentModel.PropertyChangedEventArgs(name));
     }
 
@@ -132,7 +148,8 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
             case nameof(vm.IsTorchOn): _scanner.IsTorchOn = vm.IsTorchOn; break;
             case nameof(vm.Hint): _hint.Text = vm.Hint; UpdatePrompt(); break;
             case nameof(vm.ShowDiagnostics): _diagnostics.IsVisible = vm.ShowDiagnostics; UpdatePrompt(); break;
-            case nameof(vm.Options): UpdateReticle(); UpdatePrompt(); break;
+            case nameof(vm.Options): UpdateReticle(); UpdatePrompt(); UpdateWays(); break;
+            case nameof(vm.CameraDenied): UpdateWays(); break;
         }
     }
 
@@ -143,17 +160,20 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
     {
         double width = _overlay.Width, height = _overlay.Height, box = _promptBox.Height;
         if (width <= 0 || height <= 0 || box <= 0) return;
+        // The other ways take the foot of the sheet; the prompt keeps above them
+        double foot = _ways.IsVisible && _ways.Height > 0 ? _ways.Height + _ways.Margin.Bottom + 8 : 0;
         if (_overlay.Reticle == ReticleShape.None)
         {
             _promptBox.VerticalOptions = LayoutOptions.End;
             _promptBox.Margin = new Thickness(16, 0, 16, 36);
-            _promptBox.TranslationY = 0;
+            _promptBox.TranslationY = -foot;
             return;
         }
         var frame = ScannerOverlay.ReticleFor(new RectF(0, 0, (float)width, (float)height), _overlay.Reticle);
         _promptBox.VerticalOptions = LayoutOptions.Start;
         _promptBox.Margin = new Thickness(16, 0);
-        _promptBox.TranslationY = Math.Round(Math.Max(frame.Bottom + 8, (frame.Bottom + height) / 2 - box / 2));
+        var bottom = height - foot;
+        _promptBox.TranslationY = Math.Round(Math.Min(bottom - box - 8, Math.Max(frame.Bottom + 8, (frame.Bottom + bottom) / 2 - box / 2)));
     }
 
     private void UpdateReticle()
@@ -189,6 +209,48 @@ public sealed class BarcodeScannerPage : SpinePage<BarcodeScannerPageViewModel>,
         if (_viewModel is not { } vm) return;
         _hint.IsVisible = vm.Options.ShowPrompt || vm.Message is not null;
         _promptBox.IsVisible = _hint.IsVisible || vm.ShowDiagnostics;
+    }
+
+    private void UpdateWays()
+    {
+        if (_viewModel is not { } vm) return;
+        _ways.Clear();
+
+        if (vm.CameraDenied)
+            _ways.Add(WayButton(ScannerStrings.Get("OpenSettings"), prominent: true, () => { AppInfo.Current.ShowSettingsUI(); return Task.CompletedTask; }, closes: false));
+
+        foreach (var way in vm.Options.Alternatives)
+            _ways.Add(WayButton(way.Title, prominent: false, way.Run, closes: true));
+
+        _ways.IsVisible = _ways.Count > 0;
+        PlacePrompt();
+    }
+
+    // Pills on the camera, as the prompt is: dark glass with white text, or the accent for the one way on
+    private Button WayButton(string title, bool prominent, Func<Task> run, bool closes)
+    {
+        var accent = SpineTheme.GetAccent(AppTheme.Dark) ?? Colors.White;
+        var button = new Button
+        {
+            Text = title,
+            FontSize = 17,
+            CornerRadius = 22,
+            MinimumHeightRequest = 44,
+            Padding = new Thickness(20, 10),
+            BorderWidth = 0,
+            BackgroundColor = prominent ? accent : Color.FromRgba(0, 0, 0, 0.55),
+            TextColor = prominent ? SpineAccent.TextOn(accent) : Colors.White,
+            HorizontalOptions = LayoutOptions.Center,
+        };
+        button.Clicked += async (_, _) =>
+        {
+            if (_viewModel is not { } vm) return;
+            if (closes)
+                await vm.CloseForAsync(run);
+            else
+                await run();
+        };
+        return button;
     }
 
     private void StartPulse()
@@ -315,6 +377,10 @@ public sealed partial class BarcodeScannerPageViewModel : ViewModelBase, IReceiv
     [ObservableProperty]
     public partial bool ShowDiagnostics { get; set; }
 
+    /// <summary>The camera is off in Settings: the sheet offers Open Settings and the other ways.</summary>
+    [ObservableProperty]
+    public partial bool CameraDenied { get; set; }
+
     /// <summary>The prompt, or the problem that stops scanning.</summary>
     [ObservableProperty]
     public partial string Hint { get; set; } = "";
@@ -373,6 +439,17 @@ public sealed partial class BarcodeScannerPageViewModel : ViewModelBase, IReceiv
     }
 
     internal Task ReturnAsync(BarcodeScanResult result) => _navigation.ReturnAsync(result);
+
+    /// <summary>Closes the sheet without a code and then runs another way (<see cref="ScanAlternative"/>).</summary>
+    internal async Task CloseForAsync(Func<Task> run)
+    {
+        if (_returned) return;
+        _returned = true;
+        Stop();
+        // Gone before the other way opens its own page or sheet
+        await _navigation.CloseSheetAsync();
+        await run();
+    }
 
     private void Stop()
     {
