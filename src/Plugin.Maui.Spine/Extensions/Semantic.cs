@@ -20,6 +20,11 @@ namespace Plugin.Maui.Spine.Extensions;
 /// <see cref="Tap.CommandProperty"/> the element reads as a button. Anything else that is tappable
 /// on its own belongs outside a merged layout: its children are not reachable one by one.
 /// </para>
+/// <para>
+/// iOS, Mac Catalyst and Android (<see cref="IsSupported"/>). On Windows the layout still gets the joined
+/// description and its children leave the accessibility tree, through MAUI's own properties, but it is not made a
+/// button or a toggle, and it has not been tried with Narrator; the first merge writes one <c>[Spine]</c> console line.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -46,6 +51,9 @@ public static partial class Semantic
     static readonly BindableProperty HiddenByMergeProperty =
         BindableProperty.CreateAttached("HiddenByMerge", typeof(bool), typeof(Semantic), false);
 
+    /// <summary>Whether a merged layout is one element with its traits to the screen reader: iOS, Mac Catalyst and Android.</summary>
+    public static bool IsSupported => OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || OperatingSystem.IsAndroid();
+
     /// <summary>Gets whether the children of <paramref name="view"/> read as one element.</summary>
     public static bool GetMerge(BindableObject view) => (bool)view.GetValue(MergeProperty);
 
@@ -60,6 +68,9 @@ public static partial class Semantic
         var state = (MergeState?)view.GetValue(StateProperty);
         state?.Dispose();
         view.ClearValue(StateProperty);
+
+        if ((bool)newValue && !IsSupported)
+            Core.Unsupported.Say("Semantic.Merge", "the layout gets the joined description, but no button or toggle trait; VoiceOver and TalkBack are covered, Narrator is not. Semantic.IsSupported tells.");
 
         if ((bool)newValue)
             view.SetValue(StateProperty, new MergeState(view));

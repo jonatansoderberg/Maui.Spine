@@ -27,7 +27,8 @@ public enum GlassStyle
 
 /// <summary>
 /// Renders a <see cref="Button"/> or <see cref="ImageButton"/> as Liquid Glass on iOS 26 and Mac Catalyst 26.
-/// Everywhere else the attached property is ignored and the button looks as it always did.
+/// Everywhere else the attached property is ignored and the button looks as it always did: <see cref="IsSupported"/>
+/// says which it is, and the first glass style set where it cannot show writes one <c>[Spine]</c> console line.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -55,7 +56,15 @@ public static class Glass
             typeof(GlassStyle),
             typeof(Glass),
             GlassStyle.None,
-            propertyChanged: static (bindable, _, _) => (bindable as VisualElement)?.Handler?.UpdateValue(MapperKey));
+            propertyChanged: static (bindable, _, newValue) =>
+            {
+                if (!IsSupported && (GlassStyle)newValue != GlassStyle.None)
+                    Core.Unsupported.Say("Glass.Style", "glass buttons need iOS 26 or Mac Catalyst 26, and the button keeps its usual look. Glass.IsSupported tells.");
+                (bindable as VisualElement)?.Handler?.UpdateValue(MapperKey);
+            });
+
+    /// <summary>Whether a glass style shows: iOS 26 and Mac Catalyst 26, and later.</summary>
+    public static bool IsSupported => OperatingSystem.IsIOSVersionAtLeast(26) || OperatingSystem.IsMacCatalystVersionAtLeast(26);
 
     /// <summary>Gets the <see cref="GlassStyle"/> of <paramref name="view"/>.</summary>
     public static GlassStyle GetStyle(BindableObject view) => (GlassStyle)view.GetValue(StyleProperty);

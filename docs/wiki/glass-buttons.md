@@ -21,6 +21,8 @@ Part of the main package, `Plugin.Maui.Spine`.
 | Android | No change (`MaterialButton` / `ShapeableImageView`, Material 3 when `UseMaterial3` is on) |
 | Windows (WinUI 3) | No change (Fluent) |
 
+`Glass.IsSupported` is true where the glass shows (iOS 26 and Mac Catalyst 26, and later). Everywhere else the first glass style set writes one line to the console, `[Spine] Glass.Style does nothing on this platform: …`, once for the app and not per button.
+
 ---
 
 ## Registration

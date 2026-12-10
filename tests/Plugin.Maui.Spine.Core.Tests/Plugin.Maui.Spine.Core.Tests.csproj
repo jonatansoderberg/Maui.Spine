@@ -13,6 +13,7 @@
 	-->
 	<ItemGroup>
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\TaskState.cs" Link="TaskState.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Unsupported.cs" Link="Unsupported.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine.Core\Core\StyleOptionsMerge.cs" Link="StyleOptionsMerge.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Links\SpineLink.cs" Link="Links\SpineLink.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\Links\LinkRouter.cs" Link="Links\LinkRouter.cs" />

@@ -8,7 +8,8 @@ public static class ButtonExtensions
 {
     /// <summary>
     /// Attached property that, when <see langword="true"/>, configures the button
-    /// with zero padding and minimum-size constraints removed.
+    /// with zero padding and minimum-size constraints removed. It acts on every platform: the padding and the
+    /// minimum size are MAUI's own properties, and on Android the Material button's insets and minimum size go too.
     /// </summary>
     public static readonly BindableProperty CompactProperty =
         BindableProperty.CreateAttached(

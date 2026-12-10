@@ -18,6 +18,8 @@ namespace Plugin.Maui.Spine.Extensions;
 /// a tab switch and a reduced-motion setting play the usual transition. Give each view on a page a
 /// tag of its own, such as the item's id: a list matches the row whose tag the page arriving has.
 /// A row scrolled out of sight is not a source, and the page moves without it.
+/// On Windows nothing flies: <see cref="IsSupported"/> is false there, the pages move as usual, and the first tag
+/// set writes one <c>[Spine]</c> console line.
 /// </remarks>
 /// <example>
 /// <code>
@@ -44,6 +46,9 @@ public static class Transition
             null,
             propertyChanged: OnTagChanged);
 
+    /// <summary>Whether a tagged view moves between pages: iOS, Mac Catalyst and Android.</summary>
+    public static bool IsSupported => OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || OperatingSystem.IsAndroid();
+
     /// <summary>Gets the transition tag of <paramref name="view"/>.</summary>
     public static string? GetTag(BindableObject view) => (string?)view.GetValue(TagProperty);
 
@@ -58,6 +63,9 @@ public static class Transition
     {
         if (bindable is not VisualElement view || newValue is null)
             return;
+
+        if (!IsSupported)
+            Core.Unsupported.Say("Transition.Tag", "shared elements and the zoom are on iOS, Mac Catalyst and Android, and the pages move as usual. Transition.IsSupported tells.");
 
         Tagged.RemoveAll(r => !r.TryGetTarget(out _));
         if (!Tagged.Exists(r => r.TryGetTarget(out var known) && ReferenceEquals(known, view)))

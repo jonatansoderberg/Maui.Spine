@@ -101,7 +101,7 @@ A card, a row of the app's own, an image: anything that is tapped and is not a `
 It gives what a gesture recognizer does not:
 
 - **A pressed state on every platform**: a highlight on iOS and the Mac (and a lighter one under a pointer), the theme's ripple on Android, hover and pressed fills on Windows. It follows a `Border`'s rounded corners.
-- **A button to the screen reader**, with `Semantic.Merge="True"` one element that reads the texts inside.
+- **A button to the screen reader**, with `Semantic.Merge="True"` one element that reads the texts inside. Platforms: iOS, Mac Catalyst and Android (`Semantic.IsSupported`). On Windows the layout gets the joined description and its children leave the accessibility tree, through MAUI's own properties, but it is given no button or toggle trait and has not been tried with Narrator; the first merge writes one `[Spine]` line to the console.
 - **`CanExecute`**: a command that cannot run takes no press and reads as dimmed.
 - **The whole bounds as the target**, with no `BackgroundColor="Transparent"` to make a layout hit-testable.
 - Controls inside keep their own touches, a drag still scrolls the list, and `Haptics.OnTap`, `ContextMenu.Items`, guards and `Unlock` work on it.
