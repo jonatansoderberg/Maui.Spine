@@ -1,6 +1,14 @@
 # The server packages under Azure Functions
 
-`Plugin.Maui.Spine.Server.AzureFunctions` has the endpoints of the server packages as functions. A backend that is a Functions isolated worker with the ASP.NET Core integration references it and deletes its own route functions:
+`Plugin.Maui.Spine.Server.AzureFunctions` has the endpoints of the server packages as functions.
+
+## Platforms
+
+`net10.0`, in an Azure Functions isolated worker with the ASP.NET Core integration. Run with Azure Functions Core Tools on a Mac; not run in Azure yet ([What was run](#what-was-run)).
+
+## Setup
+
+A backend that is a Functions isolated worker with the ASP.NET Core integration references it and deletes its own route functions:
 
 ```xml
 <PackageReference Include="Plugin.Maui.Spine.Server.AzureFunctions" />
@@ -42,6 +50,6 @@ Every function is `AuthorizationLevel.Anonymous`: the handlers authenticate the 
 - **A backend's own function on the same route** stops the host at start ("the route conflicts"). Delete the backend's function when the package comes in.
 - **`auth/link/ticket` and `auth/link/{provider}` are one function.** The Functions host gives a path to a route with a parameter before a literal one of the same length, so a function of its own for `link/ticket` was never reached. A backend's own functions have the same trap.
 
-## What was run
+### What was run
 
 A Functions app on .NET 11 (`Azure.Functions.Sdk` 1.1.0, `Microsoft.Azure.Functions.Worker` 2.52.0, the ASP.NET Core HTTP extension 2.1.1) referencing the package's assemblies, started with Azure Functions Core Tools on a Mac: all 28 functions were listed, the push route registered and removed a device in an in-memory register, and one request to each family of the other routes reached its function and answered 404 with nothing registered. Not run: in Azure, with the authentication, purchases or AI packages registered, and as a NuGet package (the app referenced the built assemblies).

@@ -4,6 +4,10 @@
 
 It is in the package `Plugin.Maui.Spine.Controls.Rows`, with the rows and sections it is used in ([Rows and taps](rows.md)).
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The sizes differ per platform ([Style options](#style-options)). The system's picker for any colour, which the [`ColorWell`](pickers.md) row beside the discs opens, is on iOS and Mac Catalyst only (`ColorPicker.IsSupported`).
+
 ## Setup
 
 Nothing to register. The control is in `Plugin.Maui.Spine.Controls` (assembly `Plugin.Maui.Spine.Controls.Rows`), the same XAML namespace as `SpineRow`.
@@ -51,7 +55,21 @@ private async Task PickAnyColour()
 
 A tap on a disc sets `Colour` and moves the ring. A colour from the picker that is none of the discs' shows no ring and stays in `Colour`; the well shows it.
 
-## Properties
+## In a section and outside one
+
+As a row of a [`SpineSection`](rows.md#spinesection) the first disc starts where the titles of the rows start, whatever icons and `SpineRowStyleOptions` the rows have, and the separator above the discs starts there too. The section takes the inset from the nearest visible `SpineRow` above the discs (below them when there is none above). The ring of the first disc reaches a few points left of that line.
+
+Outside a section there is no indent: the first tap target starts at the control's leading edge. Give the control a `Margin` to place it.
+
+## Accessibility and pointer
+
+Each disc is one element to VoiceOver, TalkBack and Narrator, a button named by `ColorSwatch.Name`, with ", selected" on the one in use (key `Spine.ColorSwatches.Selected`, English and Swedish included; [Strings](strings.md)). A pointer over a disc shows the name as a tooltip. A tap gives the platform's press feedback, as [`Tap.Command`](rows.md#tapcommand) does.
+
+The control repaints after a theme, accent or language change. It has no animation.
+
+## Reference
+
+### ColorSwatches
 
 | Property | Type | Default | Notes |
 |---|---|---|---|
@@ -83,13 +101,7 @@ The control writes its own properties the way a platform control does, so the on
 
 The properties are bindable and the control follows them: a view model that renames its swatches when the language changes keeps the same list. Derive from `ColorSwatch` to carry what the app chooses with the colour (an accent, a theme), and read it from the command's parameter.
 
-## In a section and outside one
-
-As a row of a [`SpineSection`](rows.md#spinesection) the first disc starts where the titles of the rows start, whatever icons and `SpineRowStyleOptions` the rows have, and the separator above the discs starts there too. The section takes the inset from the nearest visible `SpineRow` above the discs (below them when there is none above). The ring of the first disc reaches a few points left of that line.
-
-Outside a section there is no indent: the first tap target starts at the control's leading edge. Give the control a `Margin` to place it.
-
-## Style
+### Style options
 
 `ColorSwatchesStyleOptions`, on one control (`StyleOptions`) or app-wide as a resource keyed `DefaultColorSwatchesStyleOptions`:
 
@@ -104,12 +116,6 @@ Outside a section there is no indent: the first tap target starts at the control
 | `OutlineThickness` | 0.5 | 0.5 | 0.5 | A hairline round each disc, so one of the background's colour still shows; 0 = none |
 
 `RingColor` is the text colour (near black in light mode, white in dark), so it shows round a disc of any colour; `OutlineColor` is a faint dark line in light mode and a faint light one in dark. `DisabledOpacity` (0.4) dims the discs while `IsEnabled` is `false`.
-
-## Accessibility and pointer
-
-Each disc is one element to VoiceOver, TalkBack and Narrator, a button named by `ColorSwatch.Name`, with ", selected" on the one in use (key `Spine.ColorSwatches.Selected`, English and Swedish included; [Strings](strings.md)). A pointer over a disc shows the name as a tooltip. A tap gives the platform's press feedback, as [`Tap.Command`](rows.md#tapcommand) does.
-
-The control repaints after a theme, accent or language change. It has no animation.
 
 ## Sample
 

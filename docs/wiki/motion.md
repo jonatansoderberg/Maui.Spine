@@ -23,6 +23,31 @@
 
 It is an attached property in `Plugin.Maui.Spine.Extensions`, in the main package. `UseSpine()` sets it up, so there is nothing else to register.
 
+## Platforms
+
+| Platform | How it moves |
+|---|---|
+| iOS / iPadOS | `UIInterpolatingMotionEffect` on the view, run by the system: the same effect as the home screen's parallax |
+| Android | The game rotation vector sensor (the rotation vector on devices without a gyroscope), smoothed, through one listener shared by every view |
+| Mac Catalyst | Nothing moves: a Mac has no tilt |
+| Windows | Nothing moves |
+
+On Android the listener runs only while at least one view with a depth is attached to a window and the app is in front. It stops when the last such view leaves the screen or the app goes to the background, so a page with depth costs nothing once you leave it. A device with neither rotation sensor shows the views where the layout put them.
+
+```csharp
+Motion.IsSupported   // the device can follow the tilt at all; fixed while the app runs
+Motion.IsEnabled     // IsSupported, and the user has not asked the system for less motion
+```
+
+`Motion.IsSupported` is `true` on iOS and iPadOS, and on Android when the device has a game rotation vector or rotation vector sensor (the same lookup the listener uses). It is `false` on Mac Catalyst, on Windows and for an iPhone app running on a Mac. Use it to hide a setting for the effect where it would do nothing:
+
+```xml
+<SpineRow Title="Motion" IsVisible="{x:Static Motion.IsSupported}"
+          IsToggled="{Binding UseMotion}" />
+```
+
+Reduce Motion does not change `IsSupported`: the device can still do it, and the user can turn the setting off again. `Motion.IsEnabled` adds that setting, so an app can say why nothing moves. Read it when you need it, for example when the page appears, because the setting can change while the app runs. The iOS simulator reports `true` but has no tilt to feed the effect.
+
 ## How far and which way
 
 - **The depth is in points.** At full tilt, about 20 degrees from where the phone rests, a view with `Motion.Depth="12"` has moved 12 points. Smaller tilts move it proportionally.
@@ -53,33 +78,6 @@ A soft light inside a [material](materials.md) panel, with a deep negative depth
 </Border>
 ```
 
-## Platforms
-
-| Platform | How it moves |
-|---|---|
-| iOS / iPadOS | `UIInterpolatingMotionEffect` on the view, run by the system: the same effect as the home screen's parallax |
-| Android | The game rotation vector sensor (the rotation vector on devices without a gyroscope), smoothed, through one listener shared by every view |
-| Mac Catalyst | Nothing moves: a Mac has no tilt |
-| Windows | Nothing moves |
-
-On Android the listener runs only while at least one view with a depth is attached to a window and the app is in front. It stops when the last such view leaves the screen or the app goes to the background, so a page with depth costs nothing once you leave it. A device with neither rotation sensor shows the views where the layout put them.
-
-## Availability
-
-```csharp
-Motion.IsSupported   // the device can follow the tilt at all; fixed while the app runs
-Motion.IsEnabled     // IsSupported, and the user has not asked the system for less motion
-```
-
-`Motion.IsSupported` is `true` on iOS and iPadOS, and on Android when the device has a game rotation vector or rotation vector sensor (the same lookup the listener uses). It is `false` on Mac Catalyst, on Windows and for an iPhone app running on a Mac. Use it to hide a setting for the effect where it would do nothing:
-
-```xml
-<SpineRow Title="Motion" IsVisible="{x:Static Motion.IsSupported}"
-          IsToggled="{Binding UseMotion}" />
-```
-
-Reduce Motion does not change `IsSupported`: the device can still do it, and the user can turn the setting off again. `Motion.IsEnabled` adds that setting, so an app can say why nothing moves. Read it when you need it, for example when the page appears, because the setting can change while the app runs. The iOS simulator reports `true` but has no tilt to feed the effect.
-
 ## Reduce Motion
 
 - **iOS:** the system turns its motion effects off under *Reduce Motion*.
@@ -97,7 +95,10 @@ adb emu sensor set gyroscope-uncalibrated 0:0:0
 
 `adb emu sensor set acceleration` on its own hardly moves the rotation vector, because the sensor fusion trusts the (still) gyroscope.
 
+## Sample
+
+The sample app's **Motion** page (`samples/MauiSpineSampleApp/Pages/Motion`): three layers, a highlight on a blurred panel, and a slider to try a depth.
+
 ## See also
 
 - [Materials](materials.md): the surfaces a highlight sweeps over.
-- The sample app's **Motion** page (`samples/MauiSpineSampleApp/Pages/Motion`): three layers, a highlight on a blurred panel, and a slider to try a depth.

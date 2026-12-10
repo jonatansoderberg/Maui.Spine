@@ -1,8 +1,10 @@
 # macOS Platform Options
 
-Spine's Mac Catalyst settings live under `SpineOptions.MacOS`. They take effect on Mac Catalyst and are ignored elsewhere. The second half of this page lists what tends to go wrong in a Mac app and how to avoid it.
+Spine's Mac Catalyst settings live under `SpineOptions.MacOS`. The second half of this page lists what tends to go wrong in a Mac app and how to avoid it.
 
----
+## Platforms
+
+Mac Catalyst only, for the settings under `SpineOptions.MacOS`. They take effect on Mac Catalyst and are ignored elsewhere. What an app for Windows and the Mac sets once for both is under [Both desktops at once](#both-desktops-at-once-optionsdesktop), and Windows' own settings are on [Windows options](windows-options.md).
 
 ## Configuration
 
@@ -41,8 +43,6 @@ The tray icon, its tooltip, close-to-background and the window's sizes can be se
 | `CloseToBackground` | `bool` | `false` | The close button hides the window instead of quitting; pair it with `ShowTrayIcon`. Not set, it is `options.Desktop.CloseToBackground` |
 
 An app that lives in the menu bar also sets `LSUIElement` to `true` in `Platforms/MacCatalyst/Info.plist`, so it has no Dock icon. macOS lists only apps with a Dock icon in Cmd+Tab, so such an app can't be reached with Cmd+Tab either. `options.MacOS.InDockWhileOpen = true` switches the app's activation policy with its window: regular (Dock and Cmd+Tab) while the window is open, accessory (menu bar only) once the close button hides it, and regular again when the menu bar icon brings it back. The Dock shows the app's icon meanwhile, so give it one.
-
----
 
 ## Both desktops at once: `options.Desktop`
 
@@ -89,8 +89,6 @@ macOS remembers a window by itself: an app that is quit and started again opens 
 
 A page can still suggest sizes from its content: [Window sizes from the content](#window-sizes-from-the-content).
 
----
-
 ## A translucent window
 
 `options.MacOS.Backdrop = WindowBackdrop.Acrylic` is the Mac counterpart of [`Windows.Backdrop`](windows-options.md). An app for both desktops sets it once with `options.Desktop.Backdrop`, which both use unless their own option is set. Spine:
@@ -104,8 +102,6 @@ A page can still suggest sizes from its content: [Window sizes from the content]
 With **Reduce Transparency** turned on, the window stays opaque. Pages then sit on the host page's background, so give that background a real colour (see the first pitfall below).
 
 A page that should stay solid, such as a sheet with a form, sets its own `BackgroundColor`.
-
----
 
 ## One row: the header bar in the title bar
 
@@ -125,8 +121,6 @@ A Mac window has one row at its top: Spine's header bar lies in the title bar ro
 The title starts at the leading edge, as a Mac toolbar's does: `TitleAlignment.Left` is the default on the Mac. A page that asks for a centred title gets it centred in the window.
 
 A page without a header bar that leaves `Top` out of its `SafeAreaEdges` (`None`, or `Left | Right` to keep a phone's sides clear in landscape) draws its own top. On the Mac it reaches up behind the title bar, with or without this option, and the window's title is hidden over it.
-
----
 
 ## Window sizes from the content
 
@@ -154,8 +148,6 @@ public override IReadOnlyList<WindowSize> SuggestWindowSizes(Size screen) =>
 - `FitWindowToContent()` on the page view model does it now, smaller or larger: after the content changed, for example when the user hid an item.
 
 Windows offers the same sizes in the window's system menu ([Windows options](windows-options.md#window-sizes-from-the-content)); the choice of size for a width is shared.
-
----
 
 ## Pitfalls in a Mac app
 

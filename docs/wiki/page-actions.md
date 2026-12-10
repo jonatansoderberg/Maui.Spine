@@ -9,7 +9,9 @@
 </p>
 <p align="center"><sub>Page actions: an SVG icon, a text label, and close moved to the trailing slot</sub></p>
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. On iOS 26 and Mac Catalyst 26 the buttons are Liquid Glass ([Liquid Glass on iOS 26](#liquid-glass-on-ios-26)). On Windows the actions are in the title bar while it is shown ([Desktop (Windows)](#desktop-windows)). The glyph's size and line width per platform are under [SVG icons](#svg-icons).
 
 ## Declaring page actions
 
@@ -37,21 +39,7 @@ public partial class MainPageViewModel(INavigationService _navigation) : ViewMod
 
 The text is shown as written, or looked up in the string store when it is a key there (`[PageAction("Common.Save")]`, see [Strings](strings.md#titles-in-attributes)).
 
-The command property is found by the toolkit's naming rule (`SaveAsync` and `Save` both give `SaveCommand`). The attribute also works on a property of type `ICommand`, and `Command = "MyCommand"` names the property explicitly when neither applies.
-
-| Attribute property | Default | Description |
-|---|---|---|
-| `Text` (constructor) | `null` | Label; leave it out for an icon-only button |
-| `Svg` | `null` | SVG resource name, e.g. `"settings.svg"` |
-| `Role` | `None` | `Confirm` (checkmark) or `Cancel` (X); see [Roles](#roles-confirm-and-cancel) |
-| `Placement` | `Secondary` | `Primary` (left) or `Secondary` (right); `Primary` for a `Cancel` role |
-| `Order` | `0` | Order among the page's declared actions |
-| `Badge` | `null` | Initial badge text |
-| `IsVisible` | `true` | Initial visibility |
-| `ShowsBusy` | `false` | `IsBusy` follows the async command while it runs; see [A busy action](#a-busy-action) |
-| `SpinsWhenBusy` | `false` | The icon turns while the action is busy, rather than only dimming |
-| `Haptic` | `None` | A haptic played on tap; see [A haptic on tap](#a-haptic-on-tap) |
-| `Command` | `null` | Name of the command property, when not derived from the member |
+The command property is found by the toolkit's naming rule (`SaveAsync` and `Save` both give `SaveCommand`). The attribute also works on a property of type `ICommand`, and `Command = "MyCommand"` names the property explicitly when neither applies. The attribute's properties are listed under [Attribute properties](#attribute-properties).
 
 ### Adding actions by hand
 
@@ -63,8 +51,6 @@ PageActions.Remove(cancel);
 ```
 
 Declared actions are added before the page first appears and stay for the life of the view model, so there is nothing to guard against in `OnAppearingAsync`.
-
----
 
 ## Changing an action while the page shows
 
@@ -82,36 +68,7 @@ void OnFilterChanged(int count)
 void OnEditingChanged(bool editing) => FilterAction.IsVisible = !editing;
 ```
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `Text` | `string?` | — | Label shown on the button. `null` for icon-only buttons |
-| `Svg` | `string?` | `null` | Short name of an embedded SVG; changing it cross-fades |
-| `Badge` | `string?` | `null` | Short text in a small pill over the button, e.g. `"3"`; `null` hides it |
-| `ShowsDot` | `bool` | `false` | A small dot over the button with no text, for a state rather than a count ("the filter is changed"); ignored while `Badge` has text |
-| `BadgeColor` | `Color?` | `null` | The pill's or the dot's colour; `null` is the red of the native tab badges |
-| `DarkBadgeColor` | `Color?` | `null` | The `BadgeColor` in dark mode; `null` uses `BadgeColor` in both |
-| `IsEnabled` | `bool` | `true` | Whether the button responds to taps |
-| `IsBusy` | `bool` | `false` | Work the button started is under way: dimmed, no taps; see [A busy action](#a-busy-action) |
-| `SpinsWhenBusy` | `bool` | `false` | The icon turns while `IsBusy`, such as a refresh |
-| `IsSelected` | `bool` | `false` | Whether a toggle the button stands for is on; see below |
-| `SelectedStyle` | `PageActionSelectedStyle` | `Filled` | How a selected button shows it: `Filled`, or `Tinted` (the glyph in the tint over a faint wash of it) |
-| `Tint` | `Color?` | `null` | A colour of the button's own for its glyph or text; it also fills a confirm or a selected button |
-| `DarkTint` | `Color?` | `null` | The `Tint` in dark mode; `null` uses `Tint` in both |
-| `IsVisible` | `bool` | `true` | Whether the button is shown; the next visible action in the slot takes over |
-| `Command` | `ICommand?` | — | Command executed when the button is tapped (fixed at creation); `null` for an action that opens a `Menu` |
-| `AsyncCommand` | `IAsyncRelayCommand?` | `null` | The same command, when the action was created with an `IAsyncRelayCommand` (fixed at creation); see [Async commands](#async-commands) |
-| `CommandParameter` | `object?` | `null` | Optional parameter forwarded to the command |
-| `Placement` | `PageActionPlacement` | `Secondary` | `Primary` (left) or `Secondary` (right) slot (fixed at creation) |
-| `Role` | `PageActionRole` | `None` | `Confirm` (checkmark) or `Cancel` (X) (fixed at creation); see [Roles](#roles-confirm-and-cancel) |
-| `Menu` | `MenuItems?` | `null` | A menu the button opens instead of running a command; see [An action that opens a menu](#an-action-that-opens-a-menu) |
-| `MenuShowsSelection` | `bool` | `false` | With a text action and a `Menu`, the text follows the picked row |
-| `Haptic` | `Haptic` | `None` | A haptic played on tap; see [A haptic on tap](#a-haptic-on-tap) |
-| `IsStatus` | `bool` | `false` | Shows the action as a status instead of a button; see [A status beside the buttons](#a-status-beside-the-buttons) |
-| `FontFamily` | `string?` | `null` | Font of a status's text; `null` is the app's default font |
-| `FontSize` | `double` | `13` | Size of a status's text |
-| `Description` | `string?` | `null` | What a screen reader says for an icon-only button; the tooltip of a status |
-
----
+Every property is listed under [PageAction](#pageaction).
 
 ## A search field
 
@@ -206,8 +163,6 @@ When an action is replaced (Back into Cancel, an icon into a text capsule), UIKi
 
 With glass buttons (iOS 26) a left-aligned title on a page without a leading action starts at the page margin (`HeaderBarConstants.PageMargin`), where the page's content and the outer button's edge are.
 
----
-
 ## Placement
 
 | Value | Position | Typical use |
@@ -236,8 +191,6 @@ The trailing side shows **every visible** `Secondary` action, as a navigation ba
 private async Task Cancel() => await _navigation.BackAsync();
 ```
 
----
-
 ## Roles: confirm and cancel
 
 Confirming and cancelling are the header actions every editing screen and sheet has, and the platforms
@@ -260,8 +213,6 @@ PageActions.Add(new PageAction("Save", SaveCommand) { Role = PageActionRole.Conf
 ```
 
 Use a text button only for an action with no standard icon (Filter, Sort, a word the user must read).
-
----
 
 ## SVG icons
 
@@ -287,8 +238,6 @@ The scale multiplies the SVG's own strokes, so it assumes icons drawn like the S
   <img src="images/header-glyph-weight.png" width="640" alt="A native UINavigationBar with SF Symbols above Spine's header bar on iOS 26: the same glass circles, Spine's glyphs with round ends and slightly lighter lines">
 </p>
 
----
-
 ## Async commands
 
 A `[RelayCommand]` on an async method gives an `IAsyncRelayCommand`; the action exposes it as `AsyncCommand` so the UI can bind to its busy state, and `ShowsBusy = true` makes the button itself show it ([A busy action](#a-busy-action)):
@@ -299,10 +248,57 @@ A `[RelayCommand]` on an async method gives an `IAsyncRelayCommand`; the action 
 private async Task SaveAsync() => await _dataService.SaveAsync();
 ```
 
----
-
 ## Desktop (Windows)
 
 On Windows, when the native title bar is shown (`IsTitleBarVisible = true`), page actions are rendered inside the title bar chrome using `TitleBar.LeadingContent` and `TitleBar.TrailingContent`. The same `PageActions` collection drives both header bar and title bar contexts, including changes made while the page shows — no extra code needed. A full-screen window (`ToggleFullscreen`) has no title bar, so its actions are in the header bar until the window leaves full screen.
 
 A page that hides the title bar has its header bar in the title bar's place, beside the caption buttons. The empty parts of the header bar then drag the window, as the title bar's do, and its buttons and search field take clicks. Spine keeps the window's passthrough regions for this: after each layout, every control that is on top in a drag region (the title bar's band, or a [hero header](hero-collection-view.md#windows-drag-region)) takes clicks, and the rest of the region drags. A hidden title bar takes no input.
+
+## Reference
+
+### Attribute properties
+
+| Attribute property | Default | Description |
+|---|---|---|
+| `Text` (constructor) | `null` | Label; leave it out for an icon-only button |
+| `Svg` | `null` | SVG resource name, e.g. `"settings.svg"` |
+| `Role` | `None` | `Confirm` (checkmark) or `Cancel` (X); see [Roles](#roles-confirm-and-cancel) |
+| `Placement` | `Secondary` | `Primary` (left) or `Secondary` (right); `Primary` for a `Cancel` role |
+| `Order` | `0` | Order among the page's declared actions |
+| `Badge` | `null` | Initial badge text |
+| `IsVisible` | `true` | Initial visibility |
+| `ShowsBusy` | `false` | `IsBusy` follows the async command while it runs; see [A busy action](#a-busy-action) |
+| `SpinsWhenBusy` | `false` | The icon turns while the action is busy, rather than only dimming |
+| `Haptic` | `None` | A haptic played on tap; see [A haptic on tap](#a-haptic-on-tap) |
+| `Command` | `null` | Name of the command property, when not derived from the member |
+
+### PageAction
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Text` | `string?` | — | Label shown on the button. `null` for icon-only buttons |
+| `Svg` | `string?` | `null` | Short name of an embedded SVG; changing it cross-fades |
+| `Badge` | `string?` | `null` | Short text in a small pill over the button, e.g. `"3"`; `null` hides it |
+| `ShowsDot` | `bool` | `false` | A small dot over the button with no text, for a state rather than a count ("the filter is changed"); ignored while `Badge` has text |
+| `BadgeColor` | `Color?` | `null` | The pill's or the dot's colour; `null` is the red of the native tab badges |
+| `DarkBadgeColor` | `Color?` | `null` | The `BadgeColor` in dark mode; `null` uses `BadgeColor` in both |
+| `IsEnabled` | `bool` | `true` | Whether the button responds to taps |
+| `IsBusy` | `bool` | `false` | Work the button started is under way: dimmed, no taps; see [A busy action](#a-busy-action) |
+| `SpinsWhenBusy` | `bool` | `false` | The icon turns while `IsBusy`, such as a refresh |
+| `IsSelected` | `bool` | `false` | Whether a toggle the button stands for is on; see [A toggle that is on](#a-toggle-that-is-on) |
+| `SelectedStyle` | `PageActionSelectedStyle` | `Filled` | How a selected button shows it: `Filled`, or `Tinted` (the glyph in the tint over a faint wash of it) |
+| `Tint` | `Color?` | `null` | A colour of the button's own for its glyph or text; it also fills a confirm or a selected button |
+| `DarkTint` | `Color?` | `null` | The `Tint` in dark mode; `null` uses `Tint` in both |
+| `IsVisible` | `bool` | `true` | Whether the button is shown; the next visible action in the slot takes over |
+| `Command` | `ICommand?` | — | Command executed when the button is tapped (fixed at creation); `null` for an action that opens a `Menu` |
+| `AsyncCommand` | `IAsyncRelayCommand?` | `null` | The same command, when the action was created with an `IAsyncRelayCommand` (fixed at creation); see [Async commands](#async-commands) |
+| `CommandParameter` | `object?` | `null` | Optional parameter forwarded to the command |
+| `Placement` | `PageActionPlacement` | `Secondary` | `Primary` (left) or `Secondary` (right) slot (fixed at creation) |
+| `Role` | `PageActionRole` | `None` | `Confirm` (checkmark) or `Cancel` (X) (fixed at creation); see [Roles](#roles-confirm-and-cancel) |
+| `Menu` | `MenuItems?` | `null` | A menu the button opens instead of running a command; see [An action that opens a menu](#an-action-that-opens-a-menu) |
+| `MenuShowsSelection` | `bool` | `false` | With a text action and a `Menu`, the text follows the picked row |
+| `Haptic` | `Haptic` | `None` | A haptic played on tap; see [A haptic on tap](#a-haptic-on-tap) |
+| `IsStatus` | `bool` | `false` | Shows the action as a status instead of a button; see [A status beside the buttons](#a-status-beside-the-buttons) |
+| `FontFamily` | `string?` | `null` | Font of a status's text; `null` is the app's default font |
+| `FontSize` | `double` | `13` | Size of a status's text |
+| `Description` | `string?` | `null` | What a screen reader says for an icon-only button; the tooltip of a status |

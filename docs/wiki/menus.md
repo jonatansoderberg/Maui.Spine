@@ -6,6 +6,10 @@ Windows. Any view can also have a context menu that opens on a long press or a r
 (see [Context menus](#context-menus)). One declaration, rendered natively everywhere, with
 icons, checkmarks, sections, submenus and destructive rows.
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. Menus, context menus, action sheets and alerts are each the platform's own; what each is built from and where the platforms differ is under [Platform notes](#platform-notes).
+
 ## The model
 
 | Type | What it is |
@@ -254,7 +258,9 @@ confirmation for a step that cannot be undone. A choice between several things i
 [action sheet](#action-sheets). More than one field is a page in a [sheet](sheets.md). A failed load
 is a line on the page, not an alert (see [Loading states](loading-states.md)).
 
-## Platform notes
+## Background
+
+### Platform notes
 
 | Platform | Building block | Notes |
 |---|---|---|

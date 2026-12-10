@@ -2,9 +2,11 @@
 
 Every page in a Spine application is made up of exactly three files. This document describes each file's role and how to wire them together in the project file.
 
----
-
 `dotnet new spine-page -n OrdersPage` writes the three files ([Getting started](getting-started.md#a-new-page)). Whole pages to copy, each with its three files in full, are in [the reference app](reference-app.md).
+
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The three files, and what the build does for them, are the same on all four.
 
 ## File layout
 
@@ -24,8 +26,6 @@ Pages/
     SettingsPage.View.xaml
     SettingsPage.ViewModel.cs
 ```
-
----
 
 ## `MyPage.cs` — code-behind
 
@@ -50,8 +50,6 @@ namespace MyApp.Pages;
 public partial class MyPage { public MyPage() => InitializeComponent(); }
 ```
 
----
-
 ## `MyPage.View.xaml` — XAML
 
 The root element must always be `<SpinePage>`. Bind the ViewModel via `x:TypeArguments` and `x:DataType`:
@@ -71,8 +69,6 @@ The root element must always be `<SpinePage>`. Bind the ViewModel via `x:TypeArg
 
 </SpinePage>
 ```
-
----
 
 ## `MyPage.ViewModel.cs` — ViewModel
 
@@ -117,8 +113,6 @@ They follow the view model's `OnAppearingAsync` and `OnDisappearingAsync` exactl
 
 The lifecycle hooks a ViewModel can override (`OnAppearingAsync`, `OnDisappearingAsync`, `OnResumedAsync`, and the back and close guards) are described in [Regions](regions.md#lifecycle-hooks). Work that should run, pause and stop with the page (`Poll`, `WhileVisible`, `PageLifetime`) is described in [Work that lives with the page](regions.md#work-that-lives-with-the-page). A load with a loading, error and empty state (`Load`, `TaskState`, `StateView`) is described in [Loading states](loading-states.md).
 
----
-
 ## Binding to the page from a template
 
 Inside a `DataTemplate` the `BindingContext` is the item, so a row that needs a command or a value from the page's view model has to reach up to it. Spine provides two markup extensions for that, so no page has to name an ancestor type:
@@ -142,8 +136,6 @@ Inside a `DataTemplate` the `BindingContext` is the item, so a row that needs a 
 
 Both resolve through the owning `SpinePage`, at any nesting depth, and work in sheet pages and tab pages alike. They replace `{Binding Source={RelativeSource AncestorType={x:Type ScrollView}}, Path=BindingContext.PickCommand}`, which breaks as soon as the container type changes.
 
----
-
 ## Project file entries
 
 None. The three files of a page need no entry in the project file: MAUI compiles every `.xaml` and `.cs` file in the
@@ -164,8 +156,6 @@ depends on and stops the build when that file is missing; give it its own file, 
 
 > A project that references Spine's projects instead of its packages imports
 > `src/Plugin.Maui.Spine/build/Plugin.Maui.Spine.targets` itself, as `samples/Directory.Build.targets` does.
-
----
 
 ## Global XAML namespaces
 
@@ -189,9 +179,9 @@ A namespace that no folder with XAML gives is added in the project file: a folde
 - A class library with XAML that references `Plugin.Maui.Spine` gets its own lines the same way, for its own assembly.
 - A project that references Spine's projects instead of its packages imports the packages' `build/*.props` itself, as `samples/Directory.Build.props` does.
 
----
+## Reference
 
-## Naming conventions
+### Naming conventions
 
 | Item | Convention | Example |
 |---|---|---|

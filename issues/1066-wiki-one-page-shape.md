@@ -2,7 +2,7 @@
 
 **GitHub:** https://github.com/jonatansoderberg/Maui.Spine/issues/1066
 **Branch:** issue/1066-wiki-one-page-shape
-**Status:** In Progress
+**Status:** Completed
 
 ## Plan
 
@@ -169,3 +169,21 @@ has a See also it is already last.
   test does.
 - **Editors do not edit each other's files.** A link from another file to a renamed heading is written to a
   list, and one pass applies them, since three editors work in one checkout without git.
+
+## The rest of the pages (2026-12-10)
+
+- The remaining 56 feature pages moved to the template by three editors working on separate lists, each page
+  checked with `ci/wiki-check.py --page` and `--lost-text origin/master`. Text that no longer appears word for
+  word is listed per page in the editors' notes: link texts that followed a renamed section ("Availability" →
+  "Platforms"), "see below" turned into a link when its table moved to Reference, a "See …" sentence turned into
+  a See also list, and one "None." under an old Registration heading that would have read as "no package".
+- `packages.md`: five links to `#availability` / `#platform-behavior` now point at `#platforms`.
+- `ci/wiki-pages.json`: `pending` is empty, so every page not listed under `own_shape` is checked.
+- `layouts.md` said a bindable layout reorders on "iOS and Mac Catalyst for now"; the code and `reorder.md` say
+  iOS, Mac Catalyst and Windows (`Reorder.IsSupportedOnLayouts`). Corrected.
+- New Platforms sections were written from the pages' own statements, the packages' target frameworks and
+  `IsSupported` in the code, not from runs. Pages that name Windows on that basis alone: `page-pattern.md`,
+  `strings.md`, `navigation-parameters.md`, `navigation-results.md`, `chat.md`, `markdown.md`, `page-actions.md`,
+  `purchases.md`, `code-field.md`, `menus.md`, `guards.md`, `design-tokens.md`, `ai-client.md`,
+  `custom-transitions.md`, `layouts.md`. Pages that say outright what was not run: `authentication.md`,
+  `server-azure-functions.md`, `theming.md`, `push-notifications-server.md`.

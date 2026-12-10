@@ -1,17 +1,11 @@
 # SVG
 
-```bash
-dotnet add package Plugin.Maui.Spine.Svg
-```
-
 `Plugin.Maui.Spine.Svg` does two things with SVG files embedded in an app, or in any assembly it is told about:
 
 - **`SvgImageSource`** renders them as bitmaps for MAUI `Image` and `ImageButton` controls, with tinting, padding, and automatic light/dark theme switching.
 - **`ISvgIconService`** turns them into icon files — a multi-size `.ico` for Windows, a template PDF for the Mac's menu bar, and PNGs at any size — for tray and window icons.
 
 Both are powered by **SkiaSharp** + **Svg.Skia** and share one resource cache, so a short filename like `"settings.svg"` means the same thing to either.
-
----
 
 ## Platforms
 
@@ -22,9 +16,13 @@ Both are powered by **SkiaSharp** + **Svg.Skia** and share one resource cache, s
 | iOS | ✅ Supported | — |
 | Mac Catalyst | ✅ Supported | PDF, 18 points (`SvgIconOptions.MacOsPdfSize`) |
 
----
+Windows renders an image at 1×, the other three for the screen's scale ([Density](#density)).
 
-## Registration
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Svg
+```
 
 With `UseSpine()` nothing is needed: it calls `UseSpineEmbeddedSvgImages()` with the assemblies given to `AddAssembly`, and `UseSpineSvgIcon()`. Call them yourself only to pass options or more assemblies, or in an app that does not call `UseSpine()`:
 
@@ -51,8 +49,6 @@ builder
 ```
 
 With Spine, call `UseSpineSvgIcon(o => …)` only to change the options — before or after `UseSpine()`, every call configures the same `SvgIconOptions`. `UseSpineEmbeddedSvgImages(...)` is additive: a later call scans only assemblies not seen before.
-
----
 
 ## Adding SVG assets
 
@@ -89,8 +85,6 @@ dotnet add package Plugin.Maui.Spine.Svg.Icons
 **Delete and remove** use `Delete.svg` (`SpineIcons.Delete`), in menus, action sheets, swipe actions and header buttons alike. `Trashcan.svg` is the trash can as an object, not the action.
 
 Referencing it is all it takes: `Plugin.Maui.Spine.Svg` loads the assembly by name at startup and its files resolve like the app's own. `SpineIcons` lists every file name as a constant (`SpineIcons.Bell` is `"Bell.svg"`); plain strings work just as well. `SpineIcons.All` holds every name, for a picker or a gallery. The package is `net10.0` and holds nothing but the SVG files and those constants; for a trimmed build its targets root the assembly so it is kept.
-
----
 
 ## XAML usage
 
@@ -220,26 +214,6 @@ the lines are made heavier; the header bar turns it on together with its `LineWi
 <Image SvgImageSource.Svg="chevronleft.svg" SvgImageSource.LineWidthScale="1.5" SvgImageSource.RoundLineEnds="True" />
 ```
 
----
-
-## Attached properties reference
-
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `SvgImageSource.Svg` | `string` | `null` | Short SVG filename (e.g. `"fish.svg"`) |
-| `SvgImageSource.EnableSvg` | `bool` | `false` | Not needed: setting `Svg` turns rendering on. Kept for styles that set it |
-| `SvgImageSource.LightTintColor` | `Color` | `Black` | Tint applied in light theme; `Transparent` keeps the SVG's own colours |
-| `SvgImageSource.DarkTintColor` | `Color` | `White` | Tint applied in dark theme; `Transparent` keeps the SVG's own colours |
-| `SvgImageSource.TintColor` | `Color` | `null` | One tint for both themes; overrides `LightTintColor` and `DarkTintColor` |
-| `SvgImageSource.Padding` | `Thickness` | `5` | Padding inside the rendered bitmap |
-| `SvgImageSource.AdjustColorsForDark` | `bool?` | `null` | Dark tones for the SVG's own colours in the dark theme; `null` follows `SvgImageOptions.AdjustColorsForDark` |
-| `SvgImageSource.LineWidthScale` | `double` | `1` | Multiplies every stroke width |
-| `SvgImageSource.RoundLineEnds` | `bool` | `false` | Round ends and corners on every stroke |
-
-Setting `Svg` or any other of these properties renders the image again.
-
----
-
 ## Programmatic rendering (C#)
 
 Use `SvgBitmapLoader` directly when you need an `ImageSource` outside of XAML:
@@ -257,19 +231,9 @@ ImageSource? padded = SvgBitmapLoader.LoadFromEmbedded(
     resourceName, 48, 48, Colors.Black, new Thickness(4));
 ```
 
----
-
-## Density
-
-Sizes are points (dp on Android). `SvgBitmapLoader` renders the bitmap for the screen it will be shown on and returns a `SvgBitmapImageSource` that carries the scale: a 44-point icon on a 3× iPhone is a 132-pixel PNG decoded back to 44 points, so every pixel is its own. `UseSpineEmbeddedSvgImages()` registers the image source service that does the decoding on iOS, Mac Catalyst and Android. Windows renders at 1×, because a WinUI `BitmapImage` decoded from a stream shows its own pixels.
-
----
-
 ## Theme awareness
 
 The `SvgImageSourceBehavior` automatically re-renders when the app theme changes between light and dark. Set both `LightTintColor` and `DarkTintColor` for seamless theme transitions.
-
----
 
 ## Icon files
 
@@ -294,6 +258,47 @@ byte[] pdf = icon.GetMacOsPdf();                             // PDF for the Mac'
 
 `theme` is `SvgTheme.Light` unless given. It picks `LightTintColor` or `DarkTintColor` for the `.ico` and the PNG. A returned path is absolute and safe to pass directly to platform window or tray APIs.
 
+### Disk cache
+
+The `…FilePath` methods write to `SvgIconOptions.CacheDirectory`, which by default is:
+
+```
+%LOCALAPPDATA%/SvgIconCache/
+```
+
+(or the platform's equivalent of the local application data folder.)
+
+The file name follows `FileNameTemplate`: the icon's name (the SVG's file name without extension, or `icon` for `FromSvg`, unless a name is passed) and the first 16 characters of a SHA-256 hash of the SVG file's bytes. The dark render adds `_dark` and a PNG adds its size, as in `settings_<hash>_dark_32px.png`. If the file already exists at that path, it is returned without being written again.
+
+## Do not
+
+- Do **not** use a returned icon path as a MAUI `ImageSource` — it is a raw file path for platform-native icon APIs.
+- Do **not** use `ISvgIconService` for inline MAUI view images — use the `SvgImageSource` attached properties instead.
+
+## Background
+
+### Density
+
+Sizes are points (dp on Android). `SvgBitmapLoader` renders the bitmap for the screen it will be shown on and returns a `SvgBitmapImageSource` that carries the scale: a 44-point icon on a 3× iPhone is a 132-pixel PNG decoded back to 44 points, so every pixel is its own. `UseSpineEmbeddedSvgImages()` registers the image source service that does the decoding on iOS, Mac Catalyst and Android. Windows renders at 1×, because a WinUI `BitmapImage` decoded from a stream shows its own pixels.
+
+## Reference
+
+### Attached properties reference
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SvgImageSource.Svg` | `string` | `null` | Short SVG filename (e.g. `"fish.svg"`) |
+| `SvgImageSource.EnableSvg` | `bool` | `false` | Not needed: setting `Svg` turns rendering on. Kept for styles that set it |
+| `SvgImageSource.LightTintColor` | `Color` | `Black` | Tint applied in light theme; `Transparent` keeps the SVG's own colours |
+| `SvgImageSource.DarkTintColor` | `Color` | `White` | Tint applied in dark theme; `Transparent` keeps the SVG's own colours |
+| `SvgImageSource.TintColor` | `Color` | `null` | One tint for both themes; overrides `LightTintColor` and `DarkTintColor` |
+| `SvgImageSource.Padding` | `Thickness` | `5` | Padding inside the rendered bitmap |
+| `SvgImageSource.AdjustColorsForDark` | `bool?` | `null` | Dark tones for the SVG's own colours in the dark theme; `null` follows `SvgImageOptions.AdjustColorsForDark` |
+| `SvgImageSource.LineWidthScale` | `double` | `1` | Multiplies every stroke width |
+| `SvgImageSource.RoundLineEnds` | `bool` | `false` | Round ends and corners on every stroke |
+
+Setting `Svg` or any other of these properties renders the image again.
+
 ### `SvgIconOptions` reference
 
 Set them in `UseSpineSvgIcon(options => …)`.
@@ -311,21 +316,7 @@ Set them in `UseSpineSvgIcon(options => …)`.
 | `PngQuality` | `int` | `100` | PNG encoding quality (0–100) |
 | `MacOsPdfSize` | `int` | `18` | Page size of the Mac's PDF, in points |
 
-### Disk cache
-
-The `…FilePath` methods write to `SvgIconOptions.CacheDirectory`, which by default is:
-
-```
-%LOCALAPPDATA%/SvgIconCache/
-```
-
-(or the platform's equivalent of the local application data folder.)
-
-The file name follows `FileNameTemplate`: the icon's name (the SVG's file name without extension, or `icon` for `FromSvg`, unless a name is passed) and the first 16 characters of a SHA-256 hash of the SVG file's bytes. The dark render adds `_dark` and a PNG adds its size, as in `settings_<hash>_dark_32px.png`. If the file already exists at that path, it is returned without being written again.
-
----
-
-## Key classes
+### Key classes
 
 | Class | Role |
 |---|---|
@@ -337,10 +328,3 @@ The file name follows `FileNameTemplate`: the icon's name (the SVG's file name w
 | `ISvgIconService` | Creates an `SvgIcon` from an SVG: embedded, a string or a stream |
 | `SvgIcon` | Renders `.ico`, PNG and PDF, in memory or as a file in the cache folder |
 | `SvgIconOptions` | Options for icon files: sizes, cache folder, file names, padding, tints, quality |
-
----
-
-## Do not
-
-- Do **not** use a returned icon path as a MAUI `ImageSource` — it is a raw file path for platform-native icon APIs.
-- Do **not** use `ISvgIconService` for inline MAUI view images — use the `SvgImageSource` attached properties instead.

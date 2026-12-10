@@ -1,16 +1,18 @@
 # AI in the app
 
-```bash
-dotnet add package Plugin.Maui.Spine.AI
-```
-
 `Plugin.Maui.Spine.AI` gives the app one `IChatClient` per named feature. A feature runs on the app's [Spine.Server.AI](ai-server.md) backend, on a model on the device such as Apple Intelligence, or on the device first and then the server. App code sees the same Microsoft.Extensions.AI `IChatClient` wherever the model runs. There are no provider keys in the app: server features run with the server's keys and under its budgets.
 
 The design is in [the proposal](../proposals/spine-ai.md), §7. To put a feature on screen as a conversation, see [Chat](chat.md).
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The server client, the fallback chain and the usage meter are also built for `net10.0`, for tests and clients that are not MAUI apps ([Packages](packages.md#target-frameworks)). A model on the device is the app's own reference: `AppleIntelligenceChatClient` needs iOS or macOS 26 (see [Setup](#setup)).
 
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.AI
+```
 
 ```csharp
 builder.UseSpineAI(o =>
@@ -170,7 +172,9 @@ public partial class PostcardViewModel(IAIAssets assets) : ViewModelBase
 
 The lookups go to `AssetsBackend` when it is set, for images served by another service such as a Functions app of their own, and otherwise to `Backend`. They carry the same `Authorization` and installation headers as the features, so the server's per-installation order limit applies.
 
-## Options
+## Reference
+
+### SpineAIOptions
 
 | Option | |
 |---|---|

@@ -8,25 +8,21 @@ A page can return a typed result to its caller. The caller `await`s the navigati
 </p>
 <p align="center"><sub>A full-screen sheet returns a result; the caller awaits it and shows it</sub></p>
 
----
-
-## Overview
-
 Getting a result requires changes on both sides:
 
 1. The target page declares it produces a result by implementing `INavigableWithResult<TResult>`.
 2. The target ViewModel calls `INavigationService.ReturnAsync(result)` to deliver the result.
 3. The caller uses `NavigateToWithResultAsync<TPage, TResult>()` and checks the returned `NavigationResult<TResult>`.
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows.
 
 ## Step 1 — Define the result type
 
 ```csharp
 public sealed record ConfirmPageResult(string Message);
 ```
-
----
 
 ## Step 2 — Declare the page as returning a result
 
@@ -44,8 +40,6 @@ public partial class ConfirmPage : INavigableWithResult<ConfirmPageResult>
     public ConfirmPage() => InitializeComponent();
 }
 ```
-
----
 
 ## Step 3 — Return the result from the ViewModel
 
@@ -65,8 +59,6 @@ public partial class ConfirmPageViewModel(INavigationService _navigation) : View
         await _navigation.BackAsync();
 }
 ```
-
----
 
 ## Step 4 — Await the result in the caller
 
@@ -88,17 +80,6 @@ private async Task ShowConfirmWithResult()
     }
 }
 ```
-
----
-
-## `NavigationResult<TResult>` properties
-
-| Property | Type | Description |
-|---|---|---|
-| `IsSuccess` | `bool` | `true` when `ReturnAsync` was called (even with `null`); `false` when the page was dismissed, or closed with `CloseAsync` or `BackAsync` |
-| `Value` | `TResult?` | The result value when `IsSuccess` is `true`; `default` otherwise |
-
----
 
 ## Combining parameters and results
 
@@ -165,3 +146,12 @@ var result = await _navigation
 if (result is { IsSuccess: true, Value: { } target })
     Compare(target);
 ```
+
+## Reference
+
+### `NavigationResult<TResult>` properties
+
+| Property | Type | Description |
+|---|---|---|
+| `IsSuccess` | `bool` | `true` when `ReturnAsync` was called (even with `null`); `false` when the page was dismissed, or closed with `CloseAsync` or `BackAsync` |
+| `Value` | `TResult?` | The result value when `IsSuccess` is `true`; `default` otherwise |

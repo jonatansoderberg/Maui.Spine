@@ -1,18 +1,11 @@
 # Barcodes and scanning
 
-```bash
-dotnet add package Plugin.Maui.Spine.Barcodes   # draw codes
-dotnet add package Plugin.Maui.Spine.Scanner    # read them with the camera
-```
-
 Two packages, split so that an app that only shows codes needs no camera permission and no ML Kit:
 
 - **`Plugin.Maui.Spine.Barcodes`** encodes QR, Data Matrix, Aztec, PDF417 and the common linear codes to a `BarcodeMatrix`, an SVG or a `BarcodeView`. A symbol can be held to an exact size, such as a 12 × 12 Data Matrix for a 12 × 12 display. `LightGridReader` reads a code shown by a grid of lamps. The codec targets `net10.0` too, so a server or a test can use it.
 - **`Plugin.Maui.Spine.Scanner`** reads codes with the camera: a ready-made scan sheet that `IBarcodeScanner` opens, and a `BarcodeScannerView` for a page of the app's own. Vision reads the standard codes on iOS and Mac Catalyst, ML Kit on Android, and the light-grid reader runs next to them when asked. The view lives in `Plugin.Maui.Spine.Scanner.Core`, which the package brings; an app without the main package references that one alone ([The view without Spine](#the-view-without-spine)).
 
-Encoding is built on [ZXing.Net](https://github.com/micjahn/ZXing.Net) (Apache-2.0), behind Spine's own types. The Showcase app's Barcodes page has a generator, a 12 × 12 word clock that shows a pairing code, and the scan sheet.
-
----
+Encoding is built on [ZXing.Net](https://github.com/micjahn/ZXing.Net) (Apache-2.0), behind Spine's own types.
 
 ## Platforms
 
@@ -24,9 +17,34 @@ Encoding is built on [ZXing.Net](https://github.com/micjahn/ZXing.Net) (Apache-2
 | Windows | ✅ | ❌ No handler yet |
 | `net10.0` (server, tests) | ✅ Encoding and `LightGridReader`; no `BarcodeView` | — |
 
+`BarcodeScannerView.IsSupported` says whether this device has a camera the scanner can use, without asking for permission or starting a camera, so an app can hide its scan button where scanning cannot work. It is `true` on iOS and Mac Catalyst with a camera (`false` in the iOS simulator), on Android with any camera, and `false` on Windows. A camera the user has refused still counts as supported; that shows up as `PermissionDenied` once the view runs.
+
+```xml
+<Button Text="Scan" Command="{Binding ScanCommand}" IsVisible="{x:Static BarcodeScannerView.IsSupported}" />
+```
+
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Barcodes   # draw codes
+dotnet add package Plugin.Maui.Spine.Scanner    # read them with the camera
+```
+
 Neither package needs a registration call of its own in a Spine app: Barcodes has nothing to register, and `UseSpine()` registers the Scanner (see [Scanning](#scanning)).
 
----
+What the Scanner needs:
+
+1. Reference `Plugin.Maui.Spine.Scanner`. `UseSpine()` registers it: the camera handlers, the scan sheet, `IBarcodeScanner` and the strings.
+2. **iOS and Mac Catalyst:** add `NSCameraUsageDescription` to `Platforms/iOS/Info.plist` and `Platforms/MacCatalyst/Info.plist`. iOS ends an app that asks for the camera without it; the view checks first, and instead reports `ScannerProblem.Failed` with *Add NSCameraUsageDescription to Info.plist to use the camera.* A sandboxed Mac Catalyst app also needs the `com.apple.security.device.camera` entitlement.
+
+   ```xml
+   <key>NSCameraUsageDescription</key>
+   <string>Scans the code on the clock to pair it.</string>
+   ```
+
+3. **Android:** API 23 or later. CameraX 1.6 declares 23, so an app below it fails the manifest merge; set `SupportedOSPlatformVersion` for Android to 23.0. The package declares `android.permission.CAMERA` itself (and `android.hardware.camera.any` as not required), so the app's manifest needs nothing. ML Kit's model is bundled, so scanning works offline from the first launch.
+
+The view asks for the camera permission the first time it shows. On Android a permission granted later in Settings is picked up when the app comes back, without reopening the scanner (iOS restarts the app when a privacy setting changes).
 
 ## Generating
 
@@ -121,8 +139,6 @@ string bars = Barcode.Encode("SPINE-128", BarcodeFormat.Code128).ToSvg(linearHei
 
 The document is one unit per module with the quiet zone included, and `shape-rendering="crispEdges"`, so it scales without seams. Each run of dark modules in a row is one path segment, which keeps the file small. A linear code is drawn `linearHeight` modules high (default 40).
 
----
-
 ## BarcodeView
 
 A `GraphicsView` that draws a code. Set `Value` and `Format`, or hand it a ready `Matrix`:
@@ -148,23 +164,7 @@ A 2D code keeps its aspect and centres itself; a linear code fills the width and
 
 Keep the background light and the quiet zone clear; a scanner needs light around the code. The namespace is `Plugin.Maui.Spine.Barcodes` (assembly `Plugin.Maui.Spine.Barcodes`); add it to the app's global xmlns to use the view without a prefix.
 
----
-
 ## Scanning
-
-### Setup
-
-1. Reference `Plugin.Maui.Spine.Scanner`. `UseSpine()` registers it: the camera handlers, the scan sheet, `IBarcodeScanner` and the strings.
-2. **iOS and Mac Catalyst:** add `NSCameraUsageDescription` to `Platforms/iOS/Info.plist` and `Platforms/MacCatalyst/Info.plist`. iOS ends an app that asks for the camera without it; the view checks first, and instead reports `ScannerProblem.Failed` with *Add NSCameraUsageDescription to Info.plist to use the camera.* A sandboxed Mac Catalyst app also needs the `com.apple.security.device.camera` entitlement.
-
-   ```xml
-   <key>NSCameraUsageDescription</key>
-   <string>Scans the code on the clock to pair it.</string>
-   ```
-
-3. **Android:** API 23 or later. CameraX 1.6 declares 23, so an app below it fails the manifest merge; set `SupportedOSPlatformVersion` for Android to 23.0. The package declares `android.permission.CAMERA` itself (and `android.hardware.camera.any` as not required), so the app's manifest needs nothing. ML Kit's model is bundled, so scanning works offline from the first launch.
-
-The view asks for the camera permission the first time it shows. On Android a permission granted later in Settings is picked up when the app comes back, without reopening the scanner (iOS restarts the app when a privacy setting changes).
 
 ### The scan sheet
 
@@ -197,7 +197,7 @@ public partial class PairViewModel(IBarcodeScanner scanner) : ViewModelBase
 }
 ```
 
-`ScanAsync()` without options reads every standard code. `IsSupported` is `BarcodeScannerView.IsSupported` ([Availability](#availability)). The service is one line over the navigation call, which still works and is what to use for the outcome in full (`NavigationResult<BarcodeScanResult>`):
+`ScanAsync()` without options reads every standard code. `IsSupported` is `BarcodeScannerView.IsSupported` ([Platforms](#platforms)). The service is one line over the navigation call, which still works and is what to use for the outcome in full (`NavigationResult<BarcodeScanResult>`):
 
 ```csharp
 var scan = await navigation.NavigateToWithResultAsync<BarcodeScannerPage, BarcodeScanOptions, BarcodeScanResult>(
@@ -278,14 +278,6 @@ builder.UseMauiApp<App>().UseSpineScannerView();
 
 The scan sheet and `IBarcodeScanner` are Spine pages and services, and stay in `Plugin.Maui.Spine.Scanner`. The namespace is `Plugin.Maui.Spine.Scanner` in both packages, and `Plugin.Maui.Spine.Scanner` forwards the types that moved, so an app that already references it only upgrades.
 
-### Availability
-
-`BarcodeScannerView.IsSupported` says whether this device has a camera the scanner can use, without asking for permission or starting a camera, so an app can hide its scan button where scanning cannot work. It is `true` on iOS and Mac Catalyst with a camera (`false` in the iOS simulator), on Android with any camera, and `false` on Windows. A camera the user has refused still counts as supported; that shows up as `PermissionDenied` once the view runs.
-
-```xml
-<Button Text="Scan" Command="{Binding ScanCommand}" IsVisible="{x:Static BarcodeScannerView.IsSupported}" />
-```
-
 ### Problems
 
 | `ScannerProblem` | When | Default text (key) |
@@ -299,8 +291,6 @@ The scan sheet and `IBarcodeScanner` are Spine pages and services, and stay in `
 The texts ship in English and Swedish under `Spine.Scanner.*`, with `Spine.Scanner.Title`, `Spine.Scanner.Prompt` and `Spine.Scanner.Torch` for the sheet. An app overrides any key in its own strings (see [Strings](strings.md)). A problem that comes from a platform error carries the platform's own message in brackets after the default text, so a report from a user says what went wrong.
 
 On iOS, Vision reports a UPC-A code as EAN-13 with a leading zero, so asking for `UpcA` gives a result with `Format = Ean13` and 13 digits there.
-
----
 
 ## Light grids
 
@@ -351,8 +341,6 @@ else
 | `Diagnostics` | The steps and their timings. Log it when a code is not read |
 
 One instance keeps its working memory between images, so a live camera does not allocate per frame. It is not thread-safe: give each camera its own. `Read` does not throw for a bad image; a frame it cannot make sense of is a miss, and `Diagnostics` says why. It throws only for wrong arguments, such as a stride smaller than the width.
-
----
 
 ## A pairing code on a word clock
 
@@ -410,8 +398,6 @@ static string Spell(long n, string alphabet, int length)
 
 Crockford Base32 reads `I` and `L` as `1` and `O` as `0` when a person types it back; map those before looking the letters up.
 
----
-
 ## Limits
 
 - **Light grids are Data Matrix only**, in the square sizes 10 × 10 to 26 × 26 (even sizes). `LightGridReader` throws `NotSupportedException` for any other grid; a custom code for other grid sizes may come later.
@@ -421,7 +407,11 @@ Crockford Base32 reads `I` and `L` as `1` and `O` as `0` when a person types it 
 - **The back camera.** The scanner uses the back camera; without one it falls back to another camera on the device. There is no camera switch.
 - **Light on dark.** Most phone cameras read an `IsInverted` code; not every scanner does.
 
-## Related
+## Sample
+
+The Showcase app's Barcodes page has a generator, a 12 × 12 word clock that shows a pairing code, and the scan sheet.
+
+## See also
 
 - [Strings](strings.md): overriding the scanner's text
 - [Navigation results](navigation-results.md): how `NavigateToWithResultAsync` returns the scan

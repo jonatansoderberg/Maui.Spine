@@ -1,18 +1,20 @@
 # Sign-in on the server
 
-```bash
-dotnet add package Plugin.Maui.Spine.Server.Authentication
-```
-
 `Plugin.Maui.Spine.Server.Authentication` is the server half of sign-in for a Spine app. It follows the usual mobile pattern: the platform's own sign-in sheet hands the app an ID token, and the app's server checks that token and issues its own short-lived access token and rotating refresh token. Email and password sign-in is built in, with verification codes, lockout and password reset. Deleting an account revokes Apple's tokens, as the App Store requires.
 
-The package is a plain `net10.0` library with a framework reference to ASP.NET Core, so a Minimal API and an Azure Functions isolated worker can both host it. It does not reference `Plugin.Maui.Spine.Server`, so an app can have sign-in without push. The design is in [the proposal](../proposals/spine-authentication.md), §5.5 and §5.6.
+It does not reference `Plugin.Maui.Spine.Server`, so an app can have sign-in without push. The design is in [the proposal](../proposals/spine-authentication.md), §5.5 and §5.6.
 
 Where a platform has no native sheet for a provider (Apple on Android and Windows, Google on iOS, any OpenID Connect provider), the server brokers a sign-in through the system browser. See [Browser sign-in](#browser-sign-in). The app half is [`Plugin.Maui.Spine.Authentication`](authentication.md) (#519, browser sign-in #557).
 
----
+## Platforms
+
+The package is a plain `net10.0` library with a framework reference to ASP.NET Core, so a Minimal API and an Azure Functions isolated worker can both host it. What has not run against the real providers, or under Azure Functions, is under [Limits](#limits).
 
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Server.Authentication
+```
 
 ```csharp
 builder.Services.AddSingleton<ISpineAuthEmailSender, MyEmailSender>();   // when EmailPassword() is on
@@ -242,13 +244,15 @@ public Task<IResult> Token([HttpTrigger(AuthorizationLevel.Anonymous, "post", Ro
 
 Server.AI's default caller is the authenticated user's `sub`, so a signed-in user gets the features' `SignedIn` limits, and realtime features answer them. Under ASP.NET Core this needs only `app.UseAuthentication()`. Under Functions, set `ai.Identify` to read `GetSpineUserIdAsync()`.
 
-## Sample
+## Limits
 
-The Showcase server (`samples/MauiSpineSampleApp.Server`) turns on Sign in with Apple for the Showcase's bundle id, plus email and password. The browser sign-in turns on when user secrets hold `Auth:Apple:ServicesId` (with `TeamId`, `KeyId` and `PrivateKey`) or `Auth:Google:WebClientId` and `WebClientSecret`. It returns to `se.cosmomedia.spineshowcase:` or a loopback address, at `http://localhost:5100/auth` unless `Auth:PublicUrl` says otherwise. The codes are written to its log by `LogEmailSender`. It also maps a protected `GET /sample/me`, and its push register takes the user from the token. `send.http` has the steps. Without `Auth:SigningKey` in user secrets, the sample makes a signing key at startup, so every session ends with a restart, just as the in-memory users do.
-
-## Not verified yet
+Not verified yet:
 
 - A real Sign in with Apple token from the native sheet, and a real authorization-code exchange and revocation. The tests use a stub issuer and a stub of Apple's endpoints; a device run comes with the app half (#519).
 - Real Google and Microsoft tokens.
 - The browser sign-in against real providers. Against Apple's and Google's real discovery documents, `/start` led to their authorize pages; with placeholder client ids, neither got further. The callback, the code exchange and Apple's form_post ran only against stubs.
 - The handlers under Azure Functions: the routes of `Plugin.Maui.Spine.Server.AzureFunctions` were reached in a local Functions host with nothing registered; no sign-in ran through them.
+
+## Sample
+
+The Showcase server (`samples/MauiSpineSampleApp.Server`) turns on Sign in with Apple for the Showcase's bundle id, plus email and password. The browser sign-in turns on when user secrets hold `Auth:Apple:ServicesId` (with `TeamId`, `KeyId` and `PrivateKey`) or `Auth:Google:WebClientId` and `WebClientSecret`. It returns to `se.cosmomedia.spineshowcase:` or a loopback address, at `http://localhost:5100/auth` unless `Auth:PublicUrl` says otherwise. The codes are written to its log by `LogEmailSender`. It also maps a protected `GET /sample/me`, and its push register takes the user from the token. `send.http` has the steps. Without `Auth:SigningKey` in user secrets, the sample makes a signing key at startup, so every session ends with a restart, just as the in-memory users do.

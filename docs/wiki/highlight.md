@@ -1,9 +1,5 @@
 # Highlight
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.Highlight
-```
-
 Draws attention to any view: a rim of moving colour while a model works on a card, rings that say "tap here", a sweep of light, a point of light running along a border, or a halo that breathes. One attached property picks the kind; others say how often it plays, whether it plays now, and whether it plays only until it has been seen once on this install.
 
 ```xml
@@ -17,10 +13,6 @@ Draws attention to any view: a rim of moving colour while a model works on a car
         Highlight.Kind="Pulse" Highlight.Repeat="UntilTapped" Highlight.Key="onboarding.add" />
 ```
 
-The attached properties need no registration. `IHighlights` (play from code, forget keys) is registered by `UseSpine()` for an app that references the package; an app that does not call `UseSpine()` calls `builder.UseSpineHighlights()` itself. The package references `Plugin.Maui.Spine` either way.
-
----
-
 ## Platforms
 
 | Platform | Status |
@@ -32,7 +24,13 @@ The attached properties need no registration. `IHighlights` (play from code, for
 
 Each kind is drawn by the platform, above the view's content and without a layout pass: Core Animation layers on Apple, one drawable in an overlay on Android, Composition visuals on Windows. On Apple and Windows the animations run on the compositor, with no C# per frame. Spotlight and tours are a MAUI view over the window (`SpineOverlay`), the same on every platform. No SkiaSharp.
 
----
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Highlight
+```
+
+The attached properties need no registration. `IHighlights` (play from code, forget keys) is registered by `UseSpine()` for an app that references the package; an app that does not call `UseSpine()` calls `builder.UseSpineHighlights()` itself. The package references `Plugin.Maui.Spine` either way.
 
 ## Kinds
 
@@ -50,21 +48,6 @@ One cycle is 2.4 s for Edge, 1.6 s for Pulse, 1.5 s for Sheen (a 1.3 s sweep aft
 `Sheen` is not [Shimmer](shimmer.md): Shimmer sweeps over grey placeholders while data loads, with the content not there yet; Sheen sweeps once over a real, finished control to mark it as new.
 
 On Windows, Composition has no conic gradient, so Edge's rim is a turning linear gradient, and Edge's glow and Breathe's halo are a one-colour shadow.
-
-## Properties
-
-| Attached property | Default | Purpose |
-|---|---|---|
-| `Highlight.Kind` | `None` | The kind. `None` removes the highlight. |
-| `Highlight.Repeat` | the kind's own | `Once`, a number such as `3`, `Forever` or `UntilTapped`. |
-| `Highlight.IsActive` | `true` | Plays while true. Each time it turns true the highlight starts again, so bind it to a busy flag. |
-| `Highlight.Key` | none | Plays only until a highlight with this key has been seen once on this install. |
-| `Highlight.Tip` | none | Announced to screen readers when the highlight starts. While Edge, Trace or Breathe runs it is also the view's semantic hint. |
-| `Highlight.Intensity` | `1` | 0–1: the rim's width, the opacity and the glow. |
-| `Highlight.Colors` | none | The colours, in XAML a comma-separated list: `Highlight.Colors="#5B8CFF, #FF6FA8"`. |
-| `Highlight.Outset` | `12` | Points that halos may use outside the view. |
-
-`Highlight.Ended` is raised when a highlight ends by itself or by a tap, with the view, the kind and whether a tap ended it. It is not raised when the kind is cleared or `IsActive` turns false.
 
 ## When it plays
 
@@ -168,6 +151,23 @@ await highlights.PlayAsync(saveButton, HighlightKind.Pulse, HighlightRepeat.Time
 - **Materials.** The layers sit on the view's own layer, above glass or blur.
 - **MeshBackground and Shimmer.** An Edge on a card over a mesh needs nothing special; Edge and `Skeleton.IsActive` on the same layout are allowed.
 - **Lists.** In a `CollectionView` template, bind `IsActive` per row; the highlight follows the rows as the list recycles them. A `Key` in a template is one key for every row.
+
+## Reference
+
+### Highlight
+
+| Attached property | Default | Purpose |
+|---|---|---|
+| `Highlight.Kind` | `None` | The kind. `None` removes the highlight. |
+| `Highlight.Repeat` | the kind's own | `Once`, a number such as `3`, `Forever` or `UntilTapped`. |
+| `Highlight.IsActive` | `true` | Plays while true. Each time it turns true the highlight starts again, so bind it to a busy flag. |
+| `Highlight.Key` | none | Plays only until a highlight with this key has been seen once on this install. |
+| `Highlight.Tip` | none | Announced to screen readers when the highlight starts. While Edge, Trace or Breathe runs it is also the view's semantic hint. |
+| `Highlight.Intensity` | `1` | 0–1: the rim's width, the opacity and the glow. |
+| `Highlight.Colors` | none | The colours, in XAML a comma-separated list: `Highlight.Colors="#5B8CFF, #FF6FA8"`. |
+| `Highlight.Outset` | `12` | Points that halos may use outside the view. |
+
+`Highlight.Ended` is raised when a highlight ends by itself or by a tap, with the view, the kind and whether a tap ended it. It is not raised when the kind is cleared or `IsActive` turns false.
 
 ## Sample
 

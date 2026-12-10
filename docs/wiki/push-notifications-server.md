@@ -1,29 +1,22 @@
 # Push (server)
 
-```bash
-dotnet add package Plugin.Maui.Spine.Server
-```
-
 `Plugin.Maui.Spine.Server` is the backend half of Spine.PushNotifications: the register of devices, the tag
 expressions that address them, the transports that reach APNs, FCM and WNS, and the endpoints the app
-registers through. It is a plain `net10.0` library — no MAUI — so an ASP.NET Core service or an
-Azure Functions isolated worker can reference it directly.
+registers through.
 
 The app half is [`Plugin.Maui.Spine.PushNotifications`](push-notifications.md). The two share `Plugin.Maui.Spine.Common`, which is where
 `PushInstallation`, the `spine.*` keys and the widget tree model live.
 
----
+## Platforms
 
-## Why the register is yours
-
-Spine sends straight to Apple, Google and Microsoft rather than through a hosted service. What such a service
-solves — storing tokens, fanning out, matching tags — is a table and a loop at this scale, and what
-it does not solve is exactly what Spine is for: Live Activities, widgets, and Windows. Everything
-sits behind `IPushTransport`, so a hub-backed transport can be added later without the app noticing.
-
----
+It is a plain `net10.0` library — no MAUI — so an ASP.NET Core service or an
+Azure Functions isolated worker can reference it directly. Sending to Windows has not been verified end to end on a real machine ([Limits](#limits)).
 
 ## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Server
+```
 
 ```csharp
 services.AddSpinePushNotifications(o =>
@@ -69,8 +62,6 @@ name of what is missing, rather than failing on the first send.
 | `AllowTagsAsync` | Narrows them further with a check that waits, such as a purchase ledger (`IPurchaseLedger.IsActiveAsync` / `IsUnlockedAsync` with `CallerKeys.Installation(installation.Id)`). Runs after `AllowTags`, on what it kept |
 | `Authenticate` | Gates the registration endpoints. Unset accepts everything |
 | `UserId` | The signed-in user of the request. When set, its answer replaces the body's `UserId` and `user:` tags, so `PushTarget.User(id)` reaches only devices that signed in as that user: `o.UserId = request => request.GetSpineUserIdAsync();` with `Plugin.Maui.Spine.Server.Authentication` |
-
----
 
 ## Sending
 
@@ -261,8 +252,6 @@ and fetches a new one when WNS answers 401.
 with the service's own reason. An installation reported `Invalid` — a dead token, an unregistered
 device, a 410 — is removed from the register on the way out, so the same device is not retried.
 
----
-
 ## The register
 
 ```csharp
@@ -281,8 +270,6 @@ public interface IPushInstallationStore
 a read never has a side effect. `AzureTablePushInstallationStore` is the one for Azure Table Storage,
 behind `UseAzureTableStore`. `InMemoryPushInstallationStore` is the shape to copy — an
 implementation over Cosmos DB or SQL is about a hundred lines.
-
----
 
 ## Registration endpoints
 
@@ -312,9 +299,16 @@ A `PUT` whose body disagrees with the path, or that carries no handle, is a 400.
 saying no is a 401. `UpdatedAt` is stamped by the server, not read from the body: a device with a
 wrong clock must not look freshly registered, since that is what `PruneAsync` goes by.
 
----
+## Background
 
-## Not in v1
+### Why the register is yours
+
+Spine sends straight to Apple, Google and Microsoft rather than through a hosted service. What such a service
+solves — storing tokens, fanning out, matching tags — is a table and a loop at this scale, and what
+it does not solve is exactly what Spine is for: Live Activities, widgets, and Windows. Everything
+sits behind `IPushTransport`, so a hub-backed transport can be added later without the app noticing.
+
+## Limits
 
 | | Where it went |
 |---|---|

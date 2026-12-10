@@ -2,7 +2,9 @@
 
 Spine uses an `ISpineTransitions` implementation to animate pages as they enter and leave the navigation stack. The built-in `DefaultSpineTransitions` moves pages the way iOS's navigation does, on every platform, but you can replace or extend it with your own implementation.
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows, with the same default motion on each. What differs: the moving page's rounded corners on iOS 26 and the duration ([Default animations](#default-animations)), and the engine the motion runs on ([Animating on the platform's engine](#animating-on-the-platforms-engine)).
 
 ## Default animations
 
@@ -21,8 +23,6 @@ Animation duration is platform-aware: 300 ms on iOS/Android/Mac, 250 ms on Windo
 
 To carry a view from one page to the next, or zoom a page out of the view it opens from, tag the views rather than writing a transition: see [Shared Elements and Zoom](transitions.md). A shared element flies over whatever motion the region's `ISpineTransitions` plays, at its pace.
 
----
-
 ## Layers
 
 A push or a pop moves **layers**, not pages. `AnimatePushAsync` and `AnimatePopAsync` receive a `SpineTransitionContext`:
@@ -36,13 +36,9 @@ A push or a pop moves **layers**, not pages. `AnimatePushAsync` and `AnimatePopA
 
 Each layer reaches the edges of the screen, under the status bar and the home indicator, so moving a layer moves the whole page. All layers are at rest when the transition starts and are put back at rest after it (translation 0, opacity 1, the dim at 0), so a transition only has to move them.
 
----
-
 ## Animating on the platform's engine
 
 `SpineTranslateToAsync` and `SpineFadeToAsync` (in `Plugin.Maui.Spine.Extensions`) take the same arguments as MAUI's `TranslateToAsync` and `FadeToAsync`. On iOS and Mac Catalyst they run in Core Animation, outside the app's main thread, so the motion keeps the display's frame rate while the page arriving is still loading. On Android and Windows, and for an easing UIKit cannot express (anything but `Linear`, the `Sin…` and the `Cubic…` easings), they fall back to MAUI's own animation. `DefaultSpineTransitions` uses them for every motion.
-
----
 
 ## Implementing custom transitions
 
@@ -101,8 +97,6 @@ public sealed class FadeTransitions : ISpineTransitions
 
 An implementation that only implements the per-page methods (`AnimateNavigateToShowAsync`, `AnimateNavigateToHideAsync`, `AnimateBackShowAsync`, `AnimateBackHideAsync`) keeps working: the default `AnimatePushAsync` and `AnimatePopAsync` call them with the page views inside the layers, and leave the upper layer transparent and square so a page hidden in it uncovers the page under it. These methods move a page inside its layer, which is inset by the safe area, so they cannot move the status bar area with the page.
 
----
-
 ## Subclassing `DefaultSpineTransitions`
 
 If you only want to tweak the default motion, subclass `DefaultSpineTransitions`. `AnimatePushAsync`, `AnimatePopAsync` and the interactive methods are `virtual`; `Duration`, `Ease`, `Parallax` (how far the lower page moves aside, 0.25) and `DimOpacity` are `protected virtual` properties:
@@ -122,11 +116,7 @@ public sealed class SlowerTransitions : DefaultSpineTransitions
 }
 ```
 
-A subclass with two methods that fades pages in place of the slide, `FadeTransitions`, is in [the reference app](reference-app.md#a-custom-transition) and runs in the Showcase.
-
 The per-page methods on `DefaultSpineTransitions` are marked `[Obsolete]`: Spine no longer calls them there, so overriding one has no effect, and the compiler says so.
-
----
 
 ## Platform-specific implementations
 
@@ -147,8 +137,6 @@ builder.Services.AddSingleton<ISpineTransitions, MyWindowsTransitions>();
 
 Because `AddSingleton` is called after `UseSpine`, it overwrites the default `DefaultSpineTransitions` registration.
 
----
-
 ## Registering a fully custom implementation
 
 ```csharp
@@ -161,9 +149,16 @@ builder.UseSpine(options =>
 builder.Services.AddSingleton<ISpineTransitions, FadeTransitions>();
 ```
 
----
+## Tips
 
-## `ISpineTransitions` member reference
+- Move layers with `SpineTranslateToAsync` / `SpineFadeToAsync` rather than MAUI's methods to get the native engine on Apple platforms.
+- Use `Task.WhenAll` to run the layers' animations together.
+- The `front` and `back` of the interactive methods are the same layers as in `SpineTransitionContext`. `progress` is the translation offset in device-independent units at the moment the finger was lifted.
+- In `DefaultSpineTransitions`, `InteractiveGestureDuration` and `InteractiveGestureEasing` mirror `Duration` and `Ease`, so overriding those two keeps the swipe's release in step with the layers.
+
+## Reference
+
+### `ISpineTransitions` member reference
 
 | Member | When called | Responsibility |
 |---|---|---|
@@ -179,11 +174,6 @@ builder.Services.AddSingleton<ISpineTransitions, FadeTransitions>();
 | `InteractiveGestureDuration` | Swipe released | Duration in ms of the dim's fade (default: `250`) |
 | `InteractiveGestureEasing` | Swipe released | Easing of the dim's fade (default: `CubicOut`) |
 
----
+## Sample
 
-## Tips
-
-- Move layers with `SpineTranslateToAsync` / `SpineFadeToAsync` rather than MAUI's methods to get the native engine on Apple platforms.
-- Use `Task.WhenAll` to run the layers' animations together.
-- The `front` and `back` of the interactive methods are the same layers as in `SpineTransitionContext`. `progress` is the translation offset in device-independent units at the moment the finger was lifted.
-- In `DefaultSpineTransitions`, `InteractiveGestureDuration` and `InteractiveGestureEasing` mirror `Duration` and `Ease`, so overriding those two keeps the swipe's release in step with the layers.
+A subclass with two methods that fades pages in place of the slide, `FadeTransitions`, is in [the reference app](reference-app.md#a-custom-transition) and runs in the Showcase.

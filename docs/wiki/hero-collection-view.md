@@ -1,9 +1,5 @@
 # HeroCollectionView
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.HeroCollectionView
-```
-
 `Plugin.Maui.Spine.Controls.HeroCollectionView` provides `HeroCollectionView` — a `CollectionView` subclass with a collapsing sticky header, optional title overlay, and an adaptive colour-sampling overlay for dynamic theming. On Windows it also doubles as a drag region for custom title-bar windows.
 
 <p align="center">
@@ -11,8 +7,6 @@ dotnet add package Plugin.Maui.Spine.Controls.HeroCollectionView
   <img src="images/hero-collection-view-collapsed.png" width="240" alt="The same list scrolled, with the header collapsed to its sticky minimum">
 </p>
 <p align="center"><sub>The hero header expanded and collapsed, with a page action over the image</sub></p>
-
----
 
 ## Platforms
 
@@ -23,15 +17,17 @@ dotnet add package Plugin.Maui.Spine.Controls.HeroCollectionView
 | iOS | ✅ Supported |
 | Mac Catalyst | ✅ Supported, exercised less than iOS |
 
----
+`ScrollToTop` is not on Windows yet ([Back to the top](#back-to-the-top)). The header as a window drag region is Windows only ([Windows drag region](#windows-drag-region)), and what the header does when the list is pulled past its top comes from UIKit on iOS and Mac Catalyst and from the control itself on Android ([Background](#background)).
 
-## Registration
+## Setup
 
-None. The control needs no builder registration, with or without `UseSpine()`. `UseHeroCollectionView()` still compiles, does nothing and is marked obsolete: delete the call.
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.HeroCollectionView
+```
 
----
+The control needs no builder registration, with or without `UseSpine()`. `UseHeroCollectionView()` still compiles, does nothing and is marked obsolete: delete the call.
 
-## XAML usage
+## A list with a hero header
 
 ```xml
 <HeroCollectionView
@@ -57,22 +53,6 @@ None. The control needs no builder registration, with or without `UseSpine()`. `
 Its rows line up with the page margin through `SafeArea.PageMargin="True"`, as on any `CollectionView` (see [Lists inside the page margin](regions.md#lists-inside-the-page-margin)): the list reaches the page's sides, so its scroll bar stands at the screen edge and the hero is full width. Never put the page margin on the `HeroCollectionView` itself as a `Margin`; the scroll bar then stands 16 points in from the edge.
 
 The list scrolls under the bottom bar (the home indicator, Android's gesture bar or the floating tab bar) by default, as any `CollectionView` that reaches the page's bottom edge does: nothing to set on the page, and the last row ends 24 points above the bar without a footer spacer. A page that sets other edges than Spine would keeps exactly what it set; see [Scrolling under a bar](regions.md#scrolling-under-a-bar).
-
-## How it works
-
-The control injects itself into a parent `Grid` when attached. The header is pinned above the scroll area and collapses/expands via `TranslationY` transforms as the user scrolls — no layout passes are triggered per frame.
-
-- **Scrolling down** — the header collapses from `HeaderMaxHeight` toward `HeaderMinHeight`.
-- **Scrolling up** — the header re-expands.
-- **At the top** — the header snaps back to fully expanded.
-- **Pulled past the top** — the header stretches with the list so its bottom edge stays on the first item. The image grows from the top edge in both width and height and keeps its aspect ratio; the title stays at its own size on the bottom edge. Releasing returns it to `HeaderMaxHeight`.
-- **Bouncing off the end** — the overshoot past the last item is ignored, so the header stays collapsed while the list springs back and expands only on a real scroll up.
-
-On iOS and Mac Catalyst this follows UIKit's bounce. Android's stretch overscroll does not report how far it moved the content, so the control replaces it with a rubber band of its own: the list moves with resistance while pulled past either end and springs back on release, and a fling that hits an end bounces.
-
-An anchor-based algorithm prevents floating-point drift over long scroll sessions.
-
----
 
 ## On the page's header bar
 
@@ -142,8 +122,6 @@ A hero without a photo takes `HeaderBackgroundColor` in place of `HeaderImageSou
 
 Outside a Spine page, or under a `Normal` bar, the control works as before and `HeaderMinHeight` is 42. A list of your own with a collapsing header gets the same from the bar by implementing `IHeaderBarHero` (`Plugin.Maui.Spine.Core`).
 
----
-
 ## Reordering rows
 
 `HeroCollectionView` is a `CollectionView`, so `Reorder.Mode` works on it unchanged: a long-press or a grip handle lets the user drag rows to a new place under the collapsing header. See [Reorder](reorder.md).
@@ -169,8 +147,6 @@ A built-in title label is always present. Control its appearance with `HeaderTit
 
 `ScrollToTop(animate)` scrolls the list back under the open header, for when its items have changed so much that the old position means nothing, such as a new filter. iOS, Mac Catalyst and Android; not on Windows yet.
 
----
-
 ## Adaptive overlay
 
 When `EnableAdaptiveOverlay` is `true`, the control samples colours from the header image and automatically tints registered child elements (e.g. buttons, labels in `HeaderTopContent` / `HeaderBottomContent`) to contrast with the image.
@@ -189,8 +165,6 @@ The sampling itself is `ImageBackdrop` in `Plugin.Maui.Spine.Svg` (`LoadAsync`, 
 
 The `AdaptiveCaptionButtons` and `CaptionButtonColorRequested` properties integrate with the Windows caption (close/minimise/maximise) buttons so they match the header image as it scrolls.
 
----
-
 ## Windows drag region
 
 On Windows, the header area automatically acts as a window drag region when `EnableHeaderAsDragRegionOnWindows` is `true` (the default). This allows custom title-bar windows to be moved by dragging the header.
@@ -201,9 +175,23 @@ The header drags the window only while it is in the window: a page pushed over t
 
 In a Spine app the header registers only its drag region, and Spine decides what takes clicks in it: every button, field or other control that is on top there, the header bar's buttons over the photo included (see [Page actions → Desktop (Windows)](page-actions.md#desktop-windows)). `IsInteractiveElementOverride` then has no effect.
 
----
+## Background
 
-## Property reference — Header image & title
+The control injects itself into a parent `Grid` when attached. The header is pinned above the scroll area and collapses/expands via `TranslationY` transforms as the user scrolls — no layout passes are triggered per frame.
+
+- **Scrolling down** — the header collapses from `HeaderMaxHeight` toward `HeaderMinHeight`.
+- **Scrolling up** — the header re-expands.
+- **At the top** — the header snaps back to fully expanded.
+- **Pulled past the top** — the header stretches with the list so its bottom edge stays on the first item. The image grows from the top edge in both width and height and keeps its aspect ratio; the title stays at its own size on the bottom edge. Releasing returns it to `HeaderMaxHeight`.
+- **Bouncing off the end** — the overshoot past the last item is ignored, so the header stays collapsed while the list springs back and expands only on a real scroll up.
+
+On iOS and Mac Catalyst this follows UIKit's bounce. Android's stretch overscroll does not report how far it moved the content, so the control replaces it with a rubber band of its own: the list moves with resistance while pulled past either end and springs back on release, and a fling that hits an end bounces.
+
+An anchor-based algorithm prevents floating-point drift over long scroll sessions.
+
+## Reference
+
+### Property reference — Header image & title
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -214,7 +202,7 @@ In a Spine app the header registers only its drag region, and Spine decides what
 | `HeaderTitleFontSize` | `double` | `25` | Title font size |
 | `HeaderBackgroundColor` | `Color?` | `null` | A plain surface behind the header's content, for a hero without a photo |
 
-## Property reference — Header dimensions
+### Property reference — Header dimensions
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -225,7 +213,7 @@ In a Spine app the header registers only its drag region, and Spine decides what
 | `HeaderImageCollapse` | `HeroImageCollapse` | `Center` | What the image does as the header collapses: `Center` keeps it centred in the part still showing, `Slide` moves it up with the header so its bottom edge remains |
 | `HeaderScrollBarInset` | `double` | `0` | Inset applied to the scroll bar to avoid overlap with the header |
 
-## Property reference — Content slots
+### Property reference — Content slots
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -234,14 +222,14 @@ In a Spine app the header registers only its drag region, and Spine decides what
 | `HeaderTopContent` | `View` | `null` | Content at the top of the header |
 | `HeaderBottomContent` | `View` | `null` | Content at the bottom of the header |
 
-## Property reference — Windows drag region
+### Property reference — Windows drag region
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `EnableHeaderAsDragRegionOnWindows` | `bool` | `true` | Use the header as a window drag region on Windows |
 | `IsInteractiveElementOverride` | `BindableProperty` | — | Attached property; mark a child element as interactive (excluded from drag) |
 
-## Property reference — Adaptive overlay
+### Property reference — Adaptive overlay
 
 | Property | Type | Default | Description |
 |---|---|---|---|
@@ -251,8 +239,6 @@ In a Spine app the header registers only its drag region, and Spine decides what
 | `AdaptiveLightColor` | `Color` | `White` | Colour used for elements over dark image regions |
 | `AdaptiveDarkColor` | `Color` | `Black` | Colour used for elements over light image regions |
 | `CaptionButtonColorRequested` | `Action<Color>` | `null` | Static callback invoked when the adaptive overlay determines the caption button colour |
-
----
 
 ## Sample
 

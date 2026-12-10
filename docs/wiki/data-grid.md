@@ -1,9 +1,5 @@
 # DataGrid
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.DataGrid
-```
-
 `DataGrid` is a row grid for data screens, built only on MAUI's own views (`CollectionView`, `RefreshView`, `SwipeView`, `Grid`, `Label`): fixed-height virtualised rows, named responsive layouts, sortable headers, grouping, swipe actions, load more and pull-to-refresh. It is not a spreadsheet: there is no editing, no column resizing and no horizontal scrolling. It was ported from a production-tested control.
 
 <p align="center">
@@ -16,8 +12,6 @@ dotnet add package Plugin.Maui.Spine.Controls.DataGrid
 
 A `DataGridColumn` has no position. Each named `DataGridLayout` places columns with `DataGridCellPlacement` (Row, Column, RowSpan, ColumnSpan), or leaves a column out to hide it in that layout. `LayoutMode` picks the active layout, typically from a VisualStateManager setter.
 
----
-
 ## Platforms
 
 | Platform | Status |
@@ -27,13 +21,13 @@ A `DataGridColumn` has no position. Each named `DataGridLayout` places columns w
 | Mac Catalyst | ✅ Builds; `Auto` widths are measured with UIKit as on iOS |
 | Windows (WinUI 3) | ✅ Builds; `Auto` widths are measured with a WinUI `TextBlock` |
 
----
+## Setup
 
-## Registration
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.DataGrid
+```
 
 `UseSpine()` registers the grid, through `UseSpineDataGrid()`: on Android that adds the view that keeps a row's swipe out of a scroll (see [Swipe actions](#swipe-actions)). An app without `UseSpine()` calls `builder.UseSpineDataGrid()` itself; without it the grid works, but Android rows swipe as MAUI's `SwipeView` does on its own. The grid's texts register themselves the first time a grid is created (see [Text](#text)), and it depends on `Plugin.Maui.Spine` only for the theme signal, the style-options chain and the string store. In XAML the grid needs no prefix; the build declares the namespace (see [Page pattern](page-pattern.md#global-xaml-namespaces)).
-
----
 
 ## A flat table
 
@@ -127,8 +121,6 @@ Rows have a fixed height, on the Material list scale: 56 for one sub-row, 72 for
 
 `NeverTruncate="True"` is for identifiers that must be readable in full, such as article numbers. Give such a column a `Width="Auto"` column of its own in every layout; then every loaded row is measured, the slack doubles, and rows appended by load more are measured too, re-rendering the grid when one needs more room. Debug builds report a `NeverTruncate` column placed in a fixed or star column.
 
----
-
 ## Cells
 
 | `Type` | Renders |
@@ -185,8 +177,6 @@ public MenuItems RowMenu { get; } =
 - **Android** opens a `PopupMenu` at the row from the grid's own long press, since the row's recognizer takes the touch before the view's long click. A right click with a mouse opens it as well.
 - **Mac Catalyst and Windows** open it with a right click. The copy row follows the cell under the pointer, because Mac Catalyst reports no press for a right click.
 
----
-
 ## Sorting
 
 `IsSortable="True"` makes a header tappable: ascending, descending, off. The sorted column shows a caret. `SortColumnKey` and `SortDirection` are two-way, and `ClearSorting()` resets them without raising anything.
@@ -237,8 +227,6 @@ When a view model replaces the list with a superset, or adds rows at the end of 
 
 `IsLoading` shows the loading view (`LoadingText` or `LoadingView`) in place of the empty view (`EmptyText` or `EmptyView`).
 
----
-
 ## Styling
 
 `DataGridStyleOptions` holds the fonts, sizes, paddings, row heights and colours. It is resolved every time the grid renders, through Spine's style-options chain: the grid's `StyleOptions`, then an application resource keyed `DefaultDataGridStyleOptions`, then the code defaults. Every colour left unset follows the light or dark theme, so an instance that only changes a padding stays themed.
@@ -248,6 +236,35 @@ When a view model replaces the list with a superset, or adds rows at the end of 
     <DataGridStyleOptions x:Key="DefaultDataGridStyleOptions" FontFamily="Inter" HeaderBackgroundColor="#EAF2FF" />
 </Application.Resources>
 ```
+
+The sort caret and the group chevron are drawn as paths in the header's text colour, so the package needs no icon font. The grid colours its rows in code, so it repaints itself on a theme change through `SpineTheme.Track`, keeping the scroll position.
+
+The properties and their defaults are under [DataGridStyleOptions](#datagridstyleoptions).
+
+## Text
+
+The grid's own texts come from `SpineStrings.Current` under the `Spine.DataGrid.` prefix, in English and Swedish, and register themselves the first time a grid is created. An app overrides any key by defining it in its own strings document; a property set on the grid (`EmptyText`, `LoadingText`, the status formats, `UngroupedGroupText`) wins over both.
+
+The keys are under [Text keys](#text-keys).
+
+## Trimming
+
+Cells bind by property path, because templates built in code cannot use compiled bindings, and sorting, grouping and `Auto` measurement read values through a cached reflection getter. MAUI's default (partial) trimming keeps the app's own row types whole, so this works in ordinary Release builds on every platform. With full trimming or Native AOT, the row type's public properties must be preserved, for example with `[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]` on a type the app references, or a `TrimmerRootDescriptor`. The internal members that reflect carry `[RequiresUnreferencedCode]`.
+
+## Background
+
+### Performance
+
+- **Fixed row heights** and `ItemSizingStrategy.MeasureFirstItem`: rows never resize while scrolling. Grouping switches to `MeasureAllItems` (two row types), still cheap because both have a fixed height.
+- **One grid per row**, cells placed directly in it, and one pointer recognizer per row whatever the cells are.
+- **Striping** looks the row's index up with `IndexOf` on every bind: O(n), fine up to a few thousand rows.
+- **Local sorting** renders a sorted copy, so every appended page re-sorts; prefer `SortChangedCommand` for large paged lists.
+- **A layout switch or a width change** re-creates the rows (a new template), which happens on rotation and never while scrolling.
+- The grid listens to the source's `CollectionChanged` only while it is attached, so a long-lived source does not keep a popped page alive; changes made while detached are read on re-attach.
+
+## Reference
+
+### DataGridStyleOptions
 
 | Property | Default |
 |---|---|
@@ -266,11 +283,7 @@ When a view model replaces the list with a superset, or adds rows at the end of 
 | `SwipeActionTextColor` | Black or white, whichever reads on `SwipeActionBackgroundColor` |
 | `TooltipBackgroundColor` / `TooltipTextColor` | An inverse surface: dark in light mode, light in dark mode |
 
-The sort caret and the group chevron are drawn as paths in the header's text colour, so the package needs no icon font. The grid colours its rows in code, so it repaints itself on a theme change through `SpineTheme.Track`, keeping the scroll position.
-
-## Text
-
-The grid's own texts come from `SpineStrings.Current` under the `Spine.DataGrid.` prefix, in English and Swedish, and register themselves the first time a grid is created. An app overrides any key by defining it in its own strings document; a property set on the grid (`EmptyText`, `LoadingText`, the status formats, `UngroupedGroupText`) wins over both.
+### Text keys
 
 | Key | English |
 |---|---|
@@ -286,22 +299,7 @@ The grid's own texts come from `SpineStrings.Current` under the `Spine.DataGrid.
 | `Spine.DataGrid.Group.Expanded` / `Collapsed` / `ToggleHint` | Group header descriptions for screen readers |
 | `Spine.DataGrid.Ungrouped` | Other |
 
----
-
-## Performance
-
-- **Fixed row heights** and `ItemSizingStrategy.MeasureFirstItem`: rows never resize while scrolling. Grouping switches to `MeasureAllItems` (two row types), still cheap because both have a fixed height.
-- **One grid per row**, cells placed directly in it, and one pointer recognizer per row whatever the cells are.
-- **Striping** looks the row's index up with `IndexOf` on every bind: O(n), fine up to a few thousand rows.
-- **Local sorting** renders a sorted copy, so every appended page re-sorts; prefer `SortChangedCommand` for large paged lists.
-- **A layout switch or a width change** re-creates the rows (a new template), which happens on rotation and never while scrolling.
-- The grid listens to the source's `CollectionChanged` only while it is attached, so a long-lived source does not keep a popped page alive; changes made while detached are read on re-attach.
-
-## Trimming
-
-Cells bind by property path, because templates built in code cannot use compiled bindings, and sorting, grouping and `Auto` measurement read values through a cached reflection getter. MAUI's default (partial) trimming keeps the app's own row types whole, so this works in ordinary Release builds on every platform. With full trimming or Native AOT, the row type's public properties must be preserved, for example with `[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)]` on a type the app references, or a `TrimmerRootDescriptor`. The internal members that reflect carry `[RequiresUnreferencedCode]`.
-
-## Known limitations
+## Limits
 
 - No column drag or resize, no editors and no horizontal scrolling: layouts are designed to fit, with a narrower layout rather than a scrollbar.
 - **Grouping and load more do not combine.** Grouping skips the append shortcut (a new row lands inside a group), so every page renders the whole list again, and the load-more threshold counts group headers as rows.

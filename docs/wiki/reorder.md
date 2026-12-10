@@ -34,6 +34,19 @@ public ObservableCollection<Card> Cards { get; } = [...];
 private Task SaveOrderAsync(ReorderMove move) => _store.SaveOrderAsync(Cards);
 ```
 
+## Platforms
+
+A `CollectionView` reorders on every platform:
+
+| Platform | How it works |
+|---|---|
+| iOS | `UICollectionView`'s interactive movement. The item scales up slightly and casts a shadow; with Reduce Motion it only casts the shadow. |
+| Mac Catalyst | As on iOS. A long-press with the pointer needs only 0.1 seconds. |
+| Android | `ItemTouchHelper`. The item scales up slightly, unless animations are turned off. The lift haptic is the one `ItemTouchHelper` plays itself. |
+| Windows | `ListView`'s own reordering. A mouse drags at once, so `Handle` works on the whole item. There are no screen-reader actions and no haptics. |
+
+A bindable layout reorders on iOS, Mac Catalyst and Windows, and not on Android: `Reorder.IsSupportedOnLayouts` says which ([Bindable layouts](#bindable-layouts), [Limits](#limits)).
+
 ## Modes
 
 | `ReorderMode` | Behaviour |
@@ -96,7 +109,7 @@ The command is optional. Use it to save the order. A drop on the item's own plac
 
 A vertical list moves its items up and down only, and a horizontal list moves them sideways. A grid (`ItemsLayout="VerticalGrid, 2"`) lets an item go anywhere.
 
-A header and a footer stay where they are. Grouped lists (`IsGrouped="True"`) are not supported, and a list that is grouped does not reorder.
+A header and a footer stay where they are.
 
 ## Bindable layouts
 
@@ -118,16 +131,7 @@ A header and a footer stay where they are. Grouped lists (`IsGrouped="True"`) ar
 - `Reorder.IsDragging` is true on the layout while an item is lifted. An app that rebuilds its items on a timer should wait for it to be false, or the item is taken from under the pointer.
 - Every item gets the screen-reader actions, as in a list.
 
-This works on iOS, Mac Catalyst and Windows, in `LongPress` mode; `Handle` behaves the same there. On Windows a mouse or pen lifts the item as soon as it moves, and a finger after a long press. On Android a bindable layout does not reorder yet: `Reorder.IsSupportedOnLayouts` is false there, and the first `Reorder.Mode` set on a layout writes one `[Spine]` line to the console. A `CollectionView` reorders on every platform.
-
-## Platforms
-
-| Platform | How it works |
-|---|---|
-| iOS | `UICollectionView`'s interactive movement. The item scales up slightly and casts a shadow; with Reduce Motion it only casts the shadow. |
-| Mac Catalyst | As on iOS. A long-press with the pointer needs only 0.1 seconds. |
-| Android | `ItemTouchHelper`. The item scales up slightly, unless animations are turned off. The lift haptic is the one `ItemTouchHelper` plays itself. |
-| Windows | `ListView`'s own reordering. A mouse drags at once, so `Handle` works on the whole item. There are no screen-reader actions and no haptics. |
+This works on iOS, Mac Catalyst and Windows, in `LongPress` mode; `Handle` behaves the same there. On Windows a mouse or pen lifts the item as soon as it moves, and a finger after a long press. A `CollectionView` reorders on every platform.
 
 ## Screen readers
 
@@ -141,6 +145,11 @@ The action names are the strings `Spine.Reorder.MoveUp`, `Spine.Reorder.MoveDown
 
 `CollectionView.CanReorderItems` is MAUI's own, simpler reordering. It has no handle, no on/off switch, no haptics and no screen-reader actions. Leave it unset on a list that has a `Reorder.Mode`, because Spine sets it itself where it needs it.
 
-## In the Showcase
+## Limits
+
+- Grouped lists (`IsGrouped="True"`) are not supported, and a list that is grouped does not reorder.
+- On Android a bindable layout does not reorder yet: `Reorder.IsSupportedOnLayouts` is false there, and the first `Reorder.Mode` set on a layout writes one `[Spine]` line to the console.
+
+## Sample
 
 The **Reorder** page has every mode and an Edit button, as a list and as a grid, with the code for each combination. The **HeroCollectionView** page has a `LongPress` option.

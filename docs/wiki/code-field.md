@@ -16,6 +16,10 @@
            CompletedCommand="{Binding RedeemCommand}" />
 ```
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. The field is built from MAUI's own views, the same on each; on iOS a code of digits also gets the one-time code from Messages or Mail above the keyboard (see [Typing](#typing)).
+
 ## Typing
 
 - **One field underneath.** A hidden `Entry` owns the keyboard and the text, and the cells only draw it. So backspace, a hardware keyboard and the system's editing work as in any field, and VoiceOver and TalkBack read the code as one field.

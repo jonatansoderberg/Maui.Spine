@@ -10,11 +10,21 @@
 
 The store itself comes from an adapter package. Getting the products, RevenueCat and App Review in place is on [Selling through the stores](purchases-stores.md). It also has credits (a balance spent one reference at a time) and a server package that keeps them and takes RevenueCat's webhook ([the proposal](../proposals/spine-purchases.md), P1 and P2).
 
+## Platforms
+
+| Package | Runs on |
+|---|---|
+| `Plugin.Maui.Spine.Purchases` | iOS, Android, Mac Catalyst and Windows |
+| `Plugin.Maui.Spine.Purchases.RevenueCat` | iOS, Mac Catalyst and Android. On Windows `UseRevenueCat` throws `PlatformNotSupportedException` ([RevenueCat](#revenuecat)), so an app there has the [test store](#the-test-store) or [an adapter of its own](#writing-a-store-adapter) |
+| `Plugin.Maui.Spine.Server.Purchases` | `net10.0`, any host that runs ASP.NET Core ([The server](#the-server)) |
+
+## Setup
+
 ```bash
 dotnet add package Plugin.Maui.Spine.Purchases
 ```
 
-## Purchases and products
+### Purchases and products
 
 The app declares two enums. A **purchase** is what the app checks: `Pro`, `Supporter`. A **product** is what the store sells: `ProMonthly`, `ProYearly`, `ProLifetime`. Several products can give the same purchase. The store ids are written once, on the product enum, and nowhere else.
 
@@ -50,7 +60,7 @@ public enum AppProduct
 - **Every product says its kind.** `ProductKind.Subscription`, `ProductKind.OneTime` and `ProductKind.Consumable` (see [credits](#credits)) are supported. `Pass` throws "not supported yet" when bought.
 - **The enums live in a project the server can reference too**, so the server can check the same purchases later. The attributes are in `Plugin.Maui.Spine.Common`, which has no MAUI dependency.
 
-## Setup
+### The registration call
 
 `UseSpine()` cannot register this package for you, because the call names the app's enums. Call it once, before or after `UseSpine()`:
 
@@ -293,7 +303,6 @@ credits.IsUnlimited(AppCredit.LiveMatch);
 **Who the caller is:** the signed-in Spine user (`user:{id}`), or otherwise the app installation (`installation:{id}`). The RevenueCat adapter uses the same key as RevenueCat's app user id, so a purchase lands in the right ledger.
 
 - **A free credit follows the caller.** An installation that later signs in is a new caller and gets another one. Tie the free credit to an account by requiring sign-in for the spend.
-- **On iOS**, Apple's DeviceCheck can keep a bit per device that survives a reinstall. Spine does not use it yet.
 - **Bought credits cannot be restored from the store**, as consumables never can. They are in the server's ledger and follow the account.
 
 ## The server
@@ -331,7 +340,6 @@ await ledger.GrantAsync(caller, AppCredit.LiveMatch, 5, "demo");   // once per i
   - one-time products as owned for good.
 - **Events it skips, with a log line:** an event for an anonymous RevenueCat user, or for a product no enum member names.
 - **The caller** is the JWT `sub` (Spine sign-in), or the `Spine-Installation` header. `o.Identify` replaces that.
-- **Spends:** two at the same time for one caller are serialised within one server instance. Two spends on different references at the same moment on two instances could both take the last credit.
 - **Starting a test device again:** `ledger.ForgetAsync(caller)` removes the caller's whole ledger, and the next read gives the free credits again. In the app, `ICredits.ForgetAsync()` calls `POST /purchases/credits/forget`, which answers 404 until the server sets `o.AllowForget`. The stores do not report a customer's purchases a second time, so let only test devices through, for example an installation whose pushes come from the APNs sandbox:
 
   ```csharp
@@ -414,10 +422,23 @@ An adapter implements `IPurchaseStore` and calls `o.UseStore((services, catalog)
 
 <a id="terms"></a><a id="privacy"></a>The Showcase links here for its terms and privacy policy. It sells nothing, and the test store keeps every purchase on the device.
 
+## Limits
+
+In [credits](#credits):
+
+- **On iOS**, Apple's DeviceCheck can keep a bit per device that survives a reinstall. Spine does not use it yet.
+
+On [the server](#the-server):
+
+- **Spends:** two at the same time for one caller are serialised within one server instance. Two spends on different references at the same moment on two instances could both take the last credit.
+
+## Sample
+
+The Purchases page in Spine Showcase.
+
 ## See also
 
 - [Selling through the stores](purchases-stores.md): App Store Connect, Play Console, RevenueCat and App Review
 - [The proposal: purchases and subscriptions](../proposals/spine-purchases.md)
 - [Guards](guards.md)
 - [Settings pages](settings-pages.md)
-- The Purchases page in Spine Showcase

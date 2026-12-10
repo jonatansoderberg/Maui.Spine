@@ -1,18 +1,22 @@
 # Markdown
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.Markdown
-```
-
 `MarkdownView` draws markdown with native MAUI views: help texts, release notes, terms, and chat answers as they stream in. The markdown is parsed with [Markdig](https://github.com/xoofx/markdig), the package's own dependency, so the main package does not carry it. [Chat](chat.md) renders its answers with it.
 
 ```xml
 <MarkdownView Text="{Binding ReleaseNotes}" LinkTapped="OnLinkTapped" />
 ```
 
-The package needs no registration. Its XML namespace is the global one, like the other controls.
+## Platforms
 
----
+iOS, Android, Mac Catalyst and Windows. The body size and the code font follow the platform ([Styling](#styling)).
+
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Markdown
+```
+
+The package needs no registration. Its XML namespace is the global one, like the other controls.
 
 ## What it draws
 
@@ -55,7 +59,7 @@ Tapping a link goes through three steps:
 2. **`LinkCommand`**, when it is set, runs with the URL.
 3. **Otherwise** `http`, `https` and `mailto` links open with `Launcher`. Relative links and other schemes do nothing, unless the app handles them in step 1 or 2.
 
-**Screen readers:** a paragraph with links has the hint "Links: …", listing them. A link's tap is on a span inside the label, which VoiceOver and TalkBack cannot reach, so in v1 a screen reader cannot open a link from the text.
+**Screen readers:** a paragraph with links has the hint "Links: …", listing them.
 
 ## Styling
 
@@ -80,6 +84,10 @@ A theme change repaints the view.
 ## Strings
 
 `Spine.Markdown.Copy`, `Spine.Markdown.Copied` and `Spine.Markdown.CopyCode` (the Copy button's description), `Spine.Markdown.Links` (the hint) and `Spine.Markdown.Checked` / `Spine.Markdown.Unchecked` (the task markers) come in English and Swedish. Override them in the app's own strings; see [Strings](strings.md).
+
+## Limits
+
+- A link's tap is on a span inside the label, which VoiceOver and TalkBack cannot reach, so in v1 a screen reader cannot open a link from the text.
 
 ## Sample
 

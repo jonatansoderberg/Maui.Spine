@@ -4,6 +4,10 @@ A widget or Live Activity can be written as an XML file bound to a model instead
 
 The trees, the JSON and the platforms are those of [widgets.md](widgets.md); this page is only the file format. The design is in [docs/plans/widgets-everywhere.md](../plans/widgets-everywhere.md) §5.
 
+## Platforms
+
+Those of [widgets](widgets.md#platforms): a file becomes the same `W.*` calls as a tree written by hand, at build time, in the app and on a server alike. One thing a file cannot do: target the Windows board ([Bindings](#bindings)).
+
 ## A first file
 
 ```xml
@@ -178,27 +182,6 @@ var layout = model.HasValue ? GlucoseActivityLayout.Build(model) : GlucoseNoValu
 
 `{Loc …}` reads the app's strings (`<strings><s key="Shots">Skott {0}–{1}</s></strings>`, see [strings.md](strings.md)). The build gives the generator `Strings/strings.xml` and `Strings/strings.<culture>.xml` wherever they are in the project, and checks every key in every language and the number of arguments. Strings kept in another project are added as `<AdditionalFiles Include="..\App\Resources\Strings\strings*.xml" />`.
 
-## Diagnostics
-
-| Id | Severity | When |
-|---|---|---|
-| SPL001 | Error | An unknown element, or one where it does not belong (a button in the compact island, Content outside a template) |
-| SPL002 | Error | An unknown attribute, with the closest name |
-| SPL003 | Error | An unknown binding path, model type, shared node or resource |
-| SPL004 | Error | A binding of the wrong type (`If` on a number, a color bound to an int) |
-| SPL005 | Error | A value that cannot be read (`TextColor="Purple"`, `Padding="1,2,3"`) |
-| SPL006 | Warning | A value that may be absent where one is needed, with no fallback |
-| SPL007 | Warning | A second node of the same part in one region |
-| SPL008 | Warning | A template or shared node used nowhere, an empty region |
-| SPL009 | Error | A string missing in a language |
-| SPL010 | Warning | A string's arguments do not match |
-| SPL011 | Warning | A `Use` of a shared node that is there only under a condition the `Use` is not under |
-| SPL012 | Error | An icon with no SVG among Spine's icons and the app's (`AppIcons`); checked when the project sees either |
-| SPL013 | Warning | A graph, ring, progress bar or image a screen reader says nothing for |
-| SPL014 | Error | A resource, template or shared node defined twice |
-| SPL015 | Error | A file that is not well-formed XML |
-| SPL016 | Warning | A file with `Payload="Template"` whose layout a template cannot hold, and why, or that has no `Model`; it is sent as a tree |
-
 ## Moving a widget from C# to a file
 
 The file and the hand-written tree are the same calls, so a file can replace C# without changing a byte of the payload. One of the apps moved its Live Activity this way and another its four widgets. The order that worked:
@@ -228,3 +211,26 @@ Where two C# forms give different JSON, the file names the one it means:
 | A picture with no description | `SPL013` warns; leave it as it was with `<NoWarn>$(NoWarn);SPL013</NoWarn>` and give the description in a change of its own, since it changes the JSON |
 
 Look at the generated code when a value comes out wrong (`-p:EmitCompilerGeneratedFiles=true -p:CompilerGeneratedFilesOutputPath=<folder>`): every node starts with a `#line` to its element, so the line in the file is easy to find.
+
+## Reference
+
+### Diagnostics
+
+| Id | Severity | When |
+|---|---|---|
+| SPL001 | Error | An unknown element, or one where it does not belong (a button in the compact island, Content outside a template) |
+| SPL002 | Error | An unknown attribute, with the closest name |
+| SPL003 | Error | An unknown binding path, model type, shared node or resource |
+| SPL004 | Error | A binding of the wrong type (`If` on a number, a color bound to an int) |
+| SPL005 | Error | A value that cannot be read (`TextColor="Purple"`, `Padding="1,2,3"`) |
+| SPL006 | Warning | A value that may be absent where one is needed, with no fallback |
+| SPL007 | Warning | A second node of the same part in one region |
+| SPL008 | Warning | A template or shared node used nowhere, an empty region |
+| SPL009 | Error | A string missing in a language |
+| SPL010 | Warning | A string's arguments do not match |
+| SPL011 | Warning | A `Use` of a shared node that is there only under a condition the `Use` is not under |
+| SPL012 | Error | An icon with no SVG among Spine's icons and the app's (`AppIcons`); checked when the project sees either |
+| SPL013 | Warning | A graph, ring, progress bar or image a screen reader says nothing for |
+| SPL014 | Error | A resource, template or shared node defined twice |
+| SPL015 | Error | A file that is not well-formed XML |
+| SPL016 | Warning | A file with `Payload="Template"` whose layout a template cannot hold, and why, or that has no `Model`; it is sent as a tree |

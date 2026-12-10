@@ -7,11 +7,7 @@ Spine's tab host gives an app N root-level bottom tabs, each owning its **own na
 </p>
 <p align="center"><sub>An app built on Spine: three [NavigableTab] pages in UITabBarController's Liquid Glass bar, each tab with its own Spine stack</sub></p>
 
-[The reference app](reference-app.md#tabs) shows two root pages as tabs, next to the same pages without tabs.
-
 For sections inside one page (Class / Club / Me), use [`TopTabs`](segmented-control.md#toptabs): a segmented control over lazily created content, with no navigation stack of its own.
-
----
 
 ## Platforms
 
@@ -22,8 +18,6 @@ For sections inside one page (Class / Club / Me), use [`TopTabs`](segmented-cont
 | Android | ✅ Material `BottomNavigationView` (bottom placement) | ✅ `BadgeDrawable` |
 | Mac Catalyst | ✅ Native Catalyst tab bar | ✅ |
 | Windows | ⚠️ MAUI `TabbedPage` top tabs — functional, unpolished in v1 | ❌ no-op |
-
----
 
 ## Declaring tabs — `[NavigableTab]`
 
@@ -37,15 +31,7 @@ public partial class HomePage { public HomePage() => InitializeComponent(); }
 public partial class LivePage { public LivePage() => InitializeComponent(); }
 ```
 
-| Property | Meaning |
-|---|---|
-| `Title` | Header-bar title, and the tab label unless `TabTitle` is set. The text itself, or its key in the string store (see [Strings](strings.md#titles-in-attributes)). |
-| `TabTitle` | Bar label when it should differ from the header-bar title. The text or its key, as `Title`. |
-| `Icon` | Short SVG name (embedded resource, resolved like all Spine SVGs). Monochrome/template-style — the native bar tints selected/unselected states itself. Omit for a text-only tab. |
-| `Order` | Bar position. Effectively required: assembly scan order is nondeterministic, and two tabs left at the default `0` fail startup validation as duplicates. |
-| `Lifetime` | Defaults to `Singleton` (a tab's stack lives as long as the app), unlike the `Transient` region default. |
-
-`[NavigableTab]` also carries the full region surface (`SafeAreaEdges`, `IsTitleBarVisible`, `IsHeaderBarVisible`, `TitlePlacement`, …). Inside its own stack a tab root is indistinguishable from a `[NavigableRegion]` page.
+The attribute's own properties are under [Attribute properties](#attribute-properties). `[NavigableTab]` also carries the full region surface (`SafeAreaEdges`, `IsTitleBarVisible`, `IsHeaderBarVisible`, `TitlePlacement`, …). Inside its own stack a tab root is indistinguishable from a `[NavigableRegion]` page.
 
 Startup validation fails fast on: duplicate `Order` values, more than 5 tabs (iOS would demote extras into a "More" item; Android guidelines cap at 5), and an app root page that is not a tab when tabs exist.
 
@@ -71,8 +57,6 @@ The `x:TypeArguments` of your `SpineApplication` stays the single source of trut
 ```
 
 `options.Haptics.TabSwitch = Haptic.Selection` plays a haptic when the user switches tabs; a switch from navigation code stays silent. Off by default, like the native bars. See [Haptics](haptics.md#tabs-and-sheets).
-
----
 
 ## Navigation semantics
 
@@ -133,8 +117,6 @@ private Task Return() => _navigation.ReturnToTabAsync();
 
 Tab roots receive `OnAppearingAsync`/`OnDisappearingAsync` on tab switches, not only on push/pop — start live polling when a tab appears, stop when it disappears. `OnTabReselectedAsync()` fires when the already-active tab is re-selected at root. When the app comes back to the foreground, `OnResumedAsync()` goes to the selected tab's current page only; the other tabs get `OnAppearingAsync` when they are selected.
 
----
-
 ### Hiding the tab bar on a pushed page
 
 A page that is a place of its own rather than part of the tab, such as Settings, can take the tab bar away while it shows, as UIKit's `hidesBottomBarWhenPushed`:
@@ -145,8 +127,6 @@ public partial class SettingsPage { public SettingsPage() => InitializeComponent
 ```
 
 The bar slides out as the page is pushed and back as it is popped or swiped away; a page pushed on top of it that also hides the bar keeps it away. `options.RegionDefaults.HidesTabBar` sets it for every region page. Outside the tab host it does nothing.
-
----
 
 ## Badges
 
@@ -162,8 +142,6 @@ public sealed class LiveMonitor(ITabBadgeService badges)
 ```
 
 Badge state is stored per tab page type, so badges set before the tab host exists (or for a not-yet-realized tab) apply when the bar materializes. Setting a badge on a non-tab page throws.
-
----
 
 ## Theming
 
@@ -187,8 +165,6 @@ On Android the bar follows a light/dark switch while the app is running. MAUI de
 colors it resolved at inflation; the host re-reads them from the theme when the system switches, with
 the properties above applied on top ([#22](https://github.com/jonatansoderberg/Maui.Spine/issues/22)).
 
----
-
 ## Safe areas inside the tab host
 
 Spine's explicit safe-area contract extends into tabs: the **bottom inset a tab page sees includes the native tab bar**.
@@ -199,10 +175,24 @@ Spine's explicit safe-area contract extends into tabs: the **bottom inset a tab 
 
 On Android the opaque Material bar owns the bottom edge and content lays out above it; the same page code works unchanged.
 
----
-
-## How it works (internals)
+## Background
 
 `SpineTabbedHostPage : TabbedPage` becomes the window root when tabs are discovered — MAUI's `TabbedPage` maps to `UITabBarController`/`BottomNavigationView` without imposing any navigation model. Each tab is a thin `SpineTabPage : ContentPage` hosting a full Spine `NavigationRegion`; all pushes are Spine-virtualized inside the page, so the native side only ever sees N static children and a bar. Shell is deliberately not used: Shell owns routing, page creation, and lifetimes — the machinery Spine replaces.
 
 Reselection is observed natively (`ShouldSelectViewController` on the controller's delegate, `ItemReselected` on the Material bar), and badges/appearance are applied directly to the native controls. See `docs/proposals/spine-tab-host.md` for the design history.
+
+## Reference
+
+### Attribute properties
+
+| Property | Meaning |
+|---|---|
+| `Title` | Header-bar title, and the tab label unless `TabTitle` is set. The text itself, or its key in the string store (see [Strings](strings.md#titles-in-attributes)). |
+| `TabTitle` | Bar label when it should differ from the header-bar title. The text or its key, as `Title`. |
+| `Icon` | Short SVG name (embedded resource, resolved like all Spine SVGs). Monochrome/template-style — the native bar tints selected/unselected states itself. Omit for a text-only tab. |
+| `Order` | Bar position. Effectively required: assembly scan order is nondeterministic, and two tabs left at the default `0` fail startup validation as duplicates. |
+| `Lifetime` | Defaults to `Singleton` (a tab's stack lives as long as the app), unlike the `Transient` region default. |
+
+## Sample
+
+[The reference app](reference-app.md#tabs) shows two root pages as tabs, next to the same pages without tabs.

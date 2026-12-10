@@ -2,11 +2,23 @@
 
 Animated characters and ambient visuals for a voice assistant, text-to-speech, a streamed chat answer, a guide or a status indicator. An avatar is content, a `.spineavatar` file the app bundles or downloads; Spine draws it, drives it and checks it.
 
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows. What draws a representation differs:
+
+| Representation | iOS and Mac Catalyst | Android | Windows |
+|---|---|---|---|
+| `spine2d` | Skia, on the GPU through Metal | Skia | Skia |
+| `sksl` | Skia, on the GPU through Metal | Skia on the CPU; on the GPU through OpenGL ES with `GpuOnAndroid`, which is off by default | Skia on the CPU |
+| `glb` | SceneKit | Skia on the CPU | Skia on the CPU |
+
+Where no renderer applies the view shows the avatar's poster ([The view](#the-view)). What a shader must avoid on a 32-bit ARM device and on a Mali GPU is under [Making a package](#making-a-package).
+
+## Setup
+
 ```bash
 dotnet add package Plugin.Maui.Spine.Controls.Avatar
 ```
-
-## Packages
 
 | Package | What |
 | --- | --- |
@@ -17,6 +29,8 @@ dotnet add package Plugin.Maui.Spine.Controls.Avatar
 | `Plugin.Maui.Spine.Avatar.Tool` | The `spine-avatar` command: checks, packs and draws `.spineavatar` files ([Making a package](#making-a-package)) |
 
 `Plugin.Maui.Spine.Controls.Avatar` brings `.Controls.Avatar.Core` and `.Speech`, so the one package is enough for an app that draws an avatar; it asks for no microphone. An app whose avatar follows a voice conversation references `Plugin.Maui.Spine.Controls.Avatar.Voice` instead, which brings both the avatar and [`.Voice`](voice.md).
+
+`UseSpine()` registers the package for an app that references it.
 
 ## The view
 
@@ -32,7 +46,7 @@ avatar.LookAt(point);       // a point in the view's coordinates, or null to loo
 avatar.Interrupt();
 ```
 
-`UseSpine()` registers the package for an app that references it. The view picks the first representation of the avatar a renderer here can draw: Skia for `spine2d` and `sksl` (on the GPU through Metal on iOS and Mac Catalyst; an `sksl` shader also on Android, through OpenGL ES, with `UseSpineAvatar(o => o.GpuOnAndroid = true)`, which is off until it draws every frame on a real Mali), SceneKit for `glb` on iOS and Mac Catalyst, and Skia on the CPU for `glb` on Android and Windows. The Skia glTF renderer poses, skins and lights the model per vertex and does not sample textures, so a textured material shows its base colour; a model with alpha-masked materials (hair cards, lashes) is left to its poster. Where no renderer applies the view shows the avatar's poster with its state underneath and logs once.
+The view picks the first representation of the avatar a renderer here can draw: Skia for `spine2d` and `sksl` (on the GPU through Metal on iOS and Mac Catalyst; an `sksl` shader also on Android, through OpenGL ES, with `UseSpineAvatar(o => o.GpuOnAndroid = true)`, which is off until it draws every frame on a real Mali), SceneKit for `glb` on iOS and Mac Catalyst, and Skia on the CPU for `glb` on Android and Windows. The Skia glTF renderer poses, skins and lights the model per vertex and does not sample textures, so a textured material shows its base colour; a model with alpha-masked materials (hair cards, lashes) is left to its poster. Where no renderer applies the view shows the avatar's poster with its state underneath and logs once.
 
 | Property | What |
 | --- | --- |

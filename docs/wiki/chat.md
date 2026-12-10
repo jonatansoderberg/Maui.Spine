@@ -1,9 +1,5 @@
 # Chat
 
-```bash
-dotnet add package Plugin.Maui.Spine.Controls.Chat
-```
-
 `ChatView` is a conversation with any Microsoft.Extensions.AI `IChatClient`: a feature from [Spine.AI](ai-client.md), a provider's own client, or a fake for tests. `ChatComposer` is the field it is written in, and goes in the page's footer. The answers are drawn with [`MarkdownView`](markdown.md).
 
 ```xml
@@ -25,9 +21,17 @@ public partial class AssistantPageViewModel([FromKeyedServices("Assistant")] ICh
 }
 ```
 
-Neither control needs registration. Their XML namespace is the global one, like the other controls.
+## Platforms
 
----
+iOS, Android, Mac Catalyst and Windows. The composer's height and its send button follow the platform ([The composer](#the-composer)). On a Mac and on Windows, Enter does not send yet ([Limits](#limits)).
+
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.Controls.Chat
+```
+
+Neither control needs registration. Their XML namespace is the global one, like the other controls.
 
 ## The conversation
 
@@ -36,25 +40,7 @@ Neither control needs registration. Their XML namespace is the global one, like 
 - **The answer's messages** are added when it is complete: a tool call, its result and the text, as Microsoft.Extensions.AI folds the stream with `ToChatResponse()`.
 - **An `ObservableCollection`** is watched, so a change the app makes is drawn at once.
 
-Every call sends the whole conversation to `Client`, with `ChatOptions` when they are set.
-
-| Member | |
-|---|---|
-| `Client` | The model |
-| `Messages` | The conversation |
-| `ChatOptions` | Options for every call |
-| `ThinkingTemplate` | What shows before the first word. Unset, two lines under a shimmer; Highlight's `Edge` on a card works well too |
-| `PendingKey` | `"spine.pending"`: a user message with this key set to `true` in `AdditionalProperties` is shown as a shimmering bubble until it is replaced with its text, as a voice session does while it transcribes the user's turn |
-| `ShowToolCalls` | A card for each function the model called, for debugging. Off by default: the model tells the user what a function did, and the calls are in the log ([Functions](ai-client.md#functions)) |
-| `ToolCallTemplate` | A tool call's card when `ShowToolCalls` is on, with a `ChatToolCall` (`Name`, `Arguments`, `Result`, `IsDone`) as its binding context. Unset, a compact card that turns from "Running…" to "Done" |
-| `StyleOptions` | `ChatStyleOptions`: see [Styling](#styling) |
-| `IsBusy` | Whether an answer is on its way |
-| `SendAsync(text)`, `SendCommand` | Send from code or a button of the app's own |
-| `Stop()`, `StopCommand` | Stop the answer on its way |
-| `EndsOnIntent` | Ends the conversation when the user says goodbye or is done. Each answer offers the model Spine's built-in `end_conversation` (`SpineAIFunctions.EndConversation`), as a voice session's `EndsOnGoodbye` does. When the model calls it, the farewell is said, "Conversation ended" shows under it (`Spine.Chat.Ended`), `Ended` is raised, and the next message starts a new conversation: `Messages` is cleared first. A Spine.AI feature runs it on the device or through its server, which offers it without a declaration. Off by default |
-| `Sent`, `Answered`, `Failed` | Events. `Answered` carries the whole `ChatResponse`, usage included |
-| `Ended` | The model ended the conversation (`EndsOnIntent`), once its farewell is in it. The app decides what else ending means: close the page, sign out of a kiosk |
-| `Streamed` | Each piece of an answer's text as it arrives (`Delta`, `Text` so far), and once more with `IsComplete` when it ends, however it ends. While `IsBusy` is true and no piece has come, the model is thinking |
+Every call sends the whole conversation to `Client`, with `ChatOptions` when they are set. The view's members are under [ChatView](#chatview).
 
 ## Streaming
 
@@ -100,31 +86,6 @@ chat.Streamed += (_, e) =>
 - **The voice button.** `MicrophoneCommand` adds a second round button with a waveform, in regular glass, beside the field; a tap runs it. `IsMicrophoneActive` says a spoken conversation is on: the button turns red with an X and runs the same command to hang up, and typed text and chips go to `MicrophoneTextCommand` (with the text) instead of the chat. Both buttons are dimmed while their command cannot run, and text that nothing took stays in the field. Without `MicrophoneTextCommand` the field rests during the call ("Talking…"). Controls.Chat does not reference Spine.Voice; the page connects the two (see [Typed and spoken](#typed-and-spoken)).
 - On iOS, MAUI's Done bar above the keyboard is removed, since the send button is there. On Android, the field's Material underline is removed.
 
-## Copy and accessibility
-
-- **Copy:** a long press on a message opens the system's context menu, with **Copy**. For an answer it copies the markdown.
-- **Messages for screen readers:** the user's messages read "You: …" and finished answers "Assistant: …".
-- **Announcements:** a finished answer is announced once, never word by word, and so is a failure.
-- **The thinking state** reads "Thinking".
-- **Send, Stop and the jump button** have descriptions.
-
-## Styling
-
-`ChatStyleOptions` is set on the view or the composer, or app-wide as a resource keyed `DefaultChatStyleOptions`. A colour left unset follows the theme. The user's bubble and the send button follow the accent. The markdown of answers takes the app's `DefaultMarkdownStyleOptions`.
-
-| Option | Default |
-|---|---|
-| `FontFamily`, `FontSize` | The app's font; the platform's body size |
-| `MessageSpacing`, `Padding` | 18; the page margin × 12 |
-| `BubbleCornerRadius`, `BubbleMaxWidth` | 18; 0.8 of the view's width |
-| `ControlHeight` | 44 on Apple, 48 on Android, 40 on Windows |
-| `ComposerMaxLines` | 5 |
-| `UserBubbleColor`, `UserTextColor`, `SecondaryTextColor`, `ToolCardBackground`, `ErrorColor`, `ComposerFieldBackground`, `ComposerTextColor`, `SendButtonColor`, `ChipBackground`, `ChipTextColor`, `JumpButtonBackground` | The theme; the accent for the bubble and the button |
-
-## Strings
-
-`Spine.Chat.*` comes in English and Swedish: the placeholder, Send, Stop, You, Assistant, Thinking, Transcribing (a pending turn), Stopped, Try again, the three failure lines, Copy, the jump button, and Running… and Done for tool cards. Override them in the app's own strings; see [Strings](strings.md).
-
 ## Typed and spoken
 
 One conversation can be typed and spoken. The page owns the list, `ChatView` adds the typed turns, and a voice session connected with that list adds the spoken ones ([Voice](voice.md#in-the-middle-of-a-chat)):
@@ -153,7 +114,54 @@ private Task Say(string text) => voice.SendTextAsync(text);   // typed during th
 
 After the call, typing goes on in the same list, and the next typed turn carries the spoken ones as history. The app's functions (`SpineAIOptions.Functions`, shared with Spine.Voice) work on both paths.
 
-## Limits in v1
+## Copy and accessibility
+
+- **Copy:** a long press on a message opens the system's context menu, with **Copy**. For an answer it copies the markdown.
+- **Messages for screen readers:** the user's messages read "You: …" and finished answers "Assistant: …".
+- **Announcements:** a finished answer is announced once, never word by word, and so is a failure.
+- **The thinking state** reads "Thinking".
+- **Send, Stop and the jump button** have descriptions.
+
+## Styling
+
+`ChatStyleOptions` is set on the view or the composer, or app-wide as a resource keyed `DefaultChatStyleOptions`. A colour left unset follows the theme. The user's bubble and the send button follow the accent. The markdown of answers takes the app's `DefaultMarkdownStyleOptions`.
+
+| Option | Default |
+|---|---|
+| `FontFamily`, `FontSize` | The app's font; the platform's body size |
+| `MessageSpacing`, `Padding` | 18; the page margin × 12 |
+| `BubbleCornerRadius`, `BubbleMaxWidth` | 18; 0.8 of the view's width |
+| `ControlHeight` | 44 on Apple, 48 on Android, 40 on Windows |
+| `ComposerMaxLines` | 5 |
+| `UserBubbleColor`, `UserTextColor`, `SecondaryTextColor`, `ToolCardBackground`, `ErrorColor`, `ComposerFieldBackground`, `ComposerTextColor`, `SendButtonColor`, `ChipBackground`, `ChipTextColor`, `JumpButtonBackground` | The theme; the accent for the bubble and the button |
+
+## Strings
+
+`Spine.Chat.*` comes in English and Swedish: the placeholder, Send, Stop, You, Assistant, Thinking, Transcribing (a pending turn), Stopped, Try again, the three failure lines, Copy, the jump button, and Running… and Done for tool cards. Override them in the app's own strings; see [Strings](strings.md).
+
+## Reference
+
+### ChatView
+
+| Member | |
+|---|---|
+| `Client` | The model |
+| `Messages` | The conversation |
+| `ChatOptions` | Options for every call |
+| `ThinkingTemplate` | What shows before the first word. Unset, two lines under a shimmer; Highlight's `Edge` on a card works well too |
+| `PendingKey` | `"spine.pending"`: a user message with this key set to `true` in `AdditionalProperties` is shown as a shimmering bubble until it is replaced with its text, as a voice session does while it transcribes the user's turn |
+| `ShowToolCalls` | A card for each function the model called, for debugging. Off by default: the model tells the user what a function did, and the calls are in the log ([Functions](ai-client.md#functions)) |
+| `ToolCallTemplate` | A tool call's card when `ShowToolCalls` is on, with a `ChatToolCall` (`Name`, `Arguments`, `Result`, `IsDone`) as its binding context. Unset, a compact card that turns from "Running…" to "Done" |
+| `StyleOptions` | `ChatStyleOptions`: see [Styling](#styling) |
+| `IsBusy` | Whether an answer is on its way |
+| `SendAsync(text)`, `SendCommand` | Send from code or a button of the app's own |
+| `Stop()`, `StopCommand` | Stop the answer on its way |
+| `EndsOnIntent` | Ends the conversation when the user says goodbye or is done. Each answer offers the model Spine's built-in `end_conversation` (`SpineAIFunctions.EndConversation`), as a voice session's `EndsOnGoodbye` does. When the model calls it, the farewell is said, "Conversation ended" shows under it (`Spine.Chat.Ended`), `Ended` is raised, and the next message starts a new conversation: `Messages` is cleared first. A Spine.AI feature runs it on the device or through its server, which offers it without a declaration. Off by default |
+| `Sent`, `Answered`, `Failed` | Events. `Answered` carries the whole `ChatResponse`, usage included |
+| `Ended` | The model ended the conversation (`EndsOnIntent`), once its farewell is in it. The app decides what else ending means: close the page, sign out of a kiosk |
+| `Streamed` | Each piece of an answer's text as it arrives (`Delta`, `Text` so far), and once more with `IsComplete` when it ends, however it ends. While `IsBusy` is true and no piece has come, the model is thinking |
+
+## Limits
 
 - **The list is not virtualised.** It is a scroll view over a stack, which measures a growing answer at once on every platform and is fine for a few hundred messages. Trim long histories in the app.
 - **On a Mac or Windows, Enter makes a new line** and the send button sends. Enter to send is not there yet.

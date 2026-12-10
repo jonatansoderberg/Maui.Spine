@@ -2,9 +2,7 @@
 
 `Plugin.Maui.Spine.BackgroundTasks` runs work while the app is not on screen: fetch standings, sync a database, plan tomorrow's notifications, and rebuild the widgets from what was fetched. A task is a class with `[BackgroundTask]`, found at startup the way pages and widgets are found, and Spine books it with the platform's scheduler.
 
-```bash
-dotnet add package Plugin.Maui.Spine.BackgroundTasks
-```
+## Platforms
 
 **The platform decides when a task runs, and Spine cannot change that.** Plan for it:
 
@@ -13,6 +11,31 @@ dotnet add package Plugin.Maui.Spine.BackgroundTasks
 - **Windows and Mac Catalyst** have no scheduler that launches a Spine app, so tasks run only while the app is running. `IBackgroundTasks.RunsWhileClosed` is `false` there.
 
 Every platform also runs the tasks that are due when the app comes to the foreground. If something has to happen at a set time, send a push that wakes the app; a background task keeps things fresh in between.
+
+The scheduler behind each of them is under [How it works per platform](#how-it-works-per-platform).
+
+## Setup
+
+```bash
+dotnet add package Plugin.Maui.Spine.BackgroundTasks
+```
+
+`UseSpine()` registers the package for an app that references it, and finds the tasks in the assemblies `UseSpine` scans (`options.AddAssembly(...)`).
+
+### Build settings
+
+| Property | Default | What it does |
+|---|---|---|
+| `SpineBackgroundTasksEnabled` | `true` | iOS: adds `UIBackgroundModes: fetch` and `<ApplicationId>.spine.refresh` to `Info.plist`. With it on, Widgets leaves out its own identifier. |
+| `SpineBackgroundTasksProcessing` | `false` | iOS: adds `UIBackgroundModes: processing` and `<ApplicationId>.spine.processing`, for tasks marked `Long`. |
+
+Both keys are arrays in `Info.plist`, and the SDK replaces an array from a package's partial plist instead of merging it. So Spine's packages contribute `<SpineBackgroundMode>` and `<SpineBackgroundTaskIdentifier>` items, and `Plugin.Maui.Spine.Common.targets` writes them once, together with the modes and identifiers the app's own `Info.plist` declares. The Android manifest gets the `JobService`, `RECEIVE_BOOT_COMPLETED` (needed for a job that survives a restart) and `ACCESS_NETWORK_STATE` from the package itself.
+
+An app that references the project instead of the package imports `build/Plugin.Maui.Spine.BackgroundTasks.targets` and `Plugin.Maui.Spine.Common.targets` explicitly, as the samples do.
+
+#### Long tasks on iOS
+
+A task marked `Long` runs as a `BGProcessingTask` when the app sets `SpineBackgroundTasksProcessing=true`. iOS runs processing tasks only while the device is idle, often at night on a charger, and stops them when the user picks up the phone. All long tasks share one request. It asks for a network if any of them needs one, and for a charger only if all of them need one. Without the property, Spine logs a warning at launch and runs long tasks in the refresh's 30 seconds.
 
 ## A task
 
@@ -34,7 +57,7 @@ public sealed class StandingsTask(IStandingsApi api, StandingsStore store) : IBa
 | `Long` | Minutes of work instead of seconds. See [Long tasks on iOS](#long-tasks-on-ios). |
 | `Widgets` | Widget kinds to rebuild through `IWidgetService` after a run that completed. |
 
-`UseSpine()` registers the package for an app that references it, and finds the tasks in the assemblies `UseSpine` scans (`options.AddAssembly(...)`). `UseSpineBackgroundTasks(o => …)` is only needed to change the options, and it works before or after `UseSpine`:
+`UseSpineBackgroundTasks(o => …)` is only needed to change the options, and it works before or after `UseSpine`:
 
 ```csharp
 builder.UseSpineBackgroundTasks(o =>
@@ -95,7 +118,24 @@ With this package in the app, the widgets' own background run from `Plugin.Maui.
 
 A task that has fresh data for one widget names it in `Widgets = [...]` and leaves the others alone. Without this package, Widgets keeps its own background run as before.
 
-## How it works per platform
+## Testing
+
+- **iOS simulator:** BGTaskScheduler does not run in the simulator. Booking fails with `BGTaskSchedulerErrorDomain error 1`, and Spine logs that as a warning. Run a task on request, or bring the app to the foreground for the catch-up run.
+- **iOS device:** book a run by sending the app to the background, pause in the debugger, and run:
+  ```
+  e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"<ApplicationId>.spine.refresh"]
+  ```
+  `_simulateExpirationForTaskWithIdentifier:` ends the run as if the time ran out.
+- **Android:** list the jobs, then force one with the app in the background or not running:
+  ```bash
+  adb shell dumpsys jobscheduler | grep <package>
+  adb shell cmd jobscheduler run -f <package> <job id>
+  ```
+  The job id is logged when Spine books the job (`Booked background task "standings" as job 1338566023 every 15 min.`). A forced run follows the same rule as any job, because Android does not tell the app that a run was forced: within half a period of the task's last start it is skipped and logged (`skipped its scheduled run: it started 61 s ago`). Wait out the half period, or use `RequestAsync`, which never skips.
+
+## Background
+
+### How it works per platform
 
 | | Scheduled | On request | Building block |
 |---|---|---|---|
@@ -111,36 +151,6 @@ A task that has fresh data for one widget names it in `Widgets = [...]` and leav
 A job skips its run when the task started less than half its period ago, by any trigger. JobScheduler starts a newly booked periodic job at once, so on a first launch the job would otherwise repeat the catch-up's run a few seconds later. The half period leaves room for a job that comes early in its window, so the job's own next run is not lost. In the other order, a job first and then the catch-up, the catch-up finds the task not due and leaves it. Either way a first launch runs every task once.
 
 **Windows and Mac Catalyst.** `BackgroundTaskBuilder` on Windows needs an MSIX package, and Spine apps run unpackaged. On Mac Catalyst, BGTaskScheduler does not launch the app. So a timer in the running app checks every minute for tasks that are due, starting 5 seconds after launch.
-
-## Build settings
-
-| Property | Default | What it does |
-|---|---|---|
-| `SpineBackgroundTasksEnabled` | `true` | iOS: adds `UIBackgroundModes: fetch` and `<ApplicationId>.spine.refresh` to `Info.plist`. With it on, Widgets leaves out its own identifier. |
-| `SpineBackgroundTasksProcessing` | `false` | iOS: adds `UIBackgroundModes: processing` and `<ApplicationId>.spine.processing`, for tasks marked `Long`. |
-
-Both keys are arrays in `Info.plist`, and the SDK replaces an array from a package's partial plist instead of merging it. So Spine's packages contribute `<SpineBackgroundMode>` and `<SpineBackgroundTaskIdentifier>` items, and `Plugin.Maui.Spine.Common.targets` writes them once, together with the modes and identifiers the app's own `Info.plist` declares. The Android manifest gets the `JobService`, `RECEIVE_BOOT_COMPLETED` (needed for a job that survives a restart) and `ACCESS_NETWORK_STATE` from the package itself.
-
-An app that references the project instead of the package imports `build/Plugin.Maui.Spine.BackgroundTasks.targets` and `Plugin.Maui.Spine.Common.targets` explicitly, as the samples do.
-
-### Long tasks on iOS
-
-A task marked `Long` runs as a `BGProcessingTask` when the app sets `SpineBackgroundTasksProcessing=true`. iOS runs processing tasks only while the device is idle, often at night on a charger, and stops them when the user picks up the phone. All long tasks share one request. It asks for a network if any of them needs one, and for a charger only if all of them need one. Without the property, Spine logs a warning at launch and runs long tasks in the refresh's 30 seconds.
-
-## Testing
-
-- **iOS simulator:** BGTaskScheduler does not run in the simulator. Booking fails with `BGTaskSchedulerErrorDomain error 1`, and Spine logs that as a warning. Run a task on request, or bring the app to the foreground for the catch-up run.
-- **iOS device:** book a run by sending the app to the background, pause in the debugger, and run:
-  ```
-  e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"<ApplicationId>.spine.refresh"]
-  ```
-  `_simulateExpirationForTaskWithIdentifier:` ends the run as if the time ran out.
-- **Android:** list the jobs, then force one with the app in the background or not running:
-  ```bash
-  adb shell dumpsys jobscheduler | grep <package>
-  adb shell cmd jobscheduler run -f <package> <job id>
-  ```
-  The job id is logged when Spine books the job (`Booked background task "standings" as job 1338566023 every 15 min.`). A forced run follows the same rule as any job, because Android does not tell the app that a run was forced: within half a period of the task's last start it is skipped and logged (`skipped its scheduled run: it started 61 s ago`). Wait out the half period, or use `RequestAsync`, which never skips.
 
 ## Sample
 

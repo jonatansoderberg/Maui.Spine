@@ -7,17 +7,15 @@ Pass typed data to a page when navigating to it. Spine delivers the parameter to
 </p>
 <p align="center"><sub>The sample's PersonDetailPage, opened with a PersonData parameter</sub></p>
 
----
-
-## Overview
-
 Passing a parameter requires changes on both the **calling side** and the **receiving side**:
 
 1. The target page declares it accepts a parameter by implementing `INavigableWithParameter<TParam>`.
 2. The target ViewModel receives the parameter by implementing `IReceivesNavigationParameter<TParam>`.
 3. The caller uses the `NavigateToAsync<TPage, TParam>(param)` overload.
 
----
+## Platforms
+
+iOS, Android, Mac Catalyst and Windows, the same on all four.
 
 ## Step 1 — Define the parameter type
 
@@ -26,8 +24,6 @@ Any type works. A `record` is a clean choice for immutable data:
 ```csharp
 public sealed record PersonData(string Name, string Email, int Age);
 ```
-
----
 
 ## Step 2 — Declare the page as accepting a parameter
 
@@ -42,8 +38,6 @@ public partial class PersonDetailPage : INavigableWithParameter<PersonData>
     public PersonDetailPage() => InitializeComponent();
 }
 ```
-
----
 
 ## Step 3 — Receive the parameter in the ViewModel
 
@@ -69,8 +63,6 @@ public partial class PersonDetailPageViewModel : ViewModelBase,
 }
 ```
 
----
-
 ## Step 4 — Navigate with the parameter
 
 Use the two-type-argument overload of `NavigateToAsync`:
@@ -81,8 +73,6 @@ private async Task ShowPersonDetail() =>
     await _navigation.NavigateToAsync<PersonDetailPage, PersonData>(
         new PersonData("Alice Smith", "alice@example.com", 30));
 ```
-
----
 
 ## Parameters and sheets
 
@@ -99,8 +89,6 @@ public partial class EditPersonSheet : INavigableWithParameter<PersonData>
 ```csharp
 await _navigation.NavigateToAsync<EditPersonSheet, PersonData>(person);
 ```
-
----
 
 ## Call order
 
