@@ -729,9 +729,11 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
             : MaterialPreset.GlassRegular);
         // The Border clips its content to its shape. Without glass the group is only a container: a capsule there cut a
         // lone trailing button's square hover into a circle (Windows sheets: a round X beside a square leading button).
-        // Glass buttons that are not in a capsule grow past their frame and cast a shadow under a press: the group keeps
-        // room for that around them, given back by its margin, so the buttons stay where they are and are not cut.
-        var room = PageActionView.UseGlassHeaderActions && !grouped ? PressedGlassRoom : 0;
+        // Glass buttons that are not in a capsule grow past their frame and cast a shadow under a press: on the Mac the
+        // group keeps room for that around them, given back by its margin, so the buttons stay where they are and are not
+        // cut. Not on iOS: there the room also showed the shadow UIKit draws around a glass button at rest, a grey halo
+        // around a lone trailing button that the leading one, clipped by its slot, does not have.
+        var room = PageActionView.UseGlassHeaderActions && !grouped && OperatingSystem.IsMacCatalyst() ? PressedGlassRoom : 0;
         _trailingGroup.Padding = room;
         _trailingGroup.Margin = -room;
         _trailingGroup.StrokeShape = PageActionView.UseGlassHeaderActions
