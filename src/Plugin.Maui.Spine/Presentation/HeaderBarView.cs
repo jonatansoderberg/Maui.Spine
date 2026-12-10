@@ -669,6 +669,9 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
     /// UINavigationBar on iOS 26, and each shows its own glass only while pressed. A prominent action (a
     /// Confirm, a selected action) stays in the capsule and shows its prominent glass there.
     /// </summary>
+    /// <summary>How far a pressed glass button and its shadow reach past the button, which its group must not cut.</summary>
+    const double PressedGlassRoom = 10;
+
     void UpdateTrailingGroup()
     {
         if (_trailingGroup is null)
@@ -685,8 +688,13 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
             : MaterialPreset.GlassRegular);
         // The Border clips its content to its shape. Without glass the group is only a container: a capsule there cut a
         // lone trailing button's square hover into a circle (Windows sheets: a round X beside a square leading button).
+        // Glass buttons that are not in a capsule grow past their frame and cast a shadow under a press: the group keeps
+        // room for that around them, given back by its margin, so the buttons stay where they are and are not cut.
+        var room = PageActionView.UseGlassHeaderActions && !grouped ? PressedGlassRoom : 0;
+        _trailingGroup.Padding = room;
+        _trailingGroup.Margin = -room;
         _trailingGroup.StrokeShape = PageActionView.UseGlassHeaderActions
-            ? new RoundRectangle { CornerRadius = ButtonHeight / 2 }
+            ? new RoundRectangle { CornerRadius = ButtonHeight / 2 + room }
             : new Microsoft.Maui.Controls.Shapes.Rectangle();
 
         // Transient glass buttons have no shape at rest, so the gap between their circles read as a wide gap
