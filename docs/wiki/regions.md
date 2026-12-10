@@ -559,6 +559,7 @@ private Task RefreshAsync(CancellationToken ct) => _scores.LoadAsync(PageLifetim
 |---|---|---|
 | `PageLifetime` | a new token when the page appears | cancelled when the page disappears (not on backgrounding) |
 | `Poll(interval, work)` | when the page appears, and again at once on activation | while the page is hidden or the window is deactivated |
+| `Poll(ClockBoundary, work)` | when the page appears, then on each second, minute, hour or midnight of the local clock, and at once on activation; see [Small helpers](small-helpers.md#on-the-clock-pollclockboundary-) | as `Poll(interval, work)` |
 | `WhileVisible(...)` | subscribes when the page appears | unsubscribes when the page disappears |
 | `Load(load, isEmpty, placeholder)` | loads when the page appears with nothing to show | cancelled when the page disappears; see [Loading states](loading-states.md) |
 

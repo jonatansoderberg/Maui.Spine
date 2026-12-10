@@ -32,6 +32,13 @@ public static class PlatformValue
         false;
 #endif
 
+    /// <summary>
+    /// Whether the app runs on a desktop: Mac Catalyst or Windows. A fact about the platform, not the idiom:
+    /// <c>DeviceInfo.Idiom</c> says <c>Tablet</c> for a Mac app scaled to match iPad (<c>UIDeviceFamily</c> 2), so a
+    /// check of the idiom misses those. For a window, a pointer, a keyboard and a menu bar, ask this.
+    /// </summary>
+    public static bool IsDesktop { get; } = OperatingSystem.IsMacCatalyst() || OperatingSystem.IsWindows();
+
     /// <summary>Starts an OS chain with a value for Android.</summary>
     public static OsPlatformBuilder<T> ForAndroid<T>(T value) => new OsPlatformBuilder<T>().ForAndroid(value);
 
@@ -50,7 +57,11 @@ public static class PlatformValue
     /// <summary>Starts an idiom chain with a value for tablets.</summary>
     public static IdiomPlatformBuilder<T> ForTablet<T>(T value) => new IdiomPlatformBuilder<T>().ForTablet(value);
 
-    /// <summary>Starts an idiom chain with a value for desktops.</summary>
+    /// <summary>
+    /// Starts an idiom chain with a value for desktops: <c>DeviceInfo.Idiom</c> is <c>Desktop</c>, which is Windows
+    /// and a Mac app with the Mac idiom. A Mac app scaled to match iPad is a tablet to this chain; for "on a desktop"
+    /// whatever the idiom, use <see cref="IsDesktop"/> or <see cref="ForMacCatalyst"/> and <see cref="ForWindows"/>.
+    /// </summary>
     public static IdiomPlatformBuilder<T> ForDesktop<T>(T value) => new IdiomPlatformBuilder<T>().ForDesktop(value);
 }
 
@@ -109,7 +120,10 @@ public sealed class IdiomPlatformBuilder<T>
     /// <summary>Registers a value for tablets.</summary>
     public IdiomPlatformBuilder<T> ForTablet(T value) { _tablet = (true, value); return this; }
 
-    /// <summary>Registers a value for desktops.</summary>
+    /// <summary>
+    /// Registers a value for the desktop idiom: Windows, and a Mac app with the Mac idiom. A Mac app scaled to match
+    /// iPad takes the tablet's value (see <see cref="PlatformValue.IsDesktop"/>).
+    /// </summary>
     public IdiomPlatformBuilder<T> ForDesktop(T value) { _desktop = (true, value); return this; }
 
     /// <summary>

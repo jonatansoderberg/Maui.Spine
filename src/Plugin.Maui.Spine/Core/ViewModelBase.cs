@@ -570,7 +570,7 @@ public abstract partial class ViewModelBase : ObservableObject
 
     private static readonly CancellationToken _cancelled = new(canceled: true);
     private CancellationTokenSource? _lifetime;
-    private readonly List<PollRegistration> _polls = [];
+    private readonly List<PollLoop> _polls = [];
     private readonly List<(Action Subscribe, Action Unsubscribe)> _whileVisible = [];
     private readonly List<TaskState> _loads = [];
     private bool _suspended;
@@ -592,9 +592,28 @@ public abstract partial class ViewModelBase : ObservableObject
     /// <see cref="OnAppearingAsync"/>; the registration lives as long as the view model.
     /// An exception thrown by <paramref name="work"/> is logged and the loop goes on.
     /// </summary>
-    protected void Poll(TimeSpan interval, Func<CancellationToken, Task> work)
+    protected void Poll(TimeSpan interval, Func<CancellationToken, Task> work) => Add(new PollLoop(interval, work));
+
+    /// <summary>
+    /// Runs <paramref name="work"/> on the UI thread when the page appears and then each time the local clock passes
+    /// <paramref name="boundary"/>: on the minute for a clock or a "3 min ago" label, at midnight for "today". The
+    /// rest is as for the other <see cref="Poll(TimeSpan, Func{CancellationToken, Task})"/>: it pauses while the page
+    /// is hidden or the window is deactivated and runs at once on the way back, so a label is never a boundary
+    /// behind. A clock set by hand and a new time zone are followed within a minute.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// Poll(ClockBoundary.Minute, _ => { Time = DateTime.Now.ToString("t"); return Task.CompletedTask; });
+    /// </code>
+    /// </example>
+    /// <param name="boundary">The point on the clock to run at.</param>
+    /// <param name="work">The work, given a token that is cancelled when the poll pauses.</param>
+    /// <param name="timeProvider">The clock; the system's when null. A test passes its own.</param>
+    protected void Poll(ClockBoundary boundary, Func<CancellationToken, Task> work, TimeProvider? timeProvider = null) =>
+        Add(new PollLoop(boundary, work, timeProvider));
+
+    private void Add(PollLoop poll)
     {
-        var poll = new PollRegistration(interval, work);
         _polls.Add(poll);
 
         if (_appeared && !_suspended)
@@ -738,59 +757,6 @@ public abstract partial class ViewModelBase : ObservableObject
 
         foreach (var poll in _polls)
             poll.Start();
-    }
-
-    /// <summary>One <see cref="Poll"/>: its interval, its work, and the loop currently running it.</summary>
-    private sealed class PollRegistration(TimeSpan interval, Func<CancellationToken, Task> work)
-    {
-        private CancellationTokenSource? _running;
-
-        public void Start()
-        {
-            Stop();
-            var cts = _running = new CancellationTokenSource();
-            _ = RunAsync(cts.Token);
-        }
-
-        public void Stop()
-        {
-            _running?.Cancel();
-            _running?.Dispose();
-            _running = null;
-        }
-
-        // Awaited on the UI thread's context, so work runs there and a bound property can be set directly.
-        private async Task RunAsync(CancellationToken ct)
-        {
-            using var timer = new PeriodicTimer(interval);
-
-            try
-            {
-                await StepAsync(ct);
-
-                while (await timer.WaitForNextTickAsync(ct))
-                    await StepAsync(ct);
-            }
-            catch (OperationCanceledException)
-            {
-            }
-        }
-
-        private async Task StepAsync(CancellationToken ct)
-        {
-            try
-            {
-                await work(ct);
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception e)
-            {
-                System.Diagnostics.Debug.WriteLine($"[Spine] Poll failed: {e}");
-            }
-        }
     }
 
     /// <summary>
