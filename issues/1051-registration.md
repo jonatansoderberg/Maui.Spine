@@ -42,6 +42,17 @@ Step E4 of `docs/plans/out-of-the-box.md`, in seven commits:
   `settings-package.md`, `ai-server.md`, `authentication.md`, the control pages, READMEs, the template, the
   Showcase and the skill files; a row in `upgrading.md`.
 
+## Verification
+
+- `Spine.Packages.slnf` builds for Android, iOS and Mac Catalyst with no errors; all 22 test projects pass (the
+  live voice tests are not run).
+- The Showcase builds and starts on Mac Catalyst, the iOS simulator and the Android emulator.
+- On the Mac, with a second `UseSpine(o => …)` added for one run, the console had
+  `[Spine] UseSpine() is called twice. The second call and its options are ignored: set them in the first call.`
+  and the app started as usual.
+- Not checked: Windows (built on a Mac), the template built against packed packages, and a backend of an app
+  against the renamed server options (the server tests and the sample server build).
+
 ## Decisions
 
 - **A second `UseSpine()` is ignored, its options too.** Applying the second lambda to the first call's options
