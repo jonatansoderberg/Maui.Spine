@@ -15,6 +15,8 @@ When MAUI has a control for the same thing, take MAUI's name first (`IsRefreshin
 | `Header`, `Footer` | The text above and below a group: a section, a column |
 | `Placeholder` | What an empty field shows |
 
+A part of a control that has these gets the part's name first: `EmptyTitle`, `EmptyText` and `EmptyActionText` on `StateView`, `RefreshErrorText`.
+
 A string property takes the text itself. Localized text comes from the binding or from `{String …}` ([Strings](strings.md)), never from a second `…Key` property.
 
 ## Icons

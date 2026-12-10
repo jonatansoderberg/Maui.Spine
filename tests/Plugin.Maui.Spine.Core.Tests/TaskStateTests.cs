@@ -319,4 +319,104 @@ public class TaskStateTests
         Assert.Contains(nameof(TaskState<int>.Value), changed);
         Assert.Contains(nameof(TaskState<int>.Result), changed);
     }
+
+    [Fact]
+    public async Task A_first_load_that_fails_is_not_a_refresh_error()
+    {
+        var state = new TaskState<int>(_ => throw new InvalidOperationException("down"));
+
+        await state.LoadAsync();
+
+        Assert.Equal(TaskStateStatus.Error, state.Status);
+        Assert.True(state.HasError);
+        Assert.False(state.HasRefreshError);
+    }
+
+    [Fact]
+    public async Task A_refresh_that_fails_is_a_refresh_error_until_a_load_succeeds()
+    {
+        var fail = false;
+        var gate = new Gate<int>();
+        var state = new TaskState<int>(ct => fail ? throw new InvalidOperationException("down") : gate.Load(ct));
+        var changed = new List<string?>();
+
+        var first = state.LoadAsync();
+        gate.Pending.SetResult(1);
+        await first;
+        Assert.False(state.HasRefreshError);
+
+        state.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        fail = true;
+        await state.LoadAsync();
+
+        Assert.Equal(TaskStateStatus.Success, state.Status);
+        Assert.True(state.HasRefreshError);
+        Assert.Contains(nameof(TaskState.HasRefreshError), changed);
+
+        // The next load runs with the line still there, and a second failure keeps it.
+        await state.LoadAsync();
+        Assert.True(state.HasRefreshError);
+
+        fail = false;
+        changed.Clear();
+        var again = state.LoadAsync();
+        Assert.Equal(TaskStateStatus.Refreshing, state.Status);
+        Assert.True(state.HasRefreshError);
+
+        gate.Pending.SetResult(2);
+        await again;
+
+        Assert.False(state.HasRefreshError);
+        Assert.Contains(nameof(TaskState.HasRefreshError), changed);
+        Assert.Equal(2, state.Value);
+    }
+
+    [Fact]
+    public async Task A_refresh_that_fails_over_an_empty_result_is_a_refresh_error()
+    {
+        var fail = false;
+        var state = new TaskState<int[]>(_ => fail ? throw new InvalidOperationException("down") : Task.FromResult(Array.Empty<int>()), isEmpty: list => list.Length == 0);
+
+        await state.LoadAsync();
+        fail = true;
+        await state.LoadAsync();
+
+        Assert.Equal(TaskStateStatus.Empty, state.Status);
+        Assert.True(state.HasRefreshError);
+    }
+
+    [Fact]
+    public async Task A_cancelled_refresh_is_not_a_refresh_error()
+    {
+        var gate = new Gate<int>();
+        var state = new TaskState<int>(gate.Load);
+
+        var first = state.LoadAsync();
+        gate.Pending.SetResult(1);
+        await first;
+
+        using var cts = new CancellationTokenSource();
+        var refresh = state.LoadAsync(cts.Token);
+        cts.Cancel();
+        await refresh;
+
+        Assert.False(state.HasRefreshError);
+        Assert.Equal(TaskStateStatus.Success, state.Status);
+    }
+
+    [Fact]
+    public async Task Reset_takes_the_refresh_error_away()
+    {
+        var fail = false;
+        var state = new TaskState<int>(_ => fail ? throw new InvalidOperationException("down") : Task.FromResult(1));
+
+        await state.LoadAsync();
+        fail = true;
+        await state.LoadAsync();
+        Assert.True(state.HasRefreshError);
+
+        state.Reset();
+
+        Assert.False(state.HasRefreshError);
+    }
 }

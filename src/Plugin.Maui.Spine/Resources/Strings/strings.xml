@@ -15,6 +15,7 @@
   <s key="Spine.State.Loading">Loading</s>
   <s key="Spine.State.Error.Title">Couldn't load</s>
   <s key="Spine.State.Error.Retry">Try again</s>
+  <s key="Spine.State.RefreshError">Couldn't refresh</s>
   <s key="Spine.State.Empty.Title">Nothing here yet</s>
   <s key="Spine.Reorder.Handle">Reorder</s>
   <s key="Spine.Reorder.MoveUp">Move up</s>

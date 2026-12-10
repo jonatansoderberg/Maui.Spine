@@ -90,6 +90,18 @@ public static class SafeArea
 
     internal static Thickness GetResolvedInset(BindableObject view) => (Thickness)view.GetValue(ResolvedInsetProperty);
 
+    /// <summary>
+    /// Something above the view keeps clear of the top bar in its place (a <c>StateView</c>'s refresh error
+    /// line), so the view's own top inset is left out while this is set.
+    /// </summary>
+    internal static readonly BindableProperty TopTakenProperty = BindableProperty.CreateAttached(
+        "TopTaken", typeof(bool), typeof(SafeArea), false,
+        propertyChanged: static (bindable, _, _) => ((Tracker?)bindable.GetValue(TrackerProperty))?.Apply());
+
+    /// <summary>The page's top inset when the view asked for it, whether or not <see cref="TopTakenProperty"/> leaves it out.</summary>
+    internal static readonly BindableProperty PageTopInsetProperty = BindableProperty.CreateAttached(
+        "PageTopInset", typeof(double), typeof(SafeArea), 0d);
+
     static readonly BindableProperty TrackerProperty = BindableProperty.CreateAttached(
         "Tracker", typeof(Tracker), typeof(SafeArea), null);
 
@@ -104,6 +116,7 @@ public static class SafeArea
         {
             tracker?.Dispose();
             view.SetValue(TrackerProperty, null);
+            view.SetValue(PageTopInsetProperty, 0d);
             view.SetValue(ResolvedInsetProperty, Thickness.Zero);
             return;
         }
@@ -198,10 +211,12 @@ public static class SafeArea
         {
             var edges = GetScrollInset(_view);
             var insets = _viewModel?.SafeAreaInsets ?? Thickness.Zero;
+            var top = (edges & PageEdges.Top) != 0 ? insets.Top : 0;
 
+            _view.SetValue(PageTopInsetProperty, top);
             _view.SetValue(ResolvedInsetProperty, new Thickness(
                 (edges & PageEdges.Left) != 0 ? insets.Left : 0,
-                (edges & PageEdges.Top) != 0 ? insets.Top : 0,
+                (bool)_view.GetValue(TopTakenProperty) ? 0 : top,
                 (edges & PageEdges.Right) != 0 ? insets.Right : 0,
                 (edges & PageEdges.Bottom) != 0 ? insets.Bottom : 0));
         }

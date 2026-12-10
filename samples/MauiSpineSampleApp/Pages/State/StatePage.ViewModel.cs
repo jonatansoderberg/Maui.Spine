@@ -71,6 +71,13 @@ public partial class StatePageViewModel : SampleViewModel
 
     partial void OnReturnEmptyChanged(bool value) => LoadNamesAgain();
 
+    [RelayCommand]
+    private void ShowAllNames() => ReturnEmpty = false;
+
+    [RelayCommand]
+    private Task OpenList() =>
+        IPlatformApplication.Current!.Services.GetRequiredService<INavigationService>().NavigateToAsync<StateListPage>();
+
     // Refresh keeps the list; this forgets it and shows the skeleton again.
     [RelayCommand]
     private Task LoadPeopleFromScratch()

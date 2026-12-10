@@ -19,7 +19,9 @@
                 <Button Text="Load again" Command="{Binding Names.LoadCommand}" HorizontalOptions="Start" />
                 <Border StrokeShape="RoundRectangle 12" StrokeThickness="1" MinimumHeightRequest="200"
                         BackgroundColor="{DynamicResource CardBackground}" Stroke="{DynamicResource CardOutline}">
-                    <StateView State="{Binding Names}" EmptyText="No names today">
+                    <StateView State="{Binding Names}"
+                               EmptyIcon="search.svg" EmptyTitle="No names today" EmptyText="Nobody has a name day on this date."
+                               EmptyActionText="Show all names" EmptyActionCommand="{Binding ShowAllNamesCommand}">
                         <VerticalStackLayout Padding="14" Spacing="8" BindableLayout.ItemsSource="{Binding Names.Value}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
@@ -43,8 +45,15 @@
                         isEmpty: names =&gt; names.Count == 0);
                 }
 
+                &lt;!-- Any of the four empty parts can be
+                     left out; EmptyText alone is one line --&gt;
                 &lt;StateView State="{Binding Names}"
-                           EmptyText="No names today"&gt;
+                    EmptyIcon="search.svg"
+                    EmptyTitle="No names today"
+                    EmptyText="Nobody has a name day…"
+                    EmptyActionText="Show all names"
+                    EmptyActionCommand=
+                        "{Binding ShowAllNamesCommand}"&gt;
                     &lt;!-- The content keeps the page's
                          binding context --&gt;
                     &lt;VerticalStackLayout
@@ -56,8 +65,33 @@
             </Example.Code>
         </Example>
 
+        <Example Title="On a list page"
+                 Summary="A page whose list fills it, with pull to refresh. The menu in its header bar forces the list, the empty state with and without icon and action, a first load that fails, and a refresh that fails over the list.">
+            <Button Text="Open the list page" Style="{StaticResource TonalButton}" HorizontalOptions="Start" Command="{Binding OpenListCommand}" />
+            <Example.Code>
+                &lt;StateView State="{Binding People}"
+                    EmptyIcon="search.svg"
+                    EmptyTitle="No competitors"
+                    EmptyActionText="Add competitors"
+                    EmptyActionCommand="{Binding AddCommand}"&gt;
+                    &lt;RefreshView
+                        IsRefreshing="{Binding People.IsRefreshing}"
+                        Command="{Binding People.LoadCommand}"&gt;
+                        &lt;CollectionView
+                            ItemsSource="{Binding People.Value}" /&gt;
+                    &lt;/RefreshView&gt;
+                &lt;/StateView&gt;
+
+                &lt;!-- A refresh that fails keeps the list and
+                     draws a line above it until a load
+                     succeeds. Other words, or none: --&gt;
+                &lt;StateView RefreshErrorText="Offline"
+                           ShowRefreshError="False" … /&gt;
+            </Example.Code>
+        </Example>
+
         <Example Title="A skeleton, then the list, in the same view"
-                 Summary="With a placeholder the content shows from the start, as a skeleton with the rows it will have. Refresh keeps the list; if it fails, the list stays and the error is there to show. Load from scratch forgets the list with Reset() and shows the skeleton again.">
+                 Summary="With a placeholder the content shows from the start, as a skeleton with the rows it will have. Refresh keeps the list; if it fails, the list stays and StateView draws a line above it until a load succeeds. Load from scratch forgets the list with Reset() and shows the skeleton again.">
             <VerticalStackLayout Spacing="12">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Text="Fail the next refresh" VerticalOptions="Center" />
@@ -69,8 +103,6 @@
                     <ActivityIndicator IsRunning="{Binding People.IsRefreshing}" IsVisible="{Binding People.IsRefreshing}"
                                        VerticalOptions="Center" HeightRequest="24" WidthRequest="24" />
                 </HorizontalStackLayout>
-                <Label Text="{Binding People.ErrorMessage, StringFormat='Could not refresh: {0}'}" IsVisible="{Binding People.HasError}"
-                       TextColor="{AppThemeBinding Light=#C62828, Dark=#FF6B6B}" FontSize="14" />
                 <StateView State="{Binding People}">
                     <VerticalStackLayout Spacing="12"
                                          Skeleton.IsActive="{Binding People.IsLoading}"

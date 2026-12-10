@@ -51,7 +51,7 @@ public abstract partial class TaskState : ObservableObject
     /// <see cref="TaskStateStatus.Empty"/> and the earlier result stays on screen.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ErrorMessage), nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(ErrorMessage), nameof(HasError), nameof(HasRefreshError))]
     public partial Exception? Error { get; private protected set; }
 
     /// <summary>The message of <see cref="Error"/>.</summary>
@@ -78,8 +78,16 @@ public abstract partial class TaskState : ObservableObject
         set { }
     }
 
+    /// <summary>
+    /// Whether the last load failed while an earlier result stays on screen: a refresh that failed. It stays
+    /// <see langword="true"/> while the next load runs and until one succeeds. <c>StateView</c> draws a line
+    /// above its content for it.
+    /// </summary>
+    public bool HasRefreshError => Error is not null && HasResult;
+
     /// <summary>Whether a load has given a result, which later loads keep on screen while they run.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRefreshError))]
     public partial bool HasResult { get; private protected set; }
 
     /// <summary>Whether the state has a placeholder to show while the first load runs.</summary>
