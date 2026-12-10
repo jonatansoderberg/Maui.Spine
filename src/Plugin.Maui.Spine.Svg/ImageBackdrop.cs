@@ -101,6 +101,21 @@ public sealed class ImageBackdrop : IDisposable
             yield return string.Concat(filename.AsSpan(0, dot), ".scale-100", filename.AsSpan(dot));
     }
 
+#if IOS || MACCATALYST
+    private static bool IsAppleCgbiPng(byte[] bytes) =>
+        bytes.Length > 16 && bytes[12] == (byte)'C' && bytes[13] == (byte)'g' && bytes[14] == (byte)'B' && bytes[15] == (byte)'I';
+
+    private static SKBitmap? FromUIImage(string file)
+    {
+        using var image = UIKit.UIImage.FromBundle(file) ?? UIKit.UIImage.FromBundle(System.IO.Path.GetFileNameWithoutExtension(file));
+        using var png = image?.AsPNG();
+        if (png is null)
+            return null;
+        using var stream = png.AsStream();
+        return SKBitmap.Decode(stream);
+    }
+#endif
+
     private static async Task<SKBitmap?> LoadBitmapAsync(ImageSource source)
     {
         if (source is FileImageSource file)
@@ -137,7 +152,17 @@ public sealed class ImageBackdrop : IDisposable
                 try
                 {
                     using var stream = await FileSystem.OpenAppPackageFileAsync(candidate);
-                    return SKBitmap.Decode(stream);
+                    using var copy = new MemoryStream();
+                    await stream.CopyToAsync(copy);
+                    var bytes = copy.ToArray();
+#if IOS || MACCATALYST
+                    // A Release build turns the app's PNGs into Apple's CgBI form (its first chunk is CgBI), which Skia
+                    // reads as nonsense: the header's buttons over a hero took the tone of a dark picture in every
+                    // Release build. UIKit reads it, and writes a plain PNG.
+                    if (IsAppleCgbiPng(bytes))
+                        return FromUIImage(candidate);
+#endif
+                    return SKBitmap.Decode(bytes);
                 }
                 catch (IOException) { }
             }
