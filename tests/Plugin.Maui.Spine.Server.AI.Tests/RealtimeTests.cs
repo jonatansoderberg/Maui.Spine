@@ -85,7 +85,7 @@ public sealed class RealtimeTests : IAsyncLifetime
             ai.UseUsageStore(_ => _store);
             ai.Identify = r => ValueTask.FromResult(r.Headers[UserHeader].ToString() is { Length: > 0 } user
                 ? AICaller.SignedIn(user)
-                : SpineAIOptions.DefaultIdentify(r));
+                : SpineAIServerOptions.DefaultIdentify(r));
         });
 
         _app = builder.Build();

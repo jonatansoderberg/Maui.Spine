@@ -59,7 +59,7 @@ public sealed class RealtimeRelayTests : IAsyncLifetime
             ai.Functions.Add(Bookings).AddDevice(ShowTime);
             ai.Identify = r => ValueTask.FromResult(r.Headers[UserHeader].ToString() is { Length: > 0 } user
                 ? AICaller.SignedIn(user)
-                : SpineAIOptions.DefaultIdentify(r));
+                : SpineAIServerOptions.DefaultIdentify(r));
         });
 
         _app = builder.Build();

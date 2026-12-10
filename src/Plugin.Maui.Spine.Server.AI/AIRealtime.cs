@@ -61,7 +61,7 @@ public sealed record AIRealtimeSession(string Protocol, string Url, string Token
     public string? UsageTicket { get; init; }
 }
 
-/// <summary>Sets up realtime sessions with one provider. Register one with <see cref="SpineAIOptions.Realtime"/>.</summary>
+/// <summary>Sets up realtime sessions with one provider. Register one with <see cref="SpineAIServerOptions.Realtime"/>.</summary>
 /// <remarks>
 /// Microsoft.Extensions.AI's <c>IRealtimeClient</c> connects to a session; it does not make tokens, so this is Spine's
 /// own. An implementation calls the provider with the server's key and returns what the app needs to connect.

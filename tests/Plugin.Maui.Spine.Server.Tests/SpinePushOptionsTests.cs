@@ -15,7 +15,7 @@ public class SpinePushNotificationsOptionsTests
         a.BundleId = "com.companyname.orientera";
     }
 
-    private static ServiceProvider Build(Action<SpinePushNotificationsOptions> configure) =>
+    private static ServiceProvider Build(Action<SpinePushNotificationsServerOptions> configure) =>
         new ServiceCollection().AddSpinePushNotifications(configure).BuildServiceProvider();
 
     [Fact]
@@ -24,7 +24,7 @@ public class SpinePushNotificationsOptionsTests
         using var services = Build(o => o.Apple(Apple).UseInMemoryStore());
 
         Assert.IsType<InMemoryPushInstallationStore>(services.GetRequiredService<IPushInstallationStore>());
-        Assert.NotNull(services.GetRequiredService<SpinePushNotificationsOptions>().AppleOptions);
+        Assert.NotNull(services.GetRequiredService<SpinePushNotificationsServerOptions>().AppleOptions);
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class SpinePushNotificationsOptionsTests
         using var services = Build(o => o.UseInMemoryStore());
 
         Assert.IsType<InMemoryPushInstallationStore>(services.GetRequiredService<IPushInstallationStore>());
-        Assert.Null(services.GetRequiredService<SpinePushNotificationsOptions>().AppleOptions);
+        Assert.Null(services.GetRequiredService<SpinePushNotificationsServerOptions>().AppleOptions);
     }
 
     [Fact]
@@ -84,13 +84,13 @@ public class SpinePushNotificationsOptionsTests
         using var services = Build(o => o.Apple(Apple).UseInMemoryStore());
 
         Assert.Equal(ApnsEnvironment.PerInstallation,
-            services.GetRequiredService<SpinePushNotificationsOptions>().AppleOptions!.Environment);
+            services.GetRequiredService<SpinePushNotificationsServerOptions>().AppleOptions!.Environment);
     }
 
     [Fact]
     public async Task Without_a_policy_the_clients_tags_are_kept_as_they_are()
     {
-        var options = new SpinePushNotificationsOptions();
+        var options = new SpinePushNotificationsServerOptions();
         var installation = new PushInstallation { Id = "a", Platform = PushPlatform.Apple, Handle = "h" };
 
         Assert.Equal(["a", "b"], await options.FilterTagsAsync(installation, ["a", "b"], CancellationToken.None));
@@ -99,7 +99,7 @@ public class SpinePushNotificationsOptionsTests
     [Fact]
     public async Task Allow_tags_narrows_what_a_client_may_register()
     {
-        var options = new SpinePushNotificationsOptions
+        var options = new SpinePushNotificationsServerOptions
         {
             AllowTags = (installation, tags) =>
                 tags.Where(t => !t.StartsWith("user:", StringComparison.Ordinal) || t == $"user:{installation.UserId}"),

@@ -16,16 +16,21 @@ public static class ServiceCollectionExtensions
     /// No register was configured, or a configured platform is missing a credential. A server with no
     /// platform at all is allowed: it can register devices, and sending simply reaches nobody.
     /// </exception>
-    public static IServiceCollection AddSpinePushNotifications(this IServiceCollection services, Action<SpinePushNotificationsOptions> configure)
+    public static IServiceCollection AddSpinePushNotifications(this IServiceCollection services, Action<SpinePushNotificationsServerOptions> configure)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configure);
 
+        // The instance is of the old, obsolete type for one release, so a backend that asks the container for the
+        // options by their old name still gets them.
+#pragma warning disable CS0618
         var options = new SpinePushNotificationsOptions();
         configure(options);
         options.Validate();
 
         services.AddSingleton(options);
+#pragma warning restore CS0618
+        services.AddSingleton<SpinePushNotificationsServerOptions>(options);
         services.AddSingleton(sp => options.StoreFactory!(sp));
         if (options.AppleOptions is { } apple)
         {

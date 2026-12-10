@@ -9,9 +9,9 @@ namespace Plugin.Maui.Spine.Server.Tests;
 
 public class SpinePushNotificationsEndpointsTests
 {
-    private static SpinePushNotificationsOptions Options(Action<SpinePushNotificationsOptions>? extra = null)
+    private static SpinePushNotificationsServerOptions Options(Action<SpinePushNotificationsServerOptions>? extra = null)
     {
-        var options = new SpinePushNotificationsOptions()
+        var options = new SpinePushNotificationsServerOptions()
             .Apple(a =>
             {
                 a.TeamId = "TEAM123456";
@@ -26,7 +26,7 @@ public class SpinePushNotificationsEndpointsTests
     }
 
     private static (HttpContext Context, InMemoryPushInstallationStore Store) Request(
-        string method, string path, string? body = null, SpinePushNotificationsOptions? options = null)
+        string method, string path, string? body = null, SpinePushNotificationsServerOptions? options = null)
     {
         options ??= Options();
         var store = new InMemoryPushInstallationStore();

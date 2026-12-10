@@ -26,7 +26,7 @@ public static class SpinePushNotificationsEndpoints
         ArgumentNullException.ThrowIfNull(request);
 
         var services = request.HttpContext.RequestServices;
-        var options = services.GetRequiredService<SpinePushNotificationsOptions>();
+        var options = services.GetRequiredService<SpinePushNotificationsServerOptions>();
         var store = services.GetRequiredService<IPushInstallationStore>();
 
         if (options.Authenticate is { } authenticate && !await authenticate(request))
@@ -44,7 +44,7 @@ public static class SpinePushNotificationsEndpoints
     }
 
     internal static async Task<IResult> UpsertAsync(
-        HttpRequest request, IPushInstallationStore store, SpinePushNotificationsOptions options, string id, CancellationToken cancellationToken)
+        HttpRequest request, IPushInstallationStore store, SpinePushNotificationsServerOptions options, string id, CancellationToken cancellationToken)
     {
         PushInstallation? body;
 

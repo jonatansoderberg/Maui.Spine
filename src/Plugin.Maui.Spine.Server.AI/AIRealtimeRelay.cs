@@ -53,7 +53,7 @@ internal sealed class AIRealtimeRelay
     private readonly AIRealtimeTicket _ticket;
     private readonly IAILiveProvider _provider;
     private readonly AIFeatures _features;
-    private readonly SpineAIOptions _options;
+    private readonly SpineAIServerOptions _options;
     private readonly AIBudgetGate _gate;
     private readonly AIUsageMeter _meter;
     private readonly ILogger _logger;
@@ -89,7 +89,7 @@ internal sealed class AIRealtimeRelay
 
     public AIRealtimeRelay(
         HttpContext context, WebSocket app, AIFeature feature, AICaller caller, AIRealtimeTicket ticket, IAILiveProvider provider,
-        AIFeatures features, SpineAIOptions options, AIBudgetGate gate, AIUsageMeter meter, ILogger logger)
+        AIFeatures features, SpineAIServerOptions options, AIBudgetGate gate, AIUsageMeter meter, ILogger logger)
     {
         _context = context;
         _app = app;

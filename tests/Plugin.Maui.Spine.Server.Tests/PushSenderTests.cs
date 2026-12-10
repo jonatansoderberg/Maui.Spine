@@ -57,7 +57,7 @@ public class PushSenderTests
         },
     };
 
-    private static SpinePushNotificationsOptions Options() => new SpinePushNotificationsOptions()
+    private static SpinePushNotificationsServerOptions Options() => new SpinePushNotificationsServerOptions()
         .Apple(a =>
         {
             a.TeamId = "TEAM123456";

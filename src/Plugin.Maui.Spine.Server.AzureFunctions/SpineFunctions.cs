@@ -29,7 +29,7 @@ public sealed class SpinePushFunctions
     [Function("SpinePushInstallation")]
     public Task<IResult> Installation(
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", "delete", Route = "push/installations/{id}")] HttpRequest request, CancellationToken ct) =>
-        Registered.When<SpinePushNotificationsOptions>(request, () => SpinePushNotificationsEndpoints.HandleAsync(request, ct));
+        Registered.When<SpinePushNotificationsServerOptions>(request, () => SpinePushNotificationsEndpoints.HandleAsync(request, ct));
 }
 
 /// <summary>
@@ -159,40 +159,40 @@ public sealed class SpineAIFunctions
     /// <summary><c>POST ai/features/{name}</c>.</summary>
     [Function("SpineAIFeature")]
     public Task<IResult> Feature([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "ai/features/{name}")] HttpRequest request, string name, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.FeatureAsync(request, name, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.FeatureAsync(request, name, ct));
 
     /// <summary><c>GET ai/features/{name}/functions</c>.</summary>
     [Function("SpineAIFunctions")]
     public Task<IResult> Functions([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "ai/features/{name}/functions")] HttpRequest request, string name, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.FunctionsAsync(request, name, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.FunctionsAsync(request, name, ct));
 
     /// <summary><c>POST ai/functions/{feature}/{name}</c>.</summary>
     [Function("SpineAIFunction")]
     public Task<IResult> Function([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "ai/functions/{feature}/{name}")] HttpRequest request, string feature, string name, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.FunctionAsync(request, feature, name, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.FunctionAsync(request, feature, name, ct));
 
     /// <summary><c>POST ai/speech/{name}</c>.</summary>
     [Function("SpineAISpeech")]
     public Task<IResult> Speech([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "ai/speech/{name}")] HttpRequest request, string name, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.SpeechAsync(request, name, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.SpeechAsync(request, name, ct));
 
     /// <summary><c>POST ai/transcribe/{name}</c>.</summary>
     [Function("SpineAITranscribe")]
     public Task<IResult> Transcribe([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "ai/transcribe/{name}")] HttpRequest request, string name, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.TranscribeAsync(request, name, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.TranscribeAsync(request, name, ct));
 
     /// <summary><c>GET ai/usage</c>.</summary>
     [Function("SpineAIUsage")]
     public Task<IResult> Usage([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "ai/usage")] HttpRequest request, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.UsageAsync(request, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.UsageAsync(request, ct));
 
     /// <summary><c>POST ai/realtime/{name}</c>.</summary>
     [Function("SpineAIRealtimeSession")]
     public Task<IResult> RealtimeSession([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "ai/realtime/{name}")] HttpRequest request, string name, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.RealtimeSessionAsync(request, name, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.RealtimeSessionAsync(request, name, ct));
 
     /// <summary><c>POST ai/realtime/{name}/usage</c>.</summary>
     [Function("SpineAIRealtimeUsage")]
     public Task<IResult> RealtimeUsage([HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "ai/realtime/{name}/usage")] HttpRequest request, string name, CancellationToken ct) =>
-        Registered.When<SpineAIOptions>(request, () => SpineAIEndpoints.RealtimeUsageAsync(request, name, ct));
+        Registered.When<SpineAIServerOptions>(request, () => SpineAIEndpoints.RealtimeUsageAsync(request, name, ct));
 }

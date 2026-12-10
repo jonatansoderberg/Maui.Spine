@@ -9,7 +9,7 @@ public static class EndpointRouteBuilderExtensions
 {
     /// <summary>
     /// Maps <c>PUT</c> and <c>DELETE</c> on <c>{prefix}/installations/{id}</c>. Authentication is the
-    /// backend's business; set <see cref="SpinePushNotificationsOptions.Authenticate"/> to gate them.
+    /// backend's business; set <see cref="SpinePushNotificationsServerOptions.Authenticate"/> to gate them.
     /// </summary>
     /// <param name="endpoints">The application's route builder.</param>
     /// <param name="prefix">The path the endpoints live under.</param>

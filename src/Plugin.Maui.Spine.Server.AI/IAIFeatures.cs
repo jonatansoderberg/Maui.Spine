@@ -120,13 +120,13 @@ public interface IAIFeatures
     /// <param name="feature">The feature's name.</param>
     AIFeatureState StateOf(string feature);
 
-    /// <summary>Who <paramref name="request"/> is for, by <see cref="SpineAIOptions.Identify"/>.</summary>
+    /// <summary>Who <paramref name="request"/> is for, by <see cref="SpineAIServerOptions.Identify"/>.</summary>
     /// <param name="request">The incoming request.</param>
     ValueTask<AICaller> IdentifyAsync(HttpRequest request);
 }
 
 internal sealed class AIFeatures(
-    AIFeatureRegistry registry, AIBudgetGate gate, AIUsageMeter meter, SpineAIOptions options, AIPendingCalls pending, IServiceProvider services) : IAIFeatures
+    AIFeatureRegistry registry, AIBudgetGate gate, AIUsageMeter meter, SpineAIServerOptions options, AIPendingCalls pending, IServiceProvider services) : IAIFeatures
 {
     public IChatClient? Chat(string feature, AICaller caller)
     {

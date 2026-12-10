@@ -385,7 +385,7 @@ public sealed class FunctionTests : IAsyncLifetime
     [Fact]
     public async Task The_app_can_ask_for_the_device_side_of_a_function_both_sides_have()
     {
-        _app.Services.GetRequiredService<SpineAIOptions>().Functions.AddDevice(Bookings);
+        _app.Services.GetRequiredService<SpineAIServerOptions>().Functions.AddDevice(Bookings);
         _model.Calls = "nothing";
 
         await Post("/ai/features/Assistant", new JsonObject { ["messages"] = new JsonArray(Text("user", "Hej")), ["functions"] = new JsonArray(new JsonObject { ["name"] = "get_my_bookings" }) });

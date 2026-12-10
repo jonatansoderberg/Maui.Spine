@@ -28,7 +28,7 @@ public sealed record AIBudgetAlert(AIUsageScope Scope, AIPeriod Period, AIBudget
 
 /// <summary>The code half of Spine's AI setup: providers, the usage store and the callbacks.</summary>
 /// <remarks>The rest (features, models, prices, budgets) is configuration, under the section given to <c>AddSpineAI</c>.</remarks>
-public sealed class SpineAIOptions
+public class SpineAIServerOptions
 {
     internal Dictionary<string, Func<IConfiguration, string, IChatClient>> ChatProviders { get; } = new(StringComparer.OrdinalIgnoreCase);
     internal Dictionary<string, Func<IConfiguration, string, IImageGenerator>> ImageProviders { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -73,7 +73,7 @@ public sealed class SpineAIOptions
     /// ai.Chat("anthropic", (p, model) => new AnthropicClient { ApiKey = p["ApiKey"] }.AsIChatClient(model));
     /// </code>
     /// </example>
-    public SpineAIOptions Chat(string provider, Func<IConfiguration, string, IChatClient> factory)
+    public SpineAIServerOptions Chat(string provider, Func<IConfiguration, string, IChatClient> factory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
         ChatProviders[provider] = factory ?? throw new ArgumentNullException(nameof(factory));
@@ -84,7 +84,7 @@ public sealed class SpineAIOptions
     /// <param name="provider">The name features use, and the key under <c>Ai:Providers</c>.</param>
     /// <param name="factory">Builds a generator from the provider's section and a model id.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpineAIOptions Image(string provider, Func<IConfiguration, string, IImageGenerator> factory)
+    public SpineAIServerOptions Image(string provider, Func<IConfiguration, string, IImageGenerator> factory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
         ImageProviders[provider] = factory ?? throw new ArgumentNullException(nameof(factory));
@@ -103,7 +103,7 @@ public sealed class SpineAIOptions
     /// ai.Realtime("openai", AIRealtimeProviders.OpenAI);
     /// </code>
     /// </example>
-    public SpineAIOptions Realtime(string provider, Func<IConfiguration, IAIRealtimeProvider> factory)
+    public SpineAIServerOptions Realtime(string provider, Func<IConfiguration, IAIRealtimeProvider> factory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
         RealtimeProviders[provider] = factory ?? throw new ArgumentNullException(nameof(factory));
@@ -119,7 +119,7 @@ public sealed class SpineAIOptions
     /// ai.Speech("openai", AISpeechProviders.OpenAI);
     /// </code>
     /// </example>
-    public SpineAIOptions Speech(string provider, Func<IConfiguration, IAISpeechProvider> factory)
+    public SpineAIServerOptions Speech(string provider, Func<IConfiguration, IAISpeechProvider> factory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
         SpeechProviders[provider] = factory ?? throw new ArgumentNullException(nameof(factory));
@@ -135,7 +135,7 @@ public sealed class SpineAIOptions
     /// ai.Transcription("openai", AITranscriptionProviders.OpenAI);
     /// </code>
     /// </example>
-    public SpineAIOptions Transcription(string provider, Func<IConfiguration, IAITranscriptionProvider> factory)
+    public SpineAIServerOptions Transcription(string provider, Func<IConfiguration, IAITranscriptionProvider> factory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
         TranscriptionProviders[provider] = factory ?? throw new ArgumentNullException(nameof(factory));
@@ -144,7 +144,7 @@ public sealed class SpineAIOptions
 
     /// <summary>Keeps usage in the process. For tests and samples: budgets reset on restart.</summary>
     /// <returns>The same options, for chaining.</returns>
-    public SpineAIOptions UseInMemoryUsageStore()
+    public SpineAIServerOptions UseInMemoryUsageStore()
     {
         var store = new InMemoryAIUsageStore();
         StoreFactory = _ => store;
@@ -155,7 +155,7 @@ public sealed class SpineAIOptions
     /// <param name="connectionString">The storage account; <c>UseDevelopmentStorage=true</c> for Azurite.</param>
     /// <param name="prefix">Prepended to both table names, so several apps can share an account.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpineAIOptions UseAzureTableUsageStore(string connectionString, string prefix = "SpineAI")
+    public SpineAIServerOptions UseAzureTableUsageStore(string connectionString, string prefix = "SpineAI")
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         StoreFactory = _ => new AzureTableAIUsageStore(connectionString, prefix);
@@ -165,7 +165,7 @@ public sealed class SpineAIOptions
     /// <summary>Uses a usage store of your own.</summary>
     /// <param name="factory">Builds the store from the application's services.</param>
     /// <returns>The same options, for chaining.</returns>
-    public SpineAIOptions UseUsageStore(Func<IServiceProvider, IAIUsageStore> factory)
+    public SpineAIServerOptions UseUsageStore(Func<IServiceProvider, IAIUsageStore> factory)
     {
         StoreFactory = factory ?? throw new ArgumentNullException(nameof(factory));
         return this;
@@ -195,3 +195,8 @@ public sealed class SpineAIOptions
         return AICaller.Anonymous(request.HttpContext.Connection.RemoteIpAddress?.ToString());
     }
 }
+
+/// <summary>The old name of <see cref="SpineAIServerOptions"/>.</summary>
+[Obsolete("Renamed SpineAIServerOptions: the app's options have the name SpineAIOptions too. The old name is removed in a later release.")]
+[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+public sealed class SpineAIOptions : SpineAIServerOptions;
