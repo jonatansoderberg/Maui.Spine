@@ -193,7 +193,8 @@ public partial class MainPageViewModel : SampleViewModel
     // On the Mac: open -n --env SPINE_SHOWCASE_PAGE=Rows "Spine Showcase.app"
     // SPINE_SHOWCASE_DO then runs steps on that page, separated by semicolons, so a check needs no clicks:
     // wait:2 (seconds), theme:Dark, sheet:Fit (Edit, Login, Detents, Blurred, Compact), close, back,
-    // scroll:700 (the page's scroll view, in points) and scrollend. For example
+    // scroll:700 (the page's scroll view, in points), scrollend and quit; on the Mac also closewindow (the window's
+    // close button) and window (prints the app's AppKit windows: number, frame and minimum size). For example
     // SPINE_SHOWCASE_DO="wait:2;sheet:Fit;wait:3;theme:Dark;wait:3;close" while a script takes pictures.
     private static string? _startPage = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_PAGE");
 
@@ -221,6 +222,22 @@ public partial class MainPageViewModel : SampleViewModel
         if (Environment.GetEnvironmentVariable("SPINE_SHOWCASE_DO") is { Length: > 0 } script)
             _ = RunScriptAsync(script);
     }
+
+#if MACCATALYST
+    // The app's AppKit windows that hold a scene (not menus or the status item), through key-value coding.
+    private static IEnumerable<Foundation.NSObject> MacWindows(bool all = false)
+    {
+        var app = ObjCRuntime.Runtime.GetNSObject(ObjCRuntime.Class.GetHandle("NSApplication"))!
+            .ValueForKey(new Foundation.NSString("sharedApplication"));
+        var windows = (Foundation.NSArray)app.ValueForKey(new Foundation.NSString("windows"));
+        for (nuint i = 0; i < windows.Count; i++)
+        {
+            var nsWindow = windows.GetItem<Foundation.NSObject>(i);
+            if (all || nsWindow.Class.Name.Contains("UINSWindow"))
+                yield return nsWindow;
+        }
+    }
+#endif
 
     private async Task RunScriptAsync(string script)
     {
@@ -262,6 +279,24 @@ public partial class MainPageViewModel : SampleViewModel
                                 if (element is ScrollView { IsVisible: true } sv && sv.ContentSize.Height > sv.Height + 40)
                                     _ = sv.ScrollToAsync(0, double.Parse(arg, System.Globalization.CultureInfo.InvariantCulture), false);
                         break;
+                    case "quit":
+                        Application.Current!.Quit();
+                        break;
+#if MACCATALYST
+                    case "closewindow":
+                        // The window's own close button, as a click on it: what close-to-background takes over.
+                        foreach (var nsWindow in MacWindows())
+                            nsWindow.PerformSelector(new ObjCRuntime.Selector("performClose:"), null, 0);
+                        break;
+                    case "window":
+                        // Every AppKit window of the app with its number (for `screencapture -l`): the scene's window,
+                        // and the menu-bar icon's when there is one.
+                        foreach (var nsWindow in MacWindows(all: true))
+                            Console.WriteLine($"[ShowcaseScript] window {nsWindow.Class.Name} number={nsWindow.ValueForKey(new Foundation.NSString("windowNumber"))} "
+                                + $"frame={nsWindow.ValueForKey(new Foundation.NSString("frame"))} "
+                                + $"minSize={nsWindow.ValueForKey(new Foundation.NSString("minSize"))}");
+                        break;
+#endif
                     case "scrollend":
                         foreach (var window in Application.Current!.Windows)
                             foreach (var element in ((IVisualTreeElement)window).GetVisualTreeDescendants())

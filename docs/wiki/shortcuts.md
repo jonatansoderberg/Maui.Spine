@@ -93,14 +93,11 @@ builder.UseSpine(options =>
 {
     options.Shortcuts.UseHandler<ShortcutHandler>();
 
-    options.Windows.ShowTrayIcon = true;
-    options.Windows.TrayIconSvg = "logo.svg";
-    options.Windows.TrayIconTooltip = "My App";
-    options.Windows.CloseToBackground = true; // hide the window instead of exiting on close
-
-    options.MacOS.ShowTrayIcon = true;
-    options.MacOS.TrayIconSvg = "logo.svg";
-    options.MacOS.CloseToBackground = true;
+    // The Windows tray and the Mac's menu bar; options.Windows / options.MacOS set one of them differently.
+    options.Desktop.ShowTrayIcon = true;
+    options.Desktop.TrayIconSvg = "logo.svg";
+    options.Desktop.TrayIconTooltip = "My App";
+    options.Desktop.CloseToBackground = true; // hide the window instead of exiting on close
 });
 ```
 

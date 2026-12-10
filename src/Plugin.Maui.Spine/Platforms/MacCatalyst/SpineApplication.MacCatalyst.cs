@@ -33,6 +33,11 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         // the native title bar), then read safeAreaInsets.top as the title bar height.
         // NavigationRegion uses that height to apply a per-page negative container margin
         // only for full-bleed pages (IsHeaderBarVisible=false, SafeAreaEdges=None).
+        // The smallest the window can be made: UIKit's size restrictions, which MAUI's window carries.
+        var spine = _services.GetRequiredService<SpineOptions>();
+        if (spine.MacMinWidth > 0) window.MinimumWidth = spine.MacMinWidth;
+        if (spine.MacMinHeight > 0) window.MinimumHeight = spine.MacMinHeight;
+
         var provider = _services.GetRequiredService<ISystemInsetsProvider>() as SystemInsetsProvider;
         if (provider is not null)
         {
@@ -55,6 +60,7 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
 
                 EnableFullSizeContentView(nsObj.Handle);
                 AdoptNSWindow(nsObj);
+                ApplyWindowSizes(nsObj.Handle, window.Handler?.PlatformView as UIKit.UIWindow);
                 provider.MacWindow = nsObj.Handle;
                 MacBackdrop.Apply(nsObj.Handle, window.Handler?.PlatformView as UIKit.UIWindow,
                     _services.GetRequiredService<SpineOptions>().MacBackdrop);
@@ -113,7 +119,7 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         var options = _services.GetRequiredService<SpineOptions>();
         var macOptions = options.MacOS;
 
-        if (!macOptions.ShowTrayIcon && !macOptions.CloseToBackground)
+        if (!options.MacShowTrayIcon && !options.MacCloseToBackground)
             return;
 
         // Defer to window.Activated: AppKit status-bar APIs are not reliably accessible
@@ -123,12 +129,12 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         {
             window.Activated -= onActivated;
 
-            if (macOptions.ShowTrayIcon)
+            if (options.MacShowTrayIcon)
                 SetupMenuBarIcon(macOptions, options);
         };
         window.Activated += onActivated;
 
-        if (macOptions.CloseToBackground)
+        if (options.MacCloseToBackground)
             SetupCloseToBackground(window);
     }
 
@@ -226,7 +232,7 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
             AppKitObjC.IntPtr_msgSend(_statusItem.Handle, Selector.GetHandle("button")));
         if (_statusButton is null) return;
 
-        SetStatusItemIcon(macOptions);
+        SetStatusItemIcon(macOptions, options);
         SetStatusItemTooltip(macOptions, options);
         BuildStatusItemMenu(options);
 
@@ -234,16 +240,16 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
         Common.SpineStrings.Current.Changed += (_, _) => MainThread.BeginInvokeOnMainThread(() => BuildStatusItemMenu(options));
     }
 
-    private void SetStatusItemIcon(SpineOptions.MacOSPlatformOptions macOptions)
+    private void SetStatusItemIcon(SpineOptions.MacOSPlatformOptions macOptions, SpineOptions options)
     {
         if (_statusButton is null) return;
 
         NSObject? imageObj = null;
 
-        if (!string.IsNullOrEmpty(macOptions.TrayIconSvg)
+        if (options.MacTrayIconSvg is { } trayIconSvg
                 && _services.GetService<ISvgIconService>() is { } svgService)
         {
-            var pdfBytes = svgService.FromEmbeddedSvg(macOptions.TrayIconSvg).GetMacOsPdf();
+            var pdfBytes = svgService.FromEmbeddedSvg(trayIconSvg).GetMacOsPdf();
             var nsData = NSData.FromArray(pdfBytes);
             var alloc = AppKitObjC.IntPtr_msgSend(Class.GetHandle("NSImage"), Selector.GetHandle("alloc"));
             imageObj = Runtime.GetNSObject(
@@ -270,9 +276,9 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
     {
         if (_statusButton is null) return;
 
-        var tooltipText = string.IsNullOrEmpty(macOptions.TrayIconTooltip)
+        var tooltipText = string.IsNullOrEmpty(options.MacTrayIconTooltip)
             ? options.AppTitle
-            : macOptions.TrayIconTooltip;
+            : options.MacTrayIconTooltip;
 
         if (string.IsNullOrEmpty(tooltipText)) return;
 
@@ -375,6 +381,68 @@ public partial class SpineApplication<TNavigable> where TNavigable : INavigable
             _statusItem = null;
             _menuTargets.Clear();
         };
+    }
+
+    private const string InitialWindowSizeKey = "spine.mac.initial-window-size";
+    private bool _initialWindowSizeDone;
+
+    /// <summary>
+    /// The window's minimum and initial size (<c>MacOS.MinWidth</c>, <c>InitialWidth</c> and the heights, or the
+    /// desktop's), given in the points the app lays out in. Called every time the window is adopted: UIKit sets the
+    /// AppKit minimum again, and smaller than asked for in an app scaled to match iPad, so it is put back each time.
+    /// </summary>
+    private void ApplyWindowSizes(IntPtr nsWindow, UIKit.UIWindow? uiWindow)
+    {
+        var options = _services.GetRequiredService<SpineOptions>();
+        var frame = AppKitObjC.CGRect_msgSend(nsWindow, Selector.GetHandle("frame"));
+        // Not laid out yet: the next notification tries again.
+        if (uiWindow is null || frame.Height <= 0 || uiWindow.Bounds.Height <= 0)
+            return;
+
+        if (options.MacMinWidth > 0 || options.MacMinHeight > 0)
+        {
+            // An app scaled to match iPad lays UIKit out in larger points than AppKit's.
+            var scale = (double)(uiWindow.Bounds.Height / frame.Height);
+            var current = AppKitObjC.CGSize_msgSend(nsWindow, Selector.GetHandle("contentMinSize"));
+            var min = new CoreGraphics.CGSize(
+                options.MacMinWidth > 0 ? Math.Ceiling(options.MacMinWidth / scale) : current.Width,
+                options.MacMinHeight > 0 ? Math.Ceiling(options.MacMinHeight / scale) : current.Height);
+            if (min != current)
+                AppKitObjC.Void_msgSend_CGSize(nsWindow, Selector.GetHandle("setContentMinSize:"), min);
+        }
+
+        // macOS reopens a window at the size it was closed with, so the initial size is given once: at the first
+        // start, and at the first start after the option's value changed.
+        if (_initialWindowSizeDone || options.MacInitialWidth is not { } width || options.MacInitialHeight is not { } height
+            || width <= 0 || height <= 0)
+            return;
+        _initialWindowSizeDone = true;
+
+        var wanted = $"{width}x{height}";
+        if (Preferences.Default.Get(InitialWindowSizeKey, string.Empty) == wanted)
+            return;
+        Preferences.Default.Set(InitialWindowSizeKey, wanted);
+
+        // UIKit places the scene's window once more right after it first comes on screen, and a size given before
+        // that is lost: it is given a moment later, and once more if UIKit was later still.
+        void Resize()
+        {
+            var now = AppKitObjC.CGRect_msgSend(nsWindow, Selector.GetHandle("frame"));
+            if (now.Height <= 0 || uiWindow.Bounds.Height <= 0) return;
+            var scale = (double)(uiWindow.Bounds.Height / now.Height);
+            var screen = AppKitObjC.IntPtr_msgSend(nsWindow, Selector.GetHandle("screen"));
+            var visible = screen == IntPtr.Zero ? now : AppKitObjC.CGRect_msgSend(screen, Selector.GetHandle("visibleFrame"));
+            var w = Math.Min(Math.Round(width / scale), (double)visible.Width);
+            var h = Math.Min(Math.Round(height / scale), (double)visible.Height);
+            if (Math.Abs((double)now.Width - w) < 1 && Math.Abs((double)now.Height - h) < 1) return;
+            // AppKit's origin is the bottom left: keep the top edge where it is, and the window on its screen.
+            var x = Math.Clamp((double)now.X, (double)visible.X, (double)(visible.X + visible.Width) - w);
+            var y = Math.Clamp((double)(now.Y + now.Height) - h, (double)visible.Y, (double)(visible.Y + visible.Height) - h);
+            AppKitObjC.Void_msgSend_CGRect_bool_bool(nsWindow, Selector.GetHandle("setFrame:display:animate:"),
+                new CoreGraphics.CGRect(x, y, w, h), true, false);
+        }
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(300), Resize);
+        Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(1000), Resize);
     }
 
     private void AdoptNSWindow(NSObject nsWindow)
@@ -498,6 +566,9 @@ internal static class AppKitObjC
 
     [DllImport(Lib, EntryPoint = "objc_msgSend")]
     public static extern void Void_msgSend_CGSize(IntPtr receiver, IntPtr selector, CoreGraphics.CGSize arg1);
+
+    [DllImport(Lib, EntryPoint = "objc_msgSend")]
+    public static extern CoreGraphics.CGSize CGSize_msgSend(IntPtr receiver, IntPtr selector);
 
     [DllImport(Lib, EntryPoint = "objc_msgSend")]
     public static extern nuint nuint_msgSend(IntPtr receiver, IntPtr selector);

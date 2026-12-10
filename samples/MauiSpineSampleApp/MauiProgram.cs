@@ -67,17 +67,23 @@ public static class MauiProgram
                 });
                 options.Windows.Backdrop = WindowBackdrop.Mica;
                 options.Windows.BottomSheetBackdrop = WindowBackdrop.Acrylic;
+                // The tray icon, close to background and the smallest window: once, for Windows and the Mac.
+                options.Desktop.ShowTrayIcon = true;
+                options.Desktop.TrayIconSvg = "spinelogo.svg";
+                options.Desktop.CloseToBackground = true;
+                options.Desktop.MinWidth = 400;
+                options.Desktop.MinHeight = 400;
+                // A phone-shaped window on Windows; the Mac keeps the size macOS gives a new window, unless a check
+                // asks for one: `open --env SPINE_SHOWCASE_WINDOW=900x700`.
                 options.Windows.InitialWidth = 500;
                 options.Windows.InitialHeight = 800;
-                options.Windows.MinWidth = 400;
-                options.Windows.MinHeight = 400;
-                options.Windows.ShowTrayIcon = true;
-                options.Windows.TrayIconSvg = "spinelogo.svg";
                 options.Windows.ShowInTaskbar = true;
-                options.Windows.CloseToBackground = true;
-                options.MacOS.ShowTrayIcon = true;
-                options.MacOS.TrayIconSvg = "spinelogo.svg";
-                options.MacOS.CloseToBackground = true;
+                if (Environment.GetEnvironmentVariable("SPINE_SHOWCASE_WINDOW")?.Split('x') is [var windowWidth, var windowHeight]
+                    && int.TryParse(windowWidth, out var initialWidth) && int.TryParse(windowHeight, out var initialHeight))
+                {
+                    options.MacOS.InitialWidth = initialWidth;
+                    options.MacOS.InitialHeight = initialHeight;
+                }
                 // A translucent window on Mac: `open --env SPINE_SHOWCASE_BACKDROP=acrylic` (or mica) to try it.
                 options.MacOS.Backdrop = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_BACKDROP")?.ToLowerInvariant() switch
                 {
