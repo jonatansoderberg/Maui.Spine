@@ -64,6 +64,7 @@ public partial class HeroCollectionView
             StrokeThickness  = 0,
             VerticalOptions  = LayoutOptions.Start,
             InputTransparent = true,
+            BackgroundColor  = HeaderBackgroundColor,
             Content          = innerGrid
         };
     }
@@ -75,6 +76,7 @@ public partial class HeroCollectionView
     private void OnHeaderImageSourceChanged(ImageSource? source)
     {
         if (_headerImage != null) _headerImage.Source = source;
+        _collapseChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private void OnHeaderTitleChanged(string? title)
@@ -108,12 +110,12 @@ public partial class HeroCollectionView
     private void OnHeaderMaxHeightChanged(double value)
     {
         _maxHeight    = value;
-        _collapseZone = _maxHeight - _minHeight;
+        _collapseZone = Math.Max(_maxHeight - _minHeight, 1);
 
         // The header's pieces are sized when it is built; a value that arrives later (bound to the
         // status bar's height, say) sizes them again.
         if (_headerBorder != null) _headerBorder.HeightRequest = value;
-        if (Header is BoxView spacer) spacer.HeightRequest = value;
+        if (Header is Grid spacer) spacer.HeightRequest = value;
         if (_headerTopActionsLayout != null) _headerTopActionsLayout.HeightRequest = value;
         if (_headerBottomActionsLayout != null) _headerBottomActionsLayout.HeightRequest = value;
         if (_headerBorder is { TranslationY: 0 }) _currentHeight = value;
@@ -127,11 +129,7 @@ public partial class HeroCollectionView
         ScheduleAdaptiveUpdate();
     }
 
-    private void OnHeaderMinHeightChanged(double value)
-    {
-        _minHeight    = value;
-        _collapseZone = _maxHeight - _minHeight;
-    }
+    private void OnHeaderMinHeightChanged(double value) => ApplyMinHeight();
 
     private void OnHeaderOverlayContentChanged(View? view)
     {

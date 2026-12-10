@@ -57,6 +57,8 @@ internal sealed class HeaderBackdropTint(HeaderBarView bar)
     {
         if (e.PropertyName is nameof(ViewModelBase.HeaderBarBackdrop))
             Follow(_page?.HeaderBarBackdrop);
+        else if (e.PropertyName is nameof(ViewModelBase.HeaderBarBackdropColor))
+            Schedule();
     }
 
     // A new button fades in and gets its size a moment after the action was added.
@@ -113,7 +115,21 @@ internal sealed class HeaderBackdropTint(HeaderBarView bar)
 
         if (image is null || image.Source is null)
         {
-            Clear();
+            // A plain surface behind the whole bar (a hero without a photo): one tone for every button.
+            if (_page?.HeaderBarBackdropColor is { } surface)
+            {
+                var foreground = surface.GetLuminosity() > 0.5 ? Colors.Black : Colors.White;
+                foreach (var view in bar.ActionViews)
+                {
+                    _tones.Remove(view);
+                    view.BackdropForeground = foreground;
+                }
+            }
+            else
+            {
+                Clear();
+            }
+
             return;
         }
 

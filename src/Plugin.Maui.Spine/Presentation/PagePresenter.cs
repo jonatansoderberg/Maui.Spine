@@ -314,7 +314,8 @@ internal sealed partial class PagePresenter : Grid
             or nameof(ViewModelBase.LargeTitle) or nameof(ViewModelBase.EffectiveHeaderBarBackground)
             or nameof(ViewModelBase.SearchLayout))
             ApplyPageLayout();
-        else if (e.PropertyName is nameof(ViewModelBase.HeaderBarCollapseProgress) or nameof(ViewModelBase.ScrollEdgeProgress))
+        else if (e.PropertyName is nameof(ViewModelBase.HeaderBarCollapseProgress) or nameof(ViewModelBase.ScrollEdgeProgress)
+            or nameof(ViewModelBase.HeaderBarTitleCollapses))
             ApplyCollapse();
         else if (e.PropertyName is nameof(ViewModelBase.HeaderBarScrollSource))
             UpdateSystemScrollEdge();
@@ -464,7 +465,7 @@ internal sealed partial class PagePresenter : Grid
         if (edge > 0 && _barBackground.Opacity == 0)
             ApplyBarBackgroundColor();
 
-        _titleLabel!.Opacity = (_page?.LargeTitle == true ? _page.HeaderBarCollapseProgress : 1) * Math.Max(1 - (_page?.SearchProgress ?? 0), SearchTitleOpacity);
+        _titleLabel!.Opacity = (_page is { LargeTitle: true } or { HeaderBarTitleCollapses: true } ? _page.HeaderBarCollapseProgress : 1) * Math.Max(1 - (_page?.SearchProgress ?? 0), SearchTitleOpacity);
         _barBackground.IsVisible = solid;
         _barBackground.Opacity = edge;
         ApplySystemScrollEdgeRest();

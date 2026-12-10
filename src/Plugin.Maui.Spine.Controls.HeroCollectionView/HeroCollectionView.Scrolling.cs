@@ -149,8 +149,11 @@ public partial class HeroCollectionView
         UpdateWindowButtonClearance();
     }
 
-    private void UpdateHeaderHeight() =>
+    private void UpdateHeaderHeight()
+    {
         SetValue(HeaderHeightPropertyKey, (_currentHeight >= 0 ? _currentHeight : _maxHeight) + _stretch);
+        UpdateCollapse();
+    }
 
     // The border clips the image, which moves back down by half the collapse so its middle stays
     // in the middle of what is left showing.

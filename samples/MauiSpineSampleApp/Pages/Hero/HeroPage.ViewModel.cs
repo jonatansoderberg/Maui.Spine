@@ -10,20 +10,26 @@ public partial class HeroPageViewModel : SampleViewModel
 {
     static readonly string[] Palette = ["#29335C", "#669BBC", "#A8C686", "#F3A712", "#E4572E", "#7B2D26"];
 
-    readonly ChoiceGroup _image, _overlay, _height, _reorder;
+    readonly ChoiceGroup _hero, _bar, _image, _height, _reorder;
 
     public HeroPageViewModel()
     {
+        _hero = new("Hero",
+        [
+            new("Photo", "HeaderImageSource: a photo from the top of the screen, under the status bar and the header bar. The bar's buttons are tinted for the part of the photo behind them.", () => Photo = true),
+            new("Plain", "HeaderBackgroundColor in place of a photo: a plain surface with the title on it.", () => Photo = false),
+        ]);
+
+        _bar = new("Bar",
+        [
+            new("Platform", "HeaderBarBackground.Auto, the default: the platform's own bar and the page's title come in as the hero closes, and the hero's header fades out under them.", () => HeaderBarBackground = HeaderBarBackground.Auto),
+            new("Hero kept", "HeaderBarBackground.Transparent: the compact hero stays behind the bar, and HeaderOverlayContent lays a blur over it.", () => HeaderBarBackground = HeaderBarBackground.Transparent),
+        ]);
+
         _image = new("Image",
         [
             new("Center", "The photo stays centred in the part of the header that is still showing, so the compact header shows its middle. The default.", () => ImageCollapse = HeroImageCollapse.Center),
             new("Slide", "The photo moves up with the header, so the compact header shows its bottom edge.", () => ImageCollapse = HeroImageCollapse.Slide),
-        ]);
-
-        _overlay = new("Overlay",
-        [
-            new("Blur", "HeaderOverlayContent is a Border with a blur material. It fades in once the header has shrunk by about a third, and blurs the photo behind the compact header.", () => Blur = true),
-            new("None", "No overlay: the photo stays sharp in the compact header.", () => Blur = false),
         ]);
 
         _height = new("Height",
@@ -39,8 +45,9 @@ public partial class HeroPageViewModel : SampleViewModel
             new("On", "Reorder.Mode=\"LongPress\": hold a row until it lifts and drag it to a new place. Spine moves the item in the ObservableCollection.", () => ReorderMode = ReorderMode.LongPress),
         ]);
 
+        _hero.Select(0);
+        _bar.Select(0);
         _image.Select(0);
-        _overlay.Select(0);
         _height.Select(1);
         _reorder.Select(0);
 
@@ -54,22 +61,39 @@ public partial class HeroPageViewModel : SampleViewModel
     // A collection the list can move items in when a row is dragged.
     public ObservableCollection<object> Rows { get; }
 
-    public IReadOnlyList<ChoiceGroup> Groups => [_image, _overlay, _height, _reorder];
+    public IReadOnlyList<ChoiceGroup> Groups => [_hero, _bar, _image, _height, _reorder];
 
     [ObservableProperty]
     public partial HeroImageCollapse ImageCollapse { get; set; }
 
     [ObservableProperty]
-    public partial bool Blur { get; set; } = true;
+    public partial bool Photo { get; set; } = true;
+
+    public ImageSource? HeroImage => Photo ? ImageSource.FromFile("mountain.png") : null;
+
+    public Color? HeroColor => Photo ? null : Color.FromArgb(Palette[0]);
+
+    public string HeroTitle => Photo ? "Mountain lake" : "Plain hero";
+
+    // A bar that keeps the hero behind it gets a blur of it, as its background.
+    public bool Blur => HeaderBarBackground == HeaderBarBackground.Transparent;
+
+    /// <summary>How far the hero has closed, from the control's CollapseProgress.</summary>
+    [ObservableProperty]
+    public partial double HeroCollapse { get; set; }
+
+    // A light clock over the hero, the theme's own over the closed bar; white text on a bar that keeps the hero.
+    private void ApplyBarColours()
+    {
+        StatusBarStyle = Blur || HeroCollapse < 1 ? StatusBarStyle.LightContent : StatusBarStyle.Auto;
+        HeaderBarForeground = Blur ? Colors.White : null;
+    }
 
     [ObservableProperty]
     public partial ReorderMode ReorderMode { get; set; }
 
     [ObservableProperty]
     public partial double HeaderMaxHeight { get; set; } = 320;
-
-    // The compact header is as tall as the status bar and the header bar that lie over it.
-    public double HeaderMinHeight => SafeAreaInsets.Top;
 
     [RelayCommand]
     private Task ShowOptions() => ShowOptionsAsync("HeroCollectionView", [.. Groups]);
@@ -78,10 +102,20 @@ public partial class HeroPageViewModel : SampleViewModel
     {
         base.OnPropertyChanged(e);
 
-        if (e.PropertyName == nameof(SafeAreaInsets))
-            OnPropertyChanged(new PropertyChangedEventArgs(nameof(HeaderMinHeight)));
+        if (e.PropertyName == nameof(Photo))
+        {
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(HeroImage)));
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(HeroColor)));
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(HeroTitle)));
+        }
 
-        if (e.PropertyName is nameof(ImageCollapse) or nameof(Blur) or nameof(HeaderMaxHeight) or nameof(ReorderMode))
+        if (e.PropertyName == nameof(HeaderBarBackground))
+            OnPropertyChanged(new PropertyChangedEventArgs(nameof(Blur)));
+
+        if (e.PropertyName is nameof(HeaderBarBackground) or nameof(HeroCollapse))
+            ApplyBarColours();
+
+        if (e.PropertyName is nameof(Photo) or nameof(HeaderBarBackground) or nameof(ImageCollapse) or nameof(HeaderMaxHeight) or nameof(ReorderMode))
             OnPropertyChanged(new PropertyChangedEventArgs(nameof(Code)));
     }
 
@@ -95,8 +129,10 @@ public partial class HeroPageViewModel : SampleViewModel
             var overlay = Blur
                 ? "\n\n  <HeroCollectionView.HeaderOverlayContent>\n    <Border Material.Preset=\"BlurUltraThin\"\n            StrokeThickness=\"0\" />\n  </HeroCollectionView.HeaderOverlayContent>"
                 : "";
+            var hero = Photo ? "HeaderImageSource=\"mountain.png\"" : $"HeaderBackgroundColor=\"{Palette[0]}\"";
+            var bar = Blur ? ",\n    HeaderBarBackground = HeaderBarBackground.Transparent,\n    HeaderBarForeground = \"#FFFFFF\"" : "";
 
-            return $"<HeroCollectionView\n    ItemsSource=\"{{Binding Rows}}\"\n    HeaderImageSource=\"mountain.png\"\n    HeaderMaxHeight=\"{HeaderMaxHeight}\"\n    HeaderMinHeight=\"{{Binding SafeAreaInsets.Top}}\"{collapse}{reorder}>{overlay}\n\n  <HeroCollectionView.ItemTemplate>\n    ...\n  </HeroCollectionView.ItemTemplate>\n</HeroCollectionView>\n\n// The header bar lies over the photo:\n[NavigableRegion(Title = \"Trips\",\n  HeaderBar = HeaderBarMode.Overlay,\n  HeaderBarBackground =\n    HeaderBarBackground.Transparent,\n  HeaderBarForeground = \"#FFFFFF\",\n  HeaderBarGlass = HeaderBarGlass.Clear)]";
+            return $"[NavigableRegion(Title = \"Hero\",\n    HeaderBar = HeaderBarMode.Overlay{bar})]\n\n<HeroCollectionView\n    ItemsSource=\"{{Binding Rows}}\"\n    {hero}\n    HeaderTitle=\"{HeroTitle}\"\n    HeaderMaxHeight=\"{HeaderMaxHeight}\"\n    CollapseProgress=\"{{Binding HeroCollapse}}\"{collapse}{reorder}>{overlay}\n\n  ...\n</HeroCollectionView>";
         }
     }
 }

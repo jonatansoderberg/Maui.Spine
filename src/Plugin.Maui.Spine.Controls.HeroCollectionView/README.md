@@ -24,6 +24,8 @@ No registration is needed, with or without `UseSpine()`.
 </HeroCollectionView>
 ```
 
+In a Spine app, on a page with `HeaderBar = HeaderBarMode.Overlay`, the hero works with the page's header bar without anything set: the bar's buttons lie over the hero, the compact header is as tall as the bar, and the bar's title and background come in as the hero closes. `CollapseProgress` (0 to 1) is bindable; `HeaderBackgroundColor` makes a hero without a photo.
+
 `EnableAdaptiveOverlay` samples the header image as it scrolls and switches the overlay between `AdaptiveLightColor` and `AdaptiveDarkColor`.
 
 Platforms: Android, iOS, Mac Catalyst, Windows.

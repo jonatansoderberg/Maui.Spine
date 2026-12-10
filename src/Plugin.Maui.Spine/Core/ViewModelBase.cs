@@ -178,11 +178,19 @@ public abstract partial class ViewModelBase : ObservableObject
 
     /// <summary>
     /// How far a <see cref="LargeTitle"/> page's header has collapsed: 0 while the large title is
-    /// in view, 1 once the header bar's own title has faded in. Follows the scroll offset; bind to
-    /// it to fade something of the page's own, such as a greeting in a hero.
+    /// in view, 1 once the header bar's own title has faded in. Follows the scroll offset, or the
+    /// collapse of a hero under an overlay bar (<c>HeroCollectionView</c>); bind to it to fade
+    /// something of the page's own, such as a greeting in a hero.
     /// </summary>
     [ObservableProperty]
     public partial double HeaderBarCollapseProgress { get; internal set; }
+
+    /// <summary>
+    /// Whether the bar's title follows <see cref="HeaderBarCollapseProgress"/> without a large title:
+    /// a hero lies under the bar, and the title comes in as it closes.
+    /// </summary>
+    [ObservableProperty]
+    internal partial bool HeaderBarTitleCollapses { get; set; }
 
     /// <summary>How far the header's background has faded in, 0 to 1. Read by the page presenter.</summary>
     [ObservableProperty]
@@ -215,6 +223,10 @@ public abstract partial class ViewModelBase : ObservableObject
     /// <summary>The image the page named as lying behind its header bar (HeaderBar.Backdrop), once Spine follows the page.</summary>
     [ObservableProperty]
     internal partial Image? HeaderBarBackdrop { get; set; }
+
+    /// <summary>The plain colour behind the whole header bar while a hero without a photo is under it, else <see langword="null"/>.</summary>
+    [ObservableProperty]
+    internal partial Color? HeaderBarBackdropColor { get; set; }
 
     /// <summary>Raised when the page's scroll source moved, and with it what lies behind the header bar.</summary>
     internal event Action? HeaderBarBackdropMoved;

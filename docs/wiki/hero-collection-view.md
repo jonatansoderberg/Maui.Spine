@@ -74,6 +74,76 @@ An anchor-based algorithm prevents floating-point drift over long scroll session
 
 ---
 
+## On the page's header bar
+
+A hero page uses the header bar the page already has. Make the page an `Overlay` region, so its content starts at the top of the screen, and put the `HeroCollectionView` in it; Spine sets the two up against each other:
+
+- **The bar's buttons sit over the hero**: the back button and the page's actions, in the platform's own look (glass on iOS 26, a circle behind each icon elsewhere), tinted for the part of the photo behind them.
+- **The compact hero is as tall as the status bar and the bar.** `HeaderMinHeight` is for a page that wants another height; set, it wins.
+- **The bar's title and background come in as the hero closes**, over its last points, and go again when the hero comes back on a scroll up. Until then nothing of the bar's is drawn over the photo. The background is what `HeaderBarBackground` says: the platform's own bar with `Auto`. The hero's header fades out under it. With `Transparent` the compact photo stays behind the bar instead, and `HeaderOverlayContent` can lay a blur or a tint over it.
+- **The hero's own title** (`HeaderTitle`) is out before the bar's title arrives.
+
+<p align="center">
+  <img src="images/hero-header-bar-ios.png" width="720" alt="A hero page under the header bar on iOS: open, half closed and closed">
+</p>
+<p align="center">
+  <img src="images/hero-header-bar-android.png" width="720" alt="The same page on Android">
+</p>
+<p align="center"><sub>Open, half closed and closed, on iOS 26 and Android: the bar's title and background come in as the hero closes</sub></p>
+
+The whole page:
+
+```csharp
+[NavigableRegion(Title = "Trip",
+                 HeaderBar = HeaderBarMode.Overlay,
+                 HeaderBarGlass = HeaderBarGlass.Clear,
+                 StatusBarStyle = StatusBarStyle.LightContent)]
+public partial class TripPage { public TripPage() => InitializeComponent(); }
+```
+
+```xml
+<SpinePage ... x:TypeArguments="TripPageViewModel" x:DataType="TripPageViewModel">
+    <Grid>
+        <HeroCollectionView ItemsSource="{Binding Days}"
+                            HeaderImageSource="trip.jpg"
+                            HeaderTitle="{Binding Name}"
+                            HeaderMaxHeight="320"
+                            CollapseProgress="{Binding HeroCollapse, Mode=OneWayToSource}"
+                            SafeArea.PageMargin="True">
+            <HeroCollectionView.ItemTemplate>
+                <DataTemplate x:DataType="Day">
+                    <Label Text="{Binding Title}" Padding="0,12" />
+                </DataTemplate>
+            </HeroCollectionView.ItemTemplate>
+        </HeroCollectionView>
+    </Grid>
+</SpinePage>
+```
+
+```csharp
+public partial class TripPageViewModel : ViewModelBase
+{
+    [PageAction(Icon = "share.svg")]
+    [RelayCommand]
+    private Task Share() => /* ... */;
+
+    [ObservableProperty]
+    public partial double HeroCollapse { get; set; }
+
+    // A light clock over the photo, the theme's own over the closed bar.
+    partial void OnHeroCollapseChanged(double value) =>
+        StatusBarStyle = value < 1 ? StatusBarStyle.LightContent : StatusBarStyle.Auto;
+}
+```
+
+`CollapseProgress` is how far the hero has closed, from 0 (open) to 1 (compact): read-only and bindable, for a page that fades or moves something of its own with it. It follows the header, not the scroll offset, so it goes back towards 0 when the header returns in the middle of the list. `HeaderBar.CollapseDistance` and `HeaderBar.ScrollEdgeStart` on the page still win when set ([Regions](regions.md#large-title)).
+
+A hero without a photo takes `HeaderBackgroundColor` in place of `HeaderImageSource`: a plain surface the rows scroll under, with the title in `HeaderTitleColor`.
+
+Outside a Spine page, or under a `Normal` bar, the control works as before and `HeaderMinHeight` is 42. A list of your own with a collapsing header gets the same from the bar by implementing `IHeaderBarHero` (`Plugin.Maui.Spine.Core`).
+
+---
+
 ## Reordering rows
 
 `HeroCollectionView` is a `CollectionView`, so `Reorder.Mode` works on it unchanged: a long-press or a grip handle lets the user drag rows to a new place under the collapsing header. See [Reorder](reorder.md).
@@ -142,13 +212,15 @@ In a Spine app the header registers only its drag region, and Spine decides what
 | `HeaderTitleColor` | `Color` | `White` | Title text colour |
 | `HeaderTitleFontFamily` | `string` | `null` | Title font family |
 | `HeaderTitleFontSize` | `double` | `25` | Title font size |
+| `HeaderBackgroundColor` | `Color?` | `null` | A plain surface behind the header's content, for a hero without a photo |
 
 ## Property reference — Header dimensions
 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `HeaderMaxHeight` | `double` | `230` | Fully expanded header height |
-| `HeaderMinHeight` | `double` | `42` | Fully collapsed header height |
+| `HeaderMinHeight` | `double` | `42`; the status bar and the header bar on an `Overlay` page | Fully collapsed header height |
+| `CollapseProgress` | `double` | read-only | How far the header has closed, 0 (open) to 1 (compact) |
 | `HeaderHeight` | `double` | read-only | The header's height as shown, from `HeaderMinHeight` to `HeaderMaxHeight` and beyond while pulled |
 | `HeaderImageCollapse` | `HeroImageCollapse` | `Center` | What the image does as the header collapses: `Center` keeps it centred in the part still showing, `Slide` moves it up with the header so its bottom edge remains |
 | `HeaderScrollBarInset` | `double` | `0` | Inset applied to the scroll bar to avoid overlap with the header |
@@ -184,4 +256,4 @@ In a Spine app the header registers only its drag region, and Spine decides what
 
 ## Sample
 
-The Showcase's **HeroCollectionView** page (`samples/MauiSpineSampleApp/Pages/Hero`) has a list under a photo that collapses to a compact header, with a choice of what the photo does on the way and what lies over it once the header is compact. The Showcase's start page is a `HeroCollectionView` as well (`samples/MauiSpineSampleApp/Pages/MainPage.View.xaml`).
+The Showcase's **HeroCollectionView** page (`samples/MauiSpineSampleApp/Pages/Hero`) has a list under a hero on the page's real header bar: a photo or a plain surface, the platform's bar coming in as the hero closes or the photo kept behind the bar, and a choice of what the photo does on the way. The Showcase's start page is a `HeroCollectionView` as well (`samples/MauiSpineSampleApp/Pages/MainPage.View.xaml`), with a header it builds itself to show a button riding the header's edge; a page that only wants buttons over its hero uses the header bar.

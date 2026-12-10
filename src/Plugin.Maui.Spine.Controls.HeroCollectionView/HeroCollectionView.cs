@@ -102,7 +102,6 @@ public partial class HeroCollectionView : CollectionView
 
     private void OnEnableHeaderAsDragRegionChanged(bool enabled)
     {
-        System.Diagnostics.Debug.WriteLine($"[DragRegion] OnEnableHeaderAsDragRegionChanged: enabled={enabled}, _headerBorder is null={_headerBorder == null}, _wrapperInjected={_wrapperInjected}");
         if (enabled)
             SetupDragRegion();
         else
@@ -119,15 +118,6 @@ public partial class HeroCollectionView : CollectionView
         _headerBuilt = true;
         _headerBorder = BuildHeaderBorder();
 
-        // Debug: catch any TranslationY write regardless of its source.
-        // If TRANSLATIONCHANGED appears in the log without a preceding VISUAL
-        // line, something outside OnScrolled is moving the header.
-        _headerBorder.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(View.TranslationY))
-                System.Diagnostics.Debug.WriteLine(
-                    $"[Scroll] TRANSLATIONCHANGED  val={_headerBorder!.TranslationY:F2}");
-        };
     }
 
     protected override void OnParentSet()
@@ -155,11 +145,6 @@ public partial class HeroCollectionView : CollectionView
         // floats on top via ZIndex and moves with TranslationY only.
         var wrapper = new Grid();
 
-        // Debug: a SizeChanged on the wrapper Grid means a layout pass ran
-        // and potentially repositioned every child, including _headerBorder.
-        wrapper.SizeChanged += (_, _) =>
-            System.Diagnostics.Debug.WriteLine(
-                $"[Scroll] WRAPPER-SIZECHANGED  w={wrapper.Width:F2}  h={wrapper.Height:F2}");
 
         Grid.SetRow(wrapper, gridRow);
         Grid.SetColumn(wrapper, gridColumn);
@@ -170,10 +155,11 @@ public partial class HeroCollectionView : CollectionView
         // A fixed-height Header spacer pushes the first item below the fully-
         // expanded header. It scrolls with the list so items naturally appear
         // from under the collapsing header as the user scrolls down.
-        Header = new BoxView
+        // A plain layout: nothing of it may show once the header above it has faded out under a
+        // header bar, and a drawn view (a BoxView) came out black under UIKit's scroll edge effect.
+        Header = new Grid
         {
             HeightRequest   = _maxHeight,
-            Color           = Colors.Transparent,
             VerticalOptions = LayoutOptions.Start
         };
         wrapper.Add(this);
@@ -220,7 +206,6 @@ public partial class HeroCollectionView : CollectionView
 
         parentLayout.Children.Insert(myIndex, wrapper);
 
-        System.Diagnostics.Debug.WriteLine($"[DragRegion] OnParentSet complete: EnableHeaderAsDragRegionOnWindows={EnableHeaderAsDragRegionOnWindows}, _headerBorder is null={_headerBorder == null}");
         if (EnableHeaderAsDragRegionOnWindows)
             SetupDragRegion();
 
