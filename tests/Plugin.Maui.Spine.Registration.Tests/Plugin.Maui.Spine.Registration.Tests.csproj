@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<IsPackable>false</IsPackable>
+		<RootNamespace>Plugin.Maui.Spine.Registration.Tests</RootNamespace>
+	</PropertyGroup>
+
+	<!--
+		The packages' registration calls build for the app platforms only, so their source files are compiled
+		here against MAUI's net10.0 hosting and StandIns.cs, which has the few types they touch.
+	-->
+	<ItemGroup>
+		<Compile Include="..\..\src\Plugin.Maui.Spine.Scanner\ScannerExtensions.cs" Link="ScannerExtensions.cs" />
+		<PackageReference Include="Microsoft.Maui.Controls" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" />
+		<PackageReference Include="xunit" />
+		<PackageReference Include="xunit.runner.visualstudio" />
+	</ItemGroup>
+
+</Project>
