@@ -24,6 +24,33 @@
             </Example.Code>
         </Example>
 
+        <Example Title="On the clock"
+                 Summary="Poll with a ClockBoundary runs when the page appears and then each time the clock passes a second, a minute, an hour or midnight: a clock that turns with the status bar's, a 'today' that changes at midnight. The switch is a Setting: a key, a default and a Value that is stored and announced.">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="{Binding Clock}" FontSize="28" Text.FontFeatures="TabularFigures" AutomationId="LifetimeClock" />
+                <SpineSection>
+                    <SpineRow Icon="clock.svg" Title="Show seconds" IsToggled="{Binding ShowSeconds.Value}" />
+                </SpineSection>
+                <Label Text="Close the app and open it again: the switch is where you left it."
+                       Style="{StaticResource FootnoteLabel}" TextColor="{DynamicResource SecondaryText}" />
+            </VerticalStackLayout>
+            <Example.Code>
+                public static Setting&lt;bool&gt; ShowSecondsSetting { get; }
+                    = new("clock.seconds", true);
+
+                public Setting&lt;bool&gt; ShowSeconds =&gt; ShowSecondsSetting;
+
+                Poll(ClockBoundary.Minute, _ =&gt;
+                {
+                    Time = DateTime.Now.ToString("t");
+                    return Task.CompletedTask;
+                });
+
+                &lt;SpineRow Title="Show seconds"
+                          IsToggled="{Binding ShowSeconds.Value}" /&gt;
+            </Example.Code>
+        </Example>
+
         <Example Title="Cancel a load when the user leaves"
                  Summary="PageLifetime is a cancellation token that ends when the page goes away. Pass it to what the page starts, and a slow load stops instead of finishing for nobody.">
             <VerticalStackLayout Spacing="6">

@@ -17,12 +17,12 @@ public abstract class NavigableDefaults
     // A desktop keeps the title in the window's title bar. The Mac is not one here: MAUI calls a Catalyst app with the
     // Mac idiom a desktop (one scaled to match iPad a tablet), and Spine's Mac pages have their header bar, in the title
     // bar's row with SpineOptions.MacOS.UnifiedTitleBar.
-    private protected static bool IsDesktop() => DeviceInfo.Idiom == DeviceIdiom.Desktop && !OperatingSystem.IsMacCatalyst();
+    private protected static bool IsWindowsDesktop() => DeviceInfo.Idiom == DeviceIdiom.Desktop && !OperatingSystem.IsMacCatalyst();
 
     // Where the platform puts a page's title: at the leading edge in a Windows title bar, a Material top app bar and a
     // Mac toolbar, centred in an iOS navigation bar.
     private protected static TitleAlignment PlatformTitleAlignment() =>
-        IsDesktop() || OperatingSystem.IsAndroid() || OperatingSystem.IsMacCatalyst() ? TitleAlignment.Left : TitleAlignment.Center;
+        IsWindowsDesktop() || OperatingSystem.IsAndroid() || OperatingSystem.IsMacCatalyst() ? TitleAlignment.Left : TitleAlignment.Center;
 
     // The header bar's buttons on the Mac lie in the title bar row, where a toolbar's icons have no surface until the
     // pointer is over them. A phone's navigation bar has glass buttons.
@@ -206,7 +206,7 @@ public sealed class SpineOptions
         /// <summary>Initializes defaults tuned to the current platform and device idiom.</summary>
         public RegionDefaultsConfig()
         {
-            var isDesktop = IsDesktop();
+            var isDesktop = IsWindowsDesktop();
 
             IsHeaderBarVisible = !isDesktop;
             IsTitleBarVisible = isDesktop;
@@ -301,7 +301,7 @@ public sealed class SpineOptions
         /// <summary>Initializes defaults tuned to the current platform and device idiom.</summary>
         public TabDefaultsConfig()
         {
-            var isDesktop = IsDesktop();
+            var isDesktop = IsWindowsDesktop();
 
             IsHeaderBarVisible = !isDesktop;
             IsTitleBarVisible = isDesktop;
