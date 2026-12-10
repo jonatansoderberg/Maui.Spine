@@ -118,7 +118,7 @@ A header and a footer stay where they are. Grouped lists (`IsGrouped="True"`) ar
 - `Reorder.IsDragging` is true on the layout while an item is lifted. An app that rebuilds its items on a timer should wait for it to be false, or the item is taken from under the pointer.
 - Every item gets the screen-reader actions, as in a list.
 
-This works on iOS, Mac Catalyst and Windows, in `LongPress` mode; `Handle` behaves the same there. On Windows a mouse or pen lifts the item as soon as it moves, and a finger after a long press. On Android a bindable layout does not reorder yet.
+This works on iOS, Mac Catalyst and Windows, in `LongPress` mode; `Handle` behaves the same there. On Windows a mouse or pen lifts the item as soon as it moves, and a finger after a long press. On Android a bindable layout does not reorder yet: `Reorder.IsSupportedOnLayouts` is false there, and the first `Reorder.Mode` set on a layout writes one `[Spine]` line to the console. A `CollectionView` reorders on every platform.
 
 ## Platforms
 

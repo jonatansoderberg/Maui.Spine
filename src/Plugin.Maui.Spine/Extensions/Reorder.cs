@@ -165,11 +165,20 @@ public static class Reorder
     static readonly BindableProperty LayoutStateProperty =
         BindableProperty.CreateAttached("LayoutState", typeof(LayoutReorderState), typeof(Reorder), null);
 
+    /// <summary>
+    /// Whether the items of a bindable layout (<c>BindableLayout.ItemsSource</c>) can be reordered: iOS, Mac Catalyst
+    /// and Windows. A <see cref="CollectionView"/> reorders on every platform.
+    /// </summary>
+    public static bool IsSupportedOnLayouts => OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() || OperatingSystem.IsWindows();
+
     static void OnModeChanged(BindableObject bindable, object oldValue, object newValue)
     {
         // A bindable layout (BindableLayout.ItemsSource): see LayoutReorderState.
         if (bindable is Layout layout)
         {
+            if (!IsSupportedOnLayouts && (ReorderMode)newValue != ReorderMode.Off)
+                Core.Unsupported.Say("Reorder.Mode on a layout", "a bindable layout reorders on iOS, Mac Catalyst and Windows; a CollectionView reorders everywhere. Reorder.IsSupportedOnLayouts tells.");
+
             var layoutState = (LayoutReorderState?)layout.GetValue(LayoutStateProperty);
             if ((ReorderMode)newValue == ReorderMode.Off)
             {
