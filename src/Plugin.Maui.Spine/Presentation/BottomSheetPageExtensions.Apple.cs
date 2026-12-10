@@ -403,6 +403,16 @@ internal static class BottomSheetPageExtensions
             // is glass itself and stays clear.
             View!.BackgroundColor = OperatingSystem.IsMacCatalyst() ? UIColor.SystemBackground : UIColor.Clear;
 
+            // An iOS 26 sheet below full height floats inset from the screen with rounded bottom corners, but the
+            // system clips its content to a plain rectangle: a list that ran to the bottom was drawn square over
+            // the rounded corners (Orientera's class and club pickers, 2026-12-10). Concentric corners follow the
+            // sheet's own at every detent.
+            if (OperatingSystem.IsIOSVersionAtLeast(26) && !OperatingSystem.IsMacCatalyst())
+            {
+                View.CornerConfiguration = UICornerConfiguration.CreateUniformCorners(UICornerRadius.CreateContainerConcentric());
+                View.ClipsToBounds = true;
+            }
+
             _nativeContent.TranslatesAutoresizingMaskIntoConstraints = false;
             View!.AddSubview(_nativeContent);
 
