@@ -362,7 +362,7 @@ Sizes default to each platform's list rows: 52-point rows on iOS 26 as in Settin
 </SpineRow>
 ```
 
-A row's own `StyleOptions` takes only its unset colours from the app-wide options. Its fonts, sizes and switches are its own, so repeat the ones the app changed.
+The row above has the red title and everything else of the app's options: its font, its 48-point height and no icons. A row's own `StyleOptions` says only what is different; every property it leaves at the default comes from the app-wide options, and what those leave comes from the platform's defaults. The one thing a row cannot say is "back to the default" for a property the app-wide options changed: a value equal to the default counts as not set (see [Theming](theming.md#style-options)).
 
 Every property of the two options classes is listed under [Style options](#style-options).
 
