@@ -109,7 +109,11 @@ internal sealed class LinkService : ISpineLinks
         {
             const string taken = "plugin.maui.spine.links.TAKEN";
 
-            if (intent is not { Action: Android.Content.Intent.ActionView, DataString: { Length: > 0 } url } || intent.GetBooleanExtra(taken, false))
+            // Reopened from the recent apps after the process was gone, the activity gets the intent it was first
+            // started with, without the mark: that link has been followed, and a code in it is not to be used twice.
+            if (intent is not { Action: Android.Content.Intent.ActionView, DataString: { Length: > 0 } url }
+                || intent.GetBooleanExtra(taken, false)
+                || intent.Flags.HasFlag(Android.Content.ActivityFlags.LaunchedFromHistory))
                 return;
 
             intent.PutExtra(taken, true);

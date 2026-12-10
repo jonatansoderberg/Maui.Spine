@@ -65,6 +65,9 @@ Step D7 of `docs/plans/out-of-the-box.md`, decided as "reception and a route tab
   code is not compiled on this machine.
 - **The widgets' Android pass-through activity and scheme stay**: installed widgets hold pending intents
   that name them.
+- **A link is not followed again when Android reopens the app from the recent apps** after the process was
+  gone: the activity then gets its first intent again, marked `LaunchedFromHistory`, and a code in it must not
+  be used twice. A recreated activity in a live process is covered by a mark on the intent.
 - **`UISceneConnectionOptions.UrlContexts` and `UserActivities` are null when the app is started by something
   else**, whatever the binding's annotation says; the first run crashed there.
 
