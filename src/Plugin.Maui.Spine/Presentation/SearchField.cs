@@ -40,6 +40,10 @@ internal sealed partial class SearchField : ContentView
 #elif IOS || MACCATALYST
         _bar.FontSize = PlatformValue.IsMacIdiom ? 13 : 17;
 #endif
+        // A search filters as it is typed, and a partial word is a search too: autocorrect turned
+        // "Ind" into "Ink" as the list was tapped, and the tap opened what the new word found.
+        _bar.IsSpellCheckEnabled = false;
+        _bar.IsTextPredictionEnabled = false;
         _bar.SearchButtonPressed += (_, _) => Submit();
         _bar.TextChanged += (_, e) =>
         {

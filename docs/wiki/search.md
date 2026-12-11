@@ -146,6 +146,7 @@ Material 3's own search bar and search view (left) next to Spine's on Android (r
 
 <img src="images/search-android-material.png" width="805" alt="Material 3's SearchBar and expanded SearchView next to Spine's search row at rest and while searching, with the same heights, insets and icons">
 
+- **The keyboard does not autocorrect or suggest words**: the list filters as the text is typed and a partial word is a search of its own, and autocorrect changed it when the field lost the focus, as the user tapped a row the partial word had found.
 - **The search lasts until it is ended**, not only while the keyboard is up: after the keyboard's search key the keyboard goes away and the results stay, as in UIKit. It ends with the round X on iOS, back or the back arrow on Android, or `Search.IsActive = false` from code. Ending a search clears its text, so the page shows everything again as the header bar comes back.
 - **Leaving the page ends its search**, so the keyboard goes down with it: going back (the back swipe, a back from code), opening another page over it, closing the sheet it is in, or switching tabs.
 - **Under Reduce Motion** the change cross-fades on iOS instead of sliding; with Android's animations removed it is immediate.
