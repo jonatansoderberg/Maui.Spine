@@ -14,6 +14,17 @@ namespace Plugin.Maui.Spine.Presentation;
 internal sealed partial class PagePresenter : Grid
 {
     private const string HeaderBarTitleStyleKey = "HeaderBarTitle";
+    private const string HeaderBarTitleDetailStyleKey = "HeaderBarTitleDetail";
+
+    // iOS's navigation subtitle and a Material top app bar's subtitle: the footnote and body-medium sizes.
+    private static double PlatformTitleDetailFontSize =>
+        OperatingSystem.IsAndroid() ? 14
+        : OperatingSystem.IsWindows() ? 12
+        : PlatformValue.IsMacIdiom ? 11
+        : 13;
+
+    /// <summary>How much of the title's colour the detail line has when the app's style gives it none.</summary>
+    private const float TitleDetailAlpha = 0.6f;
 
     private static double PlatformTitleFontSize =>
         OperatingSystem.IsAndroid() ? 22
@@ -36,6 +47,7 @@ internal sealed partial class PagePresenter : Grid
 
     private Label? _titleLabel;
     private readonly Image _titleIcon;
+    private readonly Label _titleDetail;
     private readonly TitleSlotLayout _titleBar;
 
     // The page's TitleMenu: a chevron after the title and a button over both that opens the menu. Made the first time a
@@ -77,6 +89,9 @@ internal sealed partial class PagePresenter : Grid
             // Update bindings sourced from the page view model
             _titleLabel?.SetBinding(Label.IsVisibleProperty, new Binding("BindingContext.IsHeaderBarVisible", source: Content));
             _titleLabel?.SetBinding(Label.HorizontalTextAlignmentProperty, new Binding("BindingContext.TitleAlignment",
+                source: Content,
+                converter: new TitleAlignmentToTextAlignmentConverter()));
+            _titleDetail.SetBinding(Label.HorizontalTextAlignmentProperty, new Binding("BindingContext.TitleAlignment",
                 source: Content,
                 converter: new TitleAlignmentToTextAlignmentConverter()));
 
@@ -123,9 +138,20 @@ internal sealed partial class PagePresenter : Grid
         _titleIcon = new Image { IsVisible = false, InputTransparent = true };
         AutomationProperties.SetIsInAccessibleTree(_titleIcon, false);
 
+        // The page's TitleDetail, laid out under the title's text by the title row.
+        _titleDetail = new Label
+        {
+            IsVisible = false,
+            InputTransparent = true,
+            HorizontalTextAlignment = TextAlignment.Center,
+            LineBreakMode = LineBreakMode.TailTruncation,
+        };
+
         _titleBar = new TitleSlotLayout();
         _titleBar.Add(_titleLabel);
         _titleBar.Add(_titleIcon);
+        _titleBar.Add(_titleDetail);
+        _titleBar.Detail = _titleDetail;
 
         _barBackground = new ContentView { InputTransparent = true, IsVisible = false, Opacity = 0 };
 
@@ -154,11 +180,13 @@ internal sealed partial class PagePresenter : Grid
             {
                 ApplyTitleRowHeight();
                 ApplyTitleIcon();
+                ApplyTitleDetail();
                 ApplyTitleMenuShown();
             }
             else if (e.PropertyName == nameof(Opacity))
             {
                 _titleIcon.Opacity = _titleLabel.Opacity;
+                _titleDetail.Opacity = _titleLabel.Opacity;
                 if (_titleChevron is not null)
                     _titleChevron.Opacity = _titleLabel.Opacity;
             }
@@ -325,6 +353,7 @@ internal sealed partial class PagePresenter : Grid
             page.PropertyChanged += OnPagePropertyChanged;
 
         ApplyPageLayout();
+        ApplyTitleDetail();
         ApplyTitleMenu();
     }
 
@@ -345,7 +374,12 @@ internal sealed partial class PagePresenter : Grid
         else if (e.PropertyName is nameof(ViewModelBase.TitleMenu))
             ApplyTitleMenu();
         else if (e.PropertyName is nameof(ViewModelBase.Title) && _titleMenuTarget is not null)
-            SemanticProperties.SetDescription(_titleMenuTarget, _page?.Title);
+            SemanticProperties.SetDescription(_titleMenuTarget, TitleMenuDescription);
+        else if (e.PropertyName is nameof(ViewModelBase.TitleDetail))
+        {
+            ApplyTitleDetail();
+            ApplyTitleMenuShown();
+        }
         else if (e.PropertyName is nameof(ViewModelBase.TitleIcon) or nameof(ViewModelBase.TitleIconColor) or nameof(ViewModelBase.TitleIconLineWidthScale))
             ApplyTitleIcon();
         else if (e.PropertyName is nameof(ViewModelBase.SearchProgress))
@@ -386,6 +420,24 @@ internal sealed partial class PagePresenter : Grid
         _titleIcon.Opacity = _titleLabel.Opacity;
     }
 
+    // The page's TitleDetail under the title, shown while the title is; the title row lays the two out as one block.
+    private void ApplyTitleDetail()
+    {
+        if (_titleLabel is null)
+            return;
+
+        var text = _page?.TitleDetail;
+        _titleDetail.Text = text;
+        _titleDetail.IsVisible = _titleLabel.IsVisible && !string.IsNullOrWhiteSpace(text);
+        _titleDetail.Opacity = _titleLabel.Opacity;
+        _titleBar.InvalidateMeasure();
+        ApplyTitleChevron();
+    }
+
+    // What a screen reader hears for the title's menu button: the title, and the detail the menu changes.
+    private string? TitleMenuDescription =>
+        string.IsNullOrWhiteSpace(_page?.TitleDetail) ? _page?.Title : $"{_page?.Title}, {_page?.TitleDetail}";
+
     private void ApplyTitleMenu()
     {
         var menu = _page?.TitleMenu;
@@ -417,13 +469,19 @@ internal sealed partial class PagePresenter : Grid
         _titleChevron!.IsVisible = shown;
         target.IsVisible = shown;
         MenuButton.SetItems(target, shown ? _titleMenu : null);
-        SemanticProperties.SetDescription(target, _page?.Title);
+        SemanticProperties.SetDescription(target, TitleMenuDescription);
         _titleBar.CascadeInputTransparent = !shown;
 
         if (shown)
+        {
             AutomationProperties.SetIsInAccessibleTree(_titleLabel, false);
+            AutomationProperties.SetIsInAccessibleTree(_titleDetail, false);
+        }
         else
+        {
             _titleLabel.ClearValue(AutomationProperties.IsInAccessibleTreeProperty);
+            _titleDetail.ClearValue(AutomationProperties.IsInAccessibleTreeProperty);
+        }
 
         _titlePressed = false;
         ApplyTitleChevron();
@@ -474,20 +532,22 @@ internal sealed partial class PagePresenter : Grid
         ApplyCollapse();
     }
 
-    // The chevron is drawn in the title's colour, about half as tall as its capitals and as heavy as its letters.
+    // The chevron is drawn in the colour of the line it ends (the title, or its detail), about half as tall as that
+    // line's capitals and as heavy as its letters.
     private void ApplyTitleChevron()
     {
         if (_titleLabel is null || _titleChevron is not { IsVisible: true } chevron)
             return;
 
-        var font = _titleLabel.FontSize > 0 ? _titleLabel.FontSize : PlatformTitleFontSize;
+        var line = _titleDetail.IsVisible ? _titleDetail : _titleLabel;
+        var font = line.FontSize > 0 ? line.FontSize : _titleDetail.IsVisible ? PlatformTitleDetailFontSize : PlatformTitleFontSize;
         var size = TitleMenuChevron.Size(font);
         chevron.WidthRequest = size.Width;
         chevron.HeightRequest = size.Height;
-        var colour = _titleLabel.TextColor ?? Colors.Black;
+        var colour = line.TextColor ?? Colors.Black;
         SvgImageSource.SetLightTintColor(chevron, colour);
         SvgImageSource.SetDarkTintColor(chevron, colour);
-        SvgImageSource.SetLineWidthScale(chevron, TitleMenuChevron.LineWidthScale(font, _titleLabel.FontAttributes));
+        SvgImageSource.SetLineWidthScale(chevron, TitleMenuChevron.LineWidthScale(font, line.FontAttributes));
         if (SvgImageSource.GetSvg(chevron) != TitleMenuChevron.Glyph)
             SvgImageSource.SetSvg(chevron, TitleMenuChevron.Glyph);
         chevron.Opacity = _titleLabel.Opacity;
@@ -918,6 +978,17 @@ internal sealed partial class PagePresenter : Grid
             _titleLabel.FontAttributes = OperatingSystem.IsAndroid() ? FontAttributes.None : FontAttributes.Bold;
         }
 
+        if (TryFindStyle(Application.Current?.Resources, HeaderBarTitleDetailStyleKey) is { } detailStyle)
+        {
+            _titleDetail.Style = detailStyle;
+        }
+        else
+        {
+            _titleDetail.ClearValue(StyleProperty);
+            _titleDetail.FontSize = PlatformTitleDetailFontSize;
+            _titleDetail.FontAttributes = FontAttributes.None;
+        }
+
         // AppThemeBinding inside a keyed style may evaluate to the Light value even in
         // dark mode when the label lives inside a BottomSheetDialog on Android.
         // A direct SetValue always wins over the style and uses the real platform theme.
@@ -949,12 +1020,20 @@ internal sealed partial class PagePresenter : Grid
         if (_page?.HeaderBarForeground is { } foreground)
         {
             _titleLabel.TextColor = foreground;
-            return;
         }
-        var isDark = Application.Current?.RequestedTheme == AppTheme.Dark
-            || (Application.Current?.RequestedTheme != AppTheme.Light
-                && Application.Current?.PlatformAppTheme == AppTheme.Dark);
-        _titleLabel.TextColor = isDark ? Colors.White : Colors.Black;
+        else
+        {
+            var isDark = Application.Current?.RequestedTheme == AppTheme.Dark
+                || (Application.Current?.RequestedTheme != AppTheme.Light
+                    && Application.Current?.PlatformAppTheme == AppTheme.Dark);
+            _titleLabel.TextColor = isDark ? Colors.White : Colors.Black;
+        }
+
+        // The detail in the title's colour, softer, unless the app's detail style gives it a colour of its own.
+        if (_titleDetail.Style?.Setters.Any(s => s.Property == Label.TextColorProperty) != true)
+            _titleDetail.TextColor = _titleLabel.TextColor.WithAlpha(TitleDetailAlpha);
+
+        ApplyTitleChevron();
     }
 
     private static Style? TryFindStyle(ResourceDictionary? resources, string key)
@@ -1015,8 +1094,11 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
     /// <summary>The room between the title's text and its icon's box; the room around the icon's glyph adds to it.</summary>
     internal const double IconSpacing = 0;
 
-    /// <summary>The chevron of a title with a menu, laid out after the text and the icon.</summary>
+    /// <summary>The chevron of a title with a menu, laid out after the text and the icon, or after the detail.</summary>
     internal View? Chevron { get; set; }
+
+    /// <summary>The page's TitleDetail: a line under the title's text, the two centred on the bar as one block.</summary>
+    internal View? Detail { get; set; }
 
     /// <summary>The button that opens a title's menu, over the text, the icon and the chevron.</summary>
     internal View? MenuTarget { get; set; }
@@ -1029,12 +1111,14 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
 
     private Size _icon;
     private Size _chevron;
+    private Size _detail;
 
     Size ILayoutManager.Measure(double widthConstraint, double heightConstraint)
     {
         _natural = Size.Zero;
         _icon = Size.Zero;
         _chevron = Size.Zero;
+        _detail = Size.Zero;
 
         if (Count == 0 || this[0] is not IView child || child.Visibility != Visibility.Visible)
             return Size.Zero;
@@ -1046,11 +1130,13 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
             _icon = icon.Measure(double.PositiveInfinity, double.PositiveInfinity);
         if (VisibleChevron is { } chevron)
             _chevron = chevron.Measure(double.PositiveInfinity, double.PositiveInfinity);
+        if (VisibleDetail is { } detail)
+            _detail = detail.Measure(double.PositiveInfinity, double.PositiveInfinity);
         if (MenuTarget is IView { Visibility: Visibility.Visible } target)
             target.Measure(double.PositiveInfinity, double.PositiveInfinity);
 
         var width = double.IsInfinity(widthConstraint)
-            ? _natural.Width + TrailingRoom + Slots.HorizontalThickness
+            ? BlockWidth + Slots.HorizontalThickness
             : widthConstraint;
 
         return new Size(width, _natural.Height);
@@ -1060,6 +1146,14 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
     private IView? Icon => Count > 1 && this[1] is IView { Visibility: Visibility.Visible } icon ? icon : null;
 
     private IView? VisibleChevron => Chevron is IView { Visibility: Visibility.Visible } chevron ? chevron : null;
+
+    private IView? VisibleDetail => Detail is IView { Visibility: Visibility.Visible } detail ? detail : null;
+
+    // The title's text and what follows it, or with a detail the wider of its two lines: the title and its icon, the
+    // detail and the chevron.
+    private double BlockWidth => VisibleDetail is null
+        ? _natural.Width + TrailingRoom
+        : Math.Max(_natural.Width + IconRoom, _detail.Width + ChevronRoom);
 
     private double IconRoom => Icon is null ? 0 : IconSpacing + _icon.Width;
 
@@ -1072,6 +1166,9 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
     {
         if (Count == 0 || this[0] is not IView child)
             return bounds.Size;
+
+        if (VisibleDetail is { } detail)
+            return ArrangeWithDetail(bounds, child, detail);
 
         var mirrored = Math.Max(Slots.Left, Slots.Right);
         var centredRoom = bounds.Width - (2 * mirrored);
@@ -1119,6 +1216,62 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
             var x = Math.Max(bounds.X, start - TargetOutset);
             var right = Math.Min(bounds.Right, end + TargetOutset);
             target.Arrange(new Rect(x, bounds.Y + textTop + ((textHeight - height) / 2), Math.Max(0, right - x), height));
+        }
+
+        return bounds.Size;
+    }
+
+    // The title over its detail, the two as one block in the middle of the item row (or at its start for a title on
+    // the left): each line centred in the block, the icon after the title's text and the chevron after the detail's,
+    // so a menu's chevron ends the line that names the choice. The title's label keeps its padding and margin, which
+    // make it as tall as the bar; it gives up the detail's height at its bottom, which lifts its text by half of it.
+    private Size ArrangeWithDetail(Rect bounds, IView title, IView detail)
+    {
+        var mirrored = Math.Max(Slots.Left, Slots.Right);
+        var centredRoom = bounds.Width - (2 * mirrored);
+        var isCentred = this[0] is Label { HorizontalTextAlignment: TextAlignment.Center };
+        var (left, width) = isCentred
+            ? _natural.Width > 0
+                ? CentredFrame(bounds.Width, Math.Min(BlockWidth, centredRoom))
+                : (mirrored, centredRoom)
+            : (Slots.Left, bounds.Width - Slots.HorizontalThickness);
+
+        var label = this[0] as Label;
+        var textTop = label is null ? 0 : label.Margin.Top + label.Padding.Top;
+        var textHeight = bounds.Height - (label is null ? 0 : label.Margin.VerticalThickness + label.Padding.VerticalThickness);
+        var titleLine = Math.Max(0, _natural.Height - (label is null ? 0 : label.Margin.VerticalThickness + label.Padding.VerticalThickness));
+        var middle = bounds.Y + textTop + (textHeight / 2);
+        var titleMiddle = middle - (_detail.Height / 2);
+        var detailTop = titleMiddle + (titleLine / 2);
+
+        var titleWidth = Math.Max(0, Math.Min(_natural.Width, width - IconRoom));
+        var titleX = bounds.X + left + (isCentred ? (width - titleWidth - IconRoom) / 2 : 0);
+        title.Arrange(new Rect(titleX, bounds.Y, titleWidth, Math.Max(0, bounds.Height - _detail.Height)));
+
+        var end = titleX + titleWidth;
+        if (Icon is { } icon)
+        {
+            icon.Arrange(new Rect(end + IconSpacing, titleMiddle - (_icon.Height / 2), _icon.Width, _icon.Height));
+            end += IconSpacing + _icon.Width;
+        }
+
+        var detailWidth = Math.Max(0, Math.Min(_detail.Width, width - ChevronRoom));
+        var detailX = bounds.X + left + (isCentred ? (width - detailWidth - ChevronRoom) / 2 : 0);
+        detail.Arrange(new Rect(detailX, detailTop, detailWidth, _detail.Height));
+
+        var detailEnd = detailX + detailWidth;
+        if (VisibleChevron is { } chevron)
+        {
+            chevron.Arrange(new Rect(detailEnd + ChevronGap, detailTop + ((_detail.Height - _chevron.Height) / 2), _chevron.Width, _chevron.Height));
+            detailEnd += ChevronGap + _chevron.Width;
+        }
+
+        if (MenuTarget is IView { Visibility: Visibility.Visible } target)
+        {
+            var height = Math.Min(textHeight, Math.Max(TargetMaxHeight, titleLine + _detail.Height));
+            var x = Math.Max(bounds.X, Math.Min(titleX, detailX) - TargetOutset);
+            var right = Math.Min(bounds.Right, Math.Max(end, detailEnd) + TargetOutset);
+            target.Arrange(new Rect(x, middle - (height / 2), Math.Max(0, right - x), height));
         }
 
         return bounds.Size;

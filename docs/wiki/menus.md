@@ -103,6 +103,33 @@ shown, and its command renames the page.
 - Windows: the bar's title opens a `MenuFlyout`; a `HeaderBarLargeTitle` shows no chevron and opens
   no menu there.
 
+### A second line under the title
+
+```csharp
+Title = "LiU Indoor";
+TitleDetail = "Stage 2";
+TitleMenu = [new MenuPicker(PickStageCommand) { new MenuAction("Stage 1"), new MenuAction("Stage 2") { IsChecked = true } }];
+
+[RelayCommand]
+private void PickStage(MenuAction stage) => TitleDetail = stage.Title;
+```
+
+`ViewModelBase.TitleDetail` puts a smaller line under the bar's title, as iOS 26's navigation
+subtitle does: the title names the thing and the detail the part of it the page shows. With a
+`TitleMenu` the chevron ends the detail instead of the title, so the line it ends is the choice the
+menu changes, and the title keeps its whole width.
+
+- The two lines are centred together in the bar's item row and stay within its height; a title on
+  the left puts both at the left. Each line is cut on its own when it is too long.
+- The app's `HeaderBarTitleDetail` style (a `Label` style, looked up as `HeaderBarTitle` is) sets
+  its font: a second weight of the title's family reads as one heading. Without one it is the
+  platform's footnote size (13 points on iOS, 14 sp on Android) in the title's colour at 60 %; a
+  `TextColor` in the style replaces that colour.
+- It fades and hides with the title, under a large title and behind a search. A
+  `HeaderBarLargeTitle` does not show it.
+- A screen reader hears the title and the detail as one name on the menu's button.
+- `null`, the default, keeps the title on one line.
+
 ## On a button in the page
 
 ```xml
