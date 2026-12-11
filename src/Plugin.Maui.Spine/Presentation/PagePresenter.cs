@@ -1262,7 +1262,11 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
         var detailEnd = detailX + detailWidth;
         if (VisibleChevron is { } chevron)
         {
-            chevron.Arrange(new Rect(detailEnd + ChevronGap, detailTop + ((_detail.Height - _chevron.Height) / 2), _chevron.Width, _chevron.Height));
+            // Centred on the detail's text, inside its margin: an app's style can then pull the line up with a negative top
+            // margin and lift the two lines with a bottom one without the chevron leaving the text.
+            var margin = (detail as View)?.Margin ?? default;
+            var textMiddle = detailTop + margin.Top + ((_detail.Height - margin.VerticalThickness) / 2);
+            chevron.Arrange(new Rect(detailEnd + ChevronGap, textMiddle - (_chevron.Height / 2), _chevron.Width, _chevron.Height));
             detailEnd += ChevronGap + _chevron.Width;
         }
 
