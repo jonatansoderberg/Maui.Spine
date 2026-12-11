@@ -69,6 +69,16 @@ public abstract partial class ViewModelBase : ObservableObject
     [ObservableProperty]
     public partial MenuItems? TitleMenu { get; set; }
 
+    /// <summary>
+    /// A second, smaller line under the title in the header bar, as iOS 26's navigation subtitle: what of
+    /// <see cref="Title"/> the page shows ("Stage 2" under the competition). With a <see cref="TitleMenu"/> the
+    /// chevron ends this line, so the line names the current choice. Styled by the app's <c>HeaderBarTitleDetail</c>
+    /// style when it has one, else in the platform's footnote size and a secondary colour. It fades and hides with the
+    /// title, and stays in the bar's height. Null, the default, keeps the title on one line.
+    /// </summary>
+    [ObservableProperty]
+    public partial string? TitleDetail { get; set; }
+
     /// <summary>Controls whether the native window title bar is shown (desktop only).</summary>
     [ObservableProperty]
     public partial bool IsTitleBarVisible { get; set; }
