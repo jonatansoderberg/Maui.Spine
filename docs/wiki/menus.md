@@ -125,6 +125,10 @@ menu changes, and the title keeps its whole width.
   its font: a second weight of the title's family reads as one heading. Without one it is the
   platform's footnote size (13 points on iOS, 14 sp on Android) in the title's colour at 60 %; a
   `TextColor` in the style replaces that colour.
+- The block is centred on the two lines' heights, not on their letters: capitals leave the bottom of
+  a line empty, so the letters sit low. A `Margin` in the style moves them. Its top is the room
+  between the lines (negative pulls the detail up), its bottom lifts both lines by half of it, and
+  the chevron stays on the detail's text.
 - It fades and hides with the title, under a large title and behind a search. A
   `HeaderBarLargeTitle` does not show it.
 - A screen reader hears the title and the detail as one name on the menu's button.
