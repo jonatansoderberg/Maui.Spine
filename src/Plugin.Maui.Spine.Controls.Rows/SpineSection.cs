@@ -198,6 +198,7 @@ public class SpineSection : ContentView
     // With SeparateRows (Windows): each row in a card of its own instead of separators.
     readonly List<Border> _cards = [];
     bool _separated;
+    bool _filling;
     readonly Border _group;
     CollectionListener? _listener;
 
@@ -234,9 +235,21 @@ public class SpineSection : ContentView
         if (ItemsSource is not { } items)
             return;
 
-        _rows.Clear();
-        foreach (var item in items)
-            _rows.Add(RowFor(item));
+        // One rebuild for the whole list, not one per row: each rebuild re-adds every row, and seventy rows
+        // added one by one held the UI thread for seconds.
+        _filling = true;
+        try
+        {
+            _rows.Clear();
+            foreach (var item in items)
+                _rows.Add(RowFor(item));
+        }
+        finally
+        {
+            _filling = false;
+        }
+
+        Rebuild();
     }
 
     void OnItemsChanged(NotifyCollectionChangedEventArgs e)
@@ -330,7 +343,43 @@ public class SpineSection : ContentView
         foreach (var row in e.NewItems?.OfType<View>() ?? [])
             row.PropertyChanged += OnRowPropertyChanged;
 
+        if (_filling)
+            return;
+
+        // Rows added in code one at a time are the common case: each is placed where it goes. A rebuild per
+        // added row re-added every row before it, n² views moved for a section of n rows.
+        if (e.Action == NotifyCollectionChangedAction.Add && e.NewItems is { } added && e.NewStartingIndex >= 0
+            && (_separated ? _cards.Count : _separators.Count) == _rows.Count - added.Count)
+        {
+            Insert(e.NewStartingIndex, added.OfType<View>().ToList());
+            return;
+        }
+
         Rebuild();
+    }
+
+    void Insert(int index, IReadOnlyList<View> rows)
+    {
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var at = index + i;
+            if (_separated)
+            {
+                var card = new Border { Padding = 0, Content = rows[i] };
+                _cards.Insert(at, card);
+                _stack.Insert(at, card);
+                continue;
+            }
+
+            var separator = new BoxView { InputTransparent = true };
+            _separators.Insert(at, separator);
+            _stack.Insert(2 * at, separator);
+            _stack.Insert(2 * at + 1, rows[i]);
+        }
+
+        if (_separated)
+            PaintCards(SpineSectionStyleOptions.Resolve(StyleOptions));
+        UpdateSeparators();
     }
 
     // Only the separators follow a row: re-parenting the rows would reset their bindings, whose
