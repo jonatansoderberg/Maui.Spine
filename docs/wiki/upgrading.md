@@ -12,6 +12,8 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
+## 0.261226.1953
+
 | Delete in the app | Spine does it |
 |---|---|
 | Clean-up of closed pages against growing memory: `DisconnectHandlers()` on a page that has been popped or on a closed sheet's page, a binding context set to `null`, bindings and pictures cleared in `OnDisappearing`. **Check** any page or view that is kept after it was closed and shown again: its handlers are now disconnected. Register the page as a singleton, or set `HandlerProperties.DisconnectPolicy="Manual"` on the view. | A closed page is let go, with its handlers and its sheet's or lightbox's frame ([When a page is closed](regions.md#when-a-page-is-closed)). |
