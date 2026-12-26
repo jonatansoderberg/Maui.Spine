@@ -159,6 +159,7 @@ internal sealed partial class TapState
 
             _overlay.Frame = host.Bounds;
             _overlay.CornerRadius = (nfloat)CornerRadius();
+            _overlay.CornerCurve = Corners.AreContinuous(_view) ? CACornerCurve.Continuous : CACornerCurve.Circular;
             _overlay.BackgroundColor = resolved.CGColor;
             // A custom colour is drawn as given when pressed and at half strength on hover.
             _overlay.Opacity = HighlightColor is not null && !_pressed ? 0.5f : 1f;

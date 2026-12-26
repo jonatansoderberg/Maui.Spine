@@ -448,7 +448,7 @@ internal sealed class SkeletonOverlay : GraphicsView
 
     private static CornerRadius OwnCornerRadius(VisualElement element, RectF rect) => element switch
     {
-        Border { StrokeShape: RoundRectangle round } => round.CornerRadius,
+        _ when Corners.Of(element) is { } corners => corners,
         Border { StrokeShape: Ellipse } => Math.Min(rect.Width, rect.Height) / 2,
         BoxView box => box.CornerRadius,
         _ => default,
