@@ -63,6 +63,8 @@ The four are the host's region, the region of the sheets, and two pages register
   header row, search, menus, page actions, scroll inset, reorder, a sheet opened twice, one after another, loading states,
   the main page after a back); two were taken in the middle of a movement and one differs in the version number.
 - By hand in the simulator: a back swipe that is let go, and the page's buttons after it; a whole swipe; a page opened
-  again, with its header menu and pop-up button.
+  again, with its header menu and pop-up button; a fit sheet opened twice that grows with its content; a sheet whose page is
+  a singleton, opened three times.
+- Mac by pictures: a sheet opened twice, the main page after a back, the header bar with two actions.
 - Android by pictures: header bar, header row, search, page actions, reorder, a back, a fit sheet opened twice.
-- Windows is built by CI and has not been run.
+- `ci/test-all.sh` on the Mac. Windows is built by the release workflow and has not been run.
