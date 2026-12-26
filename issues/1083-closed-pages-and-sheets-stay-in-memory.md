@@ -27,7 +27,8 @@ What held the pages, and what was done:
   `ViewModelBase.WindowFitter` held it. `NavigationRegion.Close` unsubscribes.
 - **The header row's and the footer's hosts** kept the last page's binding context: `RemoveBinding` leaves the value.
 - **The header bar** kept every button it had shown in a dictionary, and a further trailing action that had left the bar
-  kept its native menu. The table is weak and the button is disconnected.
+  kept its native menu. The table is weak and the button is disconnected. A header button's hidden face kept the last
+  command it had (`PageActionView`).
 - **Circles through native code**, which no garbage collection sees (Apple): a button's `UIMenu` and its actions, a
   sheet's detent blocks, the data grid's swipe gate, MAUI's own long press in a list with reorder, and the list of a
   sheet that closed with a search field in it (UIKit keeps that list; it is left without its layout, source and
@@ -44,3 +45,24 @@ What held the pages, and what was done:
 - **Disconnected after `Unloaded`, not at the pop**: the page's views clean up in `Unloaded`, and need their handlers.
 - **Singletons are not touched**, and MAUI's `HandlerProperties.DisconnectPolicy="Manual"` is the way out for one view.
 - **No automatic test in `ci/test-all.sh`**: it needs a platform. The check in the Showcase is run by hand.
+
+## Checked
+
+`SPINE_SHOWCASE_LEAKS=all` opens and closes 83 pages, the sheets among them, and a lightbox over a sheet, twice. Still in
+memory afterwards:
+
+| | Before | After | Managed memory after round 1 |
+|---|---|---|---|
+| Mac Catalyst | 87 of 87 | the 4 meant to stay | 294 → 36 MB at most (run in three parts) |
+| iPhone simulator (iOS 26) | 88 of 88 | the 4 meant to stay | 349 → 120 MB |
+| Android emulator | not measured | the 4 meant to stay, and one page until the next sheet (mended after the run) | 19 MB |
+
+The four are the host's region, the region of the sheets, and two pages registered as singletons.
+
+- Sixteen pictures of the Showcase in the simulator with master's code and with this: thirteen the same to the pixel (header bar,
+  header row, search, menus, page actions, scroll inset, reorder, a sheet opened twice, one after another, loading states,
+  the main page after a back); two were taken in the middle of a movement and one differs in the version number.
+- By hand in the simulator: a back swipe that is let go, and the page's buttons after it; a whole swipe; a page opened
+  again, with its header menu and pop-up button.
+- Android by pictures: header bar, header row, search, page actions, reorder, a back, a fit sheet opened twice.
+- Windows is built by CI and has not been run.
