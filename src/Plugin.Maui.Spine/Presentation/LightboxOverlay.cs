@@ -57,6 +57,7 @@ internal sealed partial class LightboxOverlay
             Current = null;
 
         Detach();
+        _region.Close();
 
         // The status bar the sheet's page asked for, which the lightbox's light one replaced.
         StatusBar.Apply(((_pageUnder as PagePresenter)?.Content?.BindingContext as ViewModelBase)?.StatusBarStyle ?? StatusBarStyle.Auto);

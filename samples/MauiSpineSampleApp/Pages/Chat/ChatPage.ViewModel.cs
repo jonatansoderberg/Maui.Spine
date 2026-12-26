@@ -45,20 +45,8 @@ public partial class ChatPageViewModel : SampleViewModel
         _highlights = services.GetRequiredService<IHighlights>();
         Server = _voiceOptions.SessionEndpoint?.ToString() ?? "http://localhost:5100/ai";
         Session = services.GetRequiredService<IVoiceSession>();
-        Session.StateChanged += _ => ShowStatus();
-        Session.Ended += (reason, error) =>
-        {
-            IsTalking = IsConnected = false;
-            _clock?.Stop();
-            Status = error is not null ? $"The call ended: {error.Message}"
-                : reason switch
-                {
-                    VoiceSessionEnd.Goodbye => "You said goodbye, so it hung up.",
-                    VoiceSessionEnd.TimeLimit => string.Create(CultureInfo.InvariantCulture, $"Time's up: the call ended at its limit, after {DateTime.UtcNow - _callStarted:m\\:ss}."),
-                    VoiceSessionEnd.Provider => "The provider ended the call.",
-                    _ => _using,
-                };
-        };
+        Session.StateChanged += OnStateChanged;
+        Session.Ended += OnEnded;
         Driver = new VoiceAvatarDriver(Session);
         // "Tack, hej då" ends the call, as with a person, and a typed conversation too (ChatView.EndsOnIntent).
         Session.EndsOnGoodbye = true;
@@ -341,11 +329,35 @@ public partial class ChatPageViewModel : SampleViewModel
         Messages.Clear();
     }
 
+    private void OnStateChanged(VoiceState state) => ShowStatus();
+
+    private void OnEnded(VoiceSessionEnd reason, Exception? error)
+    {
+        IsTalking = IsConnected = false;
+        _clock?.Stop();
+        Status = error is not null ? $"The call ended: {error.Message}"
+            : reason switch
+            {
+                VoiceSessionEnd.Goodbye => "You said goodbye, so it hung up.",
+                VoiceSessionEnd.TimeLimit => string.Create(CultureInfo.InvariantCulture, $"Time's up: the call ended at its limit, after {DateTime.UtcNow - _callStarted:m\\:ss}."),
+                VoiceSessionEnd.Provider => "The provider ended the call.",
+                _ => _using,
+            };
+    }
+
     public override async Task OnDisappearingAsync(NavigationDirection navigationDirection)
     {
         _connecting?.Cancel();
         Edge = false;
         await HangUpAsync();
+
+        // The app's services keep every session they have made (it is IAsyncDisposable) until the app ends, and the
+        // session its listeners: without this a closed page would stay in memory with it.
+        if (navigationDirection == NavigationDirection.Back)
+        {
+            Session.StateChanged -= OnStateChanged;
+            Session.Ended -= OnEnded;
+        }
     }
 
     private void OnClock(object? sender, EventArgs e) => ShowStatus();

@@ -22,6 +22,9 @@ internal sealed partial class NavigationRegion : ContentView
     private ContentView _frontLayer;
     private readonly BoxView _backDragDimOverlay;
     private readonly ISpineTransitions _transitions;
+#if MACCATALYST
+    private Action? _detachWindowSizes;
+#endif
     private readonly ISystemInsetsProvider _insetsProvider;
     private readonly Grid _container;
 
@@ -89,7 +92,7 @@ internal sealed partial class NavigationRegion : ContentView
         _container = new Grid();
         
         _insetsProvider.InsetsChanged += OnSystemInsetsChanged;
-        SoftKeyboard.Changed += () => OnKeyboardChanged(animate: true);
+        SoftKeyboard.Changed += OnSoftKeyboardChanged;
 
         _contentHostBack = new BackSwipeHost();
 
@@ -153,7 +156,7 @@ internal sealed partial class NavigationRegion : ContentView
         // Right-clicking the bar offers the window sizes the page suggests for its content.
         if (presentation is NavigationPresentation.Region && insetsProvider is SystemInsetsProvider mac)
         {
-            WindowSizeMenu.Attach(_frameActionView, () => ViewModel.CurrentRegionViewModel, mac);
+            _detachWindowSizes = WindowSizeMenu.Attach(_frameActionView, () => ViewModel.CurrentRegionViewModel, mac);
             // The option is read when it runs: the region can exist before the window has been set up.
             WindowSizeMenu.FitOnce(_frameActionView, () => ViewModel.CurrentRegionViewModel, mac);
         }
@@ -368,6 +371,23 @@ internal sealed partial class NavigationRegion : ContentView
 
     private static bool OverlaysTitleBar(ViewModelBase vm) =>
         vm.IsHeaderBarVisible && vm.HeaderBarFloats;
+
+    /// <summary>
+    /// Takes the region out of use, for one that lives shorter than the app (a lightbox's overlay): the keyboard and the
+    /// insets are the app's, and hold every region that listens to them.
+    /// </summary>
+    internal void Close()
+    {
+        _insetsProvider.InsetsChanged -= OnSystemInsetsChanged;
+        SoftKeyboard.Changed -= OnSoftKeyboardChanged;
+#if MACCATALYST
+        _detachWindowSizes?.Invoke();
+#endif
+        ViewModel.Empty();
+        Dispatcher.Dispatch(this.DisconnectHandlers);
+    }
+
+    private void OnSoftKeyboardChanged() => OnKeyboardChanged(animate: true);
 
     private void OnSystemInsetsChanged()
     {

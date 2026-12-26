@@ -3,6 +3,7 @@ using Microsoft.Maui.Controls.Shapes;
 using Plugin.Maui.Spine.Core;
 using Plugin.Maui.Spine.Extensions;
 using Plugin.Maui.Spine.Presentation;
+using System.Runtime.CompilerServices;
 
 #if WINDOWS
 using Microsoft.UI.Windowing;
@@ -209,7 +210,11 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
     {
         await AnimateVisibility(view, show: false);
         if (!_moreTrailing.Contains(view))
+        {
             _trailing.Children.Remove(view);
+            // It is made anew for the next page; its native button would keep a menu's actions, and they the page (#1083).
+            view.DisconnectHandlers();
+        }
         PublishActionSlots();
     }
     SearchField? _searchField;
@@ -981,7 +986,8 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
         UpdatePresentationSizes();
     }
 
-    readonly Dictionary<View, int> _visibilityVersions = [];
+    // Weak: the buttons are made for each page, and know its commands.
+    readonly ConditionalWeakTable<View, StrongBox<int>> _visibilityVersions = [];
 
     // An animation runs on the animation manager of the window the view is in. A view that is in none
     // yet (a title bar's action set before the title bar is shown) takes its end state at once;
@@ -1061,7 +1067,8 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
         if (target is null)
             return;
 
-        var version = _visibilityVersions[target] = _visibilityVersions.GetValueOrDefault(target) + 1;
+        var latest = _visibilityVersions.GetOrCreateValue(target);
+        var version = ++latest.Value;
         var duration = PageActionView.TransitionDuration;
         var scale = scales ? PageActionView.TransitionScale : 1;
         // A hide still fading out would otherwise run on under a show that sets opacity and scale
@@ -1125,7 +1132,7 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
                 // of an arriving page start together.
                 await Task.Delay(16);
 
-                if (_visibilityVersions[target] != version)
+                if (latest.Value != version)
                     return;
 
                 target.Opacity = 1;
@@ -1183,7 +1190,7 @@ internal class HeaderBarView : Microsoft.Maui.Controls.ContentView
 #endif
 
             // Shown again while it went away: leave it.
-            if (_visibilityVersions[target] != version)
+            if (latest.Value != version)
                 return;
 
             target.Opacity = 0;

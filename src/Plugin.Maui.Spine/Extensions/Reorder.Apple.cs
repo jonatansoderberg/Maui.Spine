@@ -61,6 +61,13 @@ internal sealed partial class ReorderState
         if (!_list.IsSet(Reorder.ModeProperty) || Mode == ReorderMode.Off)
             _list.CanReorderItems = false;
 
+        // MAUI's own long-press holds its controller and stays on the list when the handler goes (#1083).
+        foreach (var recognizer in _collectionView?.GestureRecognizers ?? [])
+        {
+            if (recognizer.GetType() == typeof(UILongPressGestureRecognizer))
+                _collectionView?.RemoveGestureRecognizer(recognizer);
+        }
+
         _collectionView = null;
     }
 

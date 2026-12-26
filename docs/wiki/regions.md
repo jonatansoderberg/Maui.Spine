@@ -83,6 +83,16 @@ Use `Lifetime = ServiceLifetime.Singleton` to retain state when the user navigat
 public partial class SettingsPage { public SettingsPage() => InitializeComponent(); }
 ```
 
+## When a page is closed
+
+A page is made each time it is opened, unless its `Lifetime` says otherwise, and let go when it is closed: popped, passed over by `PopToAsync`, replaced as the root, or in a sheet or a lightbox that closes. Spine disconnects the handlers of its views once it has left the window, as MAUI's own navigation does, so the page, its view model and its pictures can be collected.
+
+- **A page the app keeps** and shows again, or a view it takes out of a closed page, is best registered as a singleton (above); Spine leaves those alone. A single view that has to keep its handler takes MAUI's `HandlerProperties.DisconnectPolicy="Manual"`, and the app calls `DisconnectHandlers()` itself when it is done with it.
+- **What still holds a closed page** is what the app gave it to: an event of a service that lives as long as the app. Subscribe with `WhileVisible` ([Work that lives with the page](#work-that-lives-with-the-page)), which unsubscribes when the page goes.
+- **A service registered as transient that is `IDisposable`** is kept by the app's service provider until the app ends, with everybody listening to its events. A page that subscribes to one, such as `IVoiceSession`, unsubscribes when it is closed.
+
+The Showcase has a check of this for all its pages: start it with the environment variable `SPINE_SHOWCASE_LEAKS=all`, a part of the pages (`2/3`) or their names (`SearchPage,ChatPage`), on Android with `adb shell am start … --es leaks all`. It opens and closes each page twice, prints which are still in memory and what holds them, and exits.
+
 ## Keeping a page loaded
 
 A page leaves the window while another is shown over it, and comes back when that page goes back. Most views draw again at once. A GL view does not: SkiaSharp's `SKGLView` on Android gets a new GL context and surface, and the first frames after the page is back are blank, so the page blinks as it slides in. `KeepLoaded` keeps the page in the window, hidden, while the next page is over it:

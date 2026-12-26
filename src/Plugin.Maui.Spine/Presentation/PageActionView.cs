@@ -1049,6 +1049,14 @@ internal sealed class PageActionView : ContentView
                 _imageButton.IsVisible = false;
                 _badge.IsVisible = false;
                 _status.IsVisible = false;
+
+                // A hidden button would keep the page of the action it last had.
+                if (action is null)
+                {
+                    _textButton.Command = null;
+                    _imageButton.Command = null;
+                }
+
                 return;
             }
 

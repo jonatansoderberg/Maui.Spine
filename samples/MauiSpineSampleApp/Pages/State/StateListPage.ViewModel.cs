@@ -17,7 +17,7 @@ public partial class StateListPageViewModel : SampleViewModel
 
     public StateListPageViewModel()
     {
-        Current = this;
+        WhileVisible(() => Current = this, () => Current = null);
 
         People = Load(async ct =>
         {

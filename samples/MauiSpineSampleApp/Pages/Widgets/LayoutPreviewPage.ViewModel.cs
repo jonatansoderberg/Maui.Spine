@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using MauiSpineSampleApp.Widgets.Hockey;
 using MauiSpineSampleApp.Widgets.Layouts;
 using Plugin.Maui.Spine.Common;
@@ -38,7 +39,9 @@ public partial class LayoutPreviewPageViewModel : SampleViewModel
     {
         _score = score;
         _activities = activities;
-        _score.PropertyChanged += (_, _) => Rebuild();
+        // The score is the app's, the page is made anew each time.
+        void OnScoreChanged(object? sender, PropertyChangedEventArgs e) => Rebuild();
+        WhileVisible(() => { _score.PropertyChanged += OnScoreChanged; Rebuild(); }, () => _score.PropertyChanged -= OnScoreChanged);
         Rebuild();
     }
 

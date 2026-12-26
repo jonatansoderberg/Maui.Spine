@@ -53,10 +53,17 @@ public partial class DataGrid
 
             UIKit.UIScrollView? locked = null;
 
+            // The recognizer lives as long as its native view, and would hold the grid and its page with these (#1083).
+            var weakSwipe = new WeakReference<SwipeView>(swipe);
+            var weakView = new WeakReference<UIKit.UIView>(view);
+
             // Asked once, when the pan has moved far enough to begin: about 10 points.
             pan.ShouldBegin = _ =>
             {
-                if (((ISwipeView)swipe).IsOpen)
+                if (!weakSwipe.TryGetTarget(out var swiped) || !weakView.TryGetTarget(out var view))
+                    return false;
+
+                if (((ISwipeView)swiped).IsOpen)
                     return true;
 
                 var moved = pan.TranslationInView(view);
@@ -72,7 +79,7 @@ public partial class DataGrid
                 switch (pan.State)
                 {
                     case UIKit.UIGestureRecognizerState.Began:
-                        locked = FindList(view);
+                        locked = weakView.TryGetTarget(out var view) ? FindList(view) : null;
                         if (locked is not null)
                             locked.ScrollEnabled = false;
                         break;

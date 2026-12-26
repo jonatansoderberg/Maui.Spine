@@ -139,6 +139,12 @@ public abstract partial class ViewModelBase : ObservableObject
     /// <summary>Whether the page stays in the window while a page is shown over it. Set from <see cref="NavigableRegionAttribute.KeepLoaded"/>.</summary>
     internal bool KeepLoaded { get; set; }
 
+    /// <summary>
+    /// Whether the same page is shown again the next time it is opened. Set from <see cref="NavigableAttribute.Lifetime"/>;
+    /// a page made for each time it is opened is let go when it is closed.
+    /// </summary>
+    internal bool IsReused { get; set; }
+
     /// <summary>Controls whether Spine's in-page header bar is shown for this page.</summary>
     [ObservableProperty]
     public partial bool IsHeaderBarVisible { get; set; }
