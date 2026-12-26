@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using Plugin.Maui.Spine.Core;
+using Plugin.Maui.Spine.Extensions;
 using Plugin.Maui.Spine.Presentation;
 using Plugin.Maui.Spine.Sheets;
 
@@ -54,6 +55,8 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public async Task NavigateToAsync<TNode>() where TNode : INavigable
     {
+        await PressMotion.FinishAsync();
+
         if (await PassGuardsAsync(typeof(TNode)))
             await NavigateToUnguardedAsync<TNode>();
     }
@@ -89,6 +92,8 @@ internal sealed class NavigationService : INavigationService
         if (!_registry.IsTab(pageType))
             throw new InvalidOperationException(
                 $"'{pageType.Name}' is not a [NavigableTab] page — SwitchToTabAsync only targets tab roots.");
+
+        await PressMotion.FinishAsync();
 
         if (await PassGuardsAsync(pageType, GuardTrigger.Tab))
             await SwitchToTabCoreAsync(pageType);
@@ -140,6 +145,8 @@ internal sealed class NavigationService : INavigationService
     public async Task NavigateToAsync<TNode, TParam>(TParam param)
         where TNode : INavigable, INavigableWithParameter<TParam>
     {
+        await PressMotion.FinishAsync();
+
         if (await PassGuardsAsync(typeof(TNode)))
             await NavigateToUnguardedAsync<TNode, TParam>(param);
     }
@@ -191,6 +198,8 @@ internal sealed class NavigationService : INavigationService
     /// </summary>
     private async Task ShowCoreAsync(Type pageType, Func<object?, Task>? deliverParameter, Func<Task> navigate)
     {
+        await PressMotion.FinishAsync();
+
         // Before the sheet below is closed: a refused page leaves the user where they were.
         if (!await PassGuardsAsync(pageType, GuardTrigger.Show))
             return;
@@ -259,6 +268,8 @@ internal sealed class NavigationService : INavigationService
         if (_registry.IsTab(typeof(TPage)))
             throw new InvalidOperationException(
                 $"'{typeof(TPage).Name}' is a [NavigableTab] page — a tab switch cannot produce a result.");
+
+        await PressMotion.FinishAsync();
 
         if (!await PassGuardsAsync(typeof(TPage)))
             return NavigationResult<TResult>.Canceled();
@@ -334,6 +345,8 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public async Task ReturnAsync(object? result)
     {
+        await PressMotion.FinishAsync();
+
         var activeVm = Active;
         var currentVm = activeVm.CurrentRegionViewModel;
 
@@ -360,6 +373,8 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public async Task CloseAsync()
     {
+        await PressMotion.FinishAsync();
+
         var activeVm = Active;
 
         if (activeVm.Presentation is NavigationPresentation.Sheet && !activeVm.BackEnabled())
@@ -371,6 +386,8 @@ internal sealed class NavigationService : INavigationService
     /// <inheritdoc/>
     public async Task CloseSheetAsync()
     {
+        await PressMotion.FinishAsync();
+
         if (_host.ActiveRegionViewModel is not { Presentation: NavigationPresentation.Sheet } sheet)
             return;
 
@@ -407,7 +424,11 @@ internal sealed class NavigationService : INavigationService
     private sealed record Returned(object? Value);
 
     /// <inheritdoc/>
-    public Task BackAsync() => Active.BackAsync();
+    public async Task BackAsync()
+    {
+        await PressMotion.FinishAsync();
+        await Active.BackAsync();
+    }
 
     /// <summary>
     /// Completes when the first root page is in place. A way into the app from outside that arrives on

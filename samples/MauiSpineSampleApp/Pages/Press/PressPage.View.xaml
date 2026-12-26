@@ -1,0 +1,45 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Press.PressPage"
+    x:TypeArguments="PressPageViewModel"
+    x:DataType="PressPageViewModel">
+
+    <SampleLayout Packages="Plugin.Maui.Spine">
+
+        <Example Title="The press first, then the page"
+                 Summary="Both tiles open a page that is heavy to build. With the switch off the page is built in the middle of the press, which stands still meanwhile. With it on the press is played out first and the page comes a moment later. Off unless the app turns it on.">
+            <VerticalStackLayout Spacing="14">
+                <SpineSection>
+                    <SpineRow Title="Finish the press first">
+                        <SpineRow.Accessory>
+                            <Switch IsToggled="{Binding FinishFirst}" />
+                        </SpineRow.Accessory>
+                    </SpineRow>
+                </SpineSection>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" HeightRequest="110">
+                    <Border StrokeThickness="0" StrokeShape="{ContinuousCorners 26}" BackgroundColor="#5E5CE6" Transition.Tag="heavy">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSpringTapped" />
+                        </Border.GestureRecognizers>
+                        <Label Text="A spring of the app's" TextColor="White" Style="{StaticResource HeadlineLabel}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Border Grid.Column="1" StrokeThickness="0" StrokeShape="{ContinuousCorners 26}" BackgroundColor="#FF9F0A" Tap.Command="{Binding OpenCommand}">
+                        <Label Text="Tap.Command" TextColor="Black" Style="{StaticResource HeadlineLabel}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+            <Example.Code>
+                builder.UseSpine(options =&gt;
+                    options.Press.FinishBeforeNavigation = true);
+
+                // Tap.Command tells Spine of its highlight by itself.
+                // A press of the app's own is told of with Track:
+                PressMotion.Track(tile.ScaleToAsync(1, 220, Easing.SpringOut));
+                await navigation.NavigateToAsync&lt;HeavyPage&gt;();
+            </Example.Code>
+        </Example>
+
+    </SampleLayout>
+
+</SpinePage>

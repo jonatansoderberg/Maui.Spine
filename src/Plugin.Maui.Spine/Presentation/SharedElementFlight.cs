@@ -38,7 +38,16 @@ internal sealed partial class SharedElementFlight : IDisposable
             return null;
 
         var sources = Transition.TaggedIn(leaving);
-        if (sources.Count == 0 || !Transition.TaggedIn(arriving).Keys.Any(sources.ContainsKey))
+        if (sources.Count == 0)
+            return null;
+
+        bool HasTarget() => Transition.TaggedIn(arriving).Keys.Any(sources.ContainsKey);
+
+        // A page that builds its views when it gets its size has nothing to find until it has been laid out once (#1085).
+        if (!HasTarget() && push && arriving is PagePresenter { Content: VisualElement { Width: <= 0 } })
+            await SettleAsync(front, focus: null);
+
+        if (!HasTarget())
             return null;
 
         if (push)
@@ -167,7 +176,7 @@ internal sealed partial class SharedElementFlight : IDisposable
     /// corner), or <see langword="null"/> when the view's shape is not known here.
     /// </summary>
     private static double? CornerRadiusOf(VisualElement view) =>
-        view is Border { StrokeShape: Microsoft.Maui.Controls.Shapes.RoundRectangle shape } ? shape.CornerRadius.TopLeft : null;
+        Corners.Of(view)?.TopLeft;
 
     /// <summary>The solid colour <paramref name="view"/> fills its shape with, if it has one.</summary>
     private static Color? FillOf(VisualElement view) =>

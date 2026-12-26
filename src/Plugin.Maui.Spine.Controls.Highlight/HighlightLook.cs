@@ -85,7 +85,7 @@ internal sealed record HighlightLook(
 
     internal static double? CornerRadiusOf(View view) => view switch
     {
-        Border { StrokeShape: Microsoft.Maui.Controls.Shapes.RoundRectangle shape } => shape.CornerRadius.TopLeft,
+        _ when Corners.Of(view) is { } corners => corners.TopLeft,
         Border { StrokeShape: Microsoft.Maui.Controls.Shapes.Ellipse } => double.MaxValue,
         Border => 0,
         Button { CornerRadius: >= 0 } button => button.CornerRadius,

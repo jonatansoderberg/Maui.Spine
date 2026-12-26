@@ -32,6 +32,7 @@ public static partial class SpineExtensions
         var options = new SpineOptions();
         configure?.Invoke(options);
         Haptics.Options = options;
+        PressMotion.Options = options.Press;
 
         ConfigurePlatform(builder, options);
         ConfigureHandlers(builder);
@@ -216,21 +217,29 @@ private static void RegisterShortcuts(MauiAppBuilder builder, SpineOptions optio
                 if (!type.IsClass || type.IsAbstract)
                     continue;
 
-                if (type.BaseType is not { IsGenericType: true } baseType)
-                    continue;
-
-                if (baseType.GetGenericTypeDefinition() != typeof(SpinePage<>))
-                    continue;
-
                 if (type.GetCustomAttribute<NavigableAttribute>() is not { } navigable)
                     continue;
 
-                var viewModelType = baseType.GetGenericArguments()[0];
+                if (ViewModelTypeOf(type) is not { } viewModelType)
+                    continue;
+
                 var lifetime = navigable.Lifetime;
 
                 services.Add(new ServiceDescriptor(type, type, lifetime));
                 services.Add(new ServiceDescriptor(viewModelType, viewModelType, lifetime));
             }
         }
+    }
+
+    /// <summary>The view model of a page, also when a base page of the app's own stands between it and <see cref="SpinePage{TViewModel}"/>.</summary>
+    private static Type? ViewModelTypeOf(Type page)
+    {
+        for (var type = page.BaseType; type is not null; type = type.BaseType)
+        {
+            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(SpinePage<>))
+                return type.GetGenericArguments()[0];
+        }
+
+        return null;
     }
 }

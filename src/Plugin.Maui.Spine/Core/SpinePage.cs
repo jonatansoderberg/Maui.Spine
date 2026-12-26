@@ -99,13 +99,22 @@ public abstract class SpinePage<TViewModel> : ContentView, INavigable, IPageFoot
     /// moves the focus or clicks the focused view. Return <see langword="true"/> to take the key: the platform
     /// then does nothing with it. Take both the press and the release of a key (<see cref="KeyPress.IsDown"/>),
     /// or the platform acts on the half it is left with. The back key is not offered; it goes through
-    /// <see cref="ViewModelBase.OnBackRequestedAsync"/>. Android only (<see cref="Extensions.KeyFocus.IsSupported"/>). The base returns
-    /// <see langword="false"/>.
+    /// <see cref="ViewModelBase.OnBackRequestedAsync"/>. Android, iOS and Mac Catalyst (<see cref="KeyPress.IsSupported"/>).
+    /// The base returns <see langword="false"/>.
     /// </summary>
+    /// <remarks>
+    /// On iOS and Mac Catalyst a text field that is being edited keeps its keys, and a key held with Command or
+    /// Control goes to the menus. Escape closes nothing by itself there: a page that takes keys takes that one too.
+    /// </remarks>
     /// <param name="key">The key, whether it went down or up, and how long it has been held.</param>
     protected virtual bool OnKey(KeyPress key) => false;
 
     bool Extensions.IKeyFocusPage.HandleKey(KeyPress key) => OnKey(key);
+
+    // The method a delegate to a virtual method ends up at is the override, when there is one.
+    bool Extensions.IKeyFocusPage.TakesKeys =>
+        new Func<KeyPress, bool>(OnKey).Method.DeclaringType is not { IsGenericType: true } declaring
+        || declaring.GetGenericTypeDefinition() != typeof(SpinePage<>);
 
     private void OnViewAppearing(NavigationDirection navigationDirection)
     {

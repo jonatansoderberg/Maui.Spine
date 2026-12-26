@@ -146,6 +146,9 @@ public sealed class SpineOptions
     /// <summary>Haptics Spine plays by itself, on a tab switch or a sheet detent; all off by default. See <see cref="Extensions.Haptics"/>.</summary>
     public SpineHapticsOptions Haptics { get; } = new SpineHapticsOptions();
 
+    /// <summary>What a press does on its way to another page. See <see cref="Extensions.PressMotion"/>.</summary>
+    public SpinePressOptions Press { get; } = new SpinePressOptions();
+
     /// <summary>
     /// Adds <paramref name="assembly"/> to the list of assemblies Spine will scan for navigable pages:
     /// a library with pages of its own. The app's own assembly needs no call.

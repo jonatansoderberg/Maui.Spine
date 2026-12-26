@@ -1,0 +1,85 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Corners.CornersPage"
+    x:TypeArguments="CornersPageViewModel"
+    x:DataType="CornersPageViewModel">
+
+    <SampleLayout Packages="Plugin.Maui.Spine">
+
+        <Example Title="The corner iOS draws"
+                 Summary="Blue has the continuous corner, with the red circle's corner behind it. The bend begins further out and tightens evenly, so there is no joint to see where the straight side ends. Drag the slider: as the room runs out it goes over to a circle's corner, and half the height is a capsule.">
+            <VerticalStackLayout Spacing="14">
+                <Grid HeightRequest="180">
+                    <Border StrokeThickness="0" BackgroundColor="#FF453A">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="{Binding Radius}" />
+                        </Border.StrokeShape>
+                    </Border>
+                    <Border StrokeThickness="0" BackgroundColor="#0A84FF">
+                        <Border.StrokeShape>
+                            <ContinuousRoundRectangle CornerRadius="{Binding Radius}" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding Size, StringFormat='Radius {0:0}'}" TextColor="White" Style="{StaticResource TitleLabel}"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+                <Slider Minimum="0" Maximum="90" Value="{Binding Size}" SemanticProperties.Description="Radius" />
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;Border StrokeShape="{ContinuousCorners 22}" /&gt;
+
+                &lt;!-- a radius that is bound, or one for each corner --&gt;
+                &lt;Border&gt;
+                    &lt;Border.StrokeShape&gt;
+                        &lt;ContinuousRoundRectangle CornerRadius="{Binding Radius}" /&gt;
+                    &lt;/Border.StrokeShape&gt;
+                &lt;/Border&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Pictures, lines and materials"
+                 Summary="It clips a picture, draws the border's line, and shapes a material, as any shape does. Corners can differ.">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12" HeightRequest="130">
+                <Border StrokeThickness="0" StrokeShape="{ContinuousCorners 34}">
+                    <Image Source="lightbox_aurora.jpg" Aspect="AspectFill" />
+                </Border>
+                <Border Grid.Column="1" StrokeThickness="4" Stroke="#30D158" StrokeShape="{ContinuousCorners '34,34,0,0'}" BackgroundColor="#2230D158">
+                    <Label Text="34,34,0,0" Style="{StaticResource FootnoteLabel}" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Grid Grid.Column="2">
+                    <Image Source="lightbox_mountain_valley.jpg" Aspect="AspectFill" />
+                    <Border Material.Preset="BlurThin" StrokeThickness="0" StrokeShape="{ContinuousCorners 28}" Margin="14">
+                        <Label Text="Blur" Style="{StaticResource HeadlineLabel}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+            </Grid>
+            <Example.Code>
+                &lt;Border StrokeShape="{ContinuousCorners 34}"&gt;
+                    &lt;Image Source="aurora.jpg" Aspect="AspectFill" /&gt;
+                &lt;/Border&gt;
+
+                &lt;Border StrokeShape="{ContinuousCorners '34,34,0,0'}"
+                        Stroke="#30D158" StrokeThickness="4" /&gt;
+
+                &lt;Border StrokeShape="{ContinuousCorners 28}"
+                        Material.Preset="BlurThin" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="What Spine draws follows it"
+                 Summary="The highlight of a tap, a focus ring and a skeleton have the same corners as the view under them.">
+            <Border StrokeThickness="0" StrokeShape="{ContinuousCorners 30}" HeightRequest="76" Padding="20,0"
+                    BackgroundColor="{AppThemeBinding Light=#E4E4EA, Dark=#2C2C2E}"
+                    KeyFocus.IsFocusable="True" Tap.Command="{Binding TapCommand}">
+                <Label Text="{Binding Taps, StringFormat='Tapped {0} times'}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" />
+            </Border>
+            <Example.Code>
+                &lt;Border StrokeShape="{ContinuousCorners 30}"
+                        Tap.Command="{Binding TapCommand}" /&gt;
+            </Example.Code>
+        </Example>
+
+    </SampleLayout>
+
+</SpinePage>

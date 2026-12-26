@@ -53,7 +53,7 @@ internal static class ScrollFit
         var natural = ((IView)content).Measure(scroll.Width, double.PositiveInfinity).Height;
         var overflows = natural > visible + Slack;
         view.ScrollEnabled = overflows;
-        view.ShowsVerticalScrollIndicator = overflows;
+        view.ShowsVerticalScrollIndicator = overflows && scroll.VerticalScrollBarVisibility != ScrollBarVisibility.Never;
         if (!overflows && view.ContentOffset.Y > -inset.Top)
             view.SetContentOffset(new CoreGraphics.CGPoint(0, -inset.Top), false);
     }

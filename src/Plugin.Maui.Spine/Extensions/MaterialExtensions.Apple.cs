@@ -337,12 +337,25 @@ internal sealed class MaterialSurfaceView(VisualElement owner) : UIVisualEffectV
 
         StopPartialEffect(forget: false);
         Effect = from;
+
+        // With animations turned off, as they are while a page is put in place, there is nothing to pause: the effect
+        // goes all the way, and the blur was stronger the first time than ever after (#1085).
+        var animates = UIView.AnimationsEnabled;
+        UIView.AnimationsEnabled = true;
         _partial = new UIViewPropertyAnimator(1, UIViewAnimationCurve.Linear, () => Effect = to)
         {
             PausesOnCompletion = true,
             FractionComplete = (nfloat)fraction,
         };
+        UIView.AnimationsEnabled = animates;
+
         _foreground ??= UIApplication.Notifications.ObserveWillEnterForeground((_, _) => RestartPartialEffect());
+
+        // Made while UIKit animates (the device is being turned), the paused animation is taken for a part of that one
+        // and ends with it, and the blur is left clear. So it is made once more when that is over (#1085).
+        if (UIView.InheritedAnimationDuration is > 0 and var turn)
+            CoreFoundation.DispatchQueue.MainQueue.DispatchAfter(
+                new CoreFoundation.DispatchTime(CoreFoundation.DispatchTime.Now, TimeSpan.FromSeconds(turn + 0.05)), RestartPartialEffect);
     }
 
     private void RestartPartialEffect()
@@ -451,9 +464,9 @@ internal sealed class MaterialSurfaceView(VisualElement owner) : UIVisualEffectV
         {
             null => UICornerConfiguration.CreateUniformCorners(UICornerRadius.CreateFixed(0)),
             Microsoft.Maui.Controls.Shapes.Ellipse => UICornerConfiguration.CreateCapsule(half),
-            Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius: var r } when r.TopLeft >= half && r.TopRight >= half && r.BottomLeft >= half && r.BottomRight >= half
+            _ when Corners.Of(_shape) is { } r && r.TopLeft >= half && r.TopRight >= half && r.BottomLeft >= half && r.BottomRight >= half
                 => UICornerConfiguration.CreateCapsule(half),
-            Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius: var r }
+            _ when Corners.Of(_shape) is { } r
                 => UICornerConfiguration.CreateCorners(
                     UICornerRadius.CreateFixed((nfloat)r.TopLeft), UICornerRadius.CreateFixed((nfloat)r.TopRight),
                     UICornerRadius.CreateFixed((nfloat)r.BottomLeft), UICornerRadius.CreateFixed((nfloat)r.BottomRight)),

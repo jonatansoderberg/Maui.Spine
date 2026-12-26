@@ -7,7 +7,7 @@ public partial class KeyFocusPageViewModel(INavigationService navigation) : Samp
     [ObservableProperty]
     public partial string Status { get; set; } = KeyFocus.IsSupported
         ? "Move with a remote's D-pad or a keyboard's arrows and Tab; OK or Enter opens a tile."
-        : "KeyFocus.IsSupported is false here: the tiles work by touch and take no focus.";
+        : "KeyFocus.IsSupported is false here: the tiles work by touch and take no focus. With a keyboard the page still sees its keys.";
 
     [ObservableProperty]
     public partial string LastKey { get; set; } = "No key yet.";
@@ -41,7 +41,10 @@ public partial class KeyFocusPageViewModel(INavigationService navigation) : Samp
     public bool OnKey(KeyPress key)
     {
         if (key.IsDown)
-            LastKey = key.IsRepeat ? $"{key.Key}, held ({key.RepeatCount})" : $"{key.Key}";
+        {
+            var name = key.Key == SpineKey.Other && key.Text is { } text ? $"\"{text}\"" : $"{key.Key}";
+            LastKey = key.IsRepeat ? $"{name}, held ({key.RepeatCount})" : name;
+        }
 
         if (!TakesSideKeys || key.Key is not (SpineKey.Left or SpineKey.Right))
             return false;

@@ -298,7 +298,7 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Charts](docs/wiki/charts.md) | `LineChart`, `RingChart`, `BarChart` and `ColumnChart` for dashboards; `ChartScroller` to scroll a chart back through its history |
 | [DataGrid](docs/wiki/data-grid.md) | Row grid on `CollectionView`: Wide/Narrow layouts, sorting, grouping, swipe actions, a row context menu, load more, pull-to-refresh |
 | [Loading states](docs/wiki/loading-states.md) | `TaskState` and `StateView`: loading, error with retry, empty and content from one load that lives with the page |
-| [Remote and keyboard focus](docs/wiki/key-focus.md) | `KeyFocus`: a ring on any view for a D-pad or a keyboard, first focus and restore, `OnKey` on the page, sections kept in view (Android) |
+| [Remote and keyboard focus](docs/wiki/key-focus.md) | `KeyFocus`: a ring on any view for a D-pad or a keyboard, first focus and restore, sections kept in view (Android); `OnKey` on the page for its keys (Android, Mac, iPad) |
 | [Small helpers](docs/wiki/small-helpers.md) | XAML expressions in place of `Not` and `HasText` converters, `PlatformValue.IsDesktop`, a `Poll` that follows the clock, and `Setting<T>` over the preferences |
 | [Shimmer and Skeleton](docs/wiki/shimmer.md) | Skeleton loading that follows the theme and Reduce Motion; `Skeleton.IsActive` turns a real layout into its own skeleton |
 | [Highlight](docs/wiki/highlight.md) | Edge, Pulse, Sheen, Trace and Breathe on any view, drawn by the platform's compositor: once, a number of times, forever or until tapped, once per install with a key, still under Reduce Motion |
@@ -325,7 +325,10 @@ public partial class MySheetPage { public MySheetPage() => InitializeComponent()
 | [Reorder](docs/wiki/reorder.md) | `Reorder.Mode` on any `CollectionView`: long-press or handle, `Reorder.IsEnabled` for an Edit button, the list moved for you, `Reorder.Command` after the drop, Move up/down for screen readers |
 | [Theming](docs/wiki/theming.md) | `IThemeService`: a stored light/dark choice, token dictionaries, tab bar colours from keys, a repaint hook for code-drawn views |
 | [Strings](docs/wiki/strings.md) | `ISpineStrings`: embedded XML per culture, `{String}` with arguments and plurals, a runtime language switch, overridable control text |
-| [Buttons](docs/wiki/buttons.md) | A `Button` style for each role (`PrimaryButton`, `SecondaryButton`, `TonalButton`, `DestructiveButton`, `PlainButton`) at the platform's size, and `Tap.Command` for every other view that is tapped |
+| [Continuous corners](docs/wiki/continuous-corners.md) | `StrokeShape="{ContinuousCorners 22}"`: the corners iOS draws on any `Border`, the same on every platform |
+| [FitLabel](docs/wiki/fit-label.md) | A label that finds room for its text: a little smaller, then more lines, then an ellipsis; `IsAlwaysWhole` for a time or a price |
+| [Fading edges](docs/wiki/scroll-fade.md) | `ScrollFade.Length` on a list or a `ScrollView` inside a page: it fades out where there is more to scroll to |
+| [Buttons](docs/wiki/buttons.md) | A `Button` style for each role (`PrimaryButton`, `SecondaryButton`, `TonalButton`, `DestructiveButton`, `PlainButton`) at the platform's size, `Tap.Command` for every other view that is tapped, and a press that finishes before the page it opens |
 | [Design tokens](docs/wiki/design-tokens.md) | Colours, text styles and measures by name, with each platform's values: `SecondaryText`, `Separator`, `Destructive`, `FootnoteLabel`, `SpineMetrics.RowHeight` |
 | [Typography](docs/wiki/typography.md) | `Text.FontFeatures` (tabular digits and other OpenType features) and `Text.TrimToCapHeight` on `Label` |
 | [Packages](docs/wiki/packages.md) | Every package, what depends on what, which to install |

@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using Plugin.Maui.Spine.Services;
+using Plugin.Maui.Spine.Core;
 
 namespace Plugin.Maui.Spine.Extensions;
 
@@ -163,12 +164,16 @@ internal sealed partial class TapState : IDisposable
         Refresh();
     }
 
+    /// <summary>How long a tap's highlight is seen before it begins to fade.</summary>
+    static readonly TimeSpan PressShown = TimeSpan.FromMilliseconds(110);
+
     /// <summary>Runs the command when the view is enabled and the command can execute.</summary>
     public void Execute()
     {
-        if (!CanExecute)
+        if (!CanExecute || PressMotion.IsLeaving)
             return;
 
+        PressMotion.Track(Task.Delay(PressShown));
         Haptics.Play(Haptics.GetOnTap(_view));
         CommandGuards.Execute(_command!, Tap.GetCommandParameter(_view));
         Tap.RaiseExecuted(_view);
@@ -252,7 +257,7 @@ internal sealed partial class TapState : IDisposable
     /// </summary>
     internal static double CornerRadiusOf(View view) => view switch
     {
-        Border { StrokeShape: Microsoft.Maui.Controls.Shapes.RoundRectangle shape } => shape.CornerRadius.TopLeft,
+        _ when Corners.Of(view) is { } corners => corners.TopLeft,
         Border { StrokeShape: Microsoft.Maui.Controls.Shapes.Ellipse } when view.Width > 0 && view.Height > 0 => Math.Min(view.Width, view.Height) / 2,
         _ => 0,
     };

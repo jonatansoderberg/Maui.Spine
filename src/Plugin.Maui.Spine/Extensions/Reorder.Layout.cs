@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Specialized;
 using Plugin.Maui.Spine.Common;
+using Plugin.Maui.Spine.Core;
 
 namespace Plugin.Maui.Spine.Extensions;
 
@@ -283,7 +284,7 @@ internal sealed partial class LayoutReorderState : IDisposable
 
     // The placeholder has the item's corners: a Border's rounded rectangle, or a small radius.
     static double CornerRadius(View view) =>
-        view is Border { StrokeShape: Microsoft.Maui.Controls.Shapes.RoundRectangle shape } ? shape.CornerRadius.TopLeft : 12;
+        Corners.Of(view)?.TopLeft ?? 12;
 
     /// <summary>The screen-reader actions on every item: no "Move up" on the first, no "Move down" on the last.</summary>
     void RefreshAccessibility()

@@ -1,0 +1,61 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Fitting.FittingPage"
+    x:TypeArguments="FittingPageViewModel"
+    x:DataType="FittingPageViewModel">
+
+    <SampleLayout Packages="Plugin.Maui.Spine">
+
+        <Example Title="Smaller, then two lines, cut last"
+                 Summary="Drag the slider to take away room. The heading gets a little smaller first, then breaks between two words, and is cut with an ellipsis only when neither is enough. The Label under it, for comparison, is cut at once.">
+            <VerticalStackLayout Spacing="12">
+                <Entry Text="{Binding Text}" />
+                <Border StrokeThickness="0" BackgroundColor="#22808080" StrokeShape="{ContinuousCorners 14}" Padding="14,10"
+                        WidthRequest="{Binding Room}" HorizontalOptions="Start">
+                    <VerticalStackLayout Spacing="8">
+                        <FitLabel Text="{Binding Text}" FontSize="24" FontAttributes="Bold" MaxLines="2" />
+                        <Label Text="{Binding Text}" FontSize="24" FontAttributes="Bold" LineBreakMode="TailTruncation" MaxLines="1" Opacity="0.5" />
+                    </VerticalStackLayout>
+                </Border>
+                <Slider Minimum="90" Maximum="620" Value="{Binding Room}" SemanticProperties.Description="Room" />
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;FitLabel Text="{Binding Name}" FontSize="24" MaxLines="2" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Never cut"
+                 Summary="A time or an amount with its end missing is another time or amount. IsAlwaysWhole makes it as small as it has to be instead, on one line.">
+            <Border StrokeThickness="0" BackgroundColor="#22808080" StrokeShape="{ContinuousCorners 14}" Padding="14,10"
+                    WidthRequest="{Binding Room}" HorizontalOptions="Start">
+                <FitLabel Text="1:02:45,37" FontSize="56" FontAttributes="Bold" IsAlwaysWhole="True" />
+            </Border>
+            <Example.Code>
+                &lt;FitLabel Text="{Binding Time}" FontSize="56" IsAlwaysWhole="True" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="In a row"
+                 Summary="A name beside a figure: the name gives way, the figure does not. Every name keeps its size when it has the room, so the rows of a list look alike.">
+            <VerticalStackLayout Spacing="8" WidthRequest="{Binding Room}" HorizontalOptions="Start">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <FitLabel Text="Riverside" FontSize="20" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="12:04" FontSize="20" VerticalOptions="Center" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <FitLabel Text="Old Paper Mill and Power Station" FontSize="20" MaxLines="2" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="1:18:47" FontSize="20" VerticalOptions="Center" />
+                </Grid>
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;Grid ColumnDefinitions="*,Auto"&gt;
+                    &lt;FitLabel Text="{Binding Place}" FontSize="20" MaxLines="2" /&gt;
+                    &lt;Label Grid.Column="1" Text="{Binding Time}" FontSize="20" /&gt;
+                &lt;/Grid&gt;
+            </Example.Code>
+        </Example>
+
+    </SampleLayout>
+
+</SpinePage>

@@ -9,7 +9,7 @@
 	<!--
 		Plugin.Maui.Spine targets only MAUI platforms, which a net10.0 test cannot reference.
 		TaskState, the shortcut icon names, the menu model with ActionSheet, the tilt tracker, the search declaration,
-		the search records, the guards, the keyed text and the backdrop area have no MAUI types, so they are compiled in here directly.
+		the search records, the guards, the keyed text, the backdrop area and the text fit have no MAUI types, so they are compiled in here directly.
 	-->
 	<ItemGroup>
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Core\TaskState.cs" Link="TaskState.cs" />
@@ -29,6 +29,7 @@
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Presentation\SearchLayout.cs" Link="SearchLayout.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Presentation\BackdropArea.cs" Link="BackdropArea.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Presentation\HeaderBarCollapse.cs" Link="HeaderBarCollapse.cs" />
+		<Compile Include="..\..\src\Plugin.Maui.Spine\Presentation\TextFit.cs" Link="TextFit.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\PageSearchDiscovery.cs" Link="PageSearchDiscovery.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\ToolkitNames.cs" Link="ToolkitNames.cs" />
 		<Compile Include="..\..\src\Plugin.Maui.Spine\Services\TabReturn.cs" Link="TabReturn.cs" />

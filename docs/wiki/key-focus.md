@@ -1,10 +1,15 @@
 # Remote and keyboard focus
 
-`KeyFocus` lets a remote's D-pad or a keyboard drive a page: any view can be a stop for the focus and show a ring while it has it, a page gets its focus back when it returns, a page can take keys before the focus moves, and a section scrolls into view as a whole. In `Plugin.Maui.Spine`; nothing to register.
+`KeyFocus` lets a remote's D-pad or a keyboard drive a page: any view can be a stop for the focus and show a ring while it has it, a page gets its focus back when it returns, and a section scrolls into view as a whole. A page can also take the keys itself with `OnKey`, on the Mac and an iPad too. In `Plugin.Maui.Spine`; nothing to register.
 
 ## Platforms
 
-**Android only**: a television, and a phone or tablet with a keyboard. `KeyFocus.IsSupported` is `false` on iOS, Mac Catalyst and Windows, where the properties do nothing and `OnKey` is never called. [Limits](#limits) says what that leaves.
+| | Android | iOS, Mac Catalyst | Windows |
+|---|---|---|---|
+| The focus, its ring and sections (`KeyFocus.IsSupported`) | Supported: a television, and a phone or tablet with a keyboard | Not built; the properties do nothing | Not built; the properties do nothing |
+| A page takes keys, `OnKey` (`KeyPress.IsSupported`) | Supported | Supported: the Mac's keyboard, and a keyboard connected to an iPad or iPhone | Not built; `OnKey` is never called |
+
+[Limits](#limits) says what that leaves.
 
 ## A view the focus lands on
 
@@ -60,7 +65,7 @@ A list that is filled later has nothing to focus when the page appears; focus it
 
 ## A page takes keys
 
-A page sees every key before Android moves the focus or clicks the focused view:
+A page sees every key first, before Android moves the focus or clicks the focused view:
 
 ```csharp
 public partial class PlayerPage
@@ -79,10 +84,19 @@ public partial class PlayerPage
 ```
 
 - `OnKey` is on the page (the view), as `OnAppearing(NavigationDirection)` is. The page on top gets the keys: a sheet while it is open, then the page under it again.
-- `KeyPress` has `Key` (`Up`, `Down`, `Left`, `Right`, `Select`, `Space`, `Tab`, `Escape`, `Menu`, `PlayPause`, `Rewind`, `FastForward`, `Other`), `IsDown`, `RepeatCount` and `IsRepeat` for a held key, and `PlatformKeyCode` (Android's `Keycode`) for a key without a name.
+- `KeyPress` has `Key` (`Up`, `Down`, `Left`, `Right`, `Select`, `Space`, `Tab`, `Escape`, `PageUp`, `PageDown`, `Home`, `End`, `Menu`, `PlayPause`, `Rewind`, `FastForward`, `Other`), `IsDown`, `RepeatCount` and `IsRepeat` for a held key, and `PlatformKeyCode` (Android's `Keycode`, Apple's `UIKeyboardHidUsage`) for a key without a name.
+- `Text` is what the key types with the keyboard's own layout, for a letter as a shortcut: `key is { IsDown: true, Text: "m" }`. It is `null` for a key that types nothing.
 - Return `true` for both halves of a key, the press and the release. Android acts on the half it is left with.
 - **Back is not offered.** With the system's back handling on, Android does not send it as a key. A page that must answer Back overrides its view model's `OnBackRequestedAsync`.
-- No code in `MainActivity`: Spine puts itself in front of the window's key handling, and of every sheet's.
+- No code in `MainActivity` or in a scene delegate: Spine puts itself in front of the window's key handling, and of every sheet's.
+
+**On the Mac and an iPad** the keys go to a page that overrides `OnKey`, and only while it is on top. What the system needs the keyboard for goes first:
+
+- A text field that is being edited keeps its keys. The page has them again when the field is left.
+- A key held with Command or Control goes to the menus.
+- A held key repeats after 0.4 seconds and then every 0.08.
+- Return `false` for a key the page has no use for, and it goes on to whatever would have had it.
+- A page or a sheet that closes hands the keyboard back when it has left the screen, so a key pressed in the middle of a page change is not seen.
 
 ## Sections stay in view
 
@@ -104,14 +118,14 @@ When the focus lands on a view inside a section, the vertical `ScrollView` aroun
 
 ## Limits
 
-- **iOS, Mac Catalyst, Windows.** Not built. MAUI's own controls (`Button`, `Entry`, a `CollectionView`'s rows) keep the keyboard focus their platform gives them; a `Border` with `Tap.Command` is not a keyboard stop there.
+- **The focus on iOS, Mac Catalyst and Windows.** Not built. MAUI's own controls (`Button`, `Entry`, a `CollectionView`'s rows) keep the keyboard focus their platform gives them; a `Border` with `Tap.Command` is not a keyboard stop there.
 - **A long press of OK.** `Tap` has no long-press command; a view that needs one takes it from the platform view (`LongClick`) for now.
 - **Rows.** A `SpineRow` is not a stop by itself and shows no focus. `KeyFocus.IsFocusable="True"` on the row gives it the ring.
 - **Looks.** A glow, a pulse and a glass pill stay the app's ([Spine on a television](tv-apps.md)).
 - **After a touch**, the first key press lands where Android's focus search puts it, not on the last focused view: Android does not let a view take the focus while the window is in touch mode.
 
-Seen on a Google TV emulator (Android 14); not on a television box, not with a Bluetooth keyboard on a phone.
+Seen on a Google TV emulator (Android 14), and `OnKey` on a Mac and in the iOS simulator with its keyboard. Not on a television box, and not with a keyboard connected to a phone or an iPad.
 
 ## Sample
 
-The Showcase's **Remote and keyboard** page has all of it.
+The Showcase's **Remote and keyboard** page (`samples/MauiSpineSampleApp/Pages/Remote`) has all of it, with the last key the page saw at the top.

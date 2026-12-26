@@ -37,4 +37,10 @@
 		<InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.DataGrid" />
 	</ItemGroup>
 
+	<!-- Corners, for what is drawn over a view and follows its shape. -->
+	<ItemGroup>
+		<InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.Highlight" />
+		<InternalsVisibleTo Include="Plugin.Maui.Spine.Controls.Shimmer" />
+	</ItemGroup>
+
 </Project>

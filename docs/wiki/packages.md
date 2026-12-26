@@ -324,6 +324,9 @@ Some features depend on the platform or the device. Spine answers the question t
 |---|---|---|
 | [Motion](motion.md#platforms) | `Motion.IsSupported` | `Motion.IsEnabled` (not under Reduce Motion) |
 | [Haptics](haptics.md#platforms) | `Haptics.IsSupported` | |
+| [Remote and keyboard focus](key-focus.md#platforms) | `KeyFocus.IsSupported`; `KeyPress.IsSupported` for a page that takes keys | |
+| [FitLabel](fit-label.md#platforms) | `FitLabel.IsSupported` | |
+| [Fading edges](scroll-fade.md#platforms) | `ScrollFade.IsSupported` | |
 | [Materials](materials.md#platforms) | `Material.IsSupported(MaterialKind)` | |
 | [Scanner](barcodes.md#platforms) | `BarcodeScannerView.IsSupported` | `IsTorchSupported` per camera, once it runs |
 | [Search index](searchable-items.md#platforms) | `ISearchIndex.IsSupported` | |
