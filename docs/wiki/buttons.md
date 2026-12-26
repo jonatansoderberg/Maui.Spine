@@ -112,6 +112,26 @@ It gives what a gesture recognizer does not:
 
 The details are in [Rows](rows.md#tapcommand).
 
+## A press that finishes before the page
+
+A page is built on the thread that draws an app's own animations. A button that springs back when it is let go therefore stands still half-way for as long as the page it opens takes to build. An app can let the press finish first:
+
+```csharp
+builder.UseSpine(options => options.Press.FinishBeforeNavigation = true);
+```
+
+It is **off** unless the app turns it on, as every page then comes a tenth of a second or two later. With it on, a navigation through `INavigationService` waits for the presses that are playing: the highlight of a `Tap.Command`, and what a control of the app's own tells of:
+
+```csharp
+PressMotion.Track(plate.ScaleToAsync(1, 160, Easing.SpringOut));
+OpenCommand.Execute(null);
+```
+
+- Nothing playing, nothing waited for: a page opened by a key, a link or a push comes at once.
+- `options.Press.MaximumDelay` is the longest a press holds up a page, a quarter of a second unless set.
+- A second tap on the way does not open a second page. A control with a touch handling of its own asks `PressMotion.IsLeaving`.
+- Under Reduce Motion nothing waits.
+
 ## Sample
 
-`samples/MauiSpineSampleApp/Pages/Buttons` shows the five roles, buttons side by side, disabled buttons, the three icon button sizes (with their touch squares shaded, and in two rows) and a card with `Tap.Command`.
+`samples/MauiSpineSampleApp/Pages/Buttons` shows the five roles, buttons side by side, disabled buttons, the three icon button sizes (with their touch squares shaded, and in two rows) and a card with `Tap.Command`. `samples/MauiSpineSampleApp/Pages/Press` opens a page that is heavy to build, with the press finished first or not.

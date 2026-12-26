@@ -145,7 +145,7 @@ Looked at after the app's first month, from the code it had to write itself. The
 | In the app | Spine's part | What to do |
 |---|---|---|
 | `FocusTile`: a focusable Border with ring, glow, pulse, OK and long-press commands, focus restore | done in part: `KeyFocus` ([Remote and keyboard focus](key-focus.md)) has the focusable view, the ring, the scale, the first focus and the restore | The app's tile keeps its glow, its pulse and the long press, on top of `KeyFocus` and `Tap.Command`; its handler mapping, `TileFocusChanged` and `RestoreOn` go. |
-| `KeyRouter` + the `DispatchKeyEvent` override | done: `SpinePage.OnKey` | The router and the override go; a page or an overlay's page overrides `OnKey`. Android only so far. |
+| `KeyRouter` + the `DispatchKeyEvent` override | done: `SpinePage.OnKey` | The router and the override go; a page or an overlay's page overrides `OnKey`. |
 | Section-wise scrolling (`KeepSectionInView`) | done: `KeyFocus.IsSection` | The page's own scroll code goes; each section is marked. |
 | `GlassPill` (Skia liquid glass) | `Materials` (blur, Liquid Glass on iOS 26) and `glass-buttons` | Give Materials a Skia-drawn glass for Android and the television, with the pill's parameters; the app's pill is the reference look. |
 | `SettingsRow` + its templates (badge, title, line, value, toggle, chevron) | `settings-pages.md`'s `Menu` / `Status` rows | A television variant of the settings rows: focusable, 52 points, the badge colours by kind, OK steps a value; the convention page gets a "television" section. |

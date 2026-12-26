@@ -12,6 +12,18 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
+| Delete in the app | Spine does it |
+|---|---|
+| Key handling of the app's own on the Mac and an iPad: a view that becomes first responder, `PressesBegan`, `UIKeyCommand`s for plain keys, a timer that repeats a held key, and the code that takes the keyboard back after a page or a sheet closes. **Check** a page that overrides `OnKey`: it is now called on iOS and Mac Catalyst too. | `OnKey` on the page, with the key's name, whether it repeats and the text it types ([Remote and keyboard focus](key-focus.md#a-page-takes-keys)). |
+| A shape, a path or a drawn background that gives a `Border` the corners iOS draws. | `StrokeShape="{ContinuousCorners 22}"` ([Continuous corners](continuous-corners.md)). |
+| Code that works out a font size so that a text fits: a scale from the text's length, a size per screen width, a label that is measured and set again. | `FitLabel`: smaller, then more lines, then an ellipsis, and `IsAlwaysWhole` for a time or a price ([FitLabel](fit-label.md)). |
+| A gradient laid over a list's edge in the page's own colour, or a mask of the app's own on the platform's list. | `ScrollFade.Length` on the list ([Fading edges](scroll-fade.md)). |
+| A delay between a press and the navigation it starts, put there so the press can be seen to the end. | `options.Press.FinishBeforeNavigation = true` ([Buttons](buttons.md#a-press-that-finishes-before-the-page)). |
+| A page registered by hand because it has a base page of the app's own (`class CoursePage : AppPage<CourseViewModel>`). | Spine finds the view model through any number of base classes. |
+| Code that hides a `ScrollView`'s scroll bar again after its content has changed on the Mac. | `VerticalScrollBarVisibility="Never"` stays. |
+| A fixed size on a page, or content built before it is needed, so that a view with a `Transition.Tag` is there when the page opens. | The flight waits for the arriving page's first layout ([Shared elements and zoom](transitions.md)). |
+| A `Material` set again after the device has been turned because the blur went clear. | Spine makes a blur or glass that was built during a turn once more when the turn is over. |
+
 ## 0.261226.1953
 
 | Delete in the app | Spine does it |
