@@ -337,11 +337,18 @@ internal sealed class MaterialSurfaceView(VisualElement owner) : UIVisualEffectV
 
         StopPartialEffect(forget: false);
         Effect = from;
+
+        // With animations turned off, as they are while a page is put in place, there is nothing to pause: the effect
+        // goes all the way, and the blur was stronger the first time than ever after (#1085).
+        var animates = UIView.AnimationsEnabled;
+        UIView.AnimationsEnabled = true;
         _partial = new UIViewPropertyAnimator(1, UIViewAnimationCurve.Linear, () => Effect = to)
         {
             PausesOnCompletion = true,
             FractionComplete = (nfloat)fraction,
         };
+        UIView.AnimationsEnabled = animates;
+
         _foreground ??= UIApplication.Notifications.ObserveWillEnterForeground((_, _) => RestartPartialEffect());
 
         // Made while UIKit animates (the device is being turned), the paused animation is taken for a part of that one

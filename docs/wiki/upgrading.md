@@ -23,6 +23,7 @@ Release notes say what was added. This page says what the addition replaces.
 | Code that hides a `ScrollView`'s scroll bar again after its content has changed on the Mac. | `VerticalScrollBarVisibility="Never"` stays. |
 | A fixed size on a page, or content built before it is needed, so that a view with a `Transition.Tag` is there when the page opens. | The flight waits for the arriving page's first layout ([Shared elements and zoom](transitions.md)). |
 | A `Material` set again after the device has been turned because the blur went clear. | Spine makes a blur or glass that was built during a turn once more when the turn is over. |
+| A lower `Material.Intensity`, or a thinner preset than wanted, chosen because the blur was too strong when a page opened. **Check** a `BlurThin` or a blur under 1 that was tuned by eye on a pushed page: it is lighter the first time now, as it always was after the app had been in the background. | The blur has the strength asked for from the first time it is shown. |
 
 ## 0.261226.1953
 

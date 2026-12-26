@@ -69,5 +69,9 @@ keys on two more platforms.
 A page that sets new content in `OnSizeAllocated` shows nothing on Android, with or without this change: Android takes no
 new content in the middle of a layout. The sample builds in `MeasureOverride`.
 
-Seen on the way and left alone: on a page that is pushed, a blur part of the way (`BlurThin`) is drawn stronger the
-first time than after the app has been in the background or the device turned. It was so before this change too.
+A sixth fault, found while checking the blur that is made during a turn: a blur part of the way (`BlurThin`, or any
+strength under 1) was stronger the first time its page was shown than after the app had been in the background or the
+device turned. A pushed page is put in place with UIKit's animations off, and an animation made then cannot be paused:
+the effect goes all the way. It is made with animations on now. In the simulator the first picture and the ones after
+the background and after a turn there and back are the same to the pixel; on the Mac the Materials page is as before.
+**An app that has got used to the stronger first blur sees a lighter one**, the strength it asked for.
