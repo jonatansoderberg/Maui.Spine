@@ -80,6 +80,7 @@ public partial class AssistantViewModel(IVoiceSession voice) : ViewModelBase   /
 }
 ```
 
+- **A closed page.** The app's service provider keeps every session it has made until the app ends (a session is `IAsyncDisposable`). A page that subscribes to `StateChanged` or `Ended` unsubscribes when it is closed, or it stays in memory with the session ([When a page is closed](regions.md#when-a-page-is-closed)).
 - **Barge-in.** When the provider hears the user start to speak while the answer plays, the session does three things at once: it flushes the engine, it tells the model how much of the answer was heard (`conversation.item.truncate` with the played milliseconds), and it cancels the running response. `Interrupt()` does the same from a button. The state shows `Interrupted` for a moment, then `Listening`.
 - **States:**
   - `Idle` is before `ConnectAsync` and after the session ends.

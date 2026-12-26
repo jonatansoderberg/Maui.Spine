@@ -369,10 +369,27 @@ public class ChatView : ContentView
 
     private void OnMessagesChanged(IList<ChatMessage>? previous, IList<ChatMessage>? next)
     {
-        if (previous is INotifyCollectionChanged old) old.CollectionChanged -= OnConversationChanged;
-        if (next is INotifyCollectionChanged watched) watched.CollectionChanged += OnConversationChanged;
+        _listener ??= new ConversationListener(this);
+        if (previous is INotifyCollectionChanged old) old.CollectionChanged -= _listener.OnChanged;
+        if (next is INotifyCollectionChanged watched) watched.CollectionChanged += _listener.OnChanged;
         _ended = false;
         Rebuild();
+    }
+
+    private ConversationListener? _listener;
+
+    // Holds the view weakly: the conversation may live longer than the page (a voice session's, #1083).
+    private sealed class ConversationListener(ChatView view)
+    {
+        private readonly WeakReference<ChatView> _view = new(view);
+
+        public void OnChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_view.TryGetTarget(out var view))
+                view.OnConversationChanged(sender, e);
+            else if (sender is INotifyCollectionChanged conversation)
+                conversation.CollectionChanged -= OnChanged;
+        }
     }
 
     private void OnConversationChanged(object? sender, NotifyCollectionChangedEventArgs e)

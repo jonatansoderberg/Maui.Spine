@@ -52,15 +52,17 @@ internal sealed class WindowSizeMenu(Func<ViewModelBase?> page, SystemInsetsProv
         return true;
     }
 
-    public static void Attach(View header, Func<ViewModelBase?> page, SystemInsetsProvider mac)
+    /// <returns>Takes the menu's part in <see cref="ViewModelBase.WindowFitter"/> away again.</returns>
+    public static Action Attach(View header, Func<ViewModelBase?> page, SystemInsetsProvider mac)
     {
         // Every region adds its own; the one showing the page fits the window.
-        ViewModelBase.WindowFitter += vm =>
+        Action<ViewModelBase> fit = vm =>
         {
             if (mac.MacWindow != IntPtr.Zero && header.Handler?.PlatformView is UIView { Window: { } window } && ReferenceEquals(page(), vm))
                 // After the page has laid out its new content.
                 header.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(80), () => new WindowSizeMenu(page, mac).Fit(window, vm, onlyGrow: false));
         };
+        ViewModelBase.WindowFitter += fit;
         void Hook()
         {
             if (header.Handler?.PlatformView is UIView view && !view.Interactions.OfType<UIContextMenuInteraction>().Any(i => i.Delegate is WindowSizeMenu))
@@ -68,6 +70,7 @@ internal sealed class WindowSizeMenu(Func<ViewModelBase?> page, SystemInsetsProv
         }
         header.HandlerChanged += (_, _) => Hook();
         Hook();
+        return () => ViewModelBase.WindowFitter -= fit;
     }
 
     public override UIContextMenuConfiguration? GetConfigurationForMenu(UIContextMenuInteraction interaction, CGPoint location)

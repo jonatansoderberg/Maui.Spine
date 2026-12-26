@@ -33,6 +33,7 @@ internal static class NavigableMeta
             return;
 
         vm.InSheet = meta.Presentation is NavigationPresentation.Sheet;
+        vm.IsReused = meta.Lifetime is not ServiceLifetime.Transient;
         PageActionDiscovery.Populate(vm);
 
         // Setting the attribute's values below is not a change made by the page.

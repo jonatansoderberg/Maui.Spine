@@ -95,6 +95,10 @@ internal sealed class BottomSheetCoordinator : IDisposable
                 // keyboard went with the sheet, and the page's search ends with its disappearing.
                 vm.SendSheetClosed();
 
+                // Not when the next sheet is already on its way in: the region then holds its page.
+                if (ReferenceEquals(closed, _closed))
+                    vm.Empty();
+
                 closed.TrySetResult();
 #else
                 await Task.CompletedTask;

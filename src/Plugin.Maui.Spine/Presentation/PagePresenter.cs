@@ -99,14 +99,63 @@ internal sealed partial class PagePresenter : Grid
             ApplyTitleText();
             WatchFooter(Content as IPageFooterSource);
 
-            // The header bar measures its own actions and publishes the result on the region
-            // view model, which is this presenter's BindingContext.
-            var slotsBinding = new MultiBinding { Converter = new ActionsToTitleSlotsConverter(() => Content?.BindingContext) };
-            slotsBinding.Bindings.Add(new Binding("BindingContext.PrimaryActionSlot", source: this));
-            slotsBinding.Bindings.Add(new Binding("BindingContext.SecondaryActionSlot", source: this));
-            slotsBinding.Bindings.Add(new Binding("BindingContext.HeaderRegionViewModel", source: this));
-            _titleBar.SetBinding(TitleSlotLayout.SlotsProperty, slotsBinding);
+            ApplyTitleSlots();
         }
+    }
+
+    // The header bar measures its own actions and publishes the result on the region view model, which is this
+    // presenter's BindingContext. Followed by hand: a MultiBinding set anew for each page is never let go by MAUI,
+    // and it kept every page that had been shown (#1083).
+    private NavigationRegionViewModel? _region;
+
+    /// <inheritdoc/>
+    protected override void OnBindingContextChanged()
+    {
+        base.OnBindingContextChanged();
+
+        var region = BindingContext as NavigationRegionViewModel;
+        if (!ReferenceEquals(region, _region))
+        {
+            if (_region is not null)
+                _region.PropertyChanged -= OnRegionPropertyChanged;
+
+            _region = region;
+
+            if (region is not null)
+                region.PropertyChanged += OnRegionPropertyChanged;
+        }
+
+        ApplyTitleSlots();
+    }
+
+    private void OnRegionPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(NavigationRegionViewModel.PrimaryActionSlot) or nameof(NavigationRegionViewModel.SecondaryActionSlot)
+            or nameof(NavigationRegionViewModel.HeaderRegionViewModel))
+            ApplyTitleSlots();
+    }
+
+    /// <summary>
+    /// Turns the header bar's measured action slots into the space the title keeps free on each side; a side with no
+    /// action gets plain padding. <see cref="TitleSlotLayout"/> decides how much of it the title uses.
+    /// </summary>
+    private void ApplyTitleSlots()
+    {
+        if (_region is null)
+            return;
+
+        // The slots are those of the page the header bar shows. During a transition that is the page arriving, and the
+        // page leaving keeps the slots it had: its title would otherwise step aside for the other page's actions just
+        // as it starts to slide away.
+        if (_region.HeaderRegionViewModel is { } header && Content?.BindingContext is ViewModelBase own && !ReferenceEquals(header, own))
+            return;
+
+        _titleBar.Slots = new Thickness(Reserve(_region.PrimaryActionSlot), 0, Reserve(_region.SecondaryActionSlot), 0);
+
+        // With glass buttons, on Android and on Windows, a side without an action keeps the page margin, so a left-aligned
+        // title starts where the page's content and the buttons' edges do, as a UINavigationBar's does, as Material 3's top
+        // app bar's does and as a WinUI title bar's title, 16 points in, does.
+        static double Reserve(double slot) => slot > 0 ? slot + HeaderBarConstants.TitleActionGap : EmptySideInset;
     }
 
     /// <summary>Initializes the presenter, setting up the title label and content grid rows.</summary>
@@ -221,6 +270,8 @@ internal sealed partial class PagePresenter : Grid
             {
                 _footerSource.FooterChanged -= OnFooterChanged;
                 _footerSource.HeaderRowChanged -= OnHeaderRowChanged;
+                if (_footerSource is BindableObject before)
+                    before.BindingContextChanged -= OnFooterSourceContextChanged;
             }
 
             _footerSource = source;
@@ -229,6 +280,8 @@ internal sealed partial class PagePresenter : Grid
             {
                 source.FooterChanged += OnFooterChanged;
                 source.HeaderRowChanged += OnHeaderRowChanged;
+                if (source is BindableObject page)
+                    page.BindingContextChanged += OnFooterSourceContextChanged;
             }
         }
 
@@ -237,6 +290,17 @@ internal sealed partial class PagePresenter : Grid
     }
 
     private void OnHeaderRowChanged(object? sender, EventArgs e) => ApplyHeaderRow();
+
+    private void OnFooterSourceContextChanged(object? sender, EventArgs e)
+    {
+        GivePageContext(_headerRowHost);
+        GivePageContext(_footerHost);
+    }
+
+    // Set, not bound: a binding that is taken away leaves the value it had, and an empty host kept the last page's
+    // view model, and with it the page (#1083).
+    private void GivePageContext(ContentView host) =>
+        host.BindingContext = host.Content is null ? null : (_footerSource as BindableObject)?.BindingContext;
 
     // The header row is a property value of the page, as the footer is: hosted here, in the title row,
     // and handed the page's binding context by hand.
@@ -247,10 +311,7 @@ internal sealed partial class PagePresenter : Grid
         _headerRowHost.Content = row;
         _headerRowHost.IsVisible = row is not null;
 
-        if (row is not null && _footerSource is BindableObject page)
-            _headerRowHost.SetBinding(BindingContextProperty, new Binding(nameof(BindingContext), source: page));
-        else
-            _headerRowHost.RemoveBinding(BindingContextProperty);
+        GivePageContext(_headerRowHost);
 
         // A new page's row as tall as the last one raises no SizeChanged: read its height now as well.
         OnHeaderRowSized();
@@ -303,10 +364,7 @@ internal sealed partial class PagePresenter : Grid
         _footerHost.Content = footer;
         _footerHost.IsVisible = footer is not null;
 
-        if (footer is not null && _footerSource is BindableObject page)
-            _footerHost.SetBinding(BindingContextProperty, new Binding(nameof(BindingContext), source: page));
-        else
-            _footerHost.RemoveBinding(BindingContextProperty);
+        GivePageContext(_footerHost);
 
         ApplySheetOverhang();
     }
@@ -1072,7 +1130,7 @@ internal sealed class TitleSlotLayout : Layout, ILayoutManager
 {
     /// <summary>
     /// Space to keep free on each side: an action slot where the header bar has an action,
-    /// plain padding where it has none. Set by <see cref="ActionsToTitleSlotsConverter"/>.
+    /// plain padding where it has none. Set by <see cref="PagePresenter"/>.
     /// </summary>
     public static readonly BindableProperty SlotsProperty = BindableProperty.Create(
         nameof(Slots),
@@ -1297,35 +1355,6 @@ internal class TitleAlignmentToTextAlignmentConverter : IValueConverter
     }
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        throw new NotImplementedException();
-    }
-}
-
-/// <summary>
-/// Turns the header bar's measured action slots into the space the title has to keep free on
-/// each side. A side with no action gets plain padding.
-/// <see cref="TitleSlotLayout"/> decides how much of it the title uses.
-/// </summary>
-internal class ActionsToTitleSlotsConverter(Func<object?>? page = null) : IMultiValueConverter
-{
-    // The slots are those of the page the header bar shows (the third value). During a transition that is the page
-    // arriving, and the page leaving keeps the slots it had: its title would otherwise step aside for the other
-    // page's actions just as it starts to slide away.
-    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
-        => values.Length > 2 && values[2] is ViewModelBase header && page?.Invoke() is ViewModelBase own && !ReferenceEquals(header, own)
-            ? Binding.DoNothing
-            : new Thickness(Reserve(values, 0), 0, Reserve(values, 1), 0);
-
-    // With glass buttons, on Android and on Windows, a side without an action keeps the page margin, so a left-aligned
-    // title starts where the page's content and the buttons' edges do, as a UINavigationBar's does, as Material 3's top
-    // app bar's does and as a WinUI title bar's title, 16 points in, does.
-    private static double Reserve(object[] values, int index) =>
-        values.Length > index && values[index] is double slot && slot > 0
-            ? slot + HeaderBarConstants.TitleActionGap
-            : PagePresenter.EmptySideInset;
-
-    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)
     {
         throw new NotImplementedException();
     }

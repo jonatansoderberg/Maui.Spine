@@ -201,6 +201,9 @@ public partial class MainPageViewModel : SampleViewModel
     // SPINE_SHOWCASE_DO="wait:2;sheet:Fit;wait:3;theme:Dark;wait:3;close" while a script takes pictures.
     private static string? _startPage = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_PAGE");
 
+    // SPINE_SHOWCASE_LEAKS=all opens and closes every page twice, prints which stay in memory and quits (LeakCheck).
+    private static string? _leaks = Environment.GetEnvironmentVariable("SPINE_SHOWCASE_LEAKS");
+
     /// <summary>Opens the sample with that title, or the settings; a title no sample has does nothing.</summary>
     public static Task OpenSampleAsync(string title)
     {
@@ -239,6 +242,12 @@ public partial class MainPageViewModel : SampleViewModel
             || string.Equals(Environment.GetEnvironmentVariable("SPINE_SHOWCASE_THEME"), "System", StringComparison.OrdinalIgnoreCase))
         {
             IPlatformApplication.Current!.Services.GetRequiredService<IThemeService>().Current = theme;
+        }
+
+        if (Interlocked.Exchange(ref _leaks, null) is { Length: > 0 } pages)
+        {
+            _ = LeakCheck.RunAsync(pages);
+            return;
         }
 
         if (Interlocked.Exchange(ref _startPage, null) is not { Length: > 0 } title)

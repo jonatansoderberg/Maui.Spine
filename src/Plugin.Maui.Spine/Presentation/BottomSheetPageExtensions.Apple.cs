@@ -101,6 +101,7 @@ internal static class BottomSheetPageExtensions
 
         // ── Detents ──────────────────────────────────────────────────────────────
         SheetBlurOverlay? blurOverlay = null;
+        UISheetPresentationController? detentsOwner = null;
         var allowedDetents = bottomSheetBuilder.AllowedDetents.Count > 0
             ? bottomSheetBuilder.AllowedDetents
             : new List<SheetDetent> { SheetDetent.MediumDetent };
@@ -121,6 +122,7 @@ internal static class BottomSheetPageExtensions
                 ? Math.Max(1, fit - (double)(sheetVc.ViewIfLoaded?.SafeAreaInsets.Bottom ?? 0))
                 : null;
 
+            detentsOwner = spc;
             ConfigureDetents(spc, allowedDetents, selectedDetent, bottomSheetBuilder.BackgroundPageOverlay, FitValue);
 
             if (allowedDetents.Any(d => d.IsFitContent)
@@ -168,6 +170,16 @@ internal static class BottomSheetPageExtensions
 
         if (blurOverlay is not null)
             await MainThread.InvokeOnMainThreadAsync(blurOverlay.Dispose);
+
+        await MainThread.InvokeOnMainThreadAsync(() =>
+        {
+            // The detents' blocks are held by the native controller and hold everything above, the page included: a
+            // circle through native code that no garbage collection sees (#1083).
+            if (detentsOwner is not null)
+                detentsOwner.Detents = [UISheetPresentationControllerDetent.CreateLargeDetent()];
+
+            sheetVc.LaidOut = null;
+        });
 
         ActiveBottomSheetDismiss = null;
         ActiveBottomSheetChanged?.Invoke();

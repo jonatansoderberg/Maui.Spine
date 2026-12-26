@@ -31,7 +31,9 @@ public partial class SignInPageViewModel : SampleViewModel
         _auth = auth;
         _navigation = navigation;
         _http = http;
-        _auth.UserChanged += (_, _) => Update();
+        // The sign-in service lives as long as the app, the page does not.
+        void OnUserChanged(object? sender, EventArgs e) => Update();
+        WhileVisible(() => { _auth.UserChanged += OnUserChanged; Update(); }, () => _auth.UserChanged -= OnUserChanged);
         Update();
     }
 

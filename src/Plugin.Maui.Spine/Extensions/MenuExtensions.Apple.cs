@@ -12,6 +12,9 @@ public static partial class SpineExtensions
 {
     static readonly ConditionalWeakTable<UIButton, MenuObserver> MenuObservers = new();
 
+    // A handler that is going has already let go of its button.
+    static readonly ConditionalWeakTable<VisualElement, UIButton> ButtonsWithMenu = new();
+
     const double PopupIndicatorWidth = 22;
 
     static readonly BindableProperty PopupPaddingAppliedProperty =
@@ -42,6 +45,25 @@ public static partial class SpineExtensions
     /// </summary>
     static double PopupTrailingInset(Button view, double right) =>
         view.IsSet(PopupPaddingAppliedProperty) ? Math.Max(0, right - PopupIndicatorWidth) : right;
+
+    // The native menu holds its actions, and they the view and the page's commands: a circle through native code that
+    // no garbage collection sees, so it is broken when the handler goes (#1083).
+    static void OnMenuHandlerChanging(object? sender, HandlerChangingEventArgs e)
+    {
+        if (e.OldHandler is null || sender is not VisualElement view || !ButtonsWithMenu.TryGetValue(view, out var button))
+            return;
+
+        view.HandlerChanging -= OnMenuHandlerChanging;
+        ButtonsWithMenu.Remove(view);
+
+        if (MenuObservers.TryGetValue(button, out var observer))
+        {
+            observer.Dispose();
+            MenuObservers.Remove(button);
+        }
+
+        button.Menu = null;
+    }
 
     static void ApplyMenu(IElementHandler handler, IElement element)
     {
@@ -85,6 +107,10 @@ public static partial class SpineExtensions
 
         Build();
         MenuObservers.Add(button, new MenuObserver(items, Build));
+
+        ButtonsWithMenu.AddOrUpdate(view, button);
+        view.HandlerChanging -= OnMenuHandlerChanging;
+        view.HandlerChanging += OnMenuHandlerChanging;
     }
 
     internal static UIMenu BuildMenu(IElementHandler handler, VisualElement owner, IEnumerable<MenuElement> elements, object? parameter = null) =>

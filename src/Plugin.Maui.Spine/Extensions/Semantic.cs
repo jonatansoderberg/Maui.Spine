@@ -209,7 +209,7 @@ public static partial class Semantic
 
         void Track(Element element)
         {
-            if (_tracked.Contains(element))
+            if (IsOutline(element) || _tracked.Contains(element))
                 return;
 
             _tracked.Add(element);
@@ -221,6 +221,11 @@ public static partial class Semantic
                 AutomationProperties.SetIsInAccessibleTree(element, false);
             }
         }
+
+        // The shape a border is drawn with, not its content: nothing to read, and one from a style is shared by every
+        // border there is and lives as long as the app. Following it held every merged row there had been (#1083).
+        static bool IsOutline(Element element) =>
+            element is Microsoft.Maui.Controls.Shapes.Shape && (element.Parent is null || element.Parent is Border border && !ReferenceEquals(border.Content, element));
 
         void Release(Element element)
         {

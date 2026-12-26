@@ -356,6 +356,29 @@ internal partial class NavigationRegionViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Takes every page out of the region and lets it go: the sheet or the overlay it was shown in has gone. The
+    /// region of the sheets lives as long as the app, and kept the last one's page until the next was opened.
+    /// </summary>
+    internal void Empty()
+    {
+        if (CurrentRegionViewModel is { } showing)
+            showing.ForgetAppearance();
+
+        var closed = _stack.ToList();
+        _stack.Clear();
+        FrontView.Content = null;
+        BackView.Content = null;
+
+        OnPropertyChanged(nameof(CurrentRegionViewModel));
+        OnPropertyChanged(nameof(HeaderRegionViewModel));
+        OnPropertyChanged(nameof(PrimaryPageAction));
+        OnPropertyChanged(nameof(SecondaryPageAction));
+        OnPropertyChanged(nameof(MoreSecondaryPageActions));
+
+        closed.ForEach(ClosedPage.LetGo);
+    }
+
+    /// <summary>
     /// Pops the topmost page off the navigation stack and plays the back transition.
     /// Calls <see cref="ViewModelBase.OnBackRequestedAsync"/> first and aborts if it returns <see langword="false"/>.
     /// </summary>
@@ -437,6 +460,7 @@ internal partial class NavigationRegionViewModel : ObservableObject
                 Commit();
 
             _arrivingHeader = null;
+            ClosedPage.LetGo(current);
         }
 
         InvokeOnAppearing(NavigationDirection.Back);
@@ -499,9 +523,12 @@ internal partial class NavigationRegionViewModel : ObservableObject
         InvokeOnDisappearing(NavigationDirection.Back);
 
         // Cancel pending results on every popped page, then collapse the stack down to the target.
+        var closed = new List<View>();
         while (!ReferenceEquals(_stack.Peek(), target) && _stack.TryPop(out var popped))
         {
-            if (popped?.BindingContext is ViewModelBase poppedVm && poppedVm.PendingResult is { } tcs)
+            closed.Add(popped);
+
+            if (popped.BindingContext is ViewModelBase poppedVm && poppedVm.PendingResult is { } tcs)
             {
                 poppedVm.PendingResult = null;
                 tcs.TrySetResult(null);
@@ -522,6 +549,7 @@ internal partial class NavigationRegionViewModel : ObservableObject
         });
 
         _arrivingHeader = null;
+        closed.ForEach(ClosedPage.LetGo);
 
         InvokeOnAppearing(NavigationDirection.Back);
 
@@ -653,6 +681,7 @@ internal partial class NavigationRegionViewModel : ObservableObject
         if (_stack.TryPeek(out var replaced) && replaced.BindingContext is ViewModelBase replacedVm)
             replacedVm.ForgetAppearance();
 
+        var closed = _stack.Where(view => !ReferenceEquals(view, root)).ToList();
         _stack.Clear();
         _stack.Push(root);
         FrontView.Content = root;
@@ -665,6 +694,8 @@ internal partial class NavigationRegionViewModel : ObservableObject
         OnPropertyChanged(nameof(PrimaryPageAction));
         OnPropertyChanged(nameof(SecondaryPageAction));
         OnPropertyChanged(nameof(MoreSecondaryPageActions));
+
+        closed.ForEach(ClosedPage.LetGo);
 
         await _frameTransition.AnimateSetRootAsync(FrontView);
 

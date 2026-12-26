@@ -25,12 +25,8 @@ public partial class AssistantPageViewModel : SampleViewModel
         Server = _options.SessionEndpoint?.ToString() ?? "http://localhost:5100/ai";
 
         Session = services.GetRequiredService<IVoiceSession>();
-        Session.StateChanged += _ => ShowStatus();
-        Session.Ended += (reason, error) =>
-        {
-            IsConnected = false;
-            Status = error is null ? $"Ended: {reason}." : $"Ended: {error.Message}";
-        };
+        Session.StateChanged += OnStateChanged;
+        Session.Ended += OnEnded;
         _voiceDriver = new VoiceAvatarDriver(Session);
         // A simulator has no echo cancellation; see the Voice chat page.
         if (DeviceInfo.DeviceType == DeviceType.Virtual)
@@ -145,11 +141,27 @@ public partial class AssistantPageViewModel : SampleViewModel
 
     private bool CanConnect => !IsConnected && !IsConnecting;
 
+    private void OnStateChanged(VoiceState state) => ShowStatus();
+
+    private void OnEnded(VoiceSessionEnd reason, Exception? error)
+    {
+        IsConnected = false;
+        Status = error is null ? $"Ended: {reason}." : $"Ended: {error.Message}";
+    }
+
     public override async Task OnDisappearingAsync(NavigationDirection navigationDirection)
     {
         _clock?.Stop();
         Edge = false;
         await Session.EndAsync();
+
+        // The app's services keep every session they have made (it is IAsyncDisposable) until the app ends, and the
+        // session its listeners: without this a closed page would stay in memory with it.
+        if (navigationDirection == NavigationDirection.Back)
+        {
+            Session.StateChanged -= OnStateChanged;
+            Session.Ended -= OnEnded;
+        }
     }
 
     partial void OnMutedChanged(bool value) => Session.IsMuted = value;

@@ -147,7 +147,12 @@ internal static class BottomSheetPageExtensions
             var region = bottomSheetContent as NavigationRegion;
             var outerWrapper = BuildSheetWrapper(activity, nativeContent, density, () => region?.PadsSheetBottom ?? true);
             if (region is not null)
-                region.CurrentPageChanged += () => outerWrapper.Post(outerWrapper.RequestApplyInsets);
+            {
+                // The region is the same for every sheet and outlives this one.
+                void ApplyInsets() => outerWrapper.Post(outerWrapper.RequestApplyInsets);
+                region.CurrentPageChanged += ApplyInsets;
+                dialog.DismissEvent += (_, _) => region.CurrentPageChanged -= ApplyInsets;
+            }
 
             // Pass MATCH_PARENT params so Material's wrapInBottomSheet adds the
             // wrapper to design_bottom_sheet with full dimensions.
