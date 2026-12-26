@@ -12,6 +12,8 @@ Release notes say what was added. This page says what the addition replaces.
 
 ## Next release
 
+## 0.261226.1964
+
 | Delete in the app | Spine does it |
 |---|---|
 | Key handling of the app's own on the Mac and an iPad: a view that becomes first responder, `PressesBegan`, `UIKeyCommand`s for plain keys, a timer that repeats a held key, and the code that takes the keyboard back after a page or a sheet closes. **Check** a page that overrides `OnKey`: it is now called on iOS and Mac Catalyst too. | `OnKey` on the page, with the key's name, whether it repeats and the text it types ([Remote and keyboard focus](key-focus.md#a-page-takes-keys)). |
