@@ -68,3 +68,6 @@ keys on two more platforms.
 
 A page that sets new content in `OnSizeAllocated` shows nothing on Android, with or without this change: Android takes no
 new content in the middle of a layout. The sample builds in `MeasureOverride`.
+
+Seen on the way and left alone: on a page that is pushed, a blur part of the way (`BlurThin`) is drawn stronger the
+first time than after the app has been in the background or the device turned. It was so before this change too.
