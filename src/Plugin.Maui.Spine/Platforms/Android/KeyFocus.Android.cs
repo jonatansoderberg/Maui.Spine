@@ -36,11 +36,18 @@ public static partial class KeyFocus
             Keycode.MediaPlayPause or Keycode.MediaPlay or Keycode.MediaPause => SpineKey.PlayPause,
             Keycode.MediaRewind => SpineKey.Rewind,
             Keycode.MediaFastForward => SpineKey.FastForward,
+            Keycode.PageUp => SpineKey.PageUp,
+            Keycode.PageDown => SpineKey.PageDown,
+            Keycode.MoveHome => SpineKey.Home,
+            Keycode.MoveEnd => SpineKey.End,
             _ => SpineKey.Other,
         },
         e.Action == KeyEventActions.Down,
         e.RepeatCount,
-        (int)e.KeyCode);
+        (int)e.KeyCode)
+    {
+        Text = e.UnicodeChar is > ' ' and var character && System.Text.Rune.IsValid(character) ? new System.Text.Rune(character).ToString() : null,
+    };
 
     sealed class KeyCallback(Android.Views.Window.ICallback inner) : AndroidX.AppCompat.View.WindowCallbackWrapper(inner)
     {

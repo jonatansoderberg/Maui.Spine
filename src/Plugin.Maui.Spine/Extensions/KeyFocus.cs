@@ -22,7 +22,8 @@ namespace Plugin.Maui.Spine.Extensions;
 /// </para>
 /// <para>
 /// Android only, on a television and with a keyboard; <see cref="IsSupported"/> says so. Elsewhere the
-/// properties do nothing. Nothing to register.
+/// properties do nothing. <see cref="SpinePage{TViewModel}.OnKey"/> is called on iOS and Mac Catalyst too
+/// (<see cref="KeyPress.IsSupported"/>). Nothing to register.
 /// </para>
 /// </remarks>
 /// <example>
@@ -150,13 +151,27 @@ public static partial class KeyFocus
     }
 
     /// <summary>Offers a key to the page on top. <see langword="true"/> when the page took it.</summary>
-    internal static bool Dispatch(KeyPress key) => TopPage() is IKeyFocusPage page && page.HandleKey(key);
+    /// <remarks>On the way to another page no key goes down, as no tap runs (<see cref="PressMotion.IsLeaving"/>).</remarks>
+    internal static bool Dispatch(KeyPress key) => (key.IsDown && PressMotion.IsLeaving) || Dispatch(key, TopPage());
+
+    /// <summary>Offers a key to <paramref name="page"/>: the release of a key goes to the page that took the press.</summary>
+    internal static bool Dispatch(KeyPress key, Element? page) => page is IKeyFocusPage taker && taker.HandleKey(key);
+
+    /// <summary>Whether the page on top has an <c>OnKey</c> of its own.</summary>
+    internal static bool TopPageTakesKeys() => TopPage() is IKeyFocusPage { TakesKeys: true };
+
+    /// <summary>Whether <paramref name="page"/> is one of the pages that are showing.</summary>
+    internal static bool IsShown(Element page) => ShownPages.Exists(entry => entry.TryGetTarget(out var shown) && ReferenceEquals(shown, page));
 
     internal static void PageAppeared(Element page)
     {
         Forget(page);
         ShownPages.Add(new(page));
         Restore(page);
+#if IOS || MACCATALYST
+        if (page is VisualElement visual and IKeyFocusPage { TakesKeys: true })
+            KeyCatcher.Attach(visual);
+#endif
     }
 
     /// <summary>
@@ -169,6 +184,10 @@ public static partial class KeyFocus
 
         if (TopPage() is { } next)
             Restore(next);
+#if IOS || MACCATALYST
+        if (TopPageTakesKeys())
+            KeyCatcher.Return();
+#endif
     }
 
     internal static void OnFocusChanged(View view, bool focused)
@@ -276,7 +295,7 @@ public static partial class KeyFocus
         return null;
     }
 
-    static Element? TopPage()
+    internal static Element? TopPage()
     {
         for (var i = ShownPages.Count - 1; i >= 0; i--)
         {
@@ -381,6 +400,9 @@ public static partial class KeyFocus
 internal interface IKeyFocusPage
 {
     bool HandleKey(KeyPress key);
+
+    /// <summary>Whether the page has an <c>OnKey</c> of its own.</summary>
+    bool TakesKeys { get; }
 }
 
 /// <summary>
