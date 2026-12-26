@@ -1,0 +1,54 @@
+<SpinePage
+    xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="MauiSpineSampleApp.Pages.Fading.FadingPage"
+    x:TypeArguments="FadingPageViewModel"
+    x:DataType="FadingPageViewModel">
+
+    <SampleLayout Packages="Plugin.Maui.Spine">
+
+        <Example Title="A list in a box"
+                 Summary="The list fades out where there is more to scroll to, and is whole where it ends: at rest at its top, only the bottom fades. The slider sets how far in it goes; 0 is the hard cut.">
+            <VerticalStackLayout Spacing="12">
+                <Border StrokeThickness="0" StrokeShape="{ContinuousCorners 24}" BackgroundColor="{AppThemeBinding Light=#DCE7F7, Dark=#1D2B40}" HeightRequest="300">
+                    <CollectionView ItemsSource="{Binding Rows}" ScrollFade.Length="{Binding Length}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" Style="{StaticResource BodyLabel}" Padding="20,10" />
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+                <Slider Minimum="0" Maximum="100" Value="{Binding Length}" SemanticProperties.Description="Length" />
+                <Label Text="{Binding Length, StringFormat='ScrollFade.Length {0:0}'}" Style="{StaticResource FootnoteLabel}" />
+            </VerticalStackLayout>
+            <Example.Code>
+                &lt;CollectionView ItemsSource="{Binding Rows}"
+                                ScrollFade.Length="34" /&gt;
+            </Example.Code>
+        </Example>
+
+        <Example Title="Sideways, and a ScrollView"
+                 Summary="It follows the way the list scrolls: a strip of tags fades at its ends.">
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" ScrollFade.Length="{Binding Length}">
+                <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Tags}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Border StrokeThickness="0" StrokeShape="{ContinuousCorners 18}" Padding="16,8" BackgroundColor="#33808080">
+                                <Label Text="{Binding .}" Style="{StaticResource BodyLabel}" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </ScrollView>
+            <Example.Code>
+                &lt;ScrollView Orientation="Horizontal"
+                            ScrollFade.Length="34"&gt;
+                    ...
+                &lt;/ScrollView&gt;
+            </Example.Code>
+        </Example>
+
+    </SampleLayout>
+
+</SpinePage>
